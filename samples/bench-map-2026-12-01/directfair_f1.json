@@ -1,0 +1,121 @@
+{
+  "mode": "direct",
+  "stream": false,
+  "cred_source": "cookie 文件 /home/user/.local/share/polymas-openai/cookies.json",
+  "only_course": "程序设计基础",
+  "direct_raw": false,
+  "levels": [
+    {
+      "concurrency": 2,
+      "n": 2,
+      "wall_sec": 321.69,
+      "ok": 2,
+      "fail": 0,
+      "success_rate": 1.0,
+      "p50": 171.72,
+      "p95": 306.69,
+      "max": 321.69,
+      "min": 21.76,
+      "ttfb_p50": null,
+      "ttfb_max": null,
+      "mean_answer_len": 563,
+      "mean_reasoning_len": 0,
+      "kinds": {
+        "ok": 2
+      },
+      "errors": {},
+      "samples": [
+        {
+          "course": "程序设计基础",
+          "sec": 21.76,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 578,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课程主要内容包括：\n\n1. **C语言基础知识**  \n   - 介绍C语言的基本语法、关键字、变量、常量、标识符和数据类型等核心概念。\n   - 掌握常量和变量的使用方法，了解各种数据类型的特点及其转换方法。\n\n2. **C语言基本"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 321.69,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 548,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 本课程主要内容包括：\n\n1. **C语言基础知识**  \n   - 介绍C语言的基本概念、程序结构、关键字、变量、常量、标识符、数据类型等基础知识。\n   - 掌握常量和变量的使用方法，以及赋值运算符、算术运算符、逗号运算符和位运算符的使"
+        }
+      ],
+      "group": "map"
+    },
+    {
+      "concurrency": 4,
+      "n": 4,
+      "wall_sec": 228.66,
+      "ok": 4,
+      "fail": 0,
+      "success_rate": 1.0,
+      "p50": 13.41,
+      "p95": 196.37,
+      "max": 228.65,
+      "min": 11.8,
+      "ttfb_p50": null,
+      "ttfb_max": null,
+      "mean_answer_len": 490,
+      "mean_reasoning_len": 0,
+      "kinds": {
+        "ok": 4
+      },
+      "errors": {},
+      "samples": [
+        {
+          "course": "程序设计基础",
+          "sec": 11.8,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 444,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课程主要内容包括：\n\n1. C语言基础知识  \n   - 介绍C语言的基本程序结构、数据类型、变量定义等基础内容，帮助学生掌握C语言的基本语法和编程方法。\n\n2. 选择结构与循环结构  \n   - 重点讲解如何用if语句、switch"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 13.38,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 506,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 本课程主要内容包括：\n\n1. **C语言基础知识**  \n   - 介绍C语言的基本语法、变量类型、程序结构等，为后续内容打下基础。\n\n2. **基本程序结构与控制语句**  \n   - 讲解顺序结构、选择结构（如if、switch语句）"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 13.44,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 480,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 根据知识库内容，这门课主要讲解以下几个方面：\n\n1. **C语言基础知识**  \n   - 包括C语言的基本语法、数据类型、变量、条件语句（如if...else）、循环结构（如for、while、do while）等。\n\n2. **C语言"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 228.65,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 530,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 本课程主要内容包括：\n\n1. C语言基础知识  \n   - 介绍关键字、变量、常量、标识符、数据类型等基本概念。\n   - 学习常量和变量的使用方法，熟悉各种数据类型的特点。\n   - 掌握赋值运算符、算术运算符、逗号运算符以及位运算符的"
+        }
+      ],
+      "group": "map"
+    }
+  ]
+}

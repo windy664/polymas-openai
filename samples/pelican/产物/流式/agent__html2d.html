@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pelican Riding a Bicycle</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #cfeaf8;
+  }
+  #stage {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .streak {
+    animation: streakPulse 1.05s linear infinite;
+  }
+  .streak:nth-of-type(2) { animation-delay: .35s; }
+  .streak:nth-of-type(3) { animation-delay: .70s; }
+  @keyframes streakPulse {
+    0%, 100% { opacity: .08; }
+    45%      { opacity: .70; }
+  }
+</style>
+</head>
+<body>
+
+<svg id="stage" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice"
+     xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#a9dcf4"/>
+      <stop offset="55%"  stop-color="#d9eefb"/>
+      <stop offset="100%" stop-color="#f2fbff"/>
+    </linearGradient>
+
+    <linearGradient id="hillGradFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#b4e3a1"/>
+      <stop offset="100%" stop-color="#8ccd78"/>
+    </linearGradient>
+
+    <linearGradient id="hillGradNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#8fd07b"/>
+      <stop offset="100%" stop-color="#6cb45b"/>
+    </linearGradient>
+
+    <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#7f8a94"/>
+      <stop offset="100%" stop-color="#58626c"/>
+    </linearGradient>
+
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e3ecf4"/>
+    </linearGradient>
+
+    <linearGradient id="beakGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#ffd774"/>
+      <stop offset="100%" stop-color="#ef9a2e"/>
+    </linearGradient>
+
+    <linearGradient id="pouchGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#ffc75f"/>
+      <stop offset="100%" stop-color="#ef8b1e"/>
+    </linearGradient>
+
+    <radialGradient id="sunGlow">
+      <stop offset="0%"   stop-color="#fff6bd" stop-opacity="0.95"/>
+      <stop offset="70%"  stop-color="#fff6bd" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0"/>
+    </radialGradient>
+
+    <clipPath id="helmetClip">
+      <rect x="424" y="104" width="88" height="53"/>
+    </clipPath>
+
+    <!-- seamlessly tileable hill silhouettes (period = 800) -->
+    <path id="hillFarPath"
+          d="M0 442 Q 100 386 200 424 Q 300 462 400 418 Q 500 374 600 428 Q 700 468 800 442 L 800 500 L 0 500 Z"/>
+
+    <path id="hillNearPath"
+          d="M0 460 Q 130 412 260 448 Q 390 484 520 444 Q 650 408 800 460 L 800 500 L 0 500 Z"/>
+  </defs>
+
+  <!-- ================= SKY ================= -->
+  <rect x="-600" y="-600" width="2200" height="1800" fill="url(#skyGrad)"/>
+  <circle cx="820" cy="112" r="112" fill="url(#sunGlow)"/>
+  <circle cx="820" cy="112" r="42" fill="#fff3ac"/>
+
+  <!-- ================= CLOUDS ================= -->
+  <g id="cloudLayer"></g>
+
+  <!-- ================= HILLS ================= -->
+  <g id="hillsFar" fill="url(#hillGradFar)">
+    <use href="#hillFarPath" x="-800"/>
+    <use href="#hillFarPath" x="0"/>
+    <use href="#hillFarPath" x="800"/>
+    <use href="#hillFarPath" x="1600"/>
+  </g>
+  <g id="hillsNear" fill="url(#hillGradNear)">
+    <use href="#hillNearPath" x="-800"/>
+    <use href="#hillNearPath" x="0"/>
+    <use href="#hillNearPath" x="800"/>
+    <use href="#hillNearPath" x="1600"/>
+  </g>
+
+  <!-- ================= TREES ================= -->
+  <g id="treeLayer"></g>
+
+  <!-- ================= ROAD ================= -->
+  <rect x="-600" y="470" width="2200" height="300" fill="url(#roadGrad)"/>
+  <rect x="-600" y="466" width="2200" height="6" fill="#79bd66" opacity="0.85"/>
+
+  <!-- ================= ROAD MARKS ================= -->
+  <g id="dashLayer"></g>
+  <g id="pebbleLayer"></g>
+
+  <!-- ================= SPEED STREAKS ================= -->
+  <g stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none">
+    <line class="streak" x1="165" y1="300" x2="255" y2="300"/>
+    <line class="streak" x1="130" y1="345" x2="235" y2="345"/>
+    <line class="streak" x1="180" y1="390" x2="262" y2="390"/>
+  </g>
+
+  <!-- ================= BIKE + PELICAN ================= -->
+  <g transform="translate(100,0)">
+
+    <!-- ---------- far leg (behind the frame) ---------- -->
+    <polyline id="legFar" points="" fill="none" stroke="#dd8c2e" stroke-width="13"
+              stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- ---------- rear wheel ---------- -->
+    <circle cx="250" cy="398" r="72" fill="none" stroke="#232a31" stroke-width="11"/>
+    <circle cx="250" cy="398" r="62.5" fill="none" stroke="#aab7c3" stroke-width="3.5"/>
+    <g id="rearSpin" transform="translate(250,398)">
+      <g stroke="#c6d2dc" stroke-width="2.4" stroke-linecap="round">
+        <line x1="0" y1="-62" x2="0" y2="62"/>
+        <line x1="-62" y1="0" x2="62" y2="0"/>
+        <line x1="-43.8" y1="-43.8" x2="43.8" y2="43.8"/>
+        <line x1="43.8" y1="-43.8" x2="-43.8" y2="43.8"/>
+        <line x1="-23.7" y1="-57.3" x2="23.7" y2="57.3"/>
+        <line x1="23.7" y1="-57.3" x2="-23.7" y2="57.3"/>
+        <line x1="-57.3" y1="-23.7" x2="57.3" y2="23.7"/>
+        <line x1="57.3" y1="-23.7" x2="-57.3" y2="23.7"/>
+      </g>
+      <circle r="9" fill="#5c6b78"/>
+      <circle r="3" fill="#dde7ef"/>
+    </g>
+
+    <!-- ---------- front wheel ---------- -->
+    <circle cx="550" cy="398" r="72" fill="none" stroke="#232a31" stroke-width="11"/>
+    <circle cx="550" cy="398" r="62.5" fill="none" stroke="#aab7c3" stroke-width="3.5"/>
+    <g id="frontSpin" transform="translate(550,398)">
+      <g stroke="#c6d2dc" stroke-width="2.4" stroke-linecap="round">
+        <line x1="0" y1="-62" x2="0" y2="62"/>
+        <line x1="-62" y1="0" x2="62" y2="0"/>
+        <line x1="-43.8" y1="-43.8" x2="43.8" y2="43.8"/>
+        <line x1="43.8" y1="-43.8" x2="-43.8" y2="43.8"/>
+        <line x1="-23.7" y1="-57.3" x2="23.7" y2="57.3"/>
+        <line x1="23.7" y1="-57.3" x2="-23.7" y2="57.3"/>
+        <line x1="-57.3" y1="-23.7" x2="57.3" y2="23.7"/>
+        <line x1="57.3" y1="-23.7" x2="-57.3" y2="23.7"/>
+      </g>
+      <circle r="9" fill="#5c6b78"/>
+      <circle r="3" fill="#dde7ef"/>
+    </g>
+
+    <!-- ---------- frame ---------- -->
+    <g fill="none" stroke="#1f8f84" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="400" y1="416" x2="336" y2="292"/>
+      <line x1="400" y1="416" x2="496" y2="344"/>
+      <line x1="336" y1="292" x2="486" y2="292"/>
+      <line x1="496" y1="344" x2="486" y2="292"/>
+      <line x1="400" y1="416" x2="250" y2="398"/>
+      <line x1="336" y1="292" x2="250" y2="398"/>
+      <path d="M496 344 Q 528 362 550 398"/>
+    </g>
+
+    <!-- ---------- chain ---------- -->
+    <g stroke="#8d9aa3" stroke-width="3.5" stroke-linecap="round">
+      <line x1="400" y1="397" x2="250" y2="390"/>
+      <line x1="400" y1="435" x2="250" y2="406"/>
+    </g>
+
+    <!-- ---------- chainring + cranks ---------- -->
+    <circle cx="400" cy="416" r="19" fill="none" stroke="#7b8b98" stroke-width="5.5"/>
+    <g id="cranks" transform="translate(400,416) rotate(0)">
+      <line x1="0" y1="0" x2="26" y2="0" stroke="#3d4a55" stroke-width="7.5" stroke-linecap="round"/>
+      <line x1="0" y1="0" x2="-26" y2="0" stroke="#3d4a55" stroke-width="7.5" stroke-linecap="round"/>
+      <circle r="7" fill="#3d4a55"/>
+      <circle r="3.5" fill="#1c252d"/>
+    </g>
+
+    <!-- ---------- pedals ---------- -->
+    <rect id="pedalA" x="-21" y="-6" width="42" height="12" rx="4.5" fill="#2b3138"/>
+    <rect id="pedalB" x="-21" y="-6" width="42" height="12" rx="4.5" fill="#2b3138"/>
+
+    <!-- ---------- far foot (on top of the far pedal) ---------- -->
+    <ellipse id="footFar" rx="15" ry="6.5" fill="#dd8c2e"/>
+
+    <!-- ---------- saddle ---------- -->
+    <line x1="336" y1="292" x2="330" y2="278" stroke="#455a64" stroke-width="9" stroke-linecap="round"/>
+    <path d="M300 282 C 318 266, 356 264, 368 278 C 352 290, 318 292, 300 282 Z"
+          fill="#2b3138" stroke="#161b1f" stroke-width="3" stroke-linejoin="round"/>
+
+    <!-- ---------- stem + handlebar ---------- -->
+    <line x1="486" y1="292" x2="498" y2="272" stroke="#455a64" stroke-width="9" stroke-linecap="round"/>
+    <path d="M484 276 Q 508 258 536 268" fill="none" stroke="#37474f"
+          stroke-width="10" stroke-linecap="round"/>
+    <circle cx="536" cy="268" r="7" fill="#2b3138"/>
+    <circle cx="512" cy="261" r="8" fill="#ffd166" stroke="#d9a62e" stroke-width="2.5"/>
+    <circle cx="512" cy="261" r="2.8" fill="#d9a62e"/>
+
+    <!-- ---------- pelican ---------- -->
+    <g id="pelican">
+
+      <!-- tail -->
+      <path d="M306 228 Q 262 242 246 270 Q 284 268 314 250 Z"
+            fill="#e4ecf4" stroke="#c8d6e2" stroke-width="3" stroke-linejoin="round"/>
+
+      <!-- neck (outlined stroke) -->
+      <path d="M410 214 C 446 208, 464 190, 464 162"
+            fill="none" stroke="#c8d6e2" stroke-width="34" stroke-linecap="round"/>
+      <path d="M410 214 C 446 208, 464 190, 464 162"
+            fill="none" stroke="#ffffff" stroke-width="27" stroke-linecap="round"/>
+
+      <!-- body -->
+      <ellipse cx="366" cy="234" rx="70" ry="48" fill="url(#bodyGrad)"
+               stroke="#c8d6e2" stroke-width="4" transform="rotate(-6 366 234)"/>
+
+      <!-- wing reaching the handlebar -->
+      <path d="M392 210 C 442 188, 500 212, 540 258 C 512 272, 462 268, 420 258 C 396 252, 378 226, 392 210 Z"
+            fill="#eef4f9" stroke="#c0cfdc" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M414 224 Q 460 220 502 244" fill="none" stroke="#c0cfdc"
+            stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M406 240 Q 454 242 496 258" fill="none" stroke="#c0cfdc"
+            stroke-width="2.6" stroke-linecap="round"/>
+
+      <!-- head -->
+      <circle cx="466" cy="154" r="33" fill="#ffffff" stroke="#c8d6e2" stroke-width="4"/>
+
+      <!-- upper beak -->
+      <path d="M490 138 Q 570 134 640 162 Q 642 169 632 170 Q 560 158 492 156 Z"
+            fill="url(#beakGrad)" stroke="#cf7c24" stroke-width="3" stroke-linejoin="round"/>
+
+      <!-- pouch -->
+      <path d="M492 156 Q 556 162 632 170 Q 608 226 550 218 Q 504 208 492 156 Z"
+            fill="url(#pouchGrad)" stroke="#cf7c24" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M508 166 Q 552 178 596 172" fill="none" stroke="#d98b11"
+            stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+
+      <!-- eye -->
+      <circle cx="487" cy="142" r="6.5" fill="#1b2226"/>
+      <circle cx="489" cy="140" r="2.2" fill="#ffffff"/>
+
+      <!-- cheek -->
+      <circle cx="451" cy="172" r="8" fill="#ffb3c6" opacity="0.5"/>
+
+      <!-- helmet -->
+      <g clip-path="url(#helmetClip)">
+        <ellipse cx="466" cy="156" rx="36" ry="36" fill="#e4572e"/>
+        <path d="M434 142 Q 466 128 498 142" fill="none" stroke="#f6f9fc"
+              stroke-width="5" opacity="0.9"/>
+      </g>
+      <path d="M500 154 Q 516 158 510 166" fill="none" stroke="#b94d36"
+            stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- ---------- near leg (in front of everything) ---------- -->
+    <polyline id="legNear" points="" fill="none" stroke="#f5a623" stroke-width="13"
+              stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse id="footNear" rx="15" ry="6.5" fill="#f5a623"/>
+
+  </g>
+</svg>
+
+<script>
+(function () {
+  'use strict';
+
+  var NS = 'http://www.w3.org/2000/svg';
+
+  /* ---------------- geometry & timing ---------------- */
+  var BB        = { x: 400, y: 416 };
+  var CRANK_R   = 26;
+  var WHEEL_R   = 72;
+
+  var CADENCE       = 1.8;                 // crank angular speed, rad/s
+  var GEAR          = 1.7;                 // wheel revolutions per crank revolution
+  var WHEEL_OMEGA   = CADENCE * GEAR;      // wheel angular speed, rad/s
+  var GROUND_SPEED  = WHEEL_OMEGA * WHEEL_R; // px/s implied by the rolling wheels
+
+  var L1 = 92, L2 = 92;                    // thigh / shin lengths
+  var HIP_NEAR = { x: 358, y: 276 };
+  var HIP_FAR  = { x: 370, y: 268 };
+
+  /* ---------------- element references ---------------- */
+  var $ = function (id) { return document.getElementById(id); };
+
+  var rearSpin  = $('rearSpin');
+  var frontSpin = $('frontSpin');
+  var cranks    = $('cranks');
+  var pedalAEl  = $('pedalA');
+  var pedalBEl  = $('pedalB');
+  var legNear   = $('legNear');
+  var legFar    = $('legFar');
+  var footNear  = $('footNear');
+  var footFar   = $('footFar');
+  var pelican   = $('pelican');
+  var hillsFar  = $('hillsFar');
+  var hillsNear = $('hillsNear');
+
+  /* ---------------- tiny helpers ---------------- */
+  function svgEl(name, attrs) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+        e.setAttribute(k, attrs[k]);
+      }
+    }
+    return e;
+  }
+
+  var seed = 20240517;
+  function rnd() {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    return seed / 0x7fffffff;
+  }
+
+  /* ---------------- parallax movers ---------------- */
+  var movers = [];
+
+  function addMover(el, x0, y0, speed, min, max) {
+    movers.push({ el: el, x0: x0, y0: y0, speed: speed, min: min, max: max });
+  }
+
+  /* --- clouds --- */
+  (function buildClouds() {
+    var layer = $('cloudLayer');
+    for (var i = 0; i < 7; i++) {
+      var g = svgEl('g', { fill: '#ffffff', opacity: '0.9' });
+      g.appendChild(svgEl('ellipse', { cx: 0,   cy: 0,   rx: 54, ry: 20 }));
+      g.appendChild(svgEl('ellipse', { cx: 32,  cy: -11, rx: 34, ry: 16 }));
+      g.appendChild(svgEl('ellipse', { cx: -33, cy: -7,  rx: 26, ry: 13 }));
+
+      var sc = 0.75 + rnd() * 0.8;
+      var y  = 62 + rnd() * 88;
+      var x0 = -160 + i * 190 + rnd() * 70;
+
+      g.setAttribute('transform', 'translate(' + x0 + ',' + y + ') scale(' + sc.toFixed(2) + ')');
+      layer.appendChild(g);
+      addMover(g, x0, y, GROUND_SPEED * 0.055, -180, 1180);
+    }
+  })();
+
+  /* --- trees --- */
+  (function buildTrees() {
+    var layer = $('treeLayer');
+    for (var i = 0; i < 9; i++) {
+      var g = svgEl('g', {});
+      g.appendChild(svgEl('rect', { x: -4.5, y: -48, width: 9, height: 48, rx: 3, fill: '#8a5a3b' }));
+
+      var dark = rnd() < 0.5;
+      var c1 = dark ? '#4f9b52' : '#5fae60';
+      var c2 = dark ? '#3f8145' : '#4d9a4e';
+
+      g.appendChild(svgEl('circle', { cx: 0,   cy: -70, r: 25, fill: c1 }));
+      g.appendChild(svgEl('circle', { cx: -15, cy: -52, r: 17, fill: c2 }));
+      g.appendChild(svgEl('circle', { cx: 15,  cy: -55, r: 16, fill: c1 }));
+
+      var sc = 0.75 + rnd() * 0.9;
+      var x0 = -160 + i * 145 + rnd() * 50;
+
+      g.setAttribute('transform', 'translate(' + x0 + ',470) scale(' + sc.toFixed(2) + ')');
+      layer.appendChild(g);
+      addMover(g, x0, 470, GROUND_SPEED * 0.60, -180, 1180);
+    }
+  })();
+
+  /* --- centre-line dashes --- */
+  (function buildDashes() {
+    var layer = $('dashLayer');
+    for (var i = 0; i < 11; i++) {
+      var r = svgEl('rect', {
+        x: -32, y: 0, width: 64, height: 7, rx: 3.5,
+        fill: '#efe7c6', opacity: '0.85'
+      });
+      var x0 = -160 + i * 130;
+      r.setAttribute('transform', 'translate(' + x0 + ',524)');
+      layer.appendChild(r);
+      addMover(r, x0, 524, GROUND_SPEED, -180, 1180);
+    }
+  })();
+
+  /* --- pebbles / road texture --- */
+  (function buildPebbles() {
+    var layer = $('pebbleLayer');
+    for (var i = 0; i < 14; i++) {
+      var rx = 3 + rnd() * 4;
+      var e = svgEl('ellipse', {
+        cx: 0, cy: 0, rx: rx.toFixed(1), ry: (rx * 0.55).toFixed(1),
+        fill: '#8e99a3', opacity: (0.25 + rnd() * 0.3).toFixed(2)
+      });
+      var x0 = -160 + i * 100 + rnd() * 60;
+      var y0 = 486 + rnd() * 60;
+      e.setAttribute('transform', 'translate(' + x0 + ',' + y0 + ')');
+      layer.appendChild(e);
+      addMover(e, x0, y0, GROUND_SPEED, -180, 1180);
+    }
+  })();
+
+  /* ---------------- two-bone inverse kinematics ---------------- */
+  function solveKnee(hx, hy, fx, fy) {
+    var dx = fx - hx, dy = fy - hy;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d < 0.001) d = 0.001;
+
+    var ux = dx / d, uy = dy / d;
+    var dc = Math.min(L1 + L2 - 0.5, Math.max(Math.abs(L1 - L2) + 0.5, d));
+    var a = (L1 * L1 - L2 * L2 + dc * dc) / (2 * dc);
+    var h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+
+    // perpendicular, flipped so the knee always points forward (+x)
+    var px = -uy, py = ux;
+    if (px < 0) { px = -px; py = -py; }
+
+    return { x: hx + ux * a + px * h, y: hy + uy * a + py * h };
+  }
+
+  function setLeg(el, hx, hy, fx, fy) {
+    var k = solveKnee(hx, hy, fx, fy);
+    el.setAttribute('points',
+      hx.toFixed(1) + ',' + hy.toFixed(1) + ' ' +
+      k.x.toFixed(1) + ',' + k.y.toFixed(1) + ' ' +
+      fx.toFixed(1) + ',' + fy.toFixed(1));
+  }
+
+  /* ---------------- main update ---------------- */
+  function update(elapsed) {
+
+    /* ---- crank & wheels ---- */
+    var crank     = elapsed * CADENCE;
+    var crankDeg  = (crank * 180 / Math.PI) % 360;
+    var wheelDeg  = (elapsed * WHEEL_OMEGA * 180 / Math.PI) % 360;
+
+    rearSpin.setAttribute('transform',  'translate(250,398) rotate(' + wheelDeg.toFixed(2) + ')');
+    frontSpin.setAttribute('transform', 'translate(550,398) rotate(' + wheelDeg.toFixed(2) + ')');
+    cranks.setAttribute('transform',    'translate(400,416) rotate(' + crankDeg.toFixed(2) + ')');
+
+    /* ---- pedals orbit the bottom bracket but stay level ---- */
+    var c = Math.cos(crank), s = Math.sin(crank);
+    var pAx = BB.x + CRANK_R * c, pAy = BB.y + CRANK_R * s;
+    var pBx = BB.x - CRANK_R * c, pBy = BB.y - CRANK_R * s;
+
+    pedalAEl.setAttribute('transform', 'translate(' + pAx.toFixed(2) + ',' + pAy.toFixed(2) + ')');
+    pedalBEl.setAttribute('transform', 'translate(' + pBx.toFixed(2) + ',' + pBy.toFixed(2) + ')');
+
+    /* ---- the body bobs twice per pedal stroke ---- */
+    var bob = Math.sin(crank * 2) * 2.2;
+    pelican.setAttribute('transform', 'translate(0,' + bob.toFixed(2) + ')');
+
+    /* ---- feet sit on the pedals, legs follow by IK ---- */
+    var fnx = pAx, fny = pAy - 7;
+    var ffx = pBx, ffy = pBy - 7;
+
+    setLeg(legNear, HIP_NEAR.x, HIP_NEAR.y + bob, fnx, fny);
+    setLeg(legFar,  HIP_FAR.x,  HIP_FAR.y  + bob, ffx, ffy);
+
+    footNear.setAttribute('cx', fnx.toFixed(2));
+    footNear.setAttribute('cy', (fny + 2).toFixed(2));
+    footFar.setAttribute('cx', ffx.toFixed(2));
+    footFar.setAttribute('cy', (ffy + 2).toFixed(2));
+
+    /* ---- parallax scenery ---- */
+    var i, m, span, x;
+    for (i = 0; i < movers.length; i++) {
+      m = movers[i];
+      span = m.max - m.min;
+      x = (m.x0 - elapsed * m.speed - m.min) % span;
+      if (x < 0) x += span;
+      x += m.min;
+      m.el.setAttribute('transform',
+        'translate(' + x.toFixed(2) + ',' + m.y0 + ')' + scaleSuffix(m.el));
+    }
+
+    /* ---- hills (tiled, wrapped every 800 units) ---- */
+    var farOff  = (elapsed * GROUND_SPEED * 0.16) % 800;
+    var nearOff = (elapsed * GROUND_SPEED * 0.30) % 800;
+    hillsFar.setAttribute('transform',  'translate(' + (-farOff).toFixed(2) + ',0)');
+    hillsNear.setAttribute('transform', 'translate(' + (-nearOff).toFixed(2) + ',0)');
+  }
+
+  /* clouds and trees keep their own scale, which must be re-applied each frame */
+  function scaleSuffix(el) {
+    var sc = el.getAttribute('data-scale');
+    return sc ? ' scale(' + sc + ')' : '';
+  }
+
+  /* store the scale on the transformed elements so the translate can be rebuilt */
+  (function rememberScales() {
+    var all = document.querySelectorAll('#cloudLayer > g, #treeLayer > g');
+    for (var i = 0; i < all.length; i++) {
+      var tr = all[i].getAttribute('transform') || '';
+      var match = /scale\(([^)]+)\)/.exec(tr);
+      if (match) all[i].setAttribute('data-scale', match[1]);
+    }
+  })();
+
+  /* ---------------- animation loop ---------------- */
+  var last = performance.now();
+  var elapsed = 0;
+
+  function tick(now) {
+    var dt = (now - last) / 1000;
+    last = now;
+    if (dt > 0.05) dt = 0.05;   // clamp after tab-switches
+    elapsed += dt;
+    update(elapsed);
+    requestAnimationFrame(tick);
+  }
+
+  update(0);
+  requestAnimationFrame(tick);
+})();
+</script>
+
+</body>
+</html>

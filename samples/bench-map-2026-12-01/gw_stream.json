@@ -1,0 +1,120 @@
+{
+  "mode": "gateway",
+  "stream": true,
+  "cred_source": "cookie 文件 /home/user/.local/share/polymas-openai/cookies.json",
+  "only_course": "程序设计基础",
+  "levels": [
+    {
+      "concurrency": 2,
+      "n": 2,
+      "wall_sec": 15.93,
+      "ok": 2,
+      "fail": 0,
+      "success_rate": 1.0,
+      "p50": 14.96,
+      "p95": 15.83,
+      "max": 15.93,
+      "min": 13.99,
+      "ttfb_p50": 7.98,
+      "ttfb_max": 9.79,
+      "mean_answer_len": 444,
+      "mean_reasoning_len": 0,
+      "kinds": {
+        "stream_ok": 2
+      },
+      "errors": {},
+      "samples": [
+        {
+          "course": "程序设计基础",
+          "sec": 13.99,
+          "ttfb": 9.79,
+          "ok": true,
+          "kind": "stream_ok",
+          "n": 434,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 本课程主要内容包括：\n\n1. C语言基础知识  \n介绍C语言的基本语法、数据类型、变量、基本输入输出等，为后续学习打下基础。\n\n2. 程序结构与核心技术  \n详细讲解C语言的基本程序结构（如顺序结构、选择结构、循环结构），并深入介绍数组等"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 15.93,
+          "ttfb": 6.17,
+          "ok": true,
+          "kind": "stream_ok",
+          "n": 454,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课程主要内容包括：\n\n1. C语言基础知识  \n   介绍C语言的基本语法和程序结构，帮助学生掌握编程的基本方法。\n\n2. 循环与分支结构  \n   讲解while、do while、for等循环结构和if…else等分支结构的使用方"
+        }
+      ],
+      "group": "map"
+    },
+    {
+      "concurrency": 4,
+      "n": 4,
+      "wall_sec": 43.14,
+      "ok": 4,
+      "fail": 0,
+      "success_rate": 1.0,
+      "p50": 32.42,
+      "p95": 43.12,
+      "max": 43.13,
+      "min": 16.14,
+      "ttfb_p50": 19.54,
+      "ttfb_max": 28.32,
+      "mean_answer_len": 463.2,
+      "mean_reasoning_len": 0,
+      "kinds": {
+        "stream_ok": 4
+      },
+      "errors": {},
+      "samples": [
+        {
+          "course": "程序设计基础",
+          "sec": 16.14,
+          "ttfb": 11.56,
+          "ok": true,
+          "kind": "stream_ok",
+          "n": 461,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课程主要讲解C语言的相关知识，内容包括：\n\n1. 基础知识篇：\n   - 介绍C语言的基本语法和程序结构。\n   - 讲解核心技术，如数据结构（包括数组、一维数组、二维数组、字符数组和字符串）及其使用方法。\n   - 通过例题和实例，"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 21.8,
+          "ttfb": 8.21,
+          "ok": true,
+          "kind": "stream_ok",
+          "n": 516,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 本课程内容主要包括以下几个方面：\n\n1. **C语言基础知识**  \n   - 介绍C语言的基本语法、关键字、变量、常量、标识符、数据类型等基本概念。\n   - 学习常量和变量的使用方法、数据类型的特点，以及如何进行赋值、算术等基本运算。"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 43.05,
+          "ttfb": 28.32,
+          "ok": true,
+          "kind": "stream_ok",
+          "n": 416,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课程主要讲授以下内容：\n\n1. **C语言基础知识**  \n   - 介绍C语言的基本语法、程序结构。\n   - 涉及变量、数据类型、运算符等基本概念。\n\n2. **核心技术**  \n   - 重点讲解循环结构、条件结构、数组等核心编"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 43.13,
+          "ttfb": 27.52,
+          "ok": true,
+          "kind": "stream_ok",
+          "n": 460,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课程主要包括以下内容：\n\n1. C语言基础知识  \n   - 介绍C语言的基本程序结构、关键字、变量、常量、标识符、数据类型等核心概念。\n   - 掌握常量和变量的使用方法，熟悉各种数据类型的特点及其运算方法。\n\n2. 循环结构与条件"
+        }
+      ],
+      "group": "map"
+    }
+  ]
+}

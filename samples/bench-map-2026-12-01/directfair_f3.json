@@ -1,0 +1,121 @@
+{
+  "mode": "direct",
+  "stream": false,
+  "cred_source": "cookie 文件 /home/user/.local/share/polymas-openai/cookies.json",
+  "only_course": "程序设计基础",
+  "direct_raw": false,
+  "levels": [
+    {
+      "concurrency": 2,
+      "n": 2,
+      "wall_sec": 16.29,
+      "ok": 2,
+      "fail": 0,
+      "success_rate": 1.0,
+      "p50": 13.3,
+      "p95": 15.99,
+      "max": 16.29,
+      "min": 10.32,
+      "ttfb_p50": null,
+      "ttfb_max": null,
+      "mean_answer_len": 522,
+      "mean_reasoning_len": 0,
+      "kinds": {
+        "ok": 2
+      },
+      "errors": {},
+      "samples": [
+        {
+          "course": "程序设计基础",
+          "sec": 10.32,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 595,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课程主要讲解以下内容：\n\n1. 编程基础知识  \n   - 介绍计算机程序的基本结构，如顺序结构、循环结构、条件结构。\n   - 讲解变量定义、赋值和基本运算。\n\n2. 循环与条件语句  \n   - 深入学习while、do whil"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 16.29,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 449,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课主要讲授C语言的基础知识、核心技术以及高级应用。内容结构如下：\n\n1. 基础知识篇\n   - 介绍C语言的基本程序结构、变量定义、数据类型等基础内容。\n   - 讲解关系运算、逻辑运算、条件表达式以及选择结构程序（如if语句、swi"
+        }
+      ],
+      "group": "map"
+    },
+    {
+      "concurrency": 4,
+      "n": 4,
+      "wall_sec": 26.47,
+      "ok": 4,
+      "fail": 0,
+      "success_rate": 1.0,
+      "p50": 13.04,
+      "p95": 24.46,
+      "max": 26.47,
+      "min": 11.0,
+      "ttfb_p50": null,
+      "ttfb_max": null,
+      "mean_answer_len": 511.2,
+      "mean_reasoning_len": 0,
+      "kinds": {
+        "ok": 4
+      },
+      "errors": {},
+      "samples": [
+        {
+          "course": "程序设计基础",
+          "sec": 11.0,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 522,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课程主要讲授以下内容：\n\n1. **C语言基础知识**  \n   - 变量、基本数据类型、语句结构等基础内容。\n   - 良好的编程风格和代码规范。\n\n2. **流程控制结构**  \n   - 条件语句（if、else if、else"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 12.97,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 464,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课程主要讲授C语言程序设计的基础与应用，核心内容包括：\n\n1. 基础知识\n   - 关键字、变量、常量、标识符、数据类型等基本概念\n   - 常量和变量的定义与使用方法\n   - 各种数据类型的特点及相互转换\n   - 运算符的使用（"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 13.1,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 461,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课主要内容包括：\n\n1. C语言基础知识  \n   - 关键字、变量、常量、标识符、数据类型等概念\n   - 常量和变量的使用方法\n   - 各种数据类型的特点与转换方法\n   - 运算符的使用，包括赋值、算术、逗号和位运算符\n\n2."
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 26.47,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 598,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 根据知识库内容，这门课程主要讲授以下内容：\n\n1. **C语言基础知识**  \n   - 介绍C语言的基本语法和程序结构。\n   - 包括变量、数据类型、运算符、表达式等基础内容。\n\n2. **程序结构与流程控制**  \n   - 讲解顺"
+        }
+      ],
+      "group": "map"
+    }
+  ]
+}

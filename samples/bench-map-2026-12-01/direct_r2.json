@@ -1,0 +1,123 @@
+{
+  "mode": "direct",
+  "stream": false,
+  "cred_source": "cookie 文件 /home/user/.local/share/polymas-openai/cookies.json",
+  "only_course": "程序设计基础",
+  "levels": [
+    {
+      "concurrency": 2,
+      "n": 2,
+      "wall_sec": 301.43,
+      "ok": 1,
+      "fail": 1,
+      "success_rate": 0.5,
+      "p50": 157.19,
+      "p95": 287.0,
+      "max": 301.42,
+      "min": 12.95,
+      "ttfb_p50": null,
+      "ttfb_max": null,
+      "mean_answer_len": 557,
+      "mean_reasoning_len": 0,
+      "kinds": {
+        "ok": 1,
+        "judge_bad": 1
+      },
+      "errors": {
+        "judge_bad": 1
+      },
+      "samples": [
+        {
+          "course": "程序设计基础",
+          "sec": 12.95,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 557,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课程主要围绕C语言程序设计展开，内容涵盖以下几个方面：\n\n1. 基础知识与程序结构\n   - 介绍C语言的基本语法、变量类型和程序结构，包括顺序结构、选择结构和循环结构。\n   - 讲解关系运算符、逻辑运算符及其表达式的使用。\n\n2."
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 301.42,
+          "ttfb": null,
+          "ok": false,
+          "kind": "judge_bad",
+          "n": 0,
+          "reasoning": 0,
+          "err": "",
+          "detail": ""
+        }
+      ],
+      "group": "map"
+    },
+    {
+      "concurrency": 4,
+      "n": 4,
+      "wall_sec": 17.91,
+      "ok": 4,
+      "fail": 0,
+      "success_rate": 1.0,
+      "p50": 15.38,
+      "p95": 17.69,
+      "max": 17.9,
+      "min": 12.86,
+      "ttfb_p50": null,
+      "ttfb_max": null,
+      "mean_answer_len": 497.8,
+      "mean_reasoning_len": 0,
+      "kinds": {
+        "ok": 4
+      },
+      "errors": {},
+      "samples": [
+        {
+          "course": "程序设计基础",
+          "sec": 12.86,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 492,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 本课程内容主要围绕C语言的基础知识、核心技术以及高级应用进行系统讲解，具体包括以下几个方面：\n\n1. 基础知识\n   - 介绍C语言的基本语法和程序结构，帮助学生建立编程的基础框架。\n   - 涉及变量定义、输入输出、基本运算等内容。\n\n"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 14.26,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 454,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课主要讲授C语言编程的基础与应用，内容包括：\n\n1. 基础知识篇  \n   - 介绍C语言的基本语法和程序结构。\n   - 讲解变量、数据类型、运算符、表达式以及流程控制（如循环、选择结构等）。\n\n2. 核心技术篇  \n   - 重点"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 16.5,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 533,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 这门课主要讲授以下内容：\n\n1. C语言基础知识  \n   - 包括C语言的基本程序结构、语句概念与类型、格式输入输出函数、字符输入输出函数等。\n   - 教授编写简单顺序结构程序的方法，帮助学生掌握编程的基础能力。\n\n2. C语言核心技"
+        },
+        {
+          "course": "程序设计基础",
+          "sec": 17.9,
+          "ttfb": null,
+          "ok": true,
+          "kind": "ok",
+          "n": 512,
+          "reasoning": 0,
+          "err": "",
+          "detail": " 本课程内容具有以下几个主要方面：\n\n1. 基础知识讲解  \n课程首先介绍C语言的基础知识，包括基本程序结构、变量、数据类型、流程控制等内容，帮助学生打好编程基础。\n\n2. 循环与条件结构应用  \n通过实际编程训练，如利用循环结构（for、"
+        }
+      ],
+      "group": "map"
+    }
+  ]
+}

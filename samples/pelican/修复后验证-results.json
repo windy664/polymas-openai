@@ -1,0 +1,512 @@
+[
+  {
+    "case": "agent",
+    "label": "课代表·网络空间安全导论",
+    "platform": "hikeAiCourse",
+    "course": "网络空间安全导论",
+    "up_model": "(默认)",
+    "task": "svg",
+    "kind": "svg",
+    "rubric": "pelican",
+    "model_field": "polymas/网络空间安全导论",
+    "stream": false,
+    "ok": true,
+    "seconds": 73.3,
+    "answer_chars": 10324,
+    "code_chars": 10265,
+    "code_blocks": 1,
+    "code_lang": "svg",
+    "reasoning_chars": 20204,
+    "ttft": null,
+    "artifact": "/tmp/pm/artifact/postfix/agent__svg.svg",
+    "answer_file": "/tmp/pm/artifact/postfix/agent__svg.answer.md",
+    "analysis": {
+      "ok": true,
+      "samples": 3,
+      "frame_diffs": [
+        0.0,
+        0.0
+      ],
+      "max_frame_diff": 0.0,
+      "css_anims": 0,
+      "css_anims_running": 0,
+      "css_anim_names": [],
+      "bg_anim_running": 0,
+      "canvas_changed": false,
+      "transform_changed": false,
+      "bg_moved": false,
+      "smil_anim": 0,
+      "moving": false,
+      "motion_evidence": [],
+      "elems": 133,
+      "svg_count": 1,
+      "canvas_count": 0,
+      "has_three_global": false,
+      "parts": {
+        "wheel": 0,
+        "pedal": 0,
+        "leg": 0,
+        "wing": 0,
+        "beak": 1,
+        "body": 0,
+        "frame": 0
+      },
+      "js_errors": [],
+      "net_errors": [],
+      "image": {
+        "w": 1000,
+        "h": 0,
+        "distinct_colors": 11065,
+        "bg_ratio": 0.2028,
+        "content_ratio": 0.7972
+      },
+      "linkage": {
+        "wheel_pedal": {
+          "linked": false,
+          "evidence": [],
+          "via": null
+        },
+        "wheel_leg": {
+          "linked": false,
+          "evidence": [],
+          "via": null
+        },
+        "has_leg": false,
+        "linked": false,
+        "evidence": [],
+        "via": null
+      }
+    },
+    "gateway": {
+      "criteria": [
+        {
+          "id": "产物非空",
+          "pass": true,
+          "basis": "structural",
+          "detail": "10265 字符",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "单个完整代码块",
+          "pass": true,
+          "basis": "structural",
+          "detail": "代码块数=1 语言=svg",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "没有被省略号截断",
+          "pass": true,
+          "basis": "structural",
+          "detail": "无占位符",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "无乱码",
+          "pass": true,
+          "basis": "structural",
+          "detail": "UTF-8 正常",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "SVG 是合法 XML",
+          "pass": true,
+          "basis": "structural",
+          "detail": "XML 合法",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "渲染无 JS 报错",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "无",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "无资源加载失败",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "无",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "画面非空",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "非背景像素占比=0.7972（色数=11065）",
+          "tier": "gateway",
+          "applicable": true
+        }
+      ],
+      "passed": 8,
+      "total": 8,
+      "score": 1.0,
+      "failed": []
+    },
+    "task_grade": {
+      "criteria": [
+        {
+          "id": "有两只轮子",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "半径>0 的圆=24，识别出轮子=True",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "两轮同径",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "r1=86.0 r2=86.0",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "两轮同高",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "cy1=450.0 cy2=450.0",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "有车架结构",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "path/line/polygon 合计=62",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "车轮与踏板联动",
+          "pass": false,
+          "basis": "behavioral",
+          "detail": "没找到联动证据",
+          "tier": "gateway",
+          "applicable": false
+        },
+        {
+          "id": "腿部与车轮联动",
+          "pass": false,
+          "basis": "behavioral",
+          "detail": "没找到联动证据",
+          "tier": "gateway",
+          "applicable": false
+        },
+        {
+          "id": "鸟身有元素",
+          "pass": false,
+          "basis": "behavioral",
+          "detail": "匹配 body/bird/pelican 的元素=0",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "有喙",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "匹配 beak/bill 的元素=1",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "有腿/脚",
+          "pass": false,
+          "basis": "behavioral",
+          "detail": "匹配 leg/foot 的元素=0",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "有踏板/曲柄",
+          "pass": false,
+          "basis": "behavioral",
+          "detail": "匹配 pedal/crank 的元素=0",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "腿连着踏板（距离够近）",
+          "pass": false,
+          "basis": "behavioral",
+          "detail": "腿或踏板元素没被识别到",
+          "tier": "gateway",
+          "applicable": true
+        }
+      ],
+      "passed": 5,
+      "total": 9,
+      "score": 0.5556,
+      "failed": [
+        "鸟身有元素",
+        "有腿/脚",
+        "有踏板/曲柄",
+        "腿连着踏板（距离够近）"
+      ]
+    },
+    "probe_error": null
+  },
+  {
+    "case": "agent",
+    "label": "课代表·网络空间安全导论",
+    "platform": "hikeAiCourse",
+    "course": "网络空间安全导论",
+    "up_model": "(默认)",
+    "task": "svg",
+    "kind": "svg",
+    "rubric": "pelican",
+    "model_field": "polymas/网络空间安全导论",
+    "stream": true,
+    "ok": true,
+    "seconds": 44.8,
+    "answer_chars": 10355,
+    "code_chars": 10296,
+    "code_blocks": 1,
+    "code_lang": "svg",
+    "reasoning_chars": 7247,
+    "ttft": 33.16,
+    "artifact": "/tmp/pm/artifact/postfix/agent__svg.stream.svg",
+    "answer_file": "/tmp/pm/artifact/postfix/agent__svg.stream.answer.md",
+    "same_as_nonstream": false,
+    "code_chars_stream": 10296,
+    "code_chars_nonstream": 10265,
+    "cross_call_similarity": 0.4669,
+    "analysis": {
+      "ok": true,
+      "samples": 3,
+      "frame_diffs": [
+        0.0,
+        0.0
+      ],
+      "max_frame_diff": 0.0,
+      "css_anims": 0,
+      "css_anims_running": 0,
+      "css_anim_names": [],
+      "bg_anim_running": 0,
+      "canvas_changed": false,
+      "transform_changed": false,
+      "bg_moved": false,
+      "smil_anim": 0,
+      "moving": false,
+      "motion_evidence": [],
+      "elems": 133,
+      "svg_count": 1,
+      "canvas_count": 0,
+      "has_three_global": false,
+      "parts": {
+        "wheel": 0,
+        "pedal": 0,
+        "leg": 0,
+        "wing": 0,
+        "beak": 1,
+        "body": 0,
+        "frame": 0
+      },
+      "js_errors": [],
+      "net_errors": [],
+      "image": {
+        "w": 1000,
+        "h": 0,
+        "distinct_colors": 10864,
+        "bg_ratio": 0.2027,
+        "content_ratio": 0.7973
+      },
+      "linkage": {
+        "wheel_pedal": {
+          "linked": false,
+          "evidence": [],
+          "via": null
+        },
+        "wheel_leg": {
+          "linked": false,
+          "evidence": [],
+          "via": null
+        },
+        "has_leg": false,
+        "linked": false,
+        "evidence": [],
+        "via": null
+      }
+    },
+    "gateway": {
+      "criteria": [
+        {
+          "id": "产物非空",
+          "pass": true,
+          "basis": "structural",
+          "detail": "10296 字符",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "单个完整代码块",
+          "pass": true,
+          "basis": "structural",
+          "detail": "代码块数=1 语言=svg",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "没有被省略号截断",
+          "pass": true,
+          "basis": "structural",
+          "detail": "无占位符",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "无乱码",
+          "pass": true,
+          "basis": "structural",
+          "detail": "UTF-8 正常",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "SVG 是合法 XML",
+          "pass": true,
+          "basis": "structural",
+          "detail": "XML 合法",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "渲染无 JS 报错",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "无",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "无资源加载失败",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "无",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "画面非空",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "非背景像素占比=0.7973（色数=10864）",
+          "tier": "gateway",
+          "applicable": true
+        }
+      ],
+      "passed": 8,
+      "total": 8,
+      "score": 1.0,
+      "failed": []
+    },
+    "task_grade": {
+      "criteria": [
+        {
+          "id": "有两只轮子",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "半径>0 的圆=24，识别出轮子=True",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "两轮同径",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "r1=85.0 r2=85.0",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "两轮同高",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "cy1=415.0 cy2=415.0",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "有车架结构",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "path/line/polygon 合计=61",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "车轮与踏板联动",
+          "pass": false,
+          "basis": "behavioral",
+          "detail": "没找到联动证据",
+          "tier": "gateway",
+          "applicable": false
+        },
+        {
+          "id": "腿部与车轮联动",
+          "pass": false,
+          "basis": "behavioral",
+          "detail": "没找到联动证据",
+          "tier": "gateway",
+          "applicable": false
+        },
+        {
+          "id": "鸟身有元素",
+          "pass": false,
+          "basis": "behavioral",
+          "detail": "匹配 body/bird/pelican 的元素=0",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "有喙",
+          "pass": true,
+          "basis": "behavioral",
+          "detail": "匹配 beak/bill 的元素=1",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "有腿/脚",
+          "pass": false,
+          "basis": "behavioral",
+          "detail": "匹配 leg/foot 的元素=0",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "有踏板/曲柄",
+          "pass": false,
+          "basis": "behavioral",
+          "detail": "匹配 pedal/crank 的元素=0",
+          "tier": "gateway",
+          "applicable": true
+        },
+        {
+          "id": "腿连着踏板（距离够近）",
+          "pass": false,
+          "basis": "behavioral",
+          "detail": "腿或踏板元素没被识别到",
+          "tier": "gateway",
+          "applicable": true
+        }
+      ],
+      "passed": 5,
+      "total": 9,
+      "score": 0.5556,
+      "failed": [
+        "鸟身有元素",
+        "有腿/脚",
+        "有踏板/曲柄",
+        "腿连着踏板（距离够近）"
+      ]
+    },
+    "probe_error": null
+  }
+]

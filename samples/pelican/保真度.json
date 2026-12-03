@@ -1,0 +1,80 @@
+{
+  "url": "http://127.0.0.1:51689",
+  "trace_dir": "/tmp/pm-trace-pv2__uvf/trace",
+  "cred_source": "cookie 文件 /home/user/.local/share/polymas-openai/cookies.json",
+  "model_field": "polymas/网络空间安全导论",
+  "question": "用两段话讲清楚傅里叶变换是什么、它解决什么问题；第二段给一个信号处理的实际例子。",
+  "control_direct_vs_direct": {
+    "exact": false,
+    "len_a": 561,
+    "len_b": 675,
+    "len_ratio": 0.8311,
+    "jaccard": 0.2121
+  },
+  "nonstream": {
+    "gateway_len": 699,
+    "upstream_len": 699,
+    "byte_identical": true,
+    "gw_first80": "**一、傅里叶变换是什么、解决什么问题**\n\n傅里叶变换（Fourier Transform）是一种把信号从“时域”翻译到“频域”的数学工具。它的核心思想是：任",
+    "up_first80": "**一、傅里叶变换是什么、解决什么问题**\n\n傅里叶变换（Fourier Transform）是一种把信号从“时域”翻译到“频域”的数学工具。它的核心思想是：任"
+  },
+  "stream": {
+    "gateway_len": 685,
+    "upstream_len": 685,
+    "byte_identical": true,
+    "ttft": 6.06
+  },
+  "reasoning": {
+    "gw_nonstream_chars": 314,
+    "upstream_nonstream_chars": 314,
+    "gw_stream_chars": 372,
+    "upstream_stream_chars": 372,
+    "nonstream_identical": true,
+    "stream_identical": true
+  },
+  "error_path": {
+    "status": 502,
+    "has_choices": false,
+    "answer_chars": 0,
+    "passed": true
+  },
+  "checks": [
+    {
+      "id": "非流式：网关返回 == 上游原文（逐字节）",
+      "pass": true,
+      "detail": "网关 699 字符 / 上游 699 字符"
+    },
+    {
+      "id": "流式：拼接结果 == 上游原文（逐字节）",
+      "pass": true,
+      "detail": "网关 685 字符 / 上游 685 字符，TTFT=6.06s"
+    },
+    {
+      "id": "思考过程逐字节透传（非流式）",
+      "pass": true,
+      "detail": "网关 314 字 / 上游 314 字"
+    },
+    {
+      "id": "思考过程逐字节透传（流式）",
+      "pass": true,
+      "detail": "网关 372 字 / 上游 372 字"
+    },
+    {
+      "id": "对照组：上游自身波动（基线）",
+      "pass": true,
+      "detail": "两次直连 jaccard=0.2121 ⇒ 波动幅度≈0.7879"
+    },
+    {
+      "id": "网关偏差不超出上游波动",
+      "pass": true,
+      "detail": "网关-直连偏差=0.72 对照幅度=0.7879"
+    },
+    {
+      "id": "错误如实上报（不伪造答案）",
+      "pass": true,
+      "detail": "状态码=502 choices=False 正文长度=0"
+    }
+  ],
+  "passed": 7,
+  "total": 7
+}
