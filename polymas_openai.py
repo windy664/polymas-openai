@@ -1794,13 +1794,16 @@ class Gateway:
             #   ⇒ 「哪个快档模型最优」交给**分桶实测自动跟随**（SPEED.pick）
             #      ⇒ 上游漂移时自动换，**不写死模型名**（写死 = 与实测漂移打架）。
             #
-            # ⭐⭐⭐ **agent 泳道独立**（2026-12-03 用户拍板）：
-            #   agent 请求**不采信客户端指定的模型** ⇒ 一律用泳道选出的 `chosen`。
-            #   ⚠️ 但**课程仍然尊重客户端指定**（课程有用 ⇒ 知识/上下文要对）
-            #      ⇒ `course` 保留（调用方会优先用它），`up_model` 用 `chosen`。
-            #   ⇒ 旧行为 `explicit or chosen` ⇒ 显式指定会赢 ⇒ 强推理模型
-            #      在大上下文 agent 场景里**慢 6 倍且 tool_ok 更低**（实测）。
-            return course, chosen
+            # ⭐⭐⭐ **显式指定优先**（2026-12-03 20:57 回退）：
+            #   ⚠️ 曾试过「agent 泳道独立 ⇒ 不采信客户端指定的模型」，
+            #      **实测有害，立即回退**（用户 2026-12-03 20:55 反馈）：
+            #      · opencode **每轮都带 tools**（实测 172 个 agent 请求里 95%），
+            #        ⇒ 「普通问答」和「工具调用」**在请求层无法区分**；
+            #      ⇒ 泳道接管 ⇒ 连**纯问答**也被换成快档模型
+            #        （实测：用户选了 netsec-glm ⇒ 实际拿到 qwen3.7-max / doubao）；
+            #      ⇒ **用户明确选的模型必须赢**（普通问答与工具调用都一样）。
+            #   ⇒ 泳道只在**客户端没指定模型**（auto）时起作用。
+            return course, (explicit or chosen)
         # ⭐⭐⭐ **普通问答泳道走「强档」**（quality / split 模式）
         #   理由（用户拍板）：知识问答**答案质量就是产品** ⇒ 不该用 flash 档。
         #   旧行为：写死 DEFAULT_MODEL = deepseek-v4.1-flash（**flash 档**）⇒ 明确的缺陷。
@@ -2856,39 +2859,13 @@ class Handler(BaseHTTPRequestHandler):
         #
         #   ⭐ **可观测**：换模型了必须看得见 ⇒ 记 `auto=2`（=泳道接管）
         #     且把「客户端指定了什么 / 实际用了什么」都写进日志。
-        agent_lane = False
-        if agent_mode:
-            try:
-                _c, _m = self.gw.resolve_auto(
-                    model, agent_mode=True, prompt_chars=len(question))
-                if _m:
-                    # ⭐ 课程沿用客户端指定的（课程有用），**模型改由泳道决定**
-                    # ⚠️⚠️ **不能用 split_model 的原始 course**：
-                    #   `split_model("auto")` ⇒ course='auto'（**垃圾值**！）
-                    #   改动前 auto 会走 resolve_auto 把它覆盖掉 ⇒ 无害；
-                    #   现在 agent 路径先走这里 ⇒ 若直接用 it'd 把 'auto' 当课程。
-                    # ⇒ 改用 `_split_course_only`（只认真课程）+ split_model 的真课程兜底。
-                    _real_course = ""
-                    try:
-                        _real_course = self.gw._split_course_only(model)
-                    except Exception:
-                        _real_course = ""
-                    if not _real_course:
-                        # split_model 的结果若不是已知课程 ⇒ 当作没指定
-                        try:
-                            _known = {str(c.get("courseName")) for c in self.gw.courses()}
-                        except Exception:
-                            _known = set()
-                        _real_course = course if (course and course in _known) else ""
-                    course = _real_course or _c or course
-                    up_model = _m
-                    agent_lane = True
-            except Exception as e:
-                # ⚠️ 选路失败**不致命** ⇒ 退回 split_model 的结果（保底能跑）
-                LOG.request(model=model, agent=1, auto=2,
-                            status=200, ok=1,
-                            error=f"agent泳道选路失败，用原模型：{str(e)[:160]}")
-        if is_auto and not agent_lane:
+        # ⭐⭐⭐ **客户端指定的模型一律优先**（2026-12-03 20:57 回退）：
+        #   曾试过「agent 泳道独立 ⇒ 忽略客户端指定的模型」，**实测有害，已回退**：
+        #   opencode 每轮都带 tools ⇒ 请求层分不出「问答」与「工具调用」
+        #   ⇒ 泳道接管会把**用户明确选的模型也换掉**（选了 glm 却拿到 qwen）。
+        #   ⇒ 规则回到最简也最符合直觉的一条：
+        #      **客户端指定了 ⇒ 就用它（问答与工具调用一样）；没指定（auto）⇒ 泳道选路。**
+        if is_auto:
             try:
                 course, up_model = self.gw.resolve_auto(
                     model, agent_mode, prompt_chars=len(question))

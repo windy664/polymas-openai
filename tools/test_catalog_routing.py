@@ -179,16 +179,15 @@ def t5_resolve_auto() -> None:
         c2, m2 = gw.resolve_auto("auto", agent_mode=False)
         check(c2 == "网络空间安全导论", "非 agent 用默认课程", c2)
         check(m2 == P.DEFAULT_MODEL, "非 agent 用默认模型", m2)
-        # ⭐⭐⭐ **agent 泳道独立**（2026-12-03 用户拍板）：
-        #   agent 请求**不采信客户端指定的模型** ⇒ 一律用泳道选出的模型。
-        #   ⚠️ 旧断言是「显式指定的模型优先」⇒ 与新决策**直接矛盾** ⇒ 已改。
-        #   ⇒ 断言**规则**（不写死模型名）：显式指定的结果 == 不指定的 agent 结果。
+        # ⭐⭐⭐ **显式指定优先**（2026-12-03 20:57 回退后的最终规则）：
+        #   曾试过「agent 泳道独立 ⇒ 不采信客户端指定的模型」⇒ **实测有害，已回退**：
+        #   opencode 每轮都带 tools ⇒ 请求层分不出「问答」与「工具调用」
+        #   ⇒ 泳道接管会把用户明确选的模型也换掉。
+        #   ⇒ 规则：**客户端指定了 ⇒ 用它（问答与工具调用一样）；没指定 ⇒ 泳道选路。**
         c3, m3 = gw.resolve_auto("polymas/auto/qwen3.8-max", agent_mode=True)
-        check(m3 == m, "agent 泳道独立：显式指定的模型不采信（=泳道选出的）",
-              f"{m3} vs 泳道 {m}")
-        # ⭐ 但**普通问答**仍尊重显式指定（泳道独立只作用于 agent）
+        check(m3 == "qwen3.8-max", "agent 请求也尊重显式指定的模型", m3)
         c3b, m3b = gw.resolve_auto("polymas/auto/qwen3.8-max", agent_mode=False)
-        check(m3b == "qwen3.8-max", "非 agent 仍走显式指定的模型", m3b)
+        check(m3b == "qwen3.8-max", "非 agent 同样尊重显式指定的模型", m3b)
         # ⭐ 负向：默认课若是**图谱课**，agent 必须**换**成课代表课
         os.environ["POLYMAS_COURSE"] = "程序设计基础2026年秋冬学期"
         gw2 = make_gw(codes=CODES)
