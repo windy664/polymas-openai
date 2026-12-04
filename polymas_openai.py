@@ -119,6 +119,40 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
+#: ⭐⭐⭐ **流式空答复保护**（2026-12-04 实测 21:56:25 那轮）：
+#:   上游那一轮 **一个字节都没给**（answer 与 reasoning 都是空），
+#:   而流式路径**没有** `is_bad_answer` 那道判据（只有非流式有）⇒
+#:   空答复原样给客户端 ⇒ 用户那一轮白等，且日志记成 200/ok=1。
+#:   ⇒ 现在：**明说失败**（不伪装成功）+ 日志记 502/ok=0。
+#:   ⚠️ 流式响应头在 try 之前就发出去了 ⇒ **不能**改 HTTP 状态码，
+#:     只能写一句说明（沿用 `[上游错误]` / `TRUNCATED_CALL_NOTE` 的既有做法）。
+#:   ⚠️ **缺省 = 新行为**；`POLYMAS_STREAM_EMPTY_GUARD=0` 才回退（紧急回退不用改代码）。
+STREAM_EMPTY_NOTE = (
+    '[网关] 上游这一轮没有返回任何内容，本轮未完成；请重试。')
+
+
+def _stream_empty_guard_on() -> bool:
+    '''流式空答复保护是否开启（缺省开；`POLYMAS_STREAM_EMPTY_GUARD=0` 回退）。'''
+    return (os.environ.get('POLYMAS_STREAM_EMPTY_GUARD', '') or '').strip() != '0'
+
+
+def _guard_empty_stream(handler, emitted: list) -> str:
+    '''上游这一轮没给任何答复内容 ⇒ 写一句说明，返回日志用的 error 串。
+
+    返回空串表示**没触发**（开关关 / 已经有内容）。
+    ⚠️ 写入若抛 BrokenPipe ⇒ 让它冒出去（外层记 499 client_gone，
+       比记成 empty_answer 更准）。
+    '''
+    if not _stream_empty_guard_on():
+        return ''
+    if ''.join(emitted).strip():
+        return ''
+    emitted.append(STREAM_EMPTY_NOTE)
+    handler.wfile.write(_openai_chunk(STREAM_EMPTY_NOTE))
+    handler.wfile.flush()
+    return 'empty_answer: 上游未返回任何内容'
+
+
 def _agent_forward_system() -> bool:
     """agent 路径要不要**转发**客户端的 system 消息（消融开关，默认关）。
 
@@ -216,6 +250,14 @@ SYSTEM_PROMPT = (
     "避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。"
 )
 BIZ_CODE = "hike_teach_center"
+
+#: ⭐ **trace 文件大小上限**（2026-12-04）
+#:   入站留证会把 system 全文 + 整个 messages 写进来
+#:   ⇒ 实测**一次请求约 2.3 MB**（571 条消息的会话）⇒ 32 MB 只够十几轮
+#:   ⇒ 默认 256 MB（约 100 轮）⇒ 超上限转成 upstream.jsonl.1（只留一代）
+#:   ⇒ 可用环境变量 POLYMAS_TRACE_MAX_BYTES 调
+TRACE_MAX_BYTES = int(os.environ.get("POLYMAS_TRACE_MAX_BYTES")
+                      or 256 * 1024 * 1024)
 DEFAULT_MODEL = "deepseek-v4.1-flash"
 
 
@@ -233,6 +275,98 @@ def _tool_floor() -> float:
         return float((os.environ.get("POLYMAS_TOOL_FLOOR") or "0").strip() or 0)
     except Exception:
         return 0.0
+
+
+# ── ⭐⭐⭐ agent 泳道接管（2026-12-04 用户要求「所有 agent 泳道走独立模型」）──
+#:
+#: ⛔ **默认关** ⇒ 行为与改动前**逐字一致**（生产不变）。
+#:
+#: 只有两档：
+#:   off = 现在：客户端指定了 ⇒ 就用它；没指定（auto）⇒ 按泳道选
+#:   1   = **只把 agent 轮次分出去**：这一轮**真的在用工具**（客户端历史里有
+#:         工具轨迹）⇒ 走泳道快档模型；**纯问答轮仍用你指定的模型**
+#:
+#: ⛔ **不做「全量」档**（2026-12-04 用户明确否决）：
+#:    「全量」= 连**纯问答轮**也换成别的模型 ⇒「我选了这个模型，
+#:    结果变成全是别的模型」⇒ **不做**。
+#:    ⇒ 想要「问答用我选的、agent 用别的」，就是这一档。
+#:
+#: ⚠️ **为什么 12-03 回退过一次**（commit a073d52）：
+#:   「agent 泳道独立」曾把**纯问答轮**也换成快档模型
+#:   （用户反馈「我选了 netsec-glm 却在用 qwen」）
+#:   ⇒ 根因：opencode **每轮都带 tools** ⇒ 请求层分不出「问答」与「工具调用」。
+#: ⇒ 这次补上**缺失的判据**：客户端历史里**有没有工具轨迹**
+#:   （role=tool 消息 或 assistant.tool_calls）⇒ 分得出「这轮在干活」还是「在问答」。
+#:
+#: ⭐ **披露**（不许静默换模型）：接管时日志记 auto=2，
+#:   且同一条记录里同时有 model=（客户端指定的）与 upstream=（实际用的）。
+AGENT_LANE_MODEL_ENV = "POLYMAS_AGENT_LANE_MODEL"
+
+
+def _agent_lane_mode() -> str:
+    """⇒ agent 泳道接管模式：**off**（不接管）/ **1**（只在用工具的轮次接管）。
+
+    ⛔ **没有「全量」档**（2026-12-04 用户明确否决）：
+       「全量」= 连**纯问答轮**也换成别的模型
+       ⇒ 「我选了这个模型，结果变成全是别的模型」⇒ **不做**。
+    ⛔ 未知值一律当 off ⇒ 写错/过时的写法**不会误开**。
+    """
+    v = (os.environ.get(AGENT_LANE_MODEL_ENV) or "0").strip().lower()
+    if v in ("1", "on", "true", "yes"):
+        return "tool-history"
+    return "off"
+
+
+CLEAN_TIME_ENV = "POLYMAS_CLEAN_TIME"
+
+
+def _clean_time_mode() -> str:
+    """⇒ 上游会话游标（cleanTime）模式：**off** / **agent** / **always**。
+
+    ⭐⭐⭐ **为什么需要**（2026-12-04 实测，见
+       docs/清除记忆与新对话机制-2026-12-04.md）：
+       平台按 (账号, 课程) 维持一个**默认会话** ⇒ 上游能看到**我们没发的那部分历史**
+       （实测：生产 trace 里 **87.5%** 的 reasoning 在回顾另一个任务
+        —— kaggle / CXR / 上传 / 训练；上游自己都困惑「我是课代表还是在做比赛」）。
+       ⇒ 而 opencode 这类客户端**每轮都重发全量历史** ⇒ 上游那份历史纯属**冗余+污染**。
+       ⇒ 带 metadata.configMsg.cleanTime = <本地时间戳> ⇒ 上游丢弃该时刻之前的上下文
+       （**已实测**：带了就答「这是我们的第一次对话」；不带就 87.5% 在回顾旧任务）。
+
+    - **off**    ：完全不带（**默认** ⇒ 生产行为逐字不变）
+    - **agent**  ：**只给 agent 轮次**带（客户端自己带全量历史 ⇒ 上游那份是冗余的）
+    - **always** ：所有轮次都带（⚠️ 纯问答轮也会失忆 ⇒ 慎用）
+
+    ⛔ 未知值一律当 off ⇒ 手滑写错开关名**不会误改行为**。
+    """
+    v = (os.environ.get(CLEAN_TIME_ENV) or "").strip().lower()
+    return v if v in ("off", "agent", "always") else "off"
+
+
+def _now_stamp() -> str:
+    """本地时间戳字符串 YYYY-MM-DD HH:MM:SS（**与平台前端同格式**）。
+
+    ⭐ 平台那个函数（common-BUphgn85.js 的 In()）是
+       getFullYear/Month+1/Date + Hours/Minutes/Seconds（本地时区、补零）
+       ⇒ 与 strftime("%Y-%m-%d %H:%M:%S") 逐字一致。
+    """
+    return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
+
+
+def _has_tool_history(msgs: Any) -> bool:
+    """⇒ 客户端这一轮**真的在用工具**吗？
+
+    ⭐ 判据（2026-12-04）：历史里有 role=tool 消息 或 assistant 带 tool_calls
+    ⇒ 这轮是「agent 干活」的延续 ⇒ 泳道接管合理；
+    ⇒ 反之（只有 system/user）⇒ 更像是**纯问答轮** ⇒ 不该被换模型。
+    """
+    for m in (msgs or []):
+        if not isinstance(m, dict):
+            continue
+        if str(m.get("role") or "") == "tool":
+            return True
+        if m.get("tool_calls"):
+            return True
+    return False
 
 # ⭐⭐ **扁平模型别名**（给 opencode 这类「model id 不能带 `/`」的客户端用）
 #
@@ -966,7 +1100,29 @@ class Upstream:
         return (r.get("data") or {}).get("models") or []
 
     # ── 聊天（SSE）──
-    def _build_chat_body(self, app_code: str, question: str, model: str) -> dict:
+    # ── 上游会话游标（cleanTime）的一次性传递 ──────────────────────
+    def set_clean_time(self, clean_time: str) -> None:
+        """记下「这一轮要不要带上游会话游标」（由 Gateway 转发）。"""
+        tls = getattr(self, "_tls", None)
+        if tls is None:
+            tls = self._tls = threading.local()
+        tls.clean_time = clean_time or ""
+
+    def _take_clean_time(self) -> str:
+        """取走本轮的游标（**读走即清** ⇒ 不会泄漏到同一线程的下一轮）。"""
+        tls = getattr(self, "_tls", None)
+        ct = getattr(tls, "clean_time", "") if tls is not None else ""
+        try:
+            if tls is not None:
+                del tls.clean_time
+        except Exception:
+            pass
+        return ct or ""
+
+    def _build_chat_body(self, app_code: str, question: str, model: str,
+                         clean_time: str = "") -> dict:
+        # ⭐ 游标优先用显式参数；否则取一次性上下文（Gateway 转发来的）
+        clean_time = clean_time or self._take_clean_time()
         now = int(time.time())
         rand = str(uuid.uuid4().int)[:10]
         msg_id = f"{rand}-{now}-{rand[:6]}"
@@ -986,6 +1142,11 @@ class Upstream:
             "metadata": inner, "bizCode": BIZ_CODE,
             "sourceOriginQuestion": question,
         }
+        # ⭐⭐⭐ **上游会话游标**（2026-12-04 实测有效）：
+        #   平台按 (账号, 课程) 维持一个默认会话 ⇒ 上游能看到我们**没发**的那部分历史
+        #   ⇒ 带 cleanTime ⇒ 上游丢弃该时刻之前的上下文（=「每次都是新对话」）
+        if clean_time:
+            metadata["configMsg"]["cleanTime"] = clean_time
         return {"appCode": app_code, "userNid": self.cfg.user_nid,
                 "question": question, "metadata": metadata, "msgId": msg_id}
 
@@ -1549,6 +1710,43 @@ class Gateway:
         #   「上游慢/读超时」≠「上游挂了」⇒ 混在一个计数里会让
         #   一次长上下文慢请求就把全站熔断 60 秒。
         self._up_timeouts = 0
+        # ⭐⭐⭐ **本轮的上游会话游标**（cleanTime）：thread-local 一次性上下文
+        #   ⇒ 不用给 ask/ask_stream **加关键字参数**（那会打破所有既有桩，
+        #      2026-12-04 实测踩过：4 个判据直接 502）
+        #   ⇒ thread-local ⇒ 多线程安全；读走即清 ⇒ 不会串到下一轮。
+        self._tls = threading.local()
+
+    # ── 上游会话游标（cleanTime）的一次性传递 ──────────────────────
+    def set_clean_time(self, clean_time: str) -> None:
+        """记下「这一轮要不要带上游会话游标」（由 do_POST 调用）。"""
+        tls = getattr(self, "_tls", None)
+        if tls is None:      # 桩网关没调 super().__init__ ⇒ 懒建
+            tls = self._tls = threading.local()
+        tls.clean_time = clean_time or ""
+
+    def _take_clean_time(self) -> str:
+        """取走本轮的游标（**读走即清** ⇒ 不会泄漏到同一线程的下一轮）。"""
+        tls = getattr(self, "_tls", None)
+        ct = getattr(tls, "clean_time", "") if tls is not None else ""
+        try:
+            if tls is not None:
+                del tls.clean_time
+        except Exception:
+            pass
+        return ct or ""
+
+    def _forward_clean_time(self, clean_time: str) -> None:
+        """把游标交给上游客户端（**用 getattr 容错** ⇒ 桩不受影响）。
+
+        ⚠️ 即使是空串也要转（set("")）⇒ 顺手清掉上游那边可能残留的旧游标。
+        """
+        setter = getattr(getattr(self, "up", None), "set_clean_time", None)
+        if setter is None:
+            return
+        try:
+            setter(clean_time or "")
+        except Exception:
+            pass
 
     # ── trace（默认关）──────────────────────────────────────────
     def _trace(self, kind: str, text: str, extra: dict | None = None) -> None:
@@ -1569,9 +1767,16 @@ class Gateway:
             if extra:
                 rec.update({k: v for k, v in extra.items()})
             line = json.dumps(rec, ensure_ascii=False) + "\n"
+            path = os.path.join(d, "upstream.jsonl")
             with self._trace_lock:
-                with open(os.path.join(d, "upstream.jsonl"), "a",
-                          encoding="utf-8") as f:
+                # ⭐ **轮转**（2026-12-04）：入站留证会把 system 全文写进来
+                #   ⇒ 单次请求几百 KB ⇒ 不轮转会撑爆磁盘 ⇒ 超上限就转一份
+                try:
+                    if os.path.exists(path) and os.path.getsize(path) > TRACE_MAX_BYTES:
+                        os.replace(path, path + ".1")
+                except Exception:
+                    pass
+                with open(path, "a", encoding="utf-8") as f:
                     f.write(line)
         except Exception:
             pass          # trace 失败绝不能影响正常服务
@@ -1725,7 +1930,8 @@ class Gateway:
 
     def resolve_auto(self, model_str: str = "",
                      agent_mode: bool = False,
-                     prompt_chars: int = 0) -> tuple[str, str]:
+                     prompt_chars: int = 0,
+                     force_lane: bool = False) -> tuple[str, str]:
         """**自动选最优** ⇒ (课程, 上游模型)。
 
         ⭐ **agent 请求**（客户端传了 tools）⇒
@@ -1803,6 +2009,13 @@ class Gateway:
             #        （实测：用户选了 netsec-glm ⇒ 实际拿到 qwen3.7-max / doubao）；
             #      ⇒ **用户明确选的模型必须赢**（普通问答与工具调用都一样）。
             #   ⇒ 泳道只在**客户端没指定模型**（auto）时起作用。
+            #
+            # ⭐⭐⭐ **2026-12-04：泳道接管回来了，但带判据 + 带披露**
+            #   force_lane=True（由 do_POST 按 §_has_tool_history§ 与开关决定）⇒
+            #   **忽略显式指定**，用泳道选出的模型。
+            #   ⇒ 默认 force_lane=False ⇒ **行为与 12-03 回退后逐字一致**。
+            if force_lane:
+                return course, chosen
             return course, (explicit or chosen)
         # ⭐⭐⭐ **普通问答泳道走「强档」**（quality / split 模式）
         #   理由（用户拍板）：知识问答**答案质量就是产品** ⇒ 不该用 flash 档。
@@ -1916,18 +2129,6 @@ class Gateway:
             if name == course or course in name or name in course:
                 return set(codes)
         return set()
-
-    def _send_keepalive(self) -> None:
-        """⇒ 给客户端发一个 SSE 注释帧（心跳）。
-
-        ⭐ 按 SSE 规范 `: ...` 开头是**注释** ⇒ 客户端会忽略
-           ⇒ 只用来续命客户端的读计时器，不污染内容。
-        """
-        try:
-            self.wfile.write(b": keep-alive\n\n")
-            self.wfile.flush()
-        except Exception:
-            pass
 
     def resolve(self, course: str) -> dict:
         """course 可以是：课程名（模糊匹配）、courseId、appCode。
@@ -2100,11 +2301,14 @@ class Gateway:
 
     # ── 问一句 ──
     def ask(self, course: str, question: str, model: str = DEFAULT_MODEL,
-            retries: int = 1) -> tuple[str, str]:
+            retries: int = 1, clean_time: str = "") -> tuple[str, str]:
         """问一句，返回 (answer, reasoning)。
 
         model = **上游**模型码（如 "glm-5.3"）；空/None ⇒ 用课程默认模型。
         """
+        # ⭐ 上游会话游标：显式参数优先；否则取 do_POST 记下的那一个
+        clean_time = clean_time or self._take_clean_time()
+        self._forward_clean_time(clean_time)
         target = self.resolve(course)
         if target.get("kind") == "spocCourse":
             raise KeyError(target.get("note") or
@@ -2228,7 +2432,7 @@ class Gateway:
 
     # ── 流式提问 ──
     def ask_stream(self, course: str, question: str,
-                   model: str = DEFAULT_MODEL):
+                   model: str = DEFAULT_MODEL, clean_time: str = ""):
         """生成器：yield ("reasoning"|"answer", 文本)。
 
         ⭐ **思考过程也透出来** —— 上游 REASONING 事件里是真实的推理链
@@ -2238,6 +2442,9 @@ class Gateway:
 
         图谱课和课代表**都**是真流式（上游吐一段转一段）。
         """
+        # ⭐ 上游会话游标：显式参数优先；否则取 do_POST 记下的那一个
+        clean_time = clean_time or self._take_clean_time()
+        self._forward_clean_time(clean_time)
         target = self.resolve(course)
         if target.get("kind") == "mapCourse":
             kg_model = KG_ASSISTANT_MODELS.get((model or "").strip().lower())
@@ -2595,6 +2802,24 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def _send_keepalive(self) -> None:
+        """⇒ 给客户端发一个 SSE 注释帧（心跳）。
+        
+        ⭐ 按 SSE 规范 `: ...` 开头是**注释** ⇒ 客户端会忽略
+           ⇒ 只用来续命客户端的读计时器，不污染内容。
+        
+        ⭐⭐ **2026-12-04 修**：这个方法原先**挂在 Gateway 上**
+           （它用 `self.wfile` ⇒ **只有 Handler 才有 wfile**）
+           ⇒ handler 里 `self._send_keepalive` 必然 AttributeError
+           ⇒ **心跳从来没生效过**；而且一旦打开开关 ⇒ **每个流式请求都 502**。
+           ⇒ 现在**只保留这一份**（挂在 Handler 上）⇒ 杜绝两份实现漂移。
+        """
+        try:
+            self.wfile.write(b": keep-alive\n\n")
+            self.wfile.flush()
+        except Exception:
+            pass
+
     def _check_auth(self) -> bool:
         """⭐ API key 校验（**没设 key 就直接放行**，向后兼容）。
 
@@ -2624,6 +2849,14 @@ class Handler(BaseHTTPRequestHandler):
                 "started_at": _f["started_at_iso"],
                 "source_newest": _f["source_newest_iso"],
                 "stale_files": _f["stale_files"],
+                # ⭐⭐⭐ **agent 泳道分模型的开关状态**（2026-12-04）
+                #   "off"          = 不分（客户端指定了 ⇒ 就用它）
+                #   "tool-history" = **只把「真在用工具」的轮次**分到泳道快档模型
+                #                    （纯问答轮仍用你指定的模型）
+                #   ⇒ 一眼能确认「分模型」到底在不在生效。
+                "agent_lane_mode": _agent_lane_mode(),
+                # ⭐⭐⭐ **上游会话游标**（2026-12-04）：off / agent / always
+                "clean_time_mode": _clean_time_mode(),
             })
         elif path == "/v1/models":
             if not self._check_auth():
@@ -2786,11 +3019,64 @@ class Handler(BaseHTTPRequestHandler):
                                        "type": "invalid_request_error"}})
             return
         agent_mode = isinstance(raw_tools, list) and len(raw_tools) > 0
+        # ⭐⭐⭐ **上游会话游标**（2026-12-04）：让上游每轮「从零开始」
+        #   ⇒ 平台那个 (账号,课程) 默认会话历史不再污染我们的轮次
+        #   （实测：带游标 ⇒ 上游答「这是我们的第一次对话」；
+        #     不带 ⇒ 87.5% 的生产 reasoning 在回顾另一个任务：kaggle / CXR / 上传）
+        #   ⚠️ 默认 off ⇒ 生产行为**逐字不变**；未知开关值一律当 off。
+        _ct_mode = _clean_time_mode()
+        clean_time = (_now_stamp()
+                      if (_ct_mode == "always"
+                          or (_ct_mode == "agent" and agent_mode))
+                      else "")
+        # ⭐ 用 thread-local 传下去（**不给 ask/ask_stream 加关键字参数**
+        #   ⇒ 既有桩全部不受影响；12-04 实测踩过那个坑）
+        try:
+            self.gw.set_clean_time(clean_time)
+        except Exception:
+            pass
         # ⭐ **入站请求留痕**（结构摘要；零正文 ⇒ 隐私代价≈0）
         #    ⇒ 「opencode 给网关发了什么」一眼可见：顶层字段 / role 序列 /
         #       content 形态 / 工具清单 / 各 role 体量 / 哪些参数网关**没读**。
         try:
             LOG.incoming(req, agent=int(agent_mode))
+        except Exception:
+            pass
+        # ⭐⭐⭐ **入站留证**（2026-12-04 用户要「看到具体内容」）：
+        #   只有 `POLYMAS_TRACE_DIR` 设了才写 ⇒ **默认无副作用**
+        #   ⇒ 写**客户端真的发来的东西**：顶层字段 / system 全文 / messages / tools
+        #   ⚠️ 含用户代码与提示词 ⇒ **只写本地**（这个开关默认关）
+        try:
+            _roles = [str(m.get("role") or "") for m in msgs]
+            _by_role: dict = {}
+            for _m in msgs:
+                _r = str(_m.get("role") or "")
+                _c = AGENT._text_of(_m)
+                _by_role[_r] = _by_role.get(_r, 0) + len(_c)
+            _sys = "\n".join(AGENT._text_of(m) for m in msgs
+                              if str(m.get("role") or "") in ("system", "developer"))
+            # ⚠️ **不能引用 user_texts**：它在**下面**才定义 ⇒ NameError
+            #    ⇒ 会被 except 静默吞掉 ⇒ 「trace 什么都没写」（踩过一次）
+            _last_user = next((t for t in reversed(
+                [AGENT._text_of(m) for m in msgs
+                 if str(m.get("role") or "") == "user"]) if t), "")
+            self.gw._trace(
+                "incoming", _last_user or "(无 user 文本)",
+                {"agent": bool(agent_mode),
+                 "top": {k: req.get(k) for k in
+                         ("model", "stream", "max_completion_tokens", "max_tokens")
+                         if k in req},
+                 "top_keys": sorted(req.keys()),
+                 "msgs_count": len(msgs),
+                 "roles": _roles[:40],
+                 "chars_by_role": _by_role,
+                 "system_len": len(_sys),
+                 "system": _sys,
+                 "last_user": _last_user,
+                 "tools_names": list(AGENT.declared_tool_names(raw_tools) or [])
+                 if agent_mode else [],
+                 "messages": msgs,
+                 "tools": raw_tools or []})
         except Exception:
             pass
         allowed = AGENT.declared_tool_names(raw_tools) if agent_mode else []
@@ -2865,7 +3151,60 @@ class Handler(BaseHTTPRequestHandler):
         #   ⇒ 泳道接管会把**用户明确选的模型也换掉**（选了 glm 却拿到 qwen）。
         #   ⇒ 规则回到最简也最符合直觉的一条：
         #      **客户端指定了 ⇒ 就用它（问答与工具调用一样）；没指定（auto）⇒ 泳道选路。**
-        if is_auto:
+        #
+        # ⭐⭐⭐ **2026-12-04：泳道接管回来了**（用户要求「所有 agent 泳道走独立模型」）
+        #   ⇒ 但**补上 12-03 缺的那两样**：
+        #     ① **判据**：客户端历史里**有没有工具轨迹**（§_has_tool_history§）
+        #        ⇒ 「这轮在干活」才接管；**纯问答轮不动**
+        #        （12-03 回退的根因就是纯问答轮被换掉了 ⇒ 这次不重犯）
+        #     ② **披露**：接管时记 §auto=2§，同一条日志里同时有
+        #        model=（客户端指定的）与 upstream=（实际用的）⇒ **不许静默换模型**
+        #   ⇒ 开关：§POLYMAS_AGENT_LANE_MODEL§（off / 1 / all），**默认 off**。
+        agent_lane = False
+        _lane_mode = _agent_lane_mode()
+        if agent_mode and _lane_mode != "off":
+            if _lane_mode != "off" and _has_tool_history(msgs):
+                # ⚠️⚠️ **安全兜底**：该课的模型列表拿不到 ⇒ **不接管**
+                #   （否则 resolve_auto 会退回**全量候选** ⇒ 里面混着**图谱课**的
+                #     kg-* 模型 ⇒ agent 可能被派到另一条链路的模型上）
+                try:
+                    _ccodes = self.gw._course_model_codes(course or "")
+                except Exception:
+                    _ccodes = []
+            else:
+                _ccodes = []
+            if _ccodes:
+                try:
+                    _c, _m = self.gw.resolve_auto(
+                        model, agent_mode=True, prompt_chars=len(question),
+                        force_lane=True)
+                    if _m:
+                        # ⭐ 课程沿用客户端指定的（课程有用），**模型改由泳道决定**
+                        # ⚠️ 不能用 split_model 的原始 course（"auto" ⇒ 垃圾课程名）
+                        _real_course = ""
+                        try:
+                            _real_course = self.gw._split_course_only(model)
+                        except Exception:
+                            _real_course = ""
+                        if not _real_course:
+                            try:
+                                _known = {str(c.get("courseName"))
+                                          for c in self.gw.courses()}
+                            except Exception:
+                                _known = set()
+                            _real_course = (course if (course and course in _known)
+                                            else "")
+                        course = _real_course or _c or course
+                        up_model = _m
+                        agent_lane = True
+                except Exception as e:
+                    # ⚠️ 选路失败**不致命** ⇒ 退回原模型（保底能跑）
+                    LOG.request(model=model, agent=1, auto=2,
+                                status=200, ok=1,
+                                error="agent泳道选路失败，用原模型：%s" % str(e)[:160])
+        #: auto 字段：0=客户端指定 / 1=auto 选路 / **2=泳道接管**
+        auto_flag = 2 if agent_lane else int(is_auto)
+        if is_auto and not agent_lane:
             try:
                 course, up_model = self.gw.resolve_auto(
                     model, agent_mode, prompt_chars=len(question))
@@ -2899,7 +3238,7 @@ class Handler(BaseHTTPRequestHandler):
                 LOG.request(model=model, course=course,
                             upstream=up_model or DEFAULT_MODEL,
                             agent=int(agent_mode), stream=0,
-                            auto=int(is_auto),
+                            auto=auto_flag,
                             ms=int((time.time() - _t0) * 1000),
                             status=502, ok=0, error=str(e)[:200])
                 self._json(502, {"error": {"message": str(e),
@@ -2966,7 +3305,8 @@ class Handler(BaseHTTPRequestHandler):
             # ⭐⭐ **按请求日志**（实时日志里就能看到这次请求发生了什么）
             LOG.request(model=model, course=course,
                         upstream=up_model or DEFAULT_MODEL,
-                        agent=int(agent_mode), stream=0, auto=int(is_auto),
+                        agent=int(agent_mode), stream=0, auto=auto_flag,
+                        ct=int(bool(clean_time)),
                         ms=int((time.time() - _t0) * 1000), status=200, ok=1,
                         prompt_chars=len(question), answer_chars=len(_comp),
                         reasoning_chars=len(reasoning or ""),
@@ -2980,7 +3320,15 @@ class Handler(BaseHTTPRequestHandler):
                         #   stripped     = 回吐正文时剥掉了裸 JSON
                         proto_broken=int(bool(_diag.get("proto_broken"))),
                         truncated=int(bool(_diag.get("truncated"))),
-                        stripped=int(bool(_diag.get("stripped"))))
+                        stripped=int(bool(_diag.get("stripped"))),
+                        # ⭐⭐ **2026-12-04 新增：故障的「形状」**
+                        #   （原来只有 3 个布尔 ⇒ 日志分不清是「JSON 坏了」
+                        #     「工具名不认识」还是「上游被截断了」⇒ 排查只能翻数据库）
+                        proto_shape=_diag.get("proto_shape"),
+                        tool_names=_diag.get("tool_names"),
+                        json_keys=_diag.get("json_keys"),
+                        # ⭐ 宽松兜底救回来的（2026-12-04）⇒ 只有宽松才解出 ⇒ 记一笔
+                        loose_json=int(bool(_diag.get("loose_json"))))
             self._json(200, {
                 "id": "chatcmpl-polymas", "object": "chat.completion",
                 "created": int(time.time()), "model": model,
@@ -3016,6 +3364,9 @@ class Handler(BaseHTTPRequestHandler):
         #   ⇒ **读超时在日志里完全隐形**（实测那次 120.3 秒被掐的请求，
         #     日志里仍是 200/ok=1 ⇒ 没法统计超时率，也查不到「等好久」的元凶）。
         up_err = ""
+        # ⭐⭐⭐ **客户端中途断开**（2026-12-04）：单独记，别混进 up_err
+        #   （上游确实答了，但**客户端已经不等了** ⇒ 这轮等于白跑）
+        client_gone = ""
         try:
             # ⚠️ 收尾的 `finish_reason` 由**这一轮的性质**决定：
             #   agent 路径可能是 `tool_calls`，不能一律写 `stop`
@@ -3058,11 +3409,9 @@ class Handler(BaseHTTPRequestHandler):
                 if tail:
                     self.wfile.write(_openai_chunk(tail, reasoning=True))
                     self.wfile.flush()
-                # ⭐ **被切断就说清楚**（别让客户端以为模型自己想停了）
-                _cm = gate.cut_marker()
-                if _cm:
-                    self.wfile.write(_openai_chunk(_cm, reasoning=True))
-                    self.wfile.flush()
+                # ⭐⭐ **2026-12-04 用户判定**：封顶**不往客户端加任何说明文本**
+                #   （原来会写一句「…（思考已截断：…）」⇒ 用户说「没有意义」）
+                #   ⇒ 事实只留给日志侧（客户端的思考流一个字都不多）。
                 full = "".join(buf)
                 akind, aval = AGENT.parse_agent_reply_safe(full, allowed, s_diag)
                 t_ans = time.time()
@@ -3097,6 +3446,11 @@ class Handler(BaseHTTPRequestHandler):
                         _txt = AGENT.strip_provider_decoration(aval)
                         emitted.append(_txt)
                         self.wfile.write(_openai_chunk(_txt))
+                # ⭐⭐⭐ 流式空答复保护（2026-12-04）：上游一个字节都没给
+                #   ⇒ 明说失败 + 日志记 502/ok=0（不改 HTTP 状态码：头已发出）
+                _empty_err = _guard_empty_stream(self, emitted)
+                if _empty_err:
+                    up_err = _empty_err
             else:
                 # ★ 真流式：上游吐一段（思考过程 / 答案）就转一段
                 # ⚠️⭐ **尾巴留 64 字节再发**：平台装饰
@@ -3144,8 +3498,20 @@ class Handler(BaseHTTPRequestHandler):
                                        t_ans - t_s,
                                        ok=bool("".join(emitted).strip()),
                                        tool_ok=False, prompt_chars=len(question))
-        except (BrokenPipeError, ConnectionResetError):
-            pass
+                # ⭐⭐⭐ 流式空答复保护（2026-12-04）：同上
+                #   ⚠️ 必须放在 SPEED 记录**之后** ⇒ 否则说明串会让 ok 变成 True
+                _empty_err = _guard_empty_stream(self, emitted)
+                if _empty_err:
+                    up_err = _empty_err
+        except (BrokenPipeError, ConnectionResetError) as e:
+            # ⭐⭐⭐ **2026-12-04：客户端提前断开 ⇒ 不许再记成 200/ok=1**
+            #   实测：思考流停摆后用户发了新消息 ⇒ opencode 取消了这轮 ⇒
+            #   网关写回时 BrokenPipeError ⇒ 旧代码 `pass` 吞掉 ⇒
+            #   日志写着「成功」而这轮的工具调用**根本没派发**（650 秒白跑）。
+            #   ⇒ 记 499（客户端主动断开）+ ok=0 + error 说明。
+            #   ⚠️ 用**现有** error 字段 ⇒ 机读契约的字段集一个不动。
+            client_gone = ("client_gone: %s: %s"
+                        % (type(e).__name__, str(e)[:80]))
         except Exception as e:
             # 上游挂了：把错误也用 SSE 的形式告诉客户端（别让客户端干等）
             up_err = f"{type(e).__name__}: {e}"[:200]
@@ -3179,12 +3545,15 @@ class Handler(BaseHTTPRequestHandler):
             _vis = "".join(emitted)
             LOG.request(model=model, course=course,
                         upstream=up_model or DEFAULT_MODEL,
-                        agent=int(agent_mode), stream=1, auto=int(is_auto),
+                        agent=int(agent_mode), stream=1, auto=auto_flag,
+                        ct=int(bool(clean_time)),
                         ms=int((time.time() - t_s) * 1000),
                         # ⭐⭐⭐ 上游异常 ⇒ **记成 502/失败**（别再记成 200）
-                        status=(502 if up_err else 200),
-                        ok=(0 if up_err else 1),
-                        error=up_err or None,
+                        # ⭐⭐⭐ 客户端断开 ⇒ **记成 499/失败**（2026-12-04）
+                        #   （别再记成成功：这轮其实什么都没交付）
+                        status=(502 if up_err else (499 if client_gone else 200)),
+                        ok=(0 if (up_err or client_gone) else 1),
+                        error=(up_err or client_gone or None),
                         prompt_chars=len(question), answer_chars=s_ans_chars,
                         reasoning_chars=len("".join(raw_reasoning)),
                         tokens_in=TOKENS.estimate_tokens(question),
@@ -3194,6 +3563,12 @@ class Handler(BaseHTTPRequestHandler):
                         proto_broken=int(bool(s_diag.get("proto_broken"))),
                         truncated=int(bool(s_diag.get("truncated"))),
                         stripped=int(bool(s_diag.get("stripped"))),
+                        # ⭐⭐ **2026-12-04 新增：故障的「形状」**（同上，非流式路径）
+                        proto_shape=s_diag.get("proto_shape"),
+                        tool_names=s_diag.get("tool_names"),
+                        json_keys=s_diag.get("json_keys"),
+                        # ⭐ 宽松兜底救回来的（2026-12-04）
+                        loose_json=int(bool(s_diag.get("loose_json"))),
                         # ⭐ **阶段计时**：思考多久 / 静默多久
                         think_ms=(int((t_last_r - t_first_r) * 1000)
                                   if (t_first_r and t_last_r) else None),

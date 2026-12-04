@@ -153,28 +153,139 @@ def detect(ttl: float = 300.0, refresh: bool = False) -> dict[str, dict]:
 
 # ── 客户端事实（从 system 里抽，**按内容匹配，不认客户端**）────────────
 
-#: `<env>…</env>` 块
+#: `<env>…</env>` 块（非贪婪配对）——**只作兜底**，见 `_env_candidates`
 ENV_BLOCK_RE = re.compile(r"<env>(.*?)</env>", re.S)
 #: 块里的 `Key: value`
 ENV_KEY_RE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9 _/-]*?)\s*:\s*(.+?)\s*$", re.M)
+
+#: ⭐ **opencode 真 env 块的键**（2026-12-03 从 v2.4.4 二进制挖出的模板）：
+#:    \`\`\`
+#:    <env>
+#:      Working directory: /abs/path
+#:      Workspace root folder: /abs/path
+#:      Is directory a git repo: no
+#:      Platform: linux
+#:      Prefer /tmp/opencode …
+#:    </env>
+#:    \`\`\`
+#:    （远端机器变体：`Working directory` + `Machine` + 「Commands and relative paths …」）
+ENV_KNOWN_KEYS = ("Working directory", "Workspace root folder",
+                  "Is directory a git repo", "Platform", "Machine")
+#: 真 env 块的**长度上限**（真块 ≈ 300 字 ⇒ 超了就是「文档串起来」的巨块）
+ENV_MAX_BLOCK = 4000
+
+#: ⭐ **opencode 原生的 cwd 行**（2026-12-03 实测，从 v2.4.4 二进制挖出）：
+#:    \`  Working directory: /abs/path\`
+#: ⚠️ **必须锚定**：值必须是**单个绝对路径**（AGENTS.md 正文里有 "Working directory: /path/to/x"
+#:    这类**举例** ⇒ 不锚定就会把文档里的例子当真相 ⇒ 写错目录）
+OC_CWD_RE = re.compile(
+    r"^[ \t]{1,4}(?:Primary[ \t]+)?[Ww]orking[ \t]+directory:[ \t]*"
+    r"(/[A-Za-z0-9._/-]+)[ \t]*$", re.M | re.I)
+
+
+#: ⭐⭐ **真 env 块的「前置锚点」**（2026-12-03 从 v2.4.4 二进制挖出的渲染模板）：
+#:    \`render:{initial:(o)=>["Here is some useful information about the environment
+#:     you are running in:", o].join("\\n")}\`
+#:    ⇒ opencode **硬编码**把这句话放在真 `<env>` 块**正上方**
+#:    ⇒ 这是区分「真块」与「AGENTS.md 里抄的假块」的**决定性锚点**
+ENV_LEAD = "Here is some useful information about the environment"
+
+
+def _env_candidates(text: str) -> list[dict[str, str]]:
+    """列出所有 `<env>` **候选体**（逐个起点，各取其后第一个 `</env>`）。
+
+    ⭐⭐⭐ **为什么不能用非贪婪正则配对**（2026-12-03 实测，真实 144 KB system）：
+      真实 opencode system prompt 里：
+        · `<env>`  出现 **5** 次（**4 次在我们自己的 AGENTS.md 正文里**！）
+        · `</env>` 出现 **1** 次（真的那个，在末尾）
+      ⇒ `<env>(.*?)</env>` 会把**文档里第 1 个 `<env>`** 和**真的 `</env>`** 配成一对
+      ⇒ 抽出一个 **92978 字**的巨块 ⇒ 里面第一个能解析成 `Key: value` 的行
+        **可能来自文档举例** ⇒ cwd 直接错（aixueban 上栽过：2/2 全挂）。
+
+    ⇒ 改成：逐个 `<env>` 起点各取一段，再**按内容筛**（见 `extract_client_facts`）。
+    """
+    out: list[dict[str, str]] = []
+    pos = 0
+    while True:
+        i = text.find("<env>", pos)
+        if i < 0:
+            break
+        start = i + len("<env>")
+        j = text.find("</env>", start)
+        body = text[start:j] if j >= 0 else text[start:start + ENV_MAX_BLOCK]
+        prefix = text[max(0, i - 160):i]
+        out.append({"body": body, "prefix": prefix})
+        pos = start
+    return out
+
+
+def _parse_env_block(body: str) -> dict[str, str]:
+    facts: dict[str, str] = {}
+    for m in ENV_KEY_RE.finditer(body):
+        facts[m.group(1).strip()] = m.group(2).strip()
+    return facts
+
+
+def _known_key_count(facts: dict[str, str]) -> int:
+    return sum(1 for k in ENV_KNOWN_KEYS if k in facts)
+
+
+def _fallback_cwd(text: str) -> str | None:
+    """**兜底**：客户端没给 `<env>` 块、但给了 opencode 原生的 env 行 ⇒ 按行找 cwd。
+
+    ⭐ **内容锚点**：光匹配「`  Working directory: /abs`」不够 ——
+      AGENTS.md 正文里就有这种**举例**行 ⇒ 会把文档里的例子当真。
+    ⇒ 加一条**结构锚点**：真 env 块里 `Working directory` 后面**紧跟着别的已知 env 键**
+      （`Workspace root folder` / `Platform` / `Machine` …）
+      ⇒ 文档里的孤立举例行没有邻居 ⇒ 天然被排除。
+    """
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        m = OC_CWD_RE.match(line)
+        if not m:
+            continue
+        for nxt in lines[i + 1:i + 5]:
+            km = re.match(r"^[ \t]{0,4}([A-Za-z][A-Za-z0-9 _/-]*?)[ \t]*:", nxt)
+            if km and km.group(1).strip() in ("Workspace root folder", "Platform",
+                                             "Is directory a git repo", "Machine"):
+                return m.group(1).strip()
+    return None
 
 
 def extract_client_facts(system_text: str) -> dict[str, str]:
     """从客户端 system 消息里抽 `<env>` 块 ⇒ `{键: 值}`。
 
-    ⭐ **挑「含 Working directory 的那个块」**：AGENTS.md 正文里也会出现
-    `<env>` 字样（我们自己写的文档里就有）⇒ 取第一个会抽到文档里的**例子**
-    ⇒ ⇒ 必须按**内容**挑，不能按位置（这坑踩过）。
+    ⭐ **按内容挑，不按位置**（这坑踩过）：AGENTS.md 正文里也会出现 `<env>` 字样
+      （我们自己的文档里就有 4 处）⇒ 只按位置取第一个 ⇒ 会抽到**文档里的例子**。
+
+    ⭐⭐ **2026-12-03 实测订正**：opencode v2.4.4 **确实**发 `<env>` 块
+      （从二进制里挖出模板：`<env>` + 5 行 + `</env>`）——
+      **之前代码注释里写的「system prompt 里没有 `<env>` 块」是错的**
+      ⇒ 但真块在 system prompt **末尾**（AGENTS.md 全文在它**前面**）
+      ⇒ 非贪婪正则会把「文档里的 `<env>`」与「真的 `</env>`」配成一对 ⇒ 9 万字巨块。
+      ⇒ 现在：逐个起点取候选 ⇒ **按长度 + 已知键数**打分 ⇒ 只认真块。
     """
     if not system_text:
         return {}
     best: dict[str, str] = {}
-    for body in ENV_BLOCK_RE.findall(system_text):
-        facts: dict[str, str] = {}
-        for m in ENV_KEY_RE.finditer(body):
-            facts[m.group(1).strip()] = m.group(2).strip()
-        if "Working directory" in facts:
-            best = facts          # 命中就覆盖（取**最后一个**真 env 块）
+    best_score = (-1, -1, -1)
+    for idx, cand in enumerate(_env_candidates(system_text)):
+        body = cand["body"]
+        facts = _parse_env_block(body)
+        if "Working directory" not in facts:
+            continue
+        # ⚠️ **巨块过滤**：文档里的 `<env>` 与真的 `</env>` 配成的一对会有几万字
+        if len(body) > ENV_MAX_BLOCK:
+            continue
+        # ⭐⭐ **前置锚点加权**：真块正上方必有 opencode 硬编码的那句英文
+        lead = 1 if ENV_LEAD in cand["prefix"] else 0
+        score = (lead, _known_key_count(facts), idx)
+        if score > best_score:
+            best, best_score = facts, score
+    if "Working directory" not in best:
+        cwd = _fallback_cwd(system_text)
+        if cwd:
+            best["Working directory"] = cwd
     return best
 
 

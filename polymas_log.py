@@ -67,16 +67,81 @@ def _rotate(path: str) -> None:
         pass
 
 
+def _scale(n: int) -> str:
+    """字数 → 人话（199670 ⇒ 20.0万）。"""
+    n = int(n or 0)
+    if n >= 10000:
+        return "%.1f万" % (n / 10000.0)
+    return str(n)
+
+
+def reasoning_cap() -> int:
+    """⇒ 思考转发上限（**单一真相源** = polymas_agent.MAX_REASONING_CHARS）。
+
+    ⭐ 懒导入 polymas_agent ⇒ 不引入循环依赖；拿不到就返回 0（= 不判断封顶）。
+    """
+    try:
+        import polymas_agent
+        return int(getattr(polymas_agent, "MAX_REASONING_CHARS", 0) or 0)
+    except Exception:
+        return 0
+
 def _human(rec: dict) -> str:
-    """⇒ 人读的一行（journal 里好 grep）。"""
-    parts = ["[polymas-req]", time.strftime("%H:%M:%S")]
-    for k, v in rec.items():
-        if k in ("ts", "event"):
-            continue
+    """⇒ 人读的一行（journal 里好 grep）。
+
+    ⭐⭐ **2026-12-04 美化**：原来是把 24 个字段平铺成一行
+       （`model=… course=… upstream=… agent=1 stream=1 auto=0 ct=1 ms=… …`）
+       ⇒ 眼睛根本分不出重点 ⇒ 现在按「**谁问的 / 用了哪个模型 / 多大上下文 /
+       慢在哪 / 成没成**」分段，**字段名一个都没删**（JSONL 与 key=value 都在）。
+       ⇒ journal **不加 ANSI 颜色**（journalctl 里是原始文本，颜色只会变乱）。
+    """
+    if rec.get("event") != "request":
+        parts = ["[polymas-%s]" % rec.get("event", "ev"), time.strftime("%H:%M:%S")]
+        for k, v in rec.items():
+            if k in ("ts", "event"):
+                continue
+            if v is None or v == "":
+                continue
+            parts.append("%s=%s" % (k, v))
+        return " ".join(parts)
+
+    ok = int(rec.get("ok") or 0)
+    mark = "OK " if ok else "FAIL"
+    model = str(rec.get("model") or "-")
+    up = str(rec.get("upstream") or "-")
+    pair = model if model == up else "%s→%s" % (model, up)
+    total = int(rec.get("ms") or 0) / 1000.0
+
+    def sec(key):
+        v = rec.get(key)
+        return ("%.1f" % ((v or 0) / 1000.0)) if v is not None else "-"
+
+    segs = [
+        "[polymas-req] %s %s %s" % (time.strftime("%H:%M:%S"), mark, pair),
+        "%.1fs" % total,
+        "首字%s 思考%s" % (sec("first_r_ms"), sec("think_ms")),
+        "%s字" % _scale(rec.get("prompt_chars") or 0),
+        "in=%s out=%s" % (rec.get("tokens_in"), rec.get("tokens_out")),
+        "思考=%s字" % _scale(rec.get("reasoning_chars") or 0),
+    ]
+    # ⭐⭐ 2026-12-04：**不再往客户端发截断说明** ⇒ 改在日志里标出来
+    _cap = reasoning_cap()
+    _rc = int(rec.get("reasoning_chars") or 0)
+    if _cap and _rc > _cap:
+        segs.append("✂思考封顶(客户端只收到前%s字)" % _scale(_cap))
+    tail = []
+    for k in ("status", "tool_calls", "auto", "ct", "agent", "stream",
+              "proto_broken", "truncated", "loose_json", "finish"):
+        v = rec.get(k)
         if v is None or v == "":
             continue
-        parts.append("%s=%s" % (k, v))
-    return " ".join(parts)
+        tail.append("%s=%s" % (k, v))
+    line = " │ ".join(segs)
+    if tail:
+        line += " │ " + " ".join(tail)
+    if rec.get("error"):
+        line += " │ ⚠ %s" % str(rec.get("error"))[:120]
+    return line
 
 
 def event(name: str, **fields) -> None:
@@ -145,6 +210,13 @@ def summarize_body(body: dict) -> dict:
 
     ⭐ 只记**形状与体量**，不记一个字的内容 ⇒ 隐私代价≈0 ⇒ 默认可以开。
     ⭐ 额外给出 `ignored_keys` ⇒ 客户端发了但**网关不读**的参数（白送的信息）。
+
+    ⚠️⚠️ **措辞陷阱（2026-12-03 用户实测踩到）**：
+       `ignored_keys` 这个名字 + 展示时的「没用=」⇒ **极易被读成「客户端没发」**。
+       实际是「**客户端发了，网关不读**」——方向正好相反。
+       ⇒ 所以这里额外把 `max_completion_tokens` / `max_tokens` 的**实际数值**
+         单独记下来（opencode 的 `limit.output` 就是喂给它的那个旋钮），
+         以后不用再靠猜。
     """
     try:
         body = body if isinstance(body, dict) else {}
@@ -179,6 +251,10 @@ def summarize_body(body: dict) -> dict:
             "top_keys": top,
             "ignored_keys": [k for k in top if k not in READ_KEYS],
             "model": str(body.get("model") or ""),
+            # ⭐ 客户端**实际预留**的输出额度（opencode 的 limit.output 就喂给它）
+            #    ⇒ 与上游实际产出对账用；网关本身不读这个参数（上游也无对应旋钮）
+            "max_completion_tokens": body.get("max_completion_tokens"),
+            "max_tokens": body.get("max_tokens"),
             "stream": bool(body.get("stream")),
             "agent": bool(tools),
             "tools_count": len(tools),

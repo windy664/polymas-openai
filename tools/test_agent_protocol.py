@@ -247,14 +247,27 @@ def main() -> int:
     }
     cp = A.compact_params(schema)
     check("保留参数名", '"path"' in cp and '"content"' in cp, cp)
-    check("保留类型", '"path":"string"' in cp, cp)
+    check("保留类型", '"path":"string' in cp, cp)
     check("保留 required", '"required":["path","content"]' in cp, cp)
     check("数组类型带元素类型", '"tags":"array<string>"' in cp, cp)
-    check("enum 归一成 enum", '"mode":"enum"' in cp, cp)
-    # ⭐⭐ **负向对照**：schema 内的 description **必须被丢掉**
-    #    （不丢 ⇒ 清单 7059 字 ⇒ 照做率掉进危险区）
-    check("丢掉 schema 内的 description",
-          "Path to the file" not in cp and "Content to write" not in cp, cp)
+    # ⭐ 2026-12-04：enum **取值不再丢**（原来只写 enum；有 type 时连 enum 都看不到）
+    #    ⇒ 断言跟着变强：必须看得到 a 和 b
+    check("enum 带合法取值", '"mode":"enum<a|b>"' in cp, cp)
+    # ⭐⭐⭐ **2026-12-03 语义升级（用户拍板「给我修」）**：
+    #   必填参数的 description **不再全丢** ⇒ 变成「语义锚点」
+    #   （`"path":"string | Path to the file"`）
+    #   ⇒ 理由：subagent 的 `prompt`（desc=「The task for the subagent to perform」）
+    #      被丢掉后模型把参数名写成 `task` ⇒ 生产 1/1 全挂。
+    check("必填参数带语义锚点",
+          "Path to the file" in cp and "Content to write" in cp, cp)
+    check("非必填参数的 description 仍被丢掉",
+          "Tag list" not in cp and "Mode" not in cp, cp)
+    # ⭐⭐ **负向对照**：**默认路径**（一刀切截断）**不带**语义锚点
+    #    （默认路径清单有 3000 字门槛 ⇒ 补语义会破门槛）
+    cp_plain = A.compact_params(schema, with_semantics=False)
+    check("负向：默认路径不带语义锚点",
+          "Path to the file" not in cp_plain and "Content to write" not in cp_plain,
+          cp_plain)
     check("丢掉 additionalProperties", "additionalProperties" not in cp, cp)
     check("非 dict ⇒ 空串", A.compact_params("x") == "")
     check("没有 properties ⇒ 空串", A.compact_params({"type": "object"}) == "")
@@ -281,6 +294,127 @@ def main() -> int:
               f'实测 {st["listing"]} 字')
     except Exception as e:  # noqa: BLE001
         check("opencode 真实载荷 fixture 可用", False, f"{type(e).__name__}: {e}")
+
+    # ⭐⭐⭐ **2026-12-03 新判据**：嵌套结构与语义锚点**必须一直在**
+    #   （防回归：生产真 bug「subagent 参数名写成 task」「question 填不出合法参数」）
+    try:
+        import json as _json
+        # ⚠️⚠️⚠️ **2026-12-03 修正（这是「判据自己会错」的又一例）**：
+        #   早先这里**手写**的 schema 把 `required` 放进了 `properties` **里面**
+        #   ⇒ 那是**非法**的 JSON Schema（`required` 是 `properties` 的**兄弟**）
+        #   ⇒ 也**和 opencode 真发来的形状不一样**（真形状见下方 real_q）
+        #   ⇒ 手写 fixture 自身就是坏的 ⇒ 判据测的是「假形状」
+        #   ⇒ 修法：**形状照抄真实载荷**（`items.required` 与 `items.properties` 平级）
+        nested = {"type": "object", "properties": {
+            "questions": {"type": "array",
+                          "items": {"type": "object",
+                                    "properties": {
+                                        "question": {"type": "string",
+                                                     "description": "Complete question"},
+                                        "header": {"type": "string",
+                                                   "description": "Very short label"},
+                                        "options": {"type": "array",
+                                                    "items": {"type": "object",
+                                                              "properties": {
+                                                                  "label": {"type": "string",
+                                                                            "description": "Display text"},
+                                                                  "description": {"type": "string",
+                                                                                   "description": "Explanation"}},
+                                                              "required": ["label", "description"]}}},
+                                    "required": ["question", "header", "options"]},
+                          "minItems": 1,
+                          "description": "Questions to ask"}},
+            "required": ["questions"]}
+        cp_nested = A.compact_params(nested)
+        check("嵌套结构展开子字段名（不是 array<object>）",
+              "array<object>" not in cp_nested and "question:string" in cp_nested,
+              cp_nested)
+        check("嵌套必填也带（questions[].question/header/options）",
+              "question,header,options" in cp_nested, cp_nested)
+        check("嵌套数组的元素类型也展开（options[].label）",
+              "label:string" in cp_nested, cp_nested)
+        # ⚠️⚠️ **2026-12-03 实测踩到的坑**：`description` 既是 schema 关键字，
+        #    **也是完全合法的属性名**（question 的 `options[].description` 就是）
+        #    ⇒ 早先按关键字黑名单过滤属性名 ⇒ 把 description 属性**和它的必填项**
+        #      一起吃掉 ⇒ 渲染成 `array<{label:string|label}>`（还是填不出合法参数）
+        check("合法属性名 `description` 不能被当成关键字吃掉",
+              "description:string" in cp_nested, cp_nested)
+        check("嵌套必填里的 `description` 也要在（label,description）",
+              "label,description" in cp_nested, cp_nested)
+        # ⚠️ 防「假属性」：`required` 是 schema 关键字，不是属性名
+        #    ⇒ 不能渲染成 `required:object`（那会让模型以为有个叫 required 的参数）
+        check("不渲染假属性 required:<type>", "required:" not in cp_nested, cp_nested)
+        # ⭐ **负向对照**：属性名可以合法地叫 type / required / items
+        #    （这里防的是「哪天有人又加回关键字黑名单」）
+        weird = {"type": "object", "properties": {
+            "type": {"type": "string", "description": "A type name"},
+            "required": {"type": "string", "description": "A required flag"}},
+            "required": ["type", "required"]}
+        cp_weird = A.compact_params(weird)
+        # ⚠️ 两层坑：① 关键字黑名单会吃掉 `required`/`type` 属性名
+        #    ② **保留字撞名**：必填列表挂 `out["required"]` ⇒ 会**覆盖同名参数**
+        #       ⇒ 参数凭空消失 ⇒ 撞名时必填列表改挂 `*required`
+        check("属性名可以叫 type/required（不套关键字黑名单）",
+              '"type":"string' in cp_weird and '"required":"string' in cp_weird,
+              cp_weird)
+        check("必填列表不覆盖同名参数（撞名时挂 *required）",
+              '"*required":["type","required"]' in cp_weird, cp_weird)
+        # ⭐⭐ **主断言改用「真实 opencode 载荷」的 schema**（不再手写 ⇒ 不可能漂）
+        try:
+            from fixtures.tool_manifests import opencode_tools as _real_tools
+
+            _real = [t for t in _real_tools()
+                     if (t.get("function") or t).get("name") == "question"][0]
+            _real_params = (_real.get("function") or _real).get("parameters")
+            cp_real = A.compact_params(_real_params)
+            check("【真实载荷】question 的 4 个子字段全在",
+                  all(x in cp_real for x in ("question:string", "header:string",
+                                             "options:array<", "multiple:boolean")),
+                  cp_real)
+            check("【真实载荷】questions[] 的必填带（question,header,options）",
+                  "question,header,options" in cp_real, cp_real)
+            check("【真实载荷】options[] 的 label+description 与其必填都在",
+                  "label:string,description:string" in cp_real
+                  and "label,description" in cp_real, cp_real)
+            check("【真实载荷】没有把 schema 关键字渲染成假属性",
+                  "required:" not in cp_real and "additionalProperties" not in cp_real,
+                  cp_real)
+        except Exception as e:  # noqa: BLE001
+            check("真实载荷 question schema 判据可跑", False, f"{type(e).__name__}: {e}")
+        # ⭐⭐ **判据自检（负向对照）**：把旧 bug（属性名套关键字黑名单）**在测试里复刻一遍**
+        #    ⇒ 上面的判据**必须通不过** ⇒ 证明判据有鉴别力（不是恒真）
+        def _buggy_render(schema):
+            KW = {"required", "type", "description", "items", "properties", "enum"}
+
+            def walk(v, d=0):
+                if not isinstance(v, dict):
+                    return "object"
+                if v.get("type") == "array":
+                    it = v.get("items")
+                    sub = it.get("properties") if isinstance(it, dict) else None
+                    if isinstance(sub, dict) and sub and d < 2:
+                        inner = ",".join("%s:%s" % (k, walk(x, d + 1))
+                                         for k, x in sub.items() if k not in KW)
+                        return "array<{" + inner + "}>"
+                return v.get("type") or "any"
+
+            out = {k: walk(v) for k, v in schema["properties"].items()}
+            return _json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+
+        _buggy = _buggy_render(nested)
+        check("判据有鉴别力：旧版（属性名套关键字黑名单）渲染通不过上面的判据",
+              "description:string" not in _buggy and "label,description" not in _buggy,
+              _buggy)
+        # ⭐ 语义锚点：必填参数带 description ⇒ 模型不会把 prompt 写成 task
+        sub = {"type": "object", "properties": {
+            "agent": {"type": "string", "description": "The type of specialized agent"},
+            "prompt": {"type": "string", "description": "The task for the subagent to perform"}},
+            "required": ["agent", "prompt"]}
+        cp_sub = A.compact_params(sub)
+        check("必填参数带语义锚点（prompt ⇒ The task for the subagent）",
+              "The task for the subagent to perform" in cp_sub, cp_sub)
+    except Exception as e:  # noqa: BLE001
+        check("嵌套/语义锚点判据可跑", False, f"{type(e).__name__}: {e}")
 
     # ── ⑩ 「什么时候必须调工具」规则（2026-12-01 晚加，A/B 验证过）──
     # ⭐ 起因（trace 抓到的上游原文）：

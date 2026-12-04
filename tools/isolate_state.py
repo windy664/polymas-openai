@@ -28,6 +28,11 @@ _DIR = tempfile.mkdtemp(prefix="polymas-isolated-")
 
 os.environ.setdefault("POLYMAS_SPEED_FILE", os.path.join(_DIR, "speed.json"))
 os.environ.setdefault("POLYMAS_LOG_FILE", os.path.join(_DIR, "requests.jsonl"))
+#: ⭐ 入站摘要日志同理（2026-12-04 实测补的洞）：
+#: 之前只隔离了 speed.json + requests.jsonl，**漏了 requests_in.jsonl**
+#: ⇒ 离线自检把「假入站」写进生产入站日志 ⇒ 用户看入站视图时混进测试噪声
+#: （实测：跑一遍 26 项自检 ⇒ 生产 requests_in.jsonl 涨 8887 字节）
+os.environ.setdefault("POLYMAS_REQLOG_FILE", os.path.join(_DIR, "requests_in.jsonl"))
 
 
 def _cleanup() -> None:

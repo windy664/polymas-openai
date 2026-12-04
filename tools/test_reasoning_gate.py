@@ -36,12 +36,29 @@ REAL = ("Let me analyze the situation. The user wants 30 files generated. "
         '{"command": "for i in $(seq 1 30); do echo \\"x\\" > f_$i.py; done"}}')
 
 
+#: ⭐⭐ 2026-12-04 用户判定：客户端**不得**收到网关的内部说明文本
+OLD_CUT_NOTE = ("…（思考已截断：上游共生成 191050 字思考，"
+                "这里只显示前 40000 字 —— 是网关的转发上限，模型仍在继续思考）")
+
+
+def _no_gateway_note(text: str) -> bool:
+    """判据本体：客户端文本里**不得**出现网关的内部说明。
+
+    ⭐ 这是 2026-12-04 用户判定之后的**新契约**：网关的账目（截断、上限、
+    "已转发多少字"）**只进日志**，不污染 opencode 的思考流。
+    """
+    return ("思考已截断" not in text and "网关的转发上限" not in text
+            and "不是模型停了" not in text and "模型仍在继续思考" not in text)
+
 def t1_sanitize() -> None:
     print("\n[1] sanitize_reasoning：整段清洗")
     out = AGENT.sanitize_reasoning(REAL)
     check("Let me analyze the situation" in out, "保留开头的意图分析")
-    check('"action"' not in out, "JSON 复述被切断", f"{len(out)} 字")
-    check("已截断" in out, "有截断标记")
+    check('"action"' not in out, "JSON 复述草稿被挖掉", f"{len(out)} 字")
+    # ⭐⭐ 2026-12-03 语义变更：草稿被**挖掉**（不是「从那里切断」）
+    #    ⇒ 标记是「已隐藏」而不是「已截断」（截断只留给长度封顶）
+    check("已隐藏" in out, "有草稿标记（挖掉语义）")
+    check("思考已截断" not in out, "草稿≠截断（措辞区分得开）")
     # ⭐ 负向：正常思考（**没有** JSON）必须**原样保留**
     plain = "需要先看文件再改；先读 README。"
     out2 = AGENT.sanitize_reasoning(plain)
@@ -56,10 +73,22 @@ def t1_sanitize() -> None:
 
 def t2_cap() -> None:
     print("\n[2] 长度封顶")
-    out = AGENT.sanitize_reasoning("y" * 10000, cap=100)
-    check(len(out) <= 100 + len("\n…（思考已截断）"), "超长被截到 cap", f"{len(out)} 字")
-    check("已截断" in out, "截断有标记")
-
+    info: dict = {}
+    out = AGENT.sanitize_reasoning("y" * 10000, cap=100, info=info)
+    check(len(out) <= 100, "超长被截到 cap", f"{len(out)} 字")
+    # ⭐⭐ **2026-12-04 用户判定**：客户端**不得**收到网关的内部说明
+    check(_no_gateway_note(out), "客户端不收到任何网关说明文本", repr(out[-120:]))
+    # ⭐ 事实仍然交回给调用方（写日志）⇒ **信息没丢**
+    check(info.get("cut") is True and info.get("total") == 10000
+          and info.get("shown") == len(out),
+          "截断事实写进 info（cut/shown/total）", str(info))
+    # ⭐⭐ **负向对照**：旧行为（带说明文本）**必须**被判据抓住
+    check(not _no_gateway_note(OLD_CUT_NOTE),
+          "负向对照：旧文案会被判据抓住",
+          "判据对旧行为没有区分力 ⇒ 假绿")
+    _i2: dict = {}
+    AGENT.sanitize_reasoning("y" * 10, cap=100, info=_i2)
+    check(_i2.get("cut") is False, "负向：没超长 ⇒ 不算截断", str(_i2))
 
 def t3_gate_stream() -> None:
     print("\n[3] ReasoningGate：流式放行 + 当场切断")
@@ -70,6 +99,7 @@ def t3_gate_stream() -> None:
     got += g.flush()
     check("Let me analyze" in got, "意图分析被放行")
     check('"action"' not in got, "JSON 复述没漏出去（跨块也拦住）", f"{len(got)} 字")
+    check("已隐藏" in got, "有草稿标记")
     # ⭐ 负向：没有 JSON 的流 ⇒ 全部放行
     g2 = AGENT.ReasoningGate(cap=100000)
     plain = "abc" * 500
@@ -183,17 +213,40 @@ class _OldGate:
 
 def t7_no_tail_loss() -> None:
     print("\n[7] ⭐⭐ 逐字喂也**不能丢尾巴**（2026-12-02 修的真 bug）")
+    print("   ⭐⭐⭐ 2026-12-03 语义升级：草稿被**挖掉**（前后都保留）")
     body = "The user asks me to read /etc/hostname and report what I read. " * 3
     raw = (body + '{"action": "tool_call", "name": "read", '
            '"arguments": {"path": "/etc/hostname"}}')
     expect = raw[:AGENT.REASONING_JSON_RE.search(raw).start()]
+    draft = raw[len(expect):]
     for size in (1, 3, 7, 37, 1000):
         g = AGENT.ReasoningGate(cap=100000)
         got = "".join(g.feed(raw[i:i + size]) for i in range(0, len(raw), size))
         got += g.flush()
-        check(got == expect,
-              "块大小 %d ⇒ 输出**逐字等于**JSON 之前的原文" % size,
+        # ⭐ 判据从「逐字等于 JSON 之前的原文」改成三件更严的事：
+        #   ① 草稿前的原文**一字不差**（旧 bug 丢的就是它）
+        #   ② 草稿**一个字都没漏**（⇒ 不可能被执行两次）
+        #   ③ 草稿**之后**的思考保留（2026-12-03 新语义）
+        check(expect in got,
+              "块大小 %d ⇒ 草稿前的原文一字不差" % size,
               "%d vs 期望 %d" % (len(got), len(expect)))
+        check(draft not in got and '"action"' not in got,
+              "块大小 %d ⇒ 草稿零泄漏（不会被执行两次）" % size,
+              "%d 字" % len(got))
+        check("已隐藏" in got,
+              "块大小 %d ⇒ 有草稿标记" % size)
+    # ⭐⭐⭐ **新判据**：草稿**之后**的思考必须保留（实测 JSON 在思考中段 36%~68%）
+    tail = "然后我要认真起草这条命令，先看看目录里有什么。"
+    raw2 = ("先前的思考。" * 5
+            + '{"action": "tool_call", "tool": "shell", "arguments": {"command": "ls"}}'
+            + tail)
+    for size in (1, 7, 37):
+        g = AGENT.ReasoningGate(cap=100000)
+        got = "".join(g.feed(raw2[i:i + size]) for i in range(0, len(raw2), size))
+        got += g.flush()
+        check(tail in got,
+              "块大小 %d ⇒ **草稿之后的思考保留**（旧语义会整段丢掉）" % size,
+              "%d 字" % len(got))
     old = _OldGate(cap=100000)
     got_old = "".join(old.feed(raw[i:i + 7]) for i in range(0, len(raw), 7))
     got_old += old.flush()
@@ -204,23 +257,35 @@ def t7_no_tail_loss() -> None:
           "%d vs %d" % (len(got_old), len(expect)))
 
 
-def t8_cut_marker() -> None:
-    print("\n[8] ⭐ 被切断时**必须说清楚**（不能静默截断）")
+def t8_cut_info() -> None:
+    print("\n[8] ⭐ 封顶事实可读，但**客户端不收说明**")
     raw = ("分析中…" * 40 + '{"action": "final", "content": "x"}')
     g = AGENT.ReasoningGate(cap=100000)
     got = "".join(g.feed(raw[i:i + 9]) for i in range(0, len(raw), 9)) + g.flush()
-    check(g.cut, "闸门确实切断了（状态可见）")
-    check("思考已截断" in g.cut_marker(), "cut_marker 带说明", repr(g.cut_marker()))
-    check(AGENT.ReasoningGate(cap=100000).cut_marker() == "",
-          "负向：全新闸门（没切断）⇒ 没有标记")
+    check(not g.cut, "见 JSON **不再算切断**（改成挖掉）")
+    check(g.drafts == 1, "确实挖掉了一块草稿", "drafts=%d" % g.drafts)
+    check("已隐藏" in got, "草稿位置有说明", repr(got[-40:]))
+    check(g.cut_info()["cut"] is False, "草稿≠截断 ⇒ cut_info 说没截断",
+          str(g.cut_info()))
+    # ⭐ 长度封顶时：事实可读，**客户端不收任何说明**
+    g_cap = AGENT.ReasoningGate(cap=50)
+    got_cap = g_cap.feed("z" * 500) + g_cap.flush()
+    check(g_cap.cut, "长度封顶 ⇒ 状态是切断")
+    ci = g_cap.cut_info(total=191050)
+    check(ci.get("cut") is True and ci.get("total") == 191050
+          and ci.get("shown", 0) > 0,
+          "cut_info 给事实（cut/shown/total）", str(ci))
+    check(_no_gateway_note(got_cap), "客户端文本里没有任何网关说明",
+          repr(got_cap[-120:]))
+    check(AGENT.ReasoningGate(cap=100000).cut_info()["cut"] is False,
+          "负向：全新闸门（没切断）⇒ cut_info 说没截断")
     g2 = AGENT.ReasoningGate(cap=100000)
     plain = "只是普通思考，没有 JSON 复述。" * 10
     got2 = "".join(g2.feed(plain[i:i + 9]) for i in range(0, len(plain), 9))
     got2 += g2.flush()
     check(got2 == plain, "负向：无 JSON ⇒ 一字不差放行",
           "%d vs %d" % (len(got2), len(plain)))
-    check(g2.cut_marker() == "", "负向：没切断 ⇒ 无标记")
-
+    check(g2.cut_info()["cut"] is False, "负向：没切断 ⇒ cut_info 说没截断")
 
 def main() -> int:
     print("=" * 66)
@@ -233,7 +298,7 @@ def main() -> int:
     t5_real_sample_stats()
     t6_provider_decoration()
     t7_no_tail_loss()
-    t8_cut_marker()
+    t8_cut_info()
     print("\n" + "=" * 66)
     if FAILED:
         print(f"❌ 失败 {len(FAILED)} 项：")

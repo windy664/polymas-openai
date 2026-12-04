@@ -125,6 +125,89 @@ DEFAULT_DESC_BUDGET = 4600
 #: ⭐ **协议段的位置**：`head` = 输出格式放清单**前面**（aixueban 已证的对冲）
 #:   默认 `tail` = 现状（协议在末尾）⇒ 生产行为不变
 TOOL_ORDER_ENV = "POLYMAS_TOOL_ORDER"
+#: ⭐⭐ **整个工具块（协议 + 清单）在提问里的位置**（2026-12-04）：
+#:   实测：协议段只有 ~500 字，却埋在 20 万字提问的**最末尾**（位置 151548/158234）
+#:   ⇒ `head` = 工具块放整个提问**最前面**（`<对话记录>` 之前）
+#:   默认 `tail` = 现状（工具块在末尾）⇒ 生产行为不变
+TOOL_BLOCK_AT_ENV = "POLYMAS_TOOL_BLOCK_AT"
+
+#: ⭐⭐ **「你没有工具」段的措辞**（2026-12-04）：
+#:   实测：模型明说 contradictory —— 清单里列着 13 个工具，却又被告「你没有任何工具」
+#:   ⇒ `plain` = 去掉矛盾断言，只说「工具由调用方执行」
+#:   默认 `strict` = 现状（12-01 实测 8/8 照做的那版）⇒ 生产行为不变
+TOOL_WORDING_ENV = "POLYMAS_TOOL_WORDING"
+
+#: ⭐⭐ **双轨协议：代码块围栏**（2026-12-04 试验）：
+#:   上游拿不到原生 tool_calls ⇒ 只能靠提示词。但 JSON 协议是模型**没训练过**的形状，
+#:   它在思考里反复自我辩论 ⇒ 换成它天然就会写的代码块围栏：
+#:     ```tool:<工具名> + 参数 JSON ```
+#:   ⚠️ `tool:` 前缀是**防误判**的关键（普通 bash 举例块不算调用）。
+#:   默认 `0` = 提示词与解析都逐字不变 ⇒ 上线零风险。
+TOOL_FENCE_ENV = "POLYMAS_TOOL_FENCE"
+
+_BS = chr(92)
+_TICK = chr(96) * 3
+
+#: 围栏名必须是工具名（字母/数字/下划线/点/横线），参数体是 JSON 对象
+FENCE_RE = re.compile(
+    _TICK + "tool:([A-Za-z0-9_.-]+)[ " + _BS + "t]*" + _BS + "r?" + _BS + "n(.*?)" + _TICK,
+    re.S,
+)
+
+
+def _tool_fence_on() -> bool:
+    v = (os.environ.get(TOOL_FENCE_ENV) or "").strip().lower()
+    return v in ("1", "on", "true", "yes")
+
+
+def _extract_fence_calls(text: str, allowed: list[str]) -> list[tuple[str, str]]:
+    """抓 tool 围栏 ⇒ [(name, args_json)]。
+
+    ⚠️ 白名单：**名字不在清单里的围栏一律不算调用**（防上游复述提示词示例）。
+    ⚠️ 参数体解不出 JSON 对象 ⇒ 跳过这一个围栏（不派发半成品）。
+    """
+    out: list[tuple[str, str]] = []
+    for name, body in FENCE_RE.findall(text or ""):
+        name = name.strip()
+        if name not in (allowed or []):
+            continue
+        raw_args = (body or "").strip()
+        if not raw_args:
+            args: dict = {}
+        else:
+            try:
+                v = json.loads(raw_args)
+            except Exception:
+                continue
+            if not isinstance(v, dict):
+                continue
+            args = v
+        out.append((name, json.dumps(args, ensure_ascii=False)))
+    return out
+
+
+def _fence_hint(tools: Any) -> str:
+    """提示词里的围栏说明（开关开时追加）。"""
+    names = declared_tool_names(tools)
+    if not names:
+        return ""
+    ex = "shell" if "shell" in names else names[0]
+    args = json.dumps({"command": "date"}) if ex == "shell" else "{}"
+    NL = _BS + "n"
+    return (
+        NL + "⭐ 也可以这样调工具（与上面的 JSON **等价**，更省事）：" + NL
+        + "把参数 JSON 放进 " + _TICK + "tool:<工具名> 围栏里，例如：" + NL
+        + _TICK + "tool:" + ex + NL + args + NL + _TICK + NL
+        + "（围栏名必须是清单里的工具名；普通 " + _TICK + "bash 代码块**不算**调用。）" + NL
+    )
+
+
+def _tool_block_at_head() -> bool:
+    return (os.environ.get(TOOL_BLOCK_AT_ENV) or "").strip().lower() == "head"
+
+
+def _tool_wording_plain() -> bool:
+    return (os.environ.get(TOOL_WORDING_ENV) or "").strip().lower() == "plain"
 
 #: 单个工具参数截断（压缩后仍留余量）
 MAX_PARAMS_CHARS = int(os.environ.get("POLYMAS_MAX_PARAMS_CHARS") or 200)
@@ -191,6 +274,55 @@ MAX_REASONING_CHARS = int(os.environ.get("POLYMAS_MAX_REASONING_CHARS") or 40000
 #:    ⇒ 跨块也不会漏出去。
 REASONING_JSON_RE = re.compile(
     r'\{\s*["\']action["\']\s*:\s*["\'](?:tool_call|final)["\']')
+
+#: 思考里被挖掉时留下的占位说明（**不是**截断 ⇒ 措辞必须区分开）
+REASONING_DRAFT_MARKER = "\n…（此处是上游的 JSON 草稿，已隐藏）\n"
+
+
+def strip_reasoning_drafts(text: str) -> tuple[str, int]:
+    """⇒ 把思考里的「JSON 草稿块」**挖掉**（只挖那一块，前后都保留）。
+
+    ⭐⭐⭐ **为什么是「挖掉」而不是「从那里切断」**（2026-12-03 用户拍板）：
+       实测（opencode 本地库 40 条完整思考）**JSON 出现在思考的中段**，
+       占 36%~68% ⇒ **后面还有大量有用的思考**（起草命令、斟酌参数）：
+         · 128511 字思考：JSON 起于第 56738 字（44%）⇒ **之后还有 55%**
+         · 109118 字思考：JSON 起于第 74407 字（68%）⇒ **之后还有 31%**
+       ⇒ 旧行为「见 JSON 就切断」= **白扔掉一半以上的思考**。
+
+    ⭐⭐⭐ **「执行两次」的风险从哪来 ⇒ 这就是本函数存在的理由**：
+       上游在**思考里**写的那份 JSON 是**草稿**（参数常是 `"..."` 占位），
+       而**真正要执行的那份**在 **answer 通道**。
+       ⇒ 如果草稿被当成实际派发 ⇒ 同一条命令**执行两次**：
+          一次是占位草稿（错的），一次是 answer 里的真调用。
+       ⇒ 所以本函数的**第一职责**是：**草稿一个字都不能漏给客户端**
+          （草稿只存在于 REASONING 流 ⇒ 客户端只当思考文本看 ⇒ 不可能被执行）。
+
+    ⚠️ **挖不完整怎么办**（JSON 被截断 / 括号不配对）⇒ **保守处理**：
+       从草稿起点**切到文末**（宁可少给，也不能漏半个 JSON 给客户端）。
+    """
+    if not text:
+        return "", 0
+    out: list[str] = []
+    rest = text
+    n = 0
+    while True:
+        m = REASONING_JSON_RE.search(rest)
+        if not m:
+            break
+        span = _match_span(rest, m.start())
+        if span is None:
+            # ⚠️ JSON 不配对/被截断 ⇒ 没法确定块尾 ⇒ 保守：从起点切到文末
+            out.append(rest[:m.start()])
+            out.append(REASONING_DRAFT_MARKER)
+            rest = ""
+            n += 1
+            break
+        out.append(rest[:m.start()])
+        out.append(REASONING_DRAFT_MARKER)
+        rest = rest[span:]
+        n += 1
+    out.append(rest)
+    return "".join(out), n
 
 #: ⭐⭐ **平台装饰**：上游平台课代表给每条答复加的「（AI生成）」尾巴
 #:
@@ -303,6 +435,34 @@ def extra_prompt() -> str:
 def _tool_need_hint_on() -> bool:
     v = os.environ.get(TOOL_NEED_HINT_ENV, "1").strip().lower()
     return v not in ("0", "off", "false", "no")
+
+
+# ── 软化协议措辞（2026-12-04，用户选定方向 A）────────────────────────────
+#
+# ⭐⭐⭐ **为什么改**（实测证据，不是直觉）：
+#   生产上游一条真实思考 **61493 字**，内容级统计：
+#     · 自我回溯/自我质疑行 **106 行 = 45.1% 的字符**
+#       （原话："Now — wait, I keep going back and forth. Let me settle:
+#         is this tool call necessary, or should I just respond directly?"）
+#     · 显式协议元规则行 8.7%；中文字符占比 3.5%
+#   ⇒ **近一半的思考不是干活，是跟「我写的规则」吵架**。
+#   ⇒ 吵架的对象正是下面那段 hint 里的**禁止句**：
+#       「一律先输出 action=tool_call … **不许**直接输出 action=final」
+#       「尤其**不许**用『无法判断 / 信息不足 / 需要进一步查看…』这类文案收尾」
+#   ⇒ 禁止句 ⇒ 上游必须先自证「我不是在直接回答」⇒ 每轮论证几十段。
+#
+# ⚠️ **不能简单删掉规则**：2026-12-01 实测的真缺口是
+#   「上游明说『需要进一步查看』却选 action=final 收尾」⇒ 工具没调 ⇒ 那步白跑。
+#   ⇒ 所以：**保留触发条件，去掉禁止句，并给出合法出口**（"按需选一个"）。
+#   ⇒ 代价（该调工具时没调）必须用**同窗 A/B** 量，不能想当然。
+#
+# ⛔ **默认关** ⇒ 生产行为逐字不变 ⇒ 上线零风险；等 A/B 出结论再决定开不开。
+SOFT_PROTOCOL_ENV = "POLYMAS_AGENT_SOFT_PROTOCOL"
+
+
+def _soft_protocol_on() -> bool:
+    v = os.environ.get(SOFT_PROTOCOL_ENV, "0").strip().lower()
+    return v in ("1", "on", "true", "yes")
 
 
 # ── 宽松 JSON 抽取 ──────────────────────────────────────────────────────
@@ -443,6 +603,161 @@ def _repair_bad_escapes(s: str) -> str:
     return "".join(out)
 
 
+def _repair_trailing_commas(s: str) -> str:
+    """⇒ 去掉 JSON 里**对象/数组末尾的多余逗号**（如 {"a":1,} / [1,2,]）。
+
+    ⭐ 上游常在最后一项后面留个逗号（JSON5 习惯）⇒ 严格解析失败 ⇒ 工具调用丢失。
+    ⇒ 只动**字符串之外**的逗号 ⇒ 字符串内容不受影响。
+    """
+    out: list[str] = []
+    in_str = False
+    esc = False
+    i = 0
+    n = len(s)
+    while i < n:
+        c = s[i]
+        if in_str:
+            out.append(c)
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+            i += 1
+            continue
+        if c == '"':
+            in_str = True
+            out.append(c)
+            i += 1
+            continue
+        if c == ",":
+            j = i + 1
+            while j < n and s[j] in " \t\r\n":
+                j += 1
+            if j < n and s[j] in "}]":
+                i += 1
+                continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def _repair_single_quotes(s: str) -> str:
+    """⇒ 把**单引号**字符串改成双引号（JSON5 风格：{'action':'tool_call'}）。
+
+    ⚠️ 只动**双引号字符串之外**的单引号 ⇒ 字符串内部的撇号（don't）不受影响。
+    ⚠️ 单引号串里的双引号要转义 ⇒ 否则会把 JSON 结构戳破。
+    """
+    out: list[str] = []
+    in_str = False
+    esc = False
+    in_sq = False
+    sq_esc = False
+    for c in s:
+        if in_str:
+            out.append(c)
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+            continue
+        if in_sq:
+            if sq_esc:
+                out.append(c)
+                sq_esc = False
+                continue
+            if c == "\\":
+                out.append(c)
+                sq_esc = True
+                continue
+            if c == "'":
+                out.append('"')
+                in_sq = False
+                continue
+            if c == '"':
+                out.append('\\"')
+                continue
+            out.append(c)
+            continue
+        if c == '"':
+            in_str = True
+            out.append(c)
+            continue
+        if c == "'":
+            in_sq = True
+            out.append('"')
+            continue
+        out.append(c)
+    return "".join(out)
+
+
+def _repair_smart_quotes(s: str) -> str:
+    """⇒ 中文弯引号 → 直引号；全角冒号 → 半角冒号（**全局**）。
+
+    ⭐ 上游写中文时常用弯引号包键值 ⇒ 严格解析必失败。
+    ⚠️ **取舍**：全角冒号是**全局**替换的（键里的要修，值里的顺带也改了）
+      ⇒ 代价：字符串**内容**里的全角冒号会变成半角（内容轻微变化）。
+      ⇒ 之所以能接受：这条只在**宽松兜底**里跑 ⇒ 严格路径逐字不变；
+        而「宁可内容里少一个全角冒号，也别丢掉整条工具调用」是划算的。
+    """
+    t = (s or "").replace("\u201c", '"').replace("\u201d", '"')
+    return t.replace("\uff1a", ":")
+
+
+#: 围栏代码块（三个反引号）—— 用 chr(96) 拼，避免源码里出现字面反引号
+_FENCE_CH = chr(96)
+_FENCE_RE = re.compile(_FENCE_CH * 3 + r"[a-zA-Z0-9_+-]*[ \t]*\n?(.*?)"
+                       + _FENCE_CH * 3, re.S)
+
+
+def _fence_contents(s: str) -> list[str]:
+    """⇒ 抽出正文里围栏代码块的**内容**（当额外候选）。
+
+    ⚠️ 只在**宽松兜底**里用 ⇒ 不进严格候选池 ⇒ 严格路径行为逐字不变
+      （否则正文里的示例 JSON 会变成候选 ⇒ 抢走真调用）。
+    """
+    out: list[str] = []
+    for m in _FENCE_RE.finditer(s or ""):
+        t = m.group(1).strip()
+        if t:
+            out.append(t)
+    return out
+
+
+def _lenient_variants(text: str) -> list[str]:
+    """⇒ 一组「越来越宽松」的文本版本（**只在严格路径全败后才用**）。
+
+    ⭐⭐⭐ **纪律**：宽松是**兜底追加**，不是替换 ⇒
+      前面任一严格路径成功时，**行为逐字不变** ⇒ 可以默认开。
+    """
+    vs: list[str] = []
+    seen: set[str] = set()
+
+    def add(t: str) -> None:
+        if t and t not in seen:
+            seen.add(t)
+            vs.append(t)
+
+    add(text)
+    base = [text, _strip_outer_fence(text)] + _fence_contents(text)
+    for b in base:
+        add(b)
+    for v in list(vs):
+        add(_repair_trailing_commas(v))
+    for v in list(vs):
+        add(_repair_smart_quotes(v))
+    for v in list(vs):
+        add(_repair_single_quotes(v))
+    for v in list(vs):
+        add(_repair_raw_newlines(v))
+    for v in list(vs):
+        add(_repair_bad_escapes(v))
+    return vs
+
+
 def _candidates(text: str) -> list[str]:
     """生成候选 JSON 串（**长优先**）。
 
@@ -503,8 +818,12 @@ def _json_has_protocol_hint(v: Any) -> bool:
     return False
 
 
-def extract_json(text: str) -> dict | list | None:
+def extract_json(text: str, info: dict | None = None) -> dict | list | None:
     """从一段文本里抽出 JSON（值）。
+
+    ⭐ info（可选 dict）：命中**哪条路径**的可观测出口
+      ⇒ info["loose"] = True 表示**只有宽松兜底**解出来
+      ⇒ 调用方（parse_agent_reply）据此记日志字段 loose_json。
 
     顺序：① 严格解析（长优先）→ ② 修**裸换行**后再试
     → ③ 修**非法转义**后再试 → ④ 找第一个 `"key": "value"` 对（兜底）。
@@ -583,6 +902,27 @@ def extract_json(text: str) -> dict | list | None:
     r = _pick(ok)
     if r is not None:
         return r
+    # ⑤ ⭐⭐⭐ **宽松兜底**（2026-12-04，方向 A）
+    #   尾逗号 / 单引号 / 弯引号 / 全角冒号 / 围栏包裹
+    #   ⇒ 对每个「修补后的文本版本」**重新扫一遍候选**再严格解析。
+    #   ⛔ **只在 ①②③④ 全败后才跑** ⇒ 严格成功时**行为逐字不变**
+    #      ⇒ 这条兜底可以**默认开**（与「软化措辞」那个开关不同）。
+    ok = []
+    for v in _lenient_variants(text):
+        for c in _candidates(v) + _fence_contents(v):
+            try:
+                val = json.loads(c)
+                if isinstance(val, (dict, list)):
+                    ok.append(val)
+            except Exception:
+                pass
+        if ok:
+            break
+    r = _pick(ok)
+    if r is not None:
+        if info is not None:
+            info["loose"] = True
+        return r
     return None
 
 
@@ -614,19 +954,65 @@ def declared_tool_names(tools: Any) -> list[str]:
     return out
 
 
+#: enum 取值最多渲染几个（超出的用 …+N 标明，别把清单撑长）
+MAX_ENUM_VALUES = 8
+#: 单个取值最长多少字（超长 ⇒ 宁可不给取值，也不给被截断的错取值）
+MAX_ENUM_VALUE_CHARS = 40
+#: 取值里出现这些字符 ⇒ 渲染会有歧义（分隔符/引号/换行）⇒ 回退成「只给类型」
+_ENUM_UNSAFE = ("|", "<", ">", ",", '"', "'", "\n", "\r", "\t")
+
+
+def _enum_suffix(prop: Any) -> str:
+    """⇒ 形如 <a|b|c> 的取值后缀（带合法取值）或空串。
+
+    ⭐⭐⭐ 2026-12-04 修（生产实测）：_prop_type 原来**先返回 type**
+       ⇒ 有 type 的 enum（opencode todowrite 的 status）取值被**静默吃掉**
+       ⇒ 上游只看到 status:string ⇒ 可能填 doing / done / 中文
+       ⇒ 清单状态错乱或被 opencode 拒收。
+    ⚠️ 脏值（含分隔符/引号/换行/超长/空串）⇒ **回退**（不给取值）：
+       宁可少给信息，也**不给会被误抄的错取值**。
+    """
+    if not isinstance(prop, dict):
+        return ""
+    vals = prop.get("enum")
+    if not isinstance(vals, list) or not vals:
+        return ""
+    out: list[str] = []
+    for v in vals:
+        if v is True:
+            s = "true"
+        elif v is False:
+            s = "false"
+        elif v is None:
+            s = "null"
+        else:
+            s = str(v)
+        if not s or len(s) > MAX_ENUM_VALUE_CHARS:
+            return ""
+        if any(c in s for c in _ENUM_UNSAFE):
+            return ""
+        out.append(s)
+    extra = len(out) - MAX_ENUM_VALUES
+    if extra > 0:
+        out = out[:MAX_ENUM_VALUES] + ["…+%d" % extra]
+    return "<%s>" % "|".join(out)
+
+
 def _prop_type(prop: Any) -> str:
-    """从一个 JSON Schema 属性里抽出**类型名**（够上游填参数用）。"""
+    """从一个 JSON Schema 属性里抽出**类型名 + enum 合法取值**（够上游填参数用）。"""
     if not isinstance(prop, dict):
         return "any"
     t = prop.get("type")
+    es = _enum_suffix(prop)
     if isinstance(t, str) and t:
         if t == "array":
             items = prop.get("items")
             it = _prop_type(items) if isinstance(items, dict) else ""
-            return f"array<{it}>" if it and it != "any" else "array"
-        return t
+            base = f"array<{it}>" if it and it != "any" else "array"
+            return base + es
+        return t + es
     if "enum" in prop:
-        return "enum"
+        return "enum" + es
     if "properties" in prop:
         return "object"
     if "items" in prop:
@@ -634,8 +1020,117 @@ def _prop_type(prop: Any) -> str:
     return "any"
 
 
-def compact_params(params: Any) -> str:
-    """把 JSON Schema 压成**一行摘要**：只留「参数名 + 类型 + 必填项」。
+def _param_desc(v: Any, limit: int = 40) -> str:
+    """⇒ 参数的**语义摘要**（只给「必填参数」用 ⇒ 量很小）。
+
+    ⭐⭐⭐ **为什么必须有它**（2026-12-03 实测，生产真 bug）：
+      旧版只留「参数名 + 类型」⇒ **参数名失去语义锚点**：
+      `subagent` 的 schema 里 `prompt` 的 description 是
+      「The task for the subagent to perform」⇒ 模型看不到它
+      ⇒ 把参数名写成 `task` ⇒ opencode 报 **`prompt: Missing key`**
+      ⇒ **1/1 全挂**（生产实测 1572 次调用里唯一一次 subagent 失败）。
+      ⇒ 只给**必填**参数补摘要 ⇒ 代价极小（每个工具 +30~80 字）
+         ⇒ 换「模型知道这个参数是干什么的」。
+    """
+    if not isinstance(v, dict):
+        return ""
+    d = v.get("description")
+    if not isinstance(d, str):
+        return ""
+    d = " ".join(d.split())
+    if not d:
+        return ""
+    if len(d) > limit:
+        d = d[:limit].rstrip() + "…"
+    return d
+
+
+# ⚠️⚠️⚠️ **JSON Schema 关键字黑名单：故意「定义但不使用」**
+#
+# 起因：早先渲染 `array<{...}>` 时，怕把 schema 层的关键字（`required`/`type`…）
+# 误当成属性名渲染成 `required:object` ⇒ 就在属性名上套了个关键字黑名单。
+#
+# **实测证明这是错的**（2026-12-03）：
+#   · `properties` 的 key **按 JSON Schema 定义就是属性名**；
+#   · `description` 既是关键字，**也是完全合法的属性名**
+#     （question 的 `options[].description` 就是真属性！）；
+#   · `required` 数组里装的是**属性名**（`required:["label","description"]`）。
+# ⇒ 套黑名单 ⇒ 把 `description` 属性**和它的必填项**一起吃掉
+#   ⇒ 渲染成 `array<{label:string|label}>`（缺 description）⇒ 又是「填不出合法参数」。
+#
+# ⇒ 「防假属性」的正确做法是**结构上只遍历 `properties`**（见 `_prop_type_deep`），
+#   不是靠关键字黑名单。
+# ⇒ 保留这份清单只为**留个反面教材**，别再有人把它套到属性名/必填名上。
+_SCHEMA_KEYWORDS = frozenset({
+    "required", "type", "description", "items", "properties", "enum",
+    "additionalProperties", "default", "title", "format", "minimum",
+    "maximum", "minItems", "maxItems", "minLength", "maxLength", "anyOf",
+    "oneOf", "allOf", "$ref", "const", "examples",
+})
+
+
+def _prop_type_deep(v: Any, depth: int = 0) -> str:
+    """⇒ **带子字段名**的类型（治「嵌套结构被压成 array<object>」）。
+
+    ⭐⭐ **为什么要补**（2026-12-03 实测）：
+      旧版对嵌套对象只写 `array<object>` ⇒ 上游**完全不知道子字段名与必填**：
+        question: {"questions":"array<object>"}
+      而原生 schema 是：
+        questions[].question / header / options[]（options[] 还要 label/description）
+      ⇒ 模型就算想调 question，也**构造不出合法参数**
+      ⇒ opencode 会直接拒收（`Invalid arguments`）。
+      ⇒ 现在展开一层：`array<{question:string,header:string,options:array<{label:string}>}>`
+    """
+    if not isinstance(v, dict):
+        return "object"
+    t = v.get("type")
+    if t == "array":
+        it = v.get("items")
+        if isinstance(it, dict):
+            sub = it.get("properties")
+            if isinstance(sub, dict) and sub and depth < 2:
+                # ⚠️ **跳过 schema 关键字作为「属性名」**（`required` 不是属性！
+                #    渲染成 `required:object` 会让模型以为有个叫 required 的参数）
+                #    ⇒ 但**必填列表仍要保留**（用 `|` 后面那一段）
+                # ⚠️⚠️⚠️ **这里不能按「schema 关键字」过滤属性名！**
+                #    `properties` 的 key **就是属性名**（JSON Schema 定义如此）
+                #    ⇒ `description` 既是 schema 关键字，**也是合法属性名**
+                #      （question 的 `options[].description` 就是！实测）
+                #    ⇒ 早前按关键字过滤 ⇒ 把 `description` 属性和它的必填项
+                #      **一起吃掉** ⇒ 渲染成 `array<{label:string|label}>`（缺 description）
+                #    ⇒ 「防假属性 required:object」的正确做法是**结构上只遍历 properties**
+                #      （而不是靠关键字黑名单）
+                inner = ",".join("%s:%s" % (k, _prop_type_deep(x, depth + 1))
+                                for k, x in sub.items()
+                                if isinstance(k, str))
+                # ⚠️⚠️⚠️ **必填列表在「元素对象的 schema」上**（= `items`），
+                #    **不在数组 schema 自己身上**
+                #    （2026-12-03 把 question 的真实 schema 逐层打印出来量过）：
+                #      questions = {type:array,
+                #                 items:{type:object,
+                #                        properties:{question,header,options,multiple},
+                #                        required:["question","header","options"]},
+                #                 minItems:1, description:"Questions to ask"}
+                #      ⇒ 数组 schema **自己没有 required**
+                #        （JSON Schema：`required` 只出现在**对象** schema 上）
+                #      ⇒ 元素的必填 = `items.required`
+                #    ⇒ 前一版注释写反成 `v.get("required")` ⇒ 必填整段丢失
+                req = it.get("required")
+                if isinstance(req, list) and req:
+                    # ⚠️ 同上：`required` 数组里装的是**属性名** ⇒ 不能按关键字过滤
+                    #    （`required:["label","description"]` 里的 description 是真属性名）
+                    names = [str(r) for r in req if isinstance(r, str)]
+                    if names:
+                        inner += "|" + ",".join(names)
+                return "array<{" + inner + "}>"
+        # ⭐ 元素是标量（array<string>）⇒ 交给旧逻辑（它已处理 array<标量>）
+        return _prop_type(v)
+    # ⭐ enum / object / 其它 ⇒ 交给旧逻辑（它已把 enum 归一成 "enum"）
+    return _prop_type(v)
+
+
+def compact_params(params: Any, with_semantics: bool = True) -> str:
+    """把 JSON Schema 压成**一行摘要**：参数名 + 类型 + 必填项（+ 语义锚点）。
 
     ⭐⭐ **为什么要压**（2026-12-01 实测）：
       opencode 真发来的工具带**完整 JSON schema**（每个属性都有 `description`）
@@ -646,6 +1141,14 @@ def compact_params(params: Any) -> str:
 
     ⭐ 压掉的**只有 schema 内的 description**（参数名、类型、required 全留）
       ⇒ 上游仍知道该填什么、哪些必填 ⇒ 不牺牲可用性。
+
+    ⭐⭐⭐ **2026-12-03 升级（用户拍板「给我修」）**：在「不牺牲可用性」这个前提下
+      补回了三样**曾经丢掉、且有生产实证**的信息：
+      ① **嵌套结构的子字段名 + 必填**（`array<object>` ⇒ `array<{a:string,b:string}>`）
+         —— 否则模型**构造不出合法参数**（question 0 次被调用的直接原因）；
+      ② **必填参数的语义摘要**（≤40 字）
+         —— 否则模型**把参数名写错**（subagent 的 `task` vs `prompt`，1/1 全挂）；
+      ③ 两者都**只给必填/嵌套项** ⇒ 增量很小（实测 +约 700 字，清单 6924 ⇒ 约 7600）。
 
     输出形状（故意保留 JSON 键名，模型对 JSON 更敏感）：
         {"path":"string","content":"string","required":["path","content"]}
@@ -659,7 +1162,7 @@ def compact_params(params: Any) -> str:
     for k, v in props.items():
         if not isinstance(k, str):
             continue
-        items[k] = _prop_type(v)
+        items[k] = _prop_type_deep(v)
     if not items:
         return ""
     req = params.get("required")
@@ -667,8 +1170,22 @@ def compact_params(params: Any) -> str:
     if isinstance(req, list):
         req_s = [r for r in req if isinstance(r, str) and r in items]
     out: dict[str, Any] = dict(items)
+    # ⭐⭐ 必填参数补**语义锚点**（参数名 ⇒ 它是干什么的）
+    #   ⚠️⚠️ **只在「压缩路径」补**（生产走的就是这条）：
+    #   默认路径（一刀切截断）是**旧行为**，清单长度有 3000 字门槛（照做率相关）
+    #   ⇒ 补语义会让默认路径 2628 → 3218 字 ⇒ **破门槛** ⇒ 只在压缩路径补。
+    if with_semantics:
+        for r in req_s:
+            d = _param_desc(props.get(r))
+            if d:
+                out[r] = "%s | %s" % (items[r], d)
     if req_s:
-        out["required"] = req_s
+        # ⚠️⚠️ **保留字撞名**：万一真有个参数就叫 `required`
+        #    （属性名是任意的）⇒ 直接写 out["required"] 会**把它整个吃掉**
+        #    （实测：`{"required":"string | ..."}` 被必填列表覆盖 ⇒ 参数凭空消失）
+        #    ⇒ 撞名时把必填列表改挂到 `*required` ⇒ **参数名一字不改地保住**
+        rk = "required" if "required" not in items else "*required"
+        out[rk] = req_s
     try:
         return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     except Exception:
@@ -736,9 +1253,13 @@ def tool_instructions(tools: Any) -> str:
     if not names:
         return ""
     lines: list[str] = []
+    # ⚠️⚠️ **语义锚点只在「压缩路径」给**（生产走的就是这条）：
+    #   默认路径（一刀切截断）是**旧行为**，清单长度有 3000 字门槛（照做率相关）
+    #   ⇒ 补语义会让默认路径 2628 → 3218 字 ⇒ **破门槛** ⇒ 只在压缩路径补。
+    _with_sem = _desc_compress_on()
     for name, desc_out, params in _render_descs(tools):
         # ⭐ 压 schema（丢 schema 内 description，只留 参数名:类型 + required）
-        params_s = compact_params(params)
+        params_s = compact_params(params, with_semantics=_with_sem)
         if not params_s:
             # 没有 schema 形状可用时，退回「原样序列化 + 截断」
             try:
@@ -759,12 +1280,28 @@ def tool_instructions(tools: Any) -> str:
     head_mode = _tool_order_head()
     above = "下面清单里的" if head_mode else "上面的"
     fmt = "上面" if head_mode else "下面"
-    no_tools = (
-        f"⚠️ 你**没有**任何工具，不要自己执行{above}工具，"
-        "也不要因为「工具没有返回」而放弃或改为直接作答。\n"
-        f"   工具由**调用方**执行：你只管输出{fmt}格式的 JSON，"
-        "调用方会执行它并把结果回给你。\n"
-    )
+    if _tool_wording_plain():
+        no_tools = (
+            f"ℹ️ {above}工具由**调用方**执行，你不要自己去执行它们。\n"
+            f"   你只管输出{fmt}格式的 JSON，调用方会执行它并把结果回给你。\n"
+        )
+    elif _soft_protocol_on():
+        # ⭐ 软化版（2026-12-04）：**只删**「也不要因为『工具没有返回』而放弃或
+        #   改为直接作答」这句禁止 ⇒ 上游不必自证「我不是在直接回答」。
+        #   保留「不要自己执行」⇒ 上游仍不会抢在自己前面去跑工具
+        #   （2026-12-01 实测：它会「假装执行过」然后收尾）。
+        no_tools = (
+            f"ℹ️ 你**没有**任何工具：不要自己去执行{above}那些工具。\n"
+            f"   工具由**调用方**执行 —— 你只管输出{fmt}格式的 JSON，"
+            "调用方会执行它并把结果回给你。\n"
+        )
+    else:
+        no_tools = (
+            f"⚠️ 你**没有**任何工具，不要自己执行{above}工具，"
+            "也不要因为「工具没有返回」而放弃或改为直接作答。\n"
+            f"   工具由**调用方**执行：你只管输出{fmt}格式的 JSON，"
+            "调用方会执行它并把结果回给你。\n"
+        )
     skeleton = (
         "## 输出格式\n"
         '{"action": "tool_call", "tool": "%s", "arguments": {...}}\n'
@@ -784,7 +1321,7 @@ def tool_instructions(tools: Any) -> str:
         #      而「我需要去看」这个中间态**没有对应的动作**。
         #   ⇒ 修法：显式规定「需要看 ⇒ 先调工具」，并点名禁止
         #      「无法判断 / 信息不足 / 需要进一步查看」这类 final 文案。
-        hint = (
+        hint_strict = (
             "⛔ **什么时候必须调工具**：\n"
             "   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py）；\n"
             "   · 或者答案必须**查看/打开/读取**某个东西才能知道。\n"
@@ -793,18 +1330,38 @@ def tool_instructions(tools: Any) -> str:
             "   ⇒ 尤其**不许**用「无法判断 / 信息不足 / 需要进一步查看 / 请提供文件内容」"
             "这类文案收尾 —— 那说明你**该去调工具**，而不是该放弃。\n"
         )
+        # ⭐⭐⭐ **软化版**（2026-12-04，用户选定方向 A）：
+        #   实测：上游一条 61493 字的思考里，**45.1% 的字符是自我回溯**
+        #   （"let me settle: is this tool call necessary, or should I just
+        #     respond directly?"）⇒ 吵架对象就是上面那句**禁止句**。
+        #   ⇒ 软化只做三件事，**不删触发条件**：
+        #     ① 触发条件原样保留（路径/文件名/必须查看 ⇒ 该调工具）；
+        #     ② 去掉「不许」与「不许用『无法判断…』收尾」两句禁止；
+        #     ③ **给出合法出口**：「不需要看任何东西 ⇒ 直接给答案」
+        #        ⇒ 上游不必自证合规 ⇒ 不必反复权衡。
+        #   ⚠️ 风险：可能把 2026-12-01 那个「该调工具却收尾」的缺口放回来
+        #      ⇒ 必须同窗 A/B 量「该调工具时有没有调」，不能想当然。
+        hint_soft = (
+            "ℹ️ **要不要调工具**（两种都合法，**按需选一个**，不用反复权衡）：\n"
+            "   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py），"
+            "或答案必须**查看/打开/读取**某个东西才知道\n"
+            "     ⇒ 发出 action=tool_call 去读它；\n"
+            "   · 不需要看任何东西 ⇒ **直接给答案**（action=final 即可）。\n"
+        )
+        hint = hint_soft if _soft_protocol_on() else hint_strict
     extra = extra_prompt()
     if extra:
         # ⚠️ 放在「## 输出格式」**之前** ⇒ 格式规格仍然在最后
         #   （aixueban 实测：契约在末尾 ⇒ 照做率掉）
         hint = (hint + "\n" + extra + "\n") if hint else (extra + "\n")
+    _fence = _fence_hint(tools) if _tool_fence_on() else ""
     if head_mode:
         # ⭐⭐ **协议前置**（aixueban §⑤ 已证的**机制**，不是长度阈值）：
         #   「协议段在清单末尾 ⇒ 清单一长就失效」
         #   （oc-all 6296 字：tail 3/8 vs **head 8/8**；18:5x 8/10→10/10、19:0x 3/8→8/8）
         #   ⇒ 输出格式 + 「你没有工具」放清单**前面**，清单在最后。
-        return f"{skeleton}\n{no_tools}\n{hint}\n可用工具：\n{listing}"
-    return f"可用工具：\n{listing}\n{no_tools}\n{hint}\n{skeleton}"
+        return f"{skeleton}\n{no_tools}\n{hint}{_fence}\n可用工具：\n{listing}"
+    return f"可用工具：\n{listing}\n{no_tools}\n{hint}\n{skeleton}{_fence}"
 
 
 # ── 对话记录拼装 ────────────────────────────────────────────────────────
@@ -963,18 +1520,34 @@ def build_agent_question(messages: list[dict], tools: Any, quest: str,
 
     ins = tool_instructions(tools)
     if ins:
-        out.append("\n\n" + ins)
+        if _tool_block_at_head():
+            # ⭐ 工具块放整个提问最前面（`<对话记录>` 之前）
+            out.insert(0, ins + "\n\n")
+        else:
+            out.append("\n\n" + ins)
     return "".join(out)
 
 
 # ── 思考链清洗（透传给客户端前）────────────────────────────────────
 class ReasoningGate:
-    """**流式**思考链闸门：放行「意图分析」，拦掉「JSON 复述草稿」。
+    """**流式**思考链闸门：放行「意图分析」，**挖掉**「JSON 复述草稿」。
 
     ⭐ 为什么是**流式**闸门而不是一次性清洗：
        agent 路径的 **answer 是缓冲的**（JSON 要收齐才能解析）⇒
        ⇒ 思考链是**唯一**的实时反馈 ⇒ 全缓冲会让客户端在等待期完全没东西看
-       ⇒ 所以：**边收边放行**，但一看到 JSON 复述就**当场切断**。
+       ⇒ 所以：**边收边放行**。
+
+    ⭐⭐⭐ **2026-12-03 用户拍板：从「切断」改成「挖块」**
+       旧行为：见 JSON 复述就**当场切断** ⇒ 后面**全部**思考被扔掉。
+       实测：JSON 出现在思考**中段**（36%~68%）⇒ 后面还有 31%~55%
+       的**有用思考**（起草命令、斟酌参数）⇒ 旧行为白扔一半。
+       新行为：**只挖掉 JSON 那块**（草稿一个字都不漏给客户端），
+       前后思考**都继续放行**。
+
+    ⭐⭐⭐ **「执行两次」的风险**：
+       思考里那份 JSON 是**草稿**（参数常是 `"..."` 占位），真调用在 answer 通道
+       ⇒ 草稿若被当成实际派发 ⇒ 同一条命令执行两次（一次占位、一次真调用）
+       ⇒ 所以**草稿必须一个字都不漏**；挖不完整时**宁可切到文末**。
 
     ⭐ **32 字节余量**（`REASONING_JSON_RE` 的最短匹配是 16 字节）：
        跨块时，先按住尾部 32 字节再发 ⇒ 标记不会先被发出去。
@@ -985,86 +1558,123 @@ class ReasoningGate:
         self.hold = 32
         self.buf = ""       # 已收到、还没放行的尾部
         self.sent = 0       # 已放行字数
-        self.cut = False    # 已经切断（不再放行）
+        self.cut = False    # 长度封顶 ⇒ 真的切断（不再放行）
+        self.drafts = 0     # 挖掉了几块 JSON 草稿
+        self._pending = False   # 正在等一块 JSON 的结尾（跨块）
 
     def feed(self, text: str) -> str:
         """⇒ 该转发出去的部分（空串 = 不转发）。"""
         if self.cut or not text:
             return ""
         self.buf += text
-        m = REASONING_JSON_RE.search(self.buf)
-        if m:
-            # ⚠️ 标记之前的内容照发；之后的一律不发
-            #
-            # ⭐⭐⭐ **2026-12-02 修的真 bug**（原代码：out = head[self.sent:]）：
-            #   self.buf 里**只有还没放行的文本**（本函数每次都把放行过的部分
-            #   从 buf 里摘掉了）⇒ head 整段都是「该发还没发」的
-            #   ⇒ 原来用**绝对计数** self.sent 去切它 ⇒ **把尾巴整段切没了**。
-            #   ⇒ 实测（tools/bench_reasoning_visibility.py）：上游 494 字、
-            #     思考里带 JSON 复述时，客户端只收到 394 字（少 21~30 字），
-            #     而且**断在半句** ⇒ 看着就像「thinking 被吞了一半」。
-            #   ⇒ 现在：head 整段都是未放行的 ⇒ **全部发出去**。
-            head = self.buf[:m.start()]
-            self.cut = True
-            out = head
-            self.sent += len(out)
-            self.buf = ""
-            return out
+        out: list[str] = []
+
+        # ── ① 挖掉 JSON 草稿块（可能连续多块）──────────────────
+        while True:
+            m = REASONING_JSON_RE.search(self.buf)
+            if not m:
+                break
+            span = _match_span(self.buf, m.start())
+            if span is None:
+                # ⚠️ JSON 还没收齐（跨块）⇒ **先按住**，等下一块
+                #    （hold 窗口也要跟着扩，否则会把草稿前半截放出去）
+                if m.start() > 0:
+                    out.append(self.buf[:m.start()])
+                    self.sent += m.start()
+                    self.buf = self.buf[m.start():]
+                self._pending = True
+                # ⚠️ 草稿可能很长 ⇒ 这一段**不计入 cap**（它马上要被丢掉）
+                return "".join(out)
+            out.append(self.buf[:m.start()])
+            out.append(REASONING_DRAFT_MARKER)
+            self.drafts += 1
+            self.buf = self.buf[span:]
+            self._pending = False
+
+        # ── ② 长度封顶（真正的「截断」，措辞是「思考已截断」）────
         if self.cap and (self.sent + len(self.buf)) > self.cap:
             self.cut = True
             keep = max(0, self.cap - self.sent)
-            out = self.buf[:keep]
-            self.sent += len(out)
+            out.append(self.buf[:keep])
+            self.sent += keep
             self.buf = ""
-            return out
-        # 留 32 字节余量（防跨块漏出标记）
+            return "".join(out)
+
+        # ── ③ 正常放行（留 32 字节余量防跨块漏出标记）──────────
         if len(self.buf) > self.hold:
-            out = self.buf[:-self.hold]
+            out.append(self.buf[:-self.hold])
+            self.sent += len(self.buf) - self.hold
             self.buf = self.buf[-self.hold:]
-            self.sent += len(out)
-            return out
-        return ""
+        return "".join(out)
 
-    def cut_marker(self) -> str:
-        """⇒ 被切断时给客户端的说明。
+    def cut_info(self, total: int | None = None) -> dict:
+        """⇒ 被**长度封顶**切断时的**事实**（给日志用，**不给客户端**）。
 
-        ⭐ **为什么要说清楚**：流式路径以前**静默截断** ⇒ 客户端只看到
-        「思考到一半没了」⇒ 分不清是**模型自己想停了**还是**网关吃了**。
-        （非流式路径早就带「…（思考已截断）」⇒ 两条路径口径一致。）
+        ⭐⭐ **2026-12-04 用户判定**：原来这里会往客户端吐一句
+           「…（思考已截断：上游共生成 N 字思考，这里只显示前 M 字 —— 是网关的转发上限…）」
+           用户明确说「**没有意义**、不该传到 opencode」⇒ **已取消**。
+        ⇒ 现在**只**把事实交回给调用方（写日志），**客户端的思考流里一个字都不加**。
         """
-        return "\n…（思考已截断）" if self.cut else ""
-
+        return {"cut": bool(self.cut), "shown": int(self.sent),
+                "total": int(total if total is not None else self.sent)}
     def flush(self) -> str:
-        """上游结束了 ⇒ 把还按着的尾巴放出来（已切断则为空）。"""
+        """上游结束了 ⇒ 把还按着的尾巴放出来（已切断则为空）。
+
+        ⚠️ **pending（草稿没收齐）⇒ 尾巴一个字都不放**：
+           那段是**没收齐的 JSON 草稿** ⇒ 放出去就可能被当成调用
+           ⇒ 宁可少放，也不能漏半个 JSON 给客户端。
+        """
         if self.cut:
             self.buf = ""
             return ""
+        if self._pending:
+            # 草稿没收齐 ⇒ 丢掉它（但要说清楚）
+            self.buf = ""
+            self._pending = False
+            self.drafts += 1
+            return REASONING_DRAFT_MARKER
         out = self.buf
         self.buf = ""
         self.sent += len(out)
         return out
 
 
-def sanitize_reasoning(text: str, cap: int | None = None) -> str:
+#: ⭐⭐ **截断说明（自解释）**（2026-12-03 用户提问驱动）
+#:
+#: 起因：用户看到「（思考已截断）」第一反应是「**这是 bug 吧？**」
+#: ⇒ 而实测上游**真的**思考那么多：
+#:     生产 230 轮 agent：思考字 p50=4.4 千 / p90=8.3 万 / 最大 **20.9 万**
+#:     **22%** 的轮次撞上限（思考字数 ≈ 0.966 × 总耗时 ⇒ 思考就是耗时）
+#: ⇒ 所以必须说清：**是网关在转发时封顶**，不是模型停了、也不是内容丢了。
+#: ⭐⭐ **截断说明已取消**（2026-12-04 用户判定）
+#:
+#: 原来这里会生成一句「…（思考已截断：上游共生成 N 字思考，这里只显示前 M 字 ——
+#: 是网关的转发上限，模型仍在继续思考）」并**发给客户端**。
+#: 用户明确说「**没有意义**、不该传到 opencode 里」⇒ **整段删除**。
+#: ⇒ 截断这件事改由**日志侧**体现（思考字数 > 上限 ⇒ 视图标「思考封顶」）。
+#: ⇒ 保留本段注释是为了让后来人知道「曾经有过这句话、为什么没有」。
+def sanitize_reasoning(text: str, cap: int | None = None,
+                       info: dict | None = None) -> str:
     """一次性清洗**整段**思考链（非流式路径用）。
 
-    ⭐ 规则：① 在 JSON 复述起点**切断** ② 总长**封顶**
-    ⭐ 截断处留个标记，免得看起来像模型自己停了。
+    ⭐ 规则（2026-12-03 改）：
+       ① JSON 草稿**挖掉**（不是从那里切断！前后都保留）
+       ② 总长**封顶**
+    ⭐⭐ **2026-12-04 用户判定**：封顶时**不再往客户端加任何说明文本**
+       （原来会追加「…（思考已截断：…）」）⇒ 客户端只看到干净的思考。
+       ⇒ 截断这件事通过 `info` 交回给调用方（写日志），**不污染对话**。
     """
     if not text:
         return ""
     limit = MAX_REASONING_CHARS if cap is None else cap
-    s = text
-    m = REASONING_JSON_RE.search(s)
-    cut_at_json = bool(m)
-    if m:
-        s = s[:m.start()]
+    s, _n = strip_reasoning_drafts(text)
     cut_at_cap = bool(limit and len(s) > limit)
     if cut_at_cap:
         s = s[:limit]
     s = s.rstrip()
-    if cut_at_json or cut_at_cap:
-        s += "\n…（思考已截断）"
+    if info is not None:
+        info.update({"cut": cut_at_cap, "shown": len(s),
+                     "total": len(text), "cap": int(limit or 0)})
     return s
 
 
@@ -1281,6 +1891,97 @@ def _close_truncated_json(s: str) -> str | None:
     return out
 
 
+#: ⭐⭐ **截断调用的拦截说明**（2026-12-04）
+#:
+#: 起因（**真实复现**，不是推测）：上游把一条**超长脚本**塞进一次 shell 调用
+#: ⇒ 答复在 JSON **中途**被截断 ⇒ 网关补齐括号后能认出「这是 shell 调用」，
+#:    但**参数只拿到一半**（命令尾巴没了）
+#: ⇒ 原设计是「补齐 + 打 `__truncated__` 标记」，可那个标记**只写不查**
+#:    ⇒ 半截命令会被真的派发出去执行 ⇒ **危险**
+#: ⇒ 改成：**拦截 + 明确告诉上游「拆短重试」**
+#:    ⇒ 这条说明会进「对话记录」⇒ **下一轮上游自己就会拆** ⇒ 自愈
+TRUNCATED_CALL_NOTE = (
+    "[网关] 上游这次的工具调用**太长、在 JSON 中途被截断**；"
+    "已拦截（不执行半截命令）。请把这条命令**拆成几次较短的调用**再重试。"
+)
+
+
+def _repair_truncated_calls(text: str, allowed: list[str]) -> list[tuple[str, str]] | None:
+    """⇒ 从**被截断**的协议 JSON 里恢复出「调用形状」（补齐括号）。
+
+    ⭐⭐⭐ **2026-12-04：这一轮原来只在上游答复「完全不是 JSON」时才跑**
+      ⇒ 实测真故障：`extract_json` 抽到**假候选**（正文里一个 `[3]`）
+        ⇒ 返回的不是 None ⇒ **整个修复分支被跳过**
+        ⇒ 本可救回的调用被丢掉（生产实测 12-04 命中 3 次、12-03 至少 1 次）
+      ⇒ 现在：**只要没抽到调用，就再试这一轮**。
+    """
+    for opener in ('{"action"', '{"tool_calls"'):
+        i = text.find(opener)
+        if i < 0:
+            continue
+        fixed = _close_truncated_json(text[i:])
+        if not fixed:
+            continue
+        fv = extract_json(fixed)
+        if fv is None:
+            continue
+        fcalls = _extract_calls(fv, allowed, 0)
+        if fcalls:
+            return fcalls
+    return None
+
+
+def _truncated_result(text: str, fcalls: list[tuple[str, str]],
+                        d: dict) -> tuple[str, Any]:
+    """⇒ 遇到**被截断**的调用 ⇒ **拦截**（不执行半截命令）+ 明确说明。
+
+    ⭐⭐⭐ **为什么必须拦截**（2026-12-04 实测）：
+      上游把一条**超长脚本**塞进一次 shell 调用 ⇒ 答复在 JSON 中途被截断
+      ⇒ 补齐括号后能认出「这是 shell 调用」，但**参数只拿到一半**
+      ⇒ 原设计「打 __truncated__ 标记后照样派发」⇒ **半截命令会被真的执行** ⇒ 危险
+      ⇒ 现在：不派发，改为回一句**可执行的纠正指令**
+      ⇒ 这句会进「对话记录」⇒ **下一轮上游自己就会拆短** ⇒ 自愈
+    """
+    d["truncated"] = True
+    d["proto_broken"] = True
+    d["proto_shape"] = "truncated_json"
+    d["tool_names"] = [n for n, _ in fcalls][:5]
+    d["kind"] = "text"
+    prose, _ = strip_protocol_json(text)
+    out = (prose + "\n\n" + TRUNCATED_CALL_NOTE) if prose else TRUNCATED_CALL_NOTE
+    return ("text", out)
+
+
+def _peek_names(v: Any) -> list[str]:
+    """⇒ 从一个 JSON 值里**只取候选工具名**（诊断用；不执行、不看参数）。"""
+    out: list[str] = []
+
+    def add(x: Any) -> None:
+        if isinstance(x, str) and x and x not in out:
+            out.append(x)
+
+    if isinstance(v, dict):
+        arr = v.get("tool_calls")
+        if isinstance(arr, list):
+            for it in arr[:4]:
+                if isinstance(it, dict):
+                    add(it.get("name"))
+                    fn = it.get("function")
+                    if isinstance(fn, dict):
+                        add(fn.get("name"))
+        add(v.get("tool"))
+        add(v.get("name"))
+        # ⚠️ `action` 的值常是 **协议关键字**（tool_call / final / error）
+        #    ⇒ 那不是工具名 ⇒ 别混进「上游用了哪些名字」里
+        a = v.get("action")
+        if isinstance(a, str) and a and a not in PROTO_KEYWORDS:
+            add(a)
+        fn = v.get("function")
+        if isinstance(fn, dict):
+            add(fn.get("name"))
+    return out[:5]
+
+
 def parse_agent_reply(answer: str, allowed: list[str],
                       diag: dict | None = None) -> tuple[str, Any]:
     """解析上游答复。
@@ -1302,39 +2003,30 @@ def parse_agent_reply(answer: str, allowed: list[str],
     d.setdefault("proto_broken", False)
     d.setdefault("truncated", False)
     d.setdefault("stripped", False)
-    v = extract_json(text)
+    # ⭐ **双轨：围栏优先**（开关关时整段跳过 ⇒ 行为逐字不变）
+    if _tool_fence_on():
+        fc = _extract_fence_calls(text, allowed)
+        if fc:
+            d["kind"] = "calls"
+            d["fence"] = True
+            d["fence_count"] = len(fc)
+            return ("calls", fc)
+        if FENCE_RE.search(text):
+            # 有围栏但**全部被白名单/JSON 拒了** ⇒ 记一笔，继续走老路
+            d["fence_rejected"] = True
+    _info: dict = {}
+    v = extract_json(text, _info)
+    if _info.get("loose"):
+        # ⭐ 只有**宽松兜底**才解出来 ⇒ 记一笔（观测用；不影响行为）
+        d["loose_json"] = True
     if v is None:
         # 连 JSON 都不是 ⇒ 可能只是散文，也可能 JSON 坏了 ⇒ 分开说
         if _looks_like_protocol_json(text):
             d["proto_broken"] = True
             # ⭐⭐ 截断修复（2026-12-03）：括号不闭合 ⇒ 试着补齐
-            for opener in ('{"action"', '{"tool_calls"'):
-                i = text.find(opener)
-                if i < 0:
-                    continue
-                fixed = _close_truncated_json(text[i:])
-                if not fixed:
-                    continue
-                fv = extract_json(fixed)
-                if fv is None:
-                    continue
-                fcalls = _extract_calls(fv, allowed, 0)
-                if not fcalls:
-                    continue
-                # ⭐ 打标记：arguments 可能缺尾巴 ⇒ **半截命令不许执行**
-                marked = []
-                for n, a in fcalls:
-                    try:
-                        ad = json.loads(a) if isinstance(a, str) else a
-                        if isinstance(ad, dict):
-                            ad["__truncated__"] = True
-                            a = json.dumps(ad, ensure_ascii=False)
-                    except Exception:
-                        a = '{"__truncated__": true, "__raw__": ' + json.dumps(a, ensure_ascii=False) + "}"
-                    marked.append((n, a))
-                d["truncated"] = True
-                d["kind"] = "calls"
-                return ("calls", marked)
+            fcalls = _repair_truncated_calls(text, allowed)
+            if fcalls:
+                return _truncated_result(text, fcalls, d)
         # 原样当文本（正常：上游答了一段散文）
         return ("text", text)
     calls = _extract_calls(v, allowed, 0)
@@ -1360,6 +2052,26 @@ def parse_agent_reply(answer: str, allowed: list[str],
             if calls3:
                 d["kind"] = "calls"
                 return ("calls", calls3)
+        # ⭐⭐⭐ **2026-12-04 修的真 bug（生产实测复现）**：
+        #   这一轮（截断修复）原来**只在上游答复「完全不是 JSON」时**才跑
+        #   ⇒ 但 `extract_json` 抽到**假候选**（正文里一个 `[3]`）时返回的不是 None
+        #   ⇒ **整个截断修复被跳过** ⇒ 本可救回的调用被丢掉
+        #     （真样本：上游把超长脚本塞进一次 shell 调用 ⇒ 答复在 JSON 中途截断）
+        #   ⇒ 现在：**没抽到调用就再试这一轮**（与 v 是否为 None 无关）
+        fcalls = _repair_truncated_calls(text, allowed)
+        if fcalls:
+            return _truncated_result(text, fcalls, d)
+        # ⭐ **诊断**：解析成功但没认出调用 ⇒ 记下「上游用了哪些名字」
+        #   （原来日志只分「散文」和「协议坏了」⇒ 分不清是**名字不认识**还是**JSON 坏了**）
+        _names = _peek_names(v)
+        d["tool_names"] = _names
+        d["json_keys"] = sorted(v.keys())[:6] if isinstance(v, dict) else []
+        if _names and not any(n in allowed for n in _names):
+            d["proto_shape"] = "name_rejected"   # 上游用了我们**不认**的工具名
+        elif _names:
+            d["proto_shape"] = "no_call"         # 认得名字但不是调用（如 action=final）
+        else:
+            d["proto_shape"] = "no_candidate"    # 压根没认出调用形状
     t = _deepest_content(v, 0)
     if t is not None:
         return ("text", t)
