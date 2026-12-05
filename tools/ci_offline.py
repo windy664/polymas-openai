@@ -43,6 +43,10 @@ CORE = [
     "tools/test_prompt_synth.py",
     "tools/diff_upstream_ts_py.py",
     "tools/test_upstream_synth.py",
+    # ── 阶段 4a：响应帧 / token / 日志层（对拍 + 独立硬编码期望）──
+    "tools/diff_frames_ts_py.py",
+    "tools/diff_tokens_ts_py.py",
+    "tools/diff_log_ts_py.py",
     # ⛔ 变异测试（tools/mut_*.py）**故意不进 CI**：
     #    它们会临时改坏 src/*.ts 再还原，CI 中断会留残留；
     #    且价值是「开发时确认判据能红」，不是每次提交都要重跑。

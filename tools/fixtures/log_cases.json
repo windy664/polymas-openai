@@ -1,0 +1,510 @@
+{
+ "base_env": {
+  "POLYMAS_LOG_FILE": "__DIR__/requests.jsonl",
+  "POLYMAS_REQLOG_FILE": "__DIR__/requests_in.jsonl",
+  "HOME": "__DIR__/home"
+ },
+ "cases": [
+  {
+   "id": "dp_base",
+   "kind": "default_path",
+   "covers": [
+    "dp_env"
+   ],
+   "env": {}
+  },
+  {
+   "id": "dp_explicit",
+   "kind": "default_path",
+   "covers": [
+    "dp_env"
+   ],
+   "env": {
+    "POLYMAS_LOG_FILE": "__DIR__/x.jsonl"
+   }
+  },
+  {
+   "id": "dp_off",
+   "kind": "default_path",
+   "covers": [
+    "dp_off"
+   ],
+   "env": {
+    "POLYMAS_LOG_FILE": "off"
+   }
+  },
+  {
+   "id": "dp_none",
+   "kind": "default_path",
+   "covers": [
+    "dp_off"
+   ],
+   "env": {
+    "POLYMAS_LOG_FILE": "none"
+   }
+  },
+  {
+   "id": "dp_dash",
+   "kind": "default_path",
+   "covers": [
+    "dp_off"
+   ],
+   "env": {
+    "POLYMAS_LOG_FILE": "-"
+   }
+  },
+  {
+   "id": "dp_empty",
+   "kind": "default_path",
+   "covers": [
+    "dp_default"
+   ],
+   "env": {
+    "POLYMAS_LOG_FILE": ""
+   }
+  },
+  {
+   "id": "ce_1",
+   "kind": "content_enabled",
+   "covers": [
+    "content"
+   ],
+   "env": {
+    "POLYMAS_LOG_CONTENT": "1"
+   }
+  },
+  {
+   "id": "ce_0",
+   "kind": "content_enabled",
+   "covers": [
+    "content"
+   ],
+   "env": {
+    "POLYMAS_LOG_CONTENT": "0"
+   }
+  },
+  {
+   "id": "ce_empty",
+   "kind": "content_enabled",
+   "covers": [
+    "content"
+   ],
+   "env": {
+    "POLYMAS_LOG_CONTENT": ""
+   }
+  },
+  {
+   "id": "ce_yes",
+   "kind": "content_enabled",
+   "covers": [
+    "content"
+   ],
+   "env": {
+    "POLYMAS_LOG_CONTENT": "yes"
+   }
+  },
+  {
+   "id": "fe_1",
+   "kind": "full_enabled",
+   "covers": [
+    "full"
+   ],
+   "env": {
+    "POLYMAS_REQLOG_FULL": "1"
+   }
+  },
+  {
+   "id": "fe_0",
+   "kind": "full_enabled",
+   "covers": [
+    "full"
+   ],
+   "env": {
+    "POLYMAS_REQLOG_FULL": "0"
+   }
+  },
+  {
+   "id": "fe_empty",
+   "kind": "full_enabled",
+   "covers": [
+    "full"
+   ],
+   "env": {
+    "POLYMAS_REQLOG_FULL": ""
+   }
+  },
+  {
+   "id": "ip_base",
+   "kind": "incoming_path",
+   "covers": [
+    "ip_env"
+   ],
+   "env": {}
+  },
+  {
+   "id": "ip_off",
+   "kind": "incoming_path",
+   "covers": [
+    "ip_off"
+   ],
+   "env": {
+    "POLYMAS_REQLOG_FILE": "off"
+   }
+  },
+  {
+   "id": "ip_explicit",
+   "kind": "incoming_path",
+   "covers": [
+    "ip_env"
+   ],
+   "env": {
+    "POLYMAS_REQLOG_FILE": "__DIR__/in.jsonl"
+   }
+  },
+  {
+   "id": "scale_100000",
+   "kind": "scale",
+   "covers": [
+    "scale"
+   ],
+   "value_json": "0"
+  },
+  {
+   "id": "scale_100001",
+   "kind": "scale",
+   "covers": [
+    "scale"
+   ],
+   "value_json": "1"
+  },
+  {
+   "id": "scale_100999",
+   "kind": "scale",
+   "covers": [
+    "scale"
+   ],
+   "value_json": "999"
+  },
+  {
+   "id": "scale_101000",
+   "kind": "scale",
+   "covers": [
+    "scale"
+   ],
+   "value_json": "1000"
+  },
+  {
+   "id": "scale_109999",
+   "kind": "scale",
+   "covers": [
+    "scale"
+   ],
+   "value_json": "9999"
+  },
+  {
+   "id": "scale_110000",
+   "kind": "scale",
+   "covers": [
+    "scale"
+   ],
+   "value_json": "10000"
+  },
+  {
+   "id": "scale_112345",
+   "kind": "scale",
+   "covers": [
+    "scale"
+   ],
+   "value_json": "12345"
+  },
+  {
+   "id": "scale_299670",
+   "kind": "scale",
+   "covers": [
+    "scale"
+   ],
+   "value_json": "199670"
+  },
+  {
+   "id": "scale_99995",
+   "kind": "scale",
+   "covers": [
+    "scale"
+   ],
+   "value_json": "-5"
+  },
+  {
+   "id": "shape_0",
+   "kind": "shape",
+   "covers": [
+    "shape"
+   ],
+   "value_json": "\"hello\""
+  },
+  {
+   "id": "shape_1",
+   "kind": "shape",
+   "covers": [
+    "shape"
+   ],
+   "value_json": "[{\"type\": \"text\"}]"
+  },
+  {
+   "id": "shape_2",
+   "kind": "shape",
+   "covers": [
+    "shape"
+   ],
+   "value_json": "[{\"type\": \"image_url\"}, {\"type\": \"text\"}]"
+  },
+  {
+   "id": "shape_3",
+   "kind": "shape",
+   "covers": [
+    "shape"
+   ],
+   "value_json": "null"
+  },
+  {
+   "id": "shape_4",
+   "kind": "shape",
+   "covers": [
+    "shape"
+   ],
+   "value_json": "123"
+  },
+  {
+   "id": "shape_5",
+   "kind": "shape",
+   "covers": [
+    "shape"
+   ],
+   "value_json": "[1, 2]"
+  },
+  {
+   "id": "shape_6",
+   "kind": "shape",
+   "covers": [
+    "shape"
+   ],
+   "value_json": "{\"a\": 1}"
+  },
+  {
+   "id": "hu_event",
+   "kind": "human",
+   "covers": [
+    "human_event"
+   ],
+   "rec_json": "{\"event\": \"startup\", \"port\": 8402, \"skip\": null, \"blank\": \"\"}"
+  },
+  {
+   "id": "hu_req_full",
+   "kind": "human",
+   "covers": [
+    "human_request"
+   ],
+   "rec_json": "{\"event\": \"request\", \"ok\": 1, \"model\": \"polymas\", \"upstream\": \"qwen3.7-max\", \"ms\": 1500, \"first_r_ms\": 200, \"think_ms\": 3000, \"prompt_chars\": 199670, \"tokens_in\": 10, \"tokens_out\": 20, \"reasoning_chars\": 5000, \"status\": 200, \"tool_calls\": 1, \"auto\": 0, \"ct\": 1, \"agent\": 1, \"stream\": 1, \"finish\": \"tool_calls\"}"
+  },
+  {
+   "id": "hu_req_same",
+   "kind": "human",
+   "covers": [
+    "human_same_model"
+   ],
+   "rec_json": "{\"event\": \"request\", \"ok\": 1, \"model\": \"m\", \"upstream\": \"m\", \"ms\": 0, \"prompt_chars\": 0}"
+  },
+  {
+   "id": "hu_req_fail",
+   "kind": "human",
+   "covers": [
+    "human_error"
+   ],
+   "rec_json": "{\"event\": \"request\", \"ok\": 0, \"model\": \"m\", \"upstream\": \"u\", \"ms\": 120000, \"status\": 502, \"error\": \"TimeoutError: read timed out\"}"
+  },
+  {
+   "id": "hu_req_cap",
+   "kind": "human",
+   "covers": [
+    "human_cap"
+   ],
+   "cap": 1000,
+   "rec_json": "{\"event\": \"request\", \"ok\": 1, \"model\": \"m\", \"upstream\": \"u\", \"ms\": 100, \"reasoning_chars\": 5000}"
+  },
+  {
+   "id": "hu_req_nocap",
+   "kind": "human",
+   "covers": [
+    "human_cap"
+   ],
+   "cap": null,
+   "rec_json": "{\"event\": \"request\", \"ok\": 1, \"model\": \"m\", \"upstream\": \"u\", \"ms\": 100, \"reasoning_chars\": 5000}"
+  },
+  {
+   "id": "hu_req_notail",
+   "kind": "human",
+   "covers": [
+    "human_empty_tail"
+   ],
+   "rec_json": "{\"event\": \"request\", \"ok\": 1}"
+  },
+  {
+   "id": "rot_below",
+   "kind": "rotate",
+   "covers": [
+    "rotate_below"
+   ],
+   "target": "a.jsonl",
+   "max_bytes": 100,
+   "keep": 3,
+   "files": {
+    "a.jsonl": "xxxxxxxxxx"
+   }
+  },
+  {
+   "id": "rot_over",
+   "kind": "rotate",
+   "covers": [
+    "rotate_over"
+   ],
+   "target": "a.jsonl",
+   "max_bytes": 100,
+   "keep": 3,
+   "files": {
+    "a.jsonl": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "a.jsonl.1": "yyyyy"
+   }
+  },
+  {
+   "id": "rot_keep",
+   "kind": "rotate",
+   "covers": [
+    "rotate_keep"
+   ],
+   "target": "a.jsonl",
+   "max_bytes": 100,
+   "keep": 2,
+   "files": {
+    "a.jsonl": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "a.jsonl.1": "yyyyy",
+    "a.jsonl.2": "zzzzz"
+   }
+  },
+  {
+   "id": "rot_missing",
+   "kind": "rotate",
+   "covers": [
+    "rotate_missing"
+   ],
+   "target": "none.jsonl",
+   "max_bytes": 100,
+   "keep": 3,
+   "files": {}
+  },
+  {
+   "id": "ev_fields",
+   "kind": "event",
+   "covers": [
+    "event"
+   ],
+   "name": "startup",
+   "fields_json": "{\"port\": 8402, \"note\": null, \"tag\": \"x\"}"
+  },
+  {
+   "id": "ev_nofile",
+   "kind": "event",
+   "covers": [
+    "event_no_file"
+   ],
+   "name": "boot",
+   "fields_json": "{\"a\": 1}",
+   "env": {
+    "POLYMAS_LOG_FILE": "off"
+   }
+  },
+  {
+   "id": "rq_fields",
+   "kind": "request",
+   "covers": [
+    "request"
+   ],
+   "fields_json": "{\"model\": \"polymas\", \"upstream\": \"u\", \"ok\": 1, \"ms\": 120, \"proto_broken\": 0, \"tool_names\": [\"read\"], \"json_keys\": [\"action\"], \"proto_shape\": null}"
+  },
+  {
+   "id": "sum_body",
+   "kind": "summarize",
+   "covers": [
+    "sum_body"
+   ],
+   "body_json": "{\"model\": \"polymas/网络空间安全导论/glm-5.3\", \"messages\": [{\"role\": \"system\", \"content\": \"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS\"}, {\"role\": \"user\", \"content\": \"帮我看看这个项目\"}, {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"1\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\", \"tool_call_id\": \"1\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"edit\", \"description\": \"d\", \"parameters\": {}}}], \"stream\": true, \"temperature\": 0.7, \"tool_choice\": \"auto\", \"max_tokens\": 4096}"
+  },
+  {
+   "id": "sum_empty",
+   "kind": "summarize",
+   "covers": [
+    "sum_empty"
+   ],
+   "body_json": "{}"
+  },
+  {
+   "id": "sum_nondict",
+   "kind": "summarize",
+   "covers": [
+    "sum_nondict"
+   ],
+   "body_json": "[1, 2]"
+  },
+  {
+   "id": "sum_content",
+   "kind": "summarize",
+   "covers": [
+    "sum_preview"
+   ],
+   "body_json": "{\"model\": \"polymas/网络空间安全导论/glm-5.3\", \"messages\": [{\"role\": \"system\", \"content\": \"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS\"}, {\"role\": \"user\", \"content\": \"帮我看看这个项目\"}, {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"1\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\", \"tool_call_id\": \"1\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"edit\", \"description\": \"d\", \"parameters\": {}}}], \"stream\": true, \"temperature\": 0.7, \"tool_choice\": \"auto\", \"max_tokens\": 4096}",
+   "env": {
+    "POLYMAS_LOG_CONTENT": "1"
+   }
+  },
+  {
+   "id": "sum_preview_long",
+   "kind": "summarize",
+   "covers": [
+    "sum_preview_len"
+   ],
+   "body_json": "{\"model\": \"polymas/网络空间安全导论/glm-5.3\", \"messages\": [{\"role\": \"system\", \"content\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"}, {\"role\": \"user\", \"content\": \"帮我看看这个项目\"}, {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"1\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\", \"tool_call_id\": \"1\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"edit\", \"description\": \"d\", \"parameters\": {}}}], \"stream\": true, \"temperature\": 0.7, \"tool_choice\": \"auto\", \"max_tokens\": 4096}",
+   "env": {
+    "POLYMAS_LOG_CONTENT": "1"
+   }
+  },
+  {
+   "id": "inc_body",
+   "kind": "incoming",
+   "covers": [
+    "inc"
+   ],
+   "body_json": "{\"model\": \"polymas/网络空间安全导论/glm-5.3\", \"messages\": [{\"role\": \"system\", \"content\": \"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS\"}, {\"role\": \"user\", \"content\": \"帮我看看这个项目\"}, {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"1\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\", \"tool_call_id\": \"1\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"edit\", \"description\": \"d\", \"parameters\": {}}}], \"stream\": true, \"temperature\": 0.7, \"tool_choice\": \"auto\", \"max_tokens\": 4096}",
+   "extra_json": "{\"agent\": 1}"
+  },
+  {
+   "id": "inc_full",
+   "kind": "incoming",
+   "covers": [
+    "inc_full"
+   ],
+   "body_json": "{\"model\": \"polymas/网络空间安全导论/glm-5.3\", \"messages\": [{\"role\": \"system\", \"content\": \"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS\"}, {\"role\": \"user\", \"content\": \"帮我看看这个项目\"}, {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"1\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\", \"tool_call_id\": \"1\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"edit\", \"description\": \"d\", \"parameters\": {}}}], \"stream\": true, \"temperature\": 0.7, \"tool_choice\": \"auto\", \"max_tokens\": 4096}",
+   "env": {
+    "POLYMAS_REQLOG_FULL": "1"
+   }
+  },
+  {
+   "id": "inc_off",
+   "kind": "incoming",
+   "covers": [
+    "inc_off"
+   ],
+   "body_json": "{\"model\": \"polymas/网络空间安全导论/glm-5.3\", \"messages\": [{\"role\": \"system\", \"content\": \"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS\"}, {\"role\": \"user\", \"content\": \"帮我看看这个项目\"}, {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"1\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\", \"tool_call_id\": \"1\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"d\", \"parameters\": {}}}, {\"type\": \"function\", \"function\": {\"name\": \"edit\", \"description\": \"d\", \"parameters\": {}}}], \"stream\": true, \"temperature\": 0.7, \"tool_choice\": \"auto\", \"max_tokens\": 4096}",
+   "env": {
+    "POLYMAS_REQLOG_FILE": "off"
+   }
+  }
+ ]
+}

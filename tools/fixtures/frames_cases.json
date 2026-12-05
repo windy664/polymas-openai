@@ -1,0 +1,802 @@
+{
+ "now": 1700000000,
+ "cases": [
+  {
+   "id": "chunk_empty",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_empty"
+   ],
+   "piece": ""
+  },
+  {
+   "id": "chunk_1",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_1char"
+   ],
+   "piece": "x"
+  },
+  {
+   "id": "chunk_40",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_40"
+   ],
+   "piece": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "id": "chunk_41",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_41"
+   ],
+   "piece": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "id": "chunk_80",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_80"
+   ],
+   "piece": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "id": "chunk_nl",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_newline"
+   ],
+   "piece": "line1\nline2\n"
+  },
+  {
+   "id": "chunk_crlf",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_crlf"
+   ],
+   "piece": "a\r\nb\r\n"
+  },
+  {
+   "id": "chunk_tab",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_tab"
+   ],
+   "piece": "a\tb\tc"
+  },
+  {
+   "id": "chunk_ctrl",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_ctrl"
+   ],
+   "piece": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f\u007f"
+  },
+  {
+   "id": "chunk_cjk",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_non_ascii"
+   ],
+   "piece": "\u4e2d\u6587\u65e5\u672c\u8a9e\ud55c\uad6d\uc5b4"
+  },
+  {
+   "id": "chunk_emoji",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_emoji"
+   ],
+   "piece": "\ud83d\ude00\ud83d\ude03\ud83d\ude04\ud83d\ude01"
+  },
+  {
+   "id": "chunk_quote",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_quote_backslash"
+   ],
+   "piece": "he said \"hi\" \\ back\\slash"
+  },
+  {
+   "id": "chunk_lone_hi",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_lone_surrogate"
+   ],
+   "piece": "a\ud800b"
+  },
+  {
+   "id": "chunk_lone_lo",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_lone_surrogate"
+   ],
+   "piece": "a\udc00b"
+  },
+  {
+   "id": "chunk_del",
+   "kind": "chunk",
+   "covers": [
+    "chunk_content",
+    "chunk_del"
+   ],
+   "piece": "a\u007fb"
+  },
+  {
+   "id": "chunk_reasoning",
+   "kind": "chunk",
+   "covers": [
+    "chunk_reasoning"
+   ],
+   "piece": "think",
+   "reasoning": true
+  },
+  {
+   "id": "chunk_reasoning_empty",
+   "kind": "chunk",
+   "covers": [
+    "chunk_reasoning",
+    "chunk_empty"
+   ],
+   "piece": "",
+   "reasoning": true
+  },
+  {
+   "id": "chunk_reasoning_nl",
+   "kind": "chunk",
+   "covers": [
+    "chunk_reasoning",
+    "chunk_newline"
+   ],
+   "piece": "t1\nt2",
+   "reasoning": true
+  },
+  {
+   "id": "done",
+   "kind": "done",
+   "covers": [
+    "done"
+   ]
+  },
+  {
+   "id": "finish_stop",
+   "kind": "finish",
+   "covers": [
+    "finish_stop"
+   ],
+   "reason": "stop"
+  },
+  {
+   "id": "finish_tool_calls",
+   "kind": "finish",
+   "covers": [
+    "finish_tool_calls"
+   ],
+   "reason": "tool_calls"
+  },
+  {
+   "id": "finish_other",
+   "kind": "finish",
+   "covers": [
+    "finish_other"
+   ],
+   "reason": "length"
+  },
+  {
+   "id": "finish_empty",
+   "kind": "finish",
+   "covers": [
+    "finish_other"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "finish_non_ascii",
+   "kind": "finish",
+   "covers": [
+    "finish_other"
+   ],
+   "reason": "\u7ed3\u675f"
+  },
+  {
+   "id": "usage_basic",
+   "kind": "usage",
+   "covers": [
+    "usage_empty_choices",
+    "usage_keys"
+   ],
+   "value_json": "{\"prompt_tokens\": 1, \"completion_tokens\": 2, \"total_tokens\": 3}"
+  },
+  {
+   "id": "usage_empty",
+   "kind": "usage",
+   "covers": [
+    "usage_empty_choices"
+   ],
+   "value_json": "{}"
+  },
+  {
+   "id": "usage_nested",
+   "kind": "usage",
+   "covers": [
+    "usage_nested"
+   ],
+   "value_json": "{\"a\": {\"b\": [1, 2, {\"c\": null}]}, \"d\": true, \"e\": 1.5}"
+  },
+  {
+   "id": "usage_null",
+   "kind": "usage",
+   "covers": [
+    "usage_null"
+   ],
+   "value_json": "null"
+  },
+  {
+   "id": "usage_key_order",
+   "kind": "usage",
+   "covers": [
+    "usage_keys"
+   ],
+   "value_json": "{\"z\": 1, \"a\": 2, \"10\": 3, \"2\": 4}"
+  },
+  {
+   "id": "usage_float",
+   "kind": "usage",
+   "covers": [
+    "usage_nested"
+   ],
+   "value_json": "{\"x\": 1e16, \"y\": 1e-05, \"z\": 1234567890123456.0}"
+  },
+  {
+   "id": "tc_full",
+   "kind": "tool_call",
+   "covers": [
+    "toolcall_full"
+   ],
+   "index": 0,
+   "call_id": "call_1",
+   "name": "read",
+   "arguments": "{\"path\":\"a\"}"
+  },
+  {
+   "id": "tc_no_name",
+   "kind": "tool_call",
+   "covers": [
+    "toolcall_no_name"
+   ],
+   "index": 0,
+   "call_id": "call_1",
+   "name": "",
+   "arguments": "{\"a\":1}"
+  },
+  {
+   "id": "tc_no_args",
+   "kind": "tool_call",
+   "covers": [
+    "toolcall_no_args"
+   ],
+   "index": 0,
+   "call_id": "call_1",
+   "name": "read",
+   "arguments": ""
+  },
+  {
+   "id": "tc_no_id",
+   "kind": "tool_call",
+   "covers": [
+    "toolcall_no_id"
+   ],
+   "index": 0,
+   "call_id": "",
+   "name": "read",
+   "arguments": "{\"a\":1}"
+  },
+  {
+   "id": "tc_empty",
+   "kind": "tool_call",
+   "covers": [
+    "toolcall_empty"
+   ],
+   "index": 0,
+   "call_id": "",
+   "name": "",
+   "arguments": ""
+  },
+  {
+   "id": "tc_index1",
+   "kind": "tool_call",
+   "covers": [
+    "toolcall_index"
+   ],
+   "index": 1,
+   "call_id": "c",
+   "name": "n",
+   "arguments": "x"
+  },
+  {
+   "id": "tc_frame2",
+   "kind": "tool_call",
+   "covers": [
+    "toolcall_frame2"
+   ],
+   "index": 0,
+   "call_id": "",
+   "name": "",
+   "arguments": "{\"a\":1}"
+  },
+  {
+   "id": "tc_non_ascii",
+   "kind": "tool_call",
+   "covers": [
+    "toolcall_full"
+   ],
+   "index": 2,
+   "call_id": "\u8c03\u7528",
+   "name": "\u8bfb\u6587\u4ef6",
+   "arguments": "{\"\u8def\u5f84\":\"\u4e2d\u6587\"}"
+  },
+  {
+   "id": "tc_ctrl",
+   "kind": "tool_call",
+   "covers": [
+    "toolcall_full"
+   ],
+   "index": 0,
+   "call_id": "c",
+   "name": "n",
+   "arguments": "a\tb\nc\u0001"
+  },
+  {
+   "id": "st_empty",
+   "kind": "stream",
+   "covers": [
+    "stream_empty"
+   ],
+   "answer": ""
+  },
+  {
+   "id": "st_1",
+   "kind": "stream",
+   "covers": [
+    "stream_1"
+   ],
+   "answer": "x"
+  },
+  {
+   "id": "st_40",
+   "kind": "stream",
+   "covers": [
+    "stream_40"
+   ],
+   "answer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "id": "st_41",
+   "kind": "stream",
+   "covers": [
+    "stream_41"
+   ],
+   "answer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "id": "st_80",
+   "kind": "stream",
+   "covers": [
+    "stream_80"
+   ],
+   "answer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "id": "st_nl",
+   "kind": "stream",
+   "covers": [
+    "stream_newline"
+   ],
+   "answer": "l1\nl2\nl3"
+  },
+  {
+   "id": "st_nl39",
+   "kind": "stream",
+   "covers": [
+    "stream_newline",
+    "stream_40"
+   ],
+   "answer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
+  },
+  {
+   "id": "st_astral",
+   "kind": "stream",
+   "covers": [
+    "stream_astral"
+   ],
+   "answer": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+  },
+  {
+   "id": "st_cjk",
+   "kind": "stream",
+   "covers": [
+    "stream_non_ascii"
+   ],
+   "answer": "\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d"
+  },
+  {
+   "id": "st_ctrl",
+   "kind": "stream",
+   "covers": [
+    "stream_ctrl"
+   ],
+   "answer": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f"
+  },
+  {
+   "id": "st_quote",
+   "kind": "stream",
+   "covers": [
+    "stream_quote"
+   ],
+   "answer": "a\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\ca\"b\\c"
+  },
+  {
+   "id": "st_lone",
+   "kind": "stream",
+   "covers": [
+    "stream_lone_surrogate"
+   ],
+   "answer": "a\ud800b"
+  },
+  {
+   "id": "st_100k",
+   "kind": "stream",
+   "covers": [
+    "stream_100k"
+   ],
+   "gen": {
+    "kind": "repeat",
+    "unit": "x",
+    "count": 100000
+   }
+  },
+  {
+   "id": "st_nl_big",
+   "kind": "stream",
+   "covers": [
+    "stream_100k",
+    "stream_newline"
+   ],
+   "gen": {
+    "kind": "lines",
+    "line": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "newline": "\n",
+    "count": 4003
+   }
+  },
+  {
+   "id": "dump_sep",
+   "kind": "dump",
+   "covers": [
+    "dump_sep"
+   ],
+   "value_json": "{\"a\": 1, \"b\": [1, 2], \"c\": null, \"d\": true}"
+  },
+  {
+   "id": "dump_nested",
+   "kind": "dump",
+   "covers": [
+    "dump_nested"
+   ],
+   "value_json": "{\"a\": {\"b\": {\"c\": [1, {\"d\": 2}]}}}"
+  },
+  {
+   "id": "dump_float",
+   "kind": "dump",
+   "covers": [
+    "dump_float"
+   ],
+   "value_json": "[1.0, 0.1, 1e16, 1e-05, 1234567890123456.0, -0.0, 3.14159, 1e15]"
+  },
+  {
+   "id": "dump_int",
+   "kind": "dump",
+   "covers": [
+    "dump_int"
+   ],
+   "value_json": "[0, -1, 12345678901234567890]"
+  },
+  {
+   "id": "dump_bool_null",
+   "kind": "dump",
+   "covers": [
+    "dump_bool_null"
+   ],
+   "value_json": "[true, false, null]"
+  },
+  {
+   "id": "dump_ctrl",
+   "kind": "dump",
+   "covers": [
+    "dump_ctrl"
+   ],
+   "value_json": "\"\\u0000\\u0001\\u0002\\u0003\\u0004\\u0005\\u0006\\u0007\\b\\t\\n\\u000b\\f\\r\\u000e\\u000f\\u0010\\u0011\\u0012\\u0013\\u0014\\u0015\\u0016\\u0017\\u0018\\u0019\\u001a\\u001b\\u001c\\u001d\\u001e\\u001f\\u007f\""
+  },
+  {
+   "id": "dump_non_ascii",
+   "kind": "dump",
+   "covers": [
+    "dump_non_ascii"
+   ],
+   "value_json": "\"\\u4e2d\\u6587 \\ud83d\\ude00 \\u2028\\u2029\""
+  },
+  {
+   "id": "dump_key_order",
+   "kind": "dump",
+   "covers": [
+    "dump_key_order"
+   ],
+   "value_json": "{\"z\": 1, \"a\": 2, \"10\": 3, \"2\": 4, \"B\": 5}"
+  },
+  {
+   "id": "dump_empty",
+   "kind": "dump",
+   "covers": [
+    "dump_sep"
+   ],
+   "value_json": "{}"
+  },
+  {
+   "id": "dump_list_empty",
+   "kind": "dump",
+   "covers": [
+    "dump_sep"
+   ],
+   "value_json": "[]"
+  },
+  {
+   "id": "dump_str_quote",
+   "kind": "dump",
+   "covers": [
+    "dump_quote"
+   ],
+   "value_json": "\"a\\\"b\\\\c\""
+  },
+  {
+   "id": "dump_lone",
+   "kind": "dump",
+   "covers": [
+    "dump_lone_surrogate"
+   ],
+   "value_json": "\"a\\ud800b\""
+  },
+  {
+   "id": "enc_ascii",
+   "kind": "encode",
+   "covers": [
+    "encode_ok"
+   ],
+   "text": "hello"
+  },
+  {
+   "id": "enc_cjk",
+   "kind": "encode",
+   "covers": [
+    "encode_ok"
+   ],
+   "text": "\u4e2d\u6587\ud83d\ude00"
+  },
+  {
+   "id": "enc_lone_hi",
+   "kind": "encode",
+   "covers": [
+    "encode_lone_hi"
+   ],
+   "text": "a\ud800b"
+  },
+  {
+   "id": "enc_lone_lo",
+   "kind": "encode",
+   "covers": [
+    "encode_lone_lo"
+   ],
+   "text": "\udc00"
+  },
+  {
+   "id": "enc_pair",
+   "kind": "encode",
+   "covers": [
+    "encode_pair"
+   ],
+   "text": "\ud83d\ude00"
+  },
+  {
+   "id": "enc_lone_end",
+   "kind": "encode",
+   "covers": [
+    "encode_lone_hi"
+   ],
+   "text": "ab\ud800"
+  },
+  {
+   "id": "enc_two_lone",
+   "kind": "encode",
+   "covers": [
+    "encode_lone_hi"
+   ],
+   "text": "\ud800\ud800"
+  },
+  {
+   "id": "hb_disabled",
+   "kind": "heartbeat",
+   "covers": [
+    "hb_disabled"
+   ],
+   "items": [
+    "a",
+    "b",
+    "c"
+   ],
+   "interval": 0,
+   "empties_before": [
+    9,
+    9,
+    9
+   ]
+  },
+  {
+   "id": "hb_disabled_neg",
+   "kind": "heartbeat",
+   "covers": [
+    "hb_disabled"
+   ],
+   "items": [
+    "a"
+   ],
+   "interval": -1
+  },
+  {
+   "id": "hb_silence",
+   "kind": "heartbeat",
+   "covers": [
+    "hb_silence"
+   ],
+   "items": [
+    "a",
+    "b"
+   ],
+   "interval": 2,
+   "t0": 1000,
+   "poll": 0.5,
+   "empties_before": [
+    5,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hb_no_silence",
+   "kind": "heartbeat",
+   "covers": [
+    "hb_no_silence"
+   ],
+   "items": [
+    "a",
+    "b"
+   ],
+   "interval": 2,
+   "t0": 1000,
+   "poll": 0.5,
+   "empties_before": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hb_no_fn",
+   "kind": "heartbeat",
+   "covers": [
+    "hb_no_hb_fn"
+   ],
+   "items": [
+    "a",
+    "b"
+   ],
+   "interval": 1,
+   "t0": 0,
+   "poll": 0.5,
+   "empties_before": [
+    5,
+    5,
+    5
+   ],
+   "on_heartbeat": false
+  },
+  {
+   "id": "hb_exception",
+   "kind": "heartbeat",
+   "covers": [
+    "hb_exception"
+   ],
+   "items": [
+    "a",
+    "b"
+   ],
+   "interval": 2,
+   "raise_at": 1,
+   "raise_msg": "boom",
+   "t0": 1000,
+   "empties_before": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hb_exception_silence",
+   "kind": "heartbeat",
+   "covers": [
+    "hb_exception",
+    "hb_silence"
+   ],
+   "items": [
+    "a",
+    "b"
+   ],
+   "interval": 1,
+   "raise_at": 1,
+   "raise_msg": "\u4e0a\u6e38\u70b8\u4e86",
+   "t0": 0,
+   "poll": 0.5,
+   "empties_before": [
+    3,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hb_empty",
+   "kind": "heartbeat",
+   "covers": [
+    "hb_eof"
+   ],
+   "items": [],
+   "interval": 2,
+   "t0": 0,
+   "empties_before": [
+    0
+   ]
+  },
+  {
+   "id": "hb_order",
+   "kind": "heartbeat",
+   "covers": [
+    "hb_order"
+   ],
+   "items": [
+    "a",
+    "b",
+    "c"
+   ],
+   "interval": 1,
+   "t0": 0,
+   "poll": 0.5,
+   "empties_before": [
+    2,
+    3,
+    0,
+    0
+   ]
+  }
+ ]
+}

@@ -31,6 +31,21 @@ import {
   uinfoField,
 } from "./upstream/creds.ts";
 import { pyDecodeUtf8Replace, pySplitlines, pyUnquote } from "./upstream/pytext.ts";
+// ── 阶段 4a：响应帧 / token 估算 / 日志层（全部纯函数，零网络）──────────────
+import { pyLen, pySorted } from "./protocol/pyjson.ts";
+import { pyDump, encodeUtf8Strict, type DumpVal } from "./openai/pydump.ts";
+import {
+  openaiChunk, openaiDone, openaiFinish, openaiUsageChunk, openaiToolCallChunk,
+  toOpenaiStream, chunkByCodePoints,
+} from "./openai/frames.ts";
+import { withHeartbeat, type HbKind, type HbQueue } from "./openai/heartbeat.ts";
+import { estimateTokens, estimateTokensOf, usageFor } from "./openai/tokens.ts";
+import {
+  defaultPath, contentEnabled, fullEnabled, incomingPath, rotate, human, shape,
+  summarizeBody, event, request, incoming, setReasoningCapProvider,
+  resetReasoningCapProvider, pyScale, PyError, type EnvLike,
+} from "./log/index.ts";
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 
 /** Python dict[str, str] ⇒ Map（保住插入序；非字符串值按 Python str() 落成字符串） */
 function pyDictToStrMap(d: PyDict): Map<string, string> {
@@ -283,7 +298,263 @@ function runUpstreamCaseInner(c: Record<string, unknown>, tmp: string): Record<s
   }
   throw new Error("未知用例 kind: " + kind);
 }
-function main(argv: string[]): number {
+
+// ── 阶段 4a 的用例运行器 ──────────────────────────────────────────────────
+
+/** `类型: 文案`（与 Python 的 `"%s: %s" % (type(e).__name__, e)` 逐字对齐） */
+function fmtErr(e: unknown): string {
+  const err = e as { pyName?: string; name?: string; message?: string };
+  const nm = err.pyName ?? err.name ?? "Error";
+  return nm + ": " + (err.message ?? String(e));
+}
+
+function hexOf(u8: Uint8Array): string {
+  return Buffer.from(u8).toString("hex");
+}
+
+function mustLoad(raw: string): DumpVal {
+  const lr = pyLoads(raw);
+  if (!lr.ok) throw new PyError("ValueError", "bad_json");
+  return lr.value as DumpVal;
+}
+
+/** 大输入的生成器（Python 侧逐字镜像；判据另外核对 input_len 防两边漂移） */
+function genText(g: Record<string, unknown>): string {
+  const kind = g["kind"] as string;
+  if (kind === "repeat") return (g["unit"] as string).repeat(g["count"] as number);
+  if (kind === "lines") {
+    return ((g["line"] as string) + (g["newline"] as string)).repeat(g["count"] as number);
+  }
+  throw new Error("未知 gen: " + kind);
+}
+
+function resolveText(c: Record<string, unknown>): string {
+  if (typeof c["answer"] === "string") return c["answer"] as string;
+  if (c["gen"]) return genText(c["gen"] as Record<string, unknown>);
+  return "";
+}
+
+async function runHeartbeatCase(c: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const items = (c["items"] || []) as string[];
+  const raiseAt = c["raise_at"] as number | undefined;
+  const interval = c["interval"] as number;
+  const emptiesBefore = (c["empties_before"] || []) as number[];
+  const poll = (c["poll"] as number) ?? 0.5;
+  const hbOn = c["on_heartbeat"] !== false;
+  let clock = (c["t0"] as number) ?? 1000;
+  const trace: string[] = [];
+  let hb = 0;
+
+  const mkGen = (): Iterable<string> =>
+    (function* () {
+      for (let i = 0; i < items.length; i++) {
+        if (raiseAt !== undefined && i === raiseAt) {
+          throw new PyError("ValueError", String(c["raise_msg"] ?? "boom"));
+        }
+        yield items[i];
+      }
+    })();
+
+  // ⚠️ 队列自己拉 gen（等价于 Python 的 worker 线程；这里同步拉完 ⇒ 顺序确定）
+  const puts: HbKind<string>[] = [];
+  if (interval > 0) {
+    try {
+      for (const it of mkGen()) puts.push({ k: "i", v: it });
+    } catch (e) {
+      puts.push({ k: "e", v: e });
+    }
+    puts.push({ k: "eof" });
+  }
+  let putIdx = 0;
+  let left: number | null = null;
+  const q: HbQueue<string> = {
+    put(x) {
+      puts.push(x);
+    },
+    async get(_timeout: number) {
+      if (putIdx >= puts.length) {
+        clock += poll; // 队列空 ⇒ 永远 Empty
+        return null;
+      }
+      if (left === null) left = emptiesBefore[putIdx] ?? 0;
+      if (left > 0) {
+        left--;
+        clock += poll;
+        return null;
+      }
+      left = null;
+      return puts[putIdx++];
+    },
+  };
+
+  const yielded: string[] = [];
+  try {
+    for await (const it of withHeartbeat(mkGen(), hbOn ? () => { hb++; trace.push("hb"); } : null,
+      interval, { queue: q, now: () => clock, poll })) {
+      trace.push("i:" + it);
+      yielded.push(it);
+    }
+  } catch (e) {
+    trace.push("e:" + fmtErr(e));
+  }
+  return { trace, yielded, heartbeats: hb };
+}
+
+async function runFramesCase(c: Record<string, unknown>, now: number): Promise<Record<string, unknown>> {
+  const kind = c["kind"] as string;
+  const clock = (): number => now;
+  try {
+    if (kind === "chunk") {
+      return { hex: hexOf(openaiChunk(c["piece"] as string, !!c["reasoning"], clock)) };
+    }
+    if (kind === "done") return { hex: hexOf(openaiDone(clock)) };
+    if (kind === "finish") return { hex: hexOf(openaiFinish(c["reason"] as string, clock)) };
+    if (kind === "usage") return { hex: hexOf(openaiUsageChunk(mustLoad(c["value_json"] as string), clock)) };
+    if (kind === "tool_call") {
+      return {
+        hex: hexOf(openaiToolCallChunk(
+          c["index"] as number,
+          (c["call_id"] as string) ?? "",
+          (c["name"] as string) ?? "",
+          (c["arguments"] as string) ?? "",
+          clock,
+        )),
+      };
+    }
+    if (kind === "stream") {
+      const answer = resolveText(c);
+      const frames = toOpenaiStream(answer, clock);
+      const found = chunkByCodePoints(answer);
+      const used = found.length > 0 ? found : [answer];
+      return {
+        frames_hex: frames.map(hexOf),
+        piece_count: used.length,
+        piece_lens: used.map((x) => pyLen(x)),
+        input_len: pyLen(answer),
+      };
+    }
+    if (kind === "dump") return { dumped: pyDump(mustLoad(c["value_json"] as string)) };
+    if (kind === "encode") return { bytes_hex: hexOf(encodeUtf8Strict(c["text"] as string)) };
+    if (kind === "heartbeat") return await runHeartbeatCase(c);
+    throw new Error("未知用例 kind: " + kind);
+  } catch (e) {
+    return { error: fmtErr(e) };
+  }
+}
+
+function runTokensCase(c: Record<string, unknown>): Record<string, unknown> {
+  const kind = c["kind"] as string;
+  try {
+    if (kind === "estimate") {
+      return { value: estimateTokens((c["text"] as string | null) ?? null) };
+    }
+    if (kind === "estimate_of") {
+      return { value: estimateTokensOf((c["parts"] || []) as (string | null)[]) };
+    }
+    if (kind === "usage_for") {
+      return {
+        dumped: pyDump(usageFor(
+          (c["prompt"] as string | null) ?? null,
+          (c["completion"] as string | null) ?? null,
+        )),
+      };
+    }
+    throw new Error("未知用例 kind: " + kind);
+  } catch (e) {
+    return { error: fmtErr(e) };
+  }
+}
+
+function caseEnv(fx: Record<string, unknown>, c: Record<string, unknown>, dir: string): EnvLike {
+  const base = (fx["base_env"] || {}) as Record<string, string>;
+  const own = (c["env"] || {}) as Record<string, string>;
+  const out: EnvLike = {};
+  for (const [k, v] of Object.entries({ ...base, ...own })) {
+    out[k] = String(v).split("__DIR__").join(dir);
+  }
+  return out;
+}
+
+function readHexIfExists(p: string): string | null {
+  return existsSync(p) ? readFileSync(p).toString("hex") : null;
+}
+
+function applyCap(cap: unknown): void {
+  if (cap === null || cap === undefined) resetReasoningCapProvider();
+  else setReasoningCapProvider(() => Number(cap));
+}
+
+function runLogCase(
+  fx: Record<string, unknown>, c: Record<string, unknown>, tmp: string,
+): Record<string, unknown> {
+  const kind = c["kind"] as string;
+  const id = c["id"] as string;
+  const dir = join(tmp, id);
+  const now = (c["now"] as number) ?? 1700000000.0;
+  try {
+    const env = caseEnv(fx, c, dir);
+    if (kind === "default_path") return { path: defaultPath(env) };
+    if (kind === "content_enabled") return { value: contentEnabled(env) };
+    if (kind === "full_enabled") return { value: fullEnabled(env) };
+    if (kind === "incoming_path") return { path: incomingPath(env) };
+    if (kind === "scale") {
+      return { text: pyScale(mustLoad(c["value_json"] as string) as PyVal) };
+    }
+    if (kind === "shape") return { text: shape(mustLoad(c["value_json"] as string)) };
+    if (kind === "human") {
+      applyCap(c["cap"]);
+      const rec = mustLoad(c["rec_json"] as string);
+      if (!(rec instanceof PyDict)) throw new Error("rec 必须是 dict");
+      return { line: human(rec, now) };
+    }
+    if (kind === "rotate") {
+      rmSync(dir, { recursive: true, force: true });
+      mkdirSync(dir, { recursive: true });
+      const files = (c["files"] || {}) as Record<string, string>;
+      for (const [name, content] of Object.entries(files)) {
+        writeFileSync(join(dir, name), content);
+      }
+      rotate(join(dir, c["target"] as string), c["max_bytes"] as number, c["keep"] as number);
+      const listing: Record<string, number> = {};
+      for (const f of pySorted(readdirSync(dir))) listing[f] = statSync(join(dir, f)).size;
+      return { listing };
+    }
+    if (kind === "event" || kind === "request") {
+      rmSync(dir, { recursive: true, force: true });
+      mkdirSync(dir, { recursive: true });
+      applyCap(c["cap"]);
+      const fields = c["fields_json"] ? mustLoad(c["fields_json"] as string) : null;
+      if (fields !== null && !(fields instanceof PyDict)) throw new Error("fields 必须是 dict");
+      const lines: string[] = [];
+      const opts = { env, now, sink: (l: string): void => { lines.push(l); } };
+      if (kind === "request") request(fields as PyDict | null, opts);
+      else event(c["name"] as string, fields as PyDict | null, opts);
+      const p = defaultPath(env);
+      return { stdout: lines, file_hex: p ? readHexIfExists(p) : null };
+    }
+    if (kind === "summarize") {
+      return { dumped: pyDump(summarizeBody(mustLoad(c["body_json"] as string), env)) };
+    }
+    if (kind === "incoming") {
+      rmSync(dir, { recursive: true, force: true });
+      mkdirSync(dir, { recursive: true });
+      const extra = c["extra_json"] ? mustLoad(c["extra_json"] as string) : null;
+      if (extra !== null && !(extra instanceof PyDict)) throw new Error("extra 必须是 dict");
+      incoming(mustLoad(c["body_json"] as string), extra as PyDict | null, { env, now });
+      return {
+        in_hex: readHexIfExists(join(dir, "requests_in.jsonl")),
+        full_hex: readHexIfExists(join(dir, "requests_full.jsonl")),
+      };
+    }
+    throw new Error("未知用例 kind: " + kind);
+  } catch (e) {
+    return { error: fmtErr(e) };
+  } finally {
+    resetReasoningCapProvider();
+  }
+}
+
+async function main(argv: string[]): Promise<number> {
   const mode = argv[0];
   if (mode === "--batch") {
     const idxPath = argv[1];
@@ -433,8 +704,62 @@ function main(argv: string[]): number {
     }
     writeOut(JSON.stringify(out) + "\n");
     return 0;
-  }  process.stderr.write("用法: node src/cli.ts --batch <index.json> | --parse <file> | --prompt-batch <index.json> | --upstream-batch <index.json> | --upstream-cases <cases.json>\n");
+  }
+  if (mode === "--frames-cases") {
+    const f = argv[1];
+    if (!f) {
+      process.stderr.write("用法: node src/cli.ts --frames-cases <cases.json>\n");
+      return 2;
+    }
+    // fixture 是我们自己写的合法 JSON（字符串里可能带 \\udXXX 孤立代理对）⇒ JSON.parse 够用
+    const fx = JSON.parse(readFileSync(f, "utf8")) as {
+      cases: Record<string, unknown>[];
+      now?: number;
+    };
+    const now = fx.now ?? 1700000000;
+    const out: Record<string, unknown> = {};
+    for (const c of fx.cases) out[c["id"] as string] = await runFramesCase(c, now);
+    writeOut(JSON.stringify(out) + "\n");
+    return 0;
+  }
+  if (mode === "--tokens-cases") {
+    const f = argv[1];
+    if (!f) {
+      process.stderr.write("用法: node src/cli.ts --tokens-cases <cases.json>\n");
+      return 2;
+    }
+    const fx = JSON.parse(readFileSync(f, "utf8")) as { cases: Record<string, unknown>[] };
+    const out: Record<string, unknown> = {};
+    for (const c of fx.cases) out[c["id"] as string] = runTokensCase(c);
+    writeOut(JSON.stringify(out) + "\n");
+    return 0;
+  }
+  if (mode === "--log-cases") {
+    const f = argv[1];
+    if (!f) {
+      process.stderr.write("用法: node src/cli.ts --log-cases <cases.json>\n");
+      return 2;
+    }
+    const fx = JSON.parse(readFileSync(f, "utf8")) as {
+      cases: Record<string, unknown>[];
+      base_env?: Record<string, string>;
+    };
+    const tmp = process.env["LOG_DIFF_TMP"] ?? "";
+    const out: Record<string, unknown> = {};
+    for (const c of fx.cases) out[c["id"] as string] = runLogCase(fx, c, tmp);
+    writeOut(JSON.stringify(out) + "\n");
+    return 0;
+  }
+  process.stderr.write("用法: node src/cli.ts --batch <index.json> | --parse <file> | --prompt-batch <index.json> | --upstream-batch <index.json> | --upstream-cases <cases.json> | --frames-cases <cases.json> | --tokens-cases <cases.json> | --log-cases <cases.json>\n");
   return 2;
 }
 
-process.exitCode = main(process.argv.slice(2));
+main(process.argv.slice(2)).then(
+  (code) => {
+    process.exitCode = code;
+  },
+  (e) => {
+    process.stderr.write(String((e as Error).stack ?? e) + "\n");
+    process.exitCode = 1;
+  },
+);

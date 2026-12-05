@@ -33,6 +33,9 @@ os.environ.setdefault("POLYMAS_LOG_FILE", os.path.join(_DIR, "requests.jsonl"))
 #: ⇒ 离线自检把「假入站」写进生产入站日志 ⇒ 用户看入站视图时混进测试噪声
 #: （实测：跑一遍 26 项自检 ⇒ 生产 requests_in.jsonl 涨 8887 字节）
 os.environ.setdefault("POLYMAS_REQLOG_FILE", os.path.join(_DIR, "requests_in.jsonl"))
+#: ⭐ trace 目录同理（2026-12-05 阶段 4a 补的洞）：判据要核对「生产四个状态文件 0 增长」，
+#: 而 trace 是第四个（POLYMAS_TRACE_DIR/upstream.jsonl）⇒ 不隔离就可能把测试原文写进生产 trace。
+os.environ.setdefault("POLYMAS_TRACE_DIR", os.path.join(_DIR, "trace"))
 
 
 def _cleanup() -> None:
