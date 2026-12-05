@@ -46,6 +46,10 @@ import {
   resetReasoningCapProvider, pyScale, PyError, type EnvLike,
 } from "./log/index.ts";
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+// ── 阶段 4b：思考链闸门 / 草稿剥离 / 一次性清洗 / tool_calls 构造 ──
+import {
+  ReasoningGate, stripReasoningDrafts, sanitizeReasoning, toolCallsOf,
+} from "./reasoning/gate.ts";
 
 /** Python dict[str, str] ⇒ Map（保住插入序；非字符串值按 Python str() 落成字符串） */
 function pyDictToStrMap(d: PyDict): Map<string, string> {
@@ -484,6 +488,38 @@ function applyCap(cap: unknown): void {
   else setReasoningCapProvider(() => Number(cap));
 }
 
+function runReasoningCase(c: Record<string, unknown>): Record<string, unknown> {
+  const kind = c["kind"] as string;
+  if (kind === "strip") {
+    const r = stripReasoningDrafts((c["text"] as string) ?? "");
+    return { out: r.out, n: r.n };
+  }
+  if (kind === "sanitize") {
+    const info: Record<string, unknown> | null = c["want_info"] ? {} : null;
+    const out = sanitizeReasoning(
+      (c["text"] as string) ?? "",
+      c["cap"] as number | null | undefined,
+      info,
+    );
+    return { out, info };
+  }
+  if (kind === "gate") {
+    const g = new ReasoningGate(c["cap"] as number | null | undefined);
+    const chunks = (c["chunks"] || []) as string[];
+    const outs = chunks.map((x) => g.feed(x));
+    const fl = g.flush();
+    return {
+      outs, flush: fl, drafts: g.drafts, sent: g.sent, cut: g.cut,
+      cut_info: g.cutInfo(c["total"] as number | undefined),
+    };
+  }
+  if (kind === "tool_calls") {
+    const calls = (c["calls"] || []) as [string, string][];
+    return { dumped: pyDump(toolCallsOf(calls, (c["stamp"] as string) ?? "")) };
+  }
+  throw new Error("未知用例 kind: " + kind);
+}
+
 function runLogCase(
   fx: Record<string, unknown>, c: Record<string, unknown>, tmp: string,
 ): Record<string, unknown> {
@@ -734,6 +770,18 @@ async function main(argv: string[]): Promise<number> {
     writeOut(JSON.stringify(out) + "\n");
     return 0;
   }
+  if (mode === "--reasoning-cases") {
+    const f = argv[1];
+    if (!f) {
+      process.stderr.write("用法: node src/cli.ts --reasoning-cases <cases.json>");
+      return 2;
+    }
+    const fx = JSON.parse(readFileSync(f, "utf8")) as { cases: Record<string, unknown>[] };
+    const out: Record<string, unknown> = {};
+    for (const c of fx.cases) out[c["id"] as string] = runReasoningCase(c);
+    writeOut(JSON.stringify(out) + String.fromCharCode(10));
+    return 0;
+  }
   if (mode === "--log-cases") {
     const f = argv[1];
     if (!f) {
@@ -750,7 +798,7 @@ async function main(argv: string[]): Promise<number> {
     writeOut(JSON.stringify(out) + "\n");
     return 0;
   }
-  process.stderr.write("用法: node src/cli.ts --batch <index.json> | --parse <file> | --prompt-batch <index.json> | --upstream-batch <index.json> | --upstream-cases <cases.json> | --frames-cases <cases.json> | --tokens-cases <cases.json> | --log-cases <cases.json>\n");
+  process.stderr.write("用法: node src/cli.ts --batch <index.json> | --parse <file> | --prompt-batch <index.json> | --upstream-batch <index.json> | --upstream-cases <cases.json> | --frames-cases <cases.json> | --tokens-cases <cases.json> | --log-cases <cases.json> | --reasoning-cases <cases.json>\n");
   return 2;
 }
 

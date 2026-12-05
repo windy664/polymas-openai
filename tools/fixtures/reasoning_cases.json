@@ -1,0 +1,401 @@
+{
+ "cases": [
+  {
+   "id": "strip_empty",
+   "kind": "strip",
+   "covers": [
+    "strip_empty"
+   ],
+   "text": ""
+  },
+  {
+   "id": "strip_none",
+   "kind": "strip",
+   "covers": [
+    "strip_none"
+   ],
+   "text": "普通思考，没有草稿"
+  },
+  {
+   "id": "strip_one",
+   "kind": "strip",
+   "covers": [
+    "strip_one"
+   ],
+   "text": "前缀{\"action\":\"final\",\"content\":\"x\"}后缀"
+  },
+  {
+   "id": "strip_multi",
+   "kind": "strip",
+   "covers": [
+    "strip_multi"
+   ],
+   "text": "a{\"action\":\"final\"}b{\"action\":\"tool_call\"}c"
+  },
+  {
+   "id": "strip_broken",
+   "kind": "strip",
+   "covers": [
+    "strip_broken"
+   ],
+   "text": "前缀{\"action\":\"tool_call\",\"tool\":\"read\""
+  },
+  {
+   "id": "strip_astral",
+   "kind": "strip",
+   "covers": [
+    "strip_astral"
+   ],
+   "text": "😀😀{\"action\":\"final\",\"content\":\"x\"}😀"
+  },
+  {
+   "id": "strip_sq",
+   "kind": "strip",
+   "covers": [
+    "strip_quote"
+   ],
+   "text": "{'action': 'final', 'content': 'x'}"
+  },
+  {
+   "id": "strip_ws",
+   "kind": "strip",
+   "covers": [
+    "strip_ws"
+   ],
+   "text": "{  \"action\"  :  \"tool_call\"  }"
+  },
+  {
+   "id": "strip_other_action",
+   "kind": "strip",
+   "covers": [
+    "strip_no_match"
+   ],
+   "text": "{\"action\":\"error\",\"x\":1}"
+  },
+  {
+   "id": "strip_no_key",
+   "kind": "strip",
+   "covers": [
+    "strip_no_match"
+   ],
+   "text": "{\"tool\":\"read\"}"
+  },
+  {
+   "id": "san_empty",
+   "kind": "sanitize",
+   "covers": [
+    "san_empty"
+   ],
+   "text": ""
+  },
+  {
+   "id": "san_plain",
+   "kind": "sanitize",
+   "covers": [
+    "san_plain"
+   ],
+   "text": "abc"
+  },
+  {
+   "id": "san_cap",
+   "kind": "sanitize",
+   "covers": [
+    "san_cap"
+   ],
+   "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "cap": 10
+  },
+  {
+   "id": "san_cap0",
+   "kind": "sanitize",
+   "covers": [
+    "san_cap_zero"
+   ],
+   "text": "abc",
+   "cap": 0
+  },
+  {
+   "id": "san_info",
+   "kind": "sanitize",
+   "covers": [
+    "san_info"
+   ],
+   "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "cap": 10,
+   "want_info": true
+  },
+  {
+   "id": "san_rstrip",
+   "kind": "sanitize",
+   "covers": [
+    "san_rstrip"
+   ],
+   "text": "abc   \n\n"
+  },
+  {
+   "id": "san_draft_cap",
+   "kind": "sanitize",
+   "covers": [
+    "san_draft_cap"
+   ],
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx{\"action\":\"final\",\"content\":\"y\"}zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cap": 20
+  },
+  {
+   "id": "san_astral_cap",
+   "kind": "sanitize",
+   "covers": [
+    "san_astral_cap"
+   ],
+   "text": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+   "cap": 5
+  },
+  {
+   "id": "gate_basic",
+   "kind": "gate",
+   "covers": [
+    "gate_basic"
+   ],
+   "cap": 1000,
+   "chunks": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  {
+   "id": "gate_long",
+   "kind": "gate",
+   "covers": [
+    "gate_hold"
+   ],
+   "cap": 1000,
+   "chunks": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ]
+  },
+  {
+   "id": "gate_hold31",
+   "kind": "gate",
+   "covers": [
+    "gate_hold"
+   ],
+   "cap": 1000,
+   "chunks": [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ]
+  },
+  {
+   "id": "gate_hold32",
+   "kind": "gate",
+   "covers": [
+    "gate_hold"
+   ],
+   "cap": 1000,
+   "chunks": [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ]
+  },
+  {
+   "id": "gate_hold33",
+   "kind": "gate",
+   "covers": [
+    "gate_hold"
+   ],
+   "cap": 1000,
+   "chunks": [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ]
+  },
+  {
+   "id": "gate_draft",
+   "kind": "gate",
+   "covers": [
+    "gate_draft"
+   ],
+   "cap": 1000,
+   "chunks": [
+    "前缀",
+    "{\"action\":\"final\",\"content\":\"x\"}",
+    "后缀"
+   ]
+  },
+  {
+   "id": "gate_cross",
+   "kind": "gate",
+   "covers": [
+    "gate_cross"
+   ],
+   "cap": 1000,
+   "chunks": [
+    "前缀{\"action\":\"fina",
+    "l\",\"content\":\"x\"}后缀"
+   ]
+  },
+  {
+   "id": "gate_pending",
+   "kind": "gate",
+   "covers": [
+    "gate_pending"
+   ],
+   "cap": 1000,
+   "chunks": [
+    "前缀{\"action\":\"tool_call\""
+   ]
+  },
+  {
+   "id": "gate_cap",
+   "kind": "gate",
+   "covers": [
+    "gate_cap"
+   ],
+   "cap": 20,
+   "chunks": [
+    "aaaaaaaaaaaaaaa",
+    "bbbbbbbbbbbbbbb",
+    "ccccccccccccccc"
+   ]
+  },
+  {
+   "id": "gate_after_cut",
+   "kind": "gate",
+   "covers": [
+    "gate_after_cut"
+   ],
+   "cap": 10,
+   "chunks": [
+    "aaaaaaaaaaaaaaaaaaaa",
+    "bbbbb"
+   ]
+  },
+  {
+   "id": "gate_astral",
+   "kind": "gate",
+   "covers": [
+    "gate_astral"
+   ],
+   "cap": 1000,
+   "chunks": [
+    "😀😀😀",
+    "{\"action\":\"final\"}",
+    "😀"
+   ]
+  },
+  {
+   "id": "gate_empty",
+   "kind": "gate",
+   "covers": [
+    "gate_empty"
+   ],
+   "cap": 1000,
+   "chunks": [
+    "",
+    "a",
+    ""
+   ]
+  },
+  {
+   "id": "gate_total",
+   "kind": "gate",
+   "covers": [
+    "gate_cutinfo"
+   ],
+   "cap": 5,
+   "chunks": [
+    "aaaaaaaaaaaaaaaaaaaa"
+   ],
+   "total": 999
+  },
+  {
+   "id": "gate_cap_after_send",
+   "kind": "gate",
+   "covers": [
+    "gate_cap_after_send"
+   ],
+   "cap": 50,
+   "chunks": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ]
+  },
+  {
+   "id": "gate_pending_astral",
+   "kind": "gate",
+   "covers": [
+    "gate_pending",
+    "gate_astral"
+   ],
+   "cap": 1000,
+   "chunks": [
+    "😀😀{\"action\":\"tool_call\""
+   ]
+  },
+  {
+   "id": "gate_hold_astral",
+   "kind": "gate",
+   "covers": [
+    "gate_hold",
+    "gate_astral"
+   ],
+   "cap": 1000,
+   "chunks": [
+    "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+   ]
+  },
+  {
+   "id": "tc_empty",
+   "kind": "tool_calls",
+   "covers": [
+    "tc_empty"
+   ],
+   "calls": [],
+   "stamp": ""
+  },
+  {
+   "id": "tc_one",
+   "kind": "tool_calls",
+   "covers": [
+    "tc_stamp"
+   ],
+   "calls": [
+    [
+     "read",
+     "{}"
+    ]
+   ],
+   "stamp": "123"
+  },
+  {
+   "id": "tc_many",
+   "kind": "tool_calls",
+   "covers": [
+    "tc_nostamp"
+   ],
+   "calls": [
+    [
+     "read",
+     "{}"
+    ],
+    [
+     "write",
+     "{\"a\":1}"
+    ]
+   ],
+   "stamp": ""
+  },
+  {
+   "id": "tc_astral",
+   "kind": "tool_calls",
+   "covers": [
+    "tc_astral"
+   ],
+   "calls": [
+    [
+     "读文件",
+     "{\"路径\":\"中文U0001F600\"}"
+    ]
+   ],
+   "stamp": "9"
+  }
+ ]
+}
