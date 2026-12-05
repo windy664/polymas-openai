@@ -1,0 +1,134 @@
+// switches.ts —— 提示词装配层的 env 开关与常量
+//
+// ⚠️⚠️ 两条纪律：
+//  ① **每次调用读 env**（Python 侧那几个模块级常量是 import 期读的；本层按方案要求
+//     做成函数 ⇒ 只要进程内 env 不变，行为与 Python 逐字一致）。
+//  ② **缺省值逐个对齐**，而且**每个开关的判定口径不一样**（Python 侧就不是统一写法）：
+//     · 多数是 `(os.environ.get(X) or "").strip().lower() in ("1","on","true","yes")`
+//     · `_desc_compress_on` **没有 .lower()**（"ON" 不算开！）
+//     · `_tool_need_hint_on` / `_tool_scaffold_on` 是**反向**判定（缺省开）
+//     · `extra_prompt` 只 .strip()
+import { pyLower } from "../protocol/pyjson.ts";
+import { pyStrip, pyIntStrict, pyFloatStrict } from "./pystr.ts";
+
+export const MAX_TOOLS = 24;
+export const MAX_TOOL_RESULT_CHARS = 2000;
+export const UNWRAP_DEPTH = 3;
+export const MAX_ENUM_VALUES = 8;
+export const MAX_ENUM_VALUE_CHARS = 40;
+export const DEFAULT_DESC_BUDGET = 4600;
+
+export const PROTOCOL_REQUIREMENT =
+  "要求：直接输出 JSON 本身，不要解释、不要加代码块、不要反问、" +
+  "不要教学引导、不要 emoji。";
+
+export const PROTOCOL_REQUIREMENT_PLAN =
+  "要求：直接输出 JSON 本身，不要解释、不要加代码块、" +
+  "不要教学引导、不要 emoji。";
+
+function rawEnv(name: string): string {
+  return process.env[name] ?? "";
+}
+
+/** Python: (os.environ.get(X) or "").strip().lower() in ("1","on","true","yes") */
+function envTruthy(name: string): boolean {
+  const v = pyLower(pyStrip(rawEnv(name)));
+  return v === "1" || v === "on" || v === "true" || v === "yes";
+}
+
+/** Python: os.environ.get(X, D).strip().lower() not in ("0","off","false","no") */
+function envNotFalsy(name: string, dflt: string): boolean {
+  const v = pyLower(pyStrip(rawEnv(name) || dflt));
+  return !(v === "0" || v === "off" || v === "false" || v === "no");
+}
+
+// ── 数值常量（Python 是 import 期 int()/float()，非法值直接抛）──────────────
+
+export function maxContextChars(): number {
+  const v = rawEnv("POLYMAS_MAX_CONTEXT_CHARS");
+  return v ? pyIntStrict(v) : 200000;
+}
+
+export function contextHeadRatio(): number {
+  const v = rawEnv("POLYMAS_CONTEXT_HEAD_RATIO");
+  return v ? pyFloatStrict(v) : 0.4;
+}
+
+export function maxDescChars(): number {
+  const v = rawEnv("POLYMAS_MAX_DESC_CHARS");
+  return v ? pyIntStrict(v) : 80;
+}
+
+export function maxParamsChars(): number {
+  const v = rawEnv("POLYMAS_MAX_PARAMS_CHARS");
+  return v ? pyIntStrict(v) : 400;
+}
+
+/** Python: try int(env or DEFAULT) except ValueError: DEFAULT; max(200, v) */
+export function descBudget(): number {
+  let v = DEFAULT_DESC_BUDGET;
+  const raw = rawEnv("POLYMAS_DESC_BUDGET");
+  if (raw) {
+    try {
+      v = pyIntStrict(raw);
+    } catch (e) {
+      v = DEFAULT_DESC_BUDGET;
+    }
+  }
+  return Math.max(200, v);
+}
+
+// ── 开关 ────────────────────────────────────────────────────────────────
+
+export function toolFenceOn(): boolean {
+  return envTruthy("POLYMAS_TOOL_FENCE");
+}
+
+export function plainFinalOn(): boolean {
+  return envTruthy("POLYMAS_PLAIN_FINAL");
+}
+
+export function planAskHintOn(): boolean {
+  return envTruthy("POLYMAS_PLAN_ASK_HINT");
+}
+
+export function questRealUserOn(): boolean {
+  return envTruthy("POLYMAS_QUEST_REAL_USER");
+}
+
+export function softProtocolOn(): boolean {
+  // ⚠️ Python: os.environ.get(SOFT_PROTOCOL_ENV, "0") ⇒ 缺省 "0"
+  const v = pyLower(pyStrip(rawEnv("POLYMAS_AGENT_SOFT_PROTOCOL") || "0"));
+  return v === "1" || v === "on" || v === "true" || v === "yes";
+}
+
+export function toolNeedHintOn(): boolean {
+  return envNotFalsy("POLYMAS_AGENT_TOOL_HINT", "1");
+}
+
+export function toolScaffoldOn(): boolean {
+  return envNotFalsy("POLYMAS_TOOL_SCAFFOLD", "1");
+}
+
+/** ⚠️ Python 这里**没有 .lower()**：`(env or "").strip() in ("1","true","yes","on")` */
+export function descCompressOn(): boolean {
+  const v = pyStrip(rawEnv("POLYMAS_DESC_COMPRESS"));
+  return v === "1" || v === "true" || v === "yes" || v === "on";
+}
+
+export function toolOrderHead(): boolean {
+  return pyLower(pyStrip(rawEnv("POLYMAS_TOOL_ORDER"))) === "head";
+}
+
+export function toolBlockAtHead(): boolean {
+  return pyLower(pyStrip(rawEnv("POLYMAS_TOOL_BLOCK_AT"))) === "head";
+}
+
+export function toolWordingPlain(): boolean {
+  return pyLower(pyStrip(rawEnv("POLYMAS_TOOL_WORDING"))) === "plain";
+}
+
+/** Python: os.environ.get(EXTRA_PROMPT_ENV, "").strip() */
+export function extraPrompt(): string {
+  return pyStrip(rawEnv("POLYMAS_AGENT_EXTRA_PROMPT"));
+}

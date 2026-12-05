@@ -1,0 +1,94 @@
+// build.ts —— build_plain_question / build_agent_question（与 Python 版逐字一致）
+//
+// ⚠️ 顺序是实测出来的：**任务在前，约束/规格在后** ⇒ 上游才照做。
+// ⚠️ quest（最后一条 user）**不**进对话记录 ⇒ 不会重复出现。
+import { PyDict, type PyVal } from "../protocol/pyjson.ts";
+import { MAX_TOOL_RESULT_CHARS, maxContextChars, plainFinalOn, toolBlockAtHead } from "./switches.ts";
+import { clipHistory, pickQuest, renderHistoryParts, textOf } from "./history.ts";
+import { toolInstructions } from "./instructions.ts";
+import { pySlice, pyStr, pyTruthy } from "./pystr.ts";
+
+function asMessages(messages: PyVal): PyVal[] {
+  if (!Array.isArray(messages)) {
+    throw new Error("build_*: messages 必须是 list（Python 侧会 TypeError）");
+  }
+  return messages;
+}
+
+/** build_plain_question：不带工具清单、不带输出协议 */
+export function buildPlainQuestion(
+  messages: PyVal,
+  quest: string,
+  forwardSystem: boolean = false,
+): string {
+  const msgs = asMessages(messages);
+  const [lastUser] = pickQuest(msgs, "");
+  const parts = renderHistoryParts(msgs, lastUser, forwardSystem);
+
+  const NL = "\n";
+  const out: string[] = [];
+  if (parts.length) {
+    const [head, tail, omitted] = clipHistory(parts, maxContextChars());
+    const kept = head.slice();
+    if (omitted) kept.push("[…中间省略 " + String(omitted) + " 字…]");
+    for (const t of tail) kept.push(t);
+    out.push("<对话记录>" + NL + kept.join(NL) + NL + "</对话记录>" + NL);
+  }
+  out.push("当前任务：" + quest);
+  return out.join("");
+}
+
+/** build_agent_question：对话记录 + 当前任务 + 工具清单 + 输出格式 */
+export function buildAgentQuestion(
+  messages: PyVal,
+  tools: PyVal,
+  quest: string,
+  forwardSystem: boolean = false,
+  envExtra: string = "",
+): string {
+  const msgs = asMessages(messages);
+  const [lastUser] = pickQuest(msgs, "");
+  const parts = renderHistoryParts(msgs, lastUser, forwardSystem);
+
+  let toolTail = false;
+  if (msgs.length) {
+    const last = msgs[msgs.length - 1];
+    const roleV = last instanceof PyDict ? last.get("role") : null;
+    const role = pyTruthy(roleV) ? pyStr(roleV as PyVal) : "";
+    toolTail = role === "tool" || role === "function";
+  }
+
+  const out: string[] = [];
+  if (parts.length) {
+    const [head, tail, omitted] = clipHistory(parts, maxContextChars());
+    const kept = head.slice();
+    if (omitted) kept.push("[…中间省略 " + String(omitted) + " 字…]");
+    for (const t of tail) kept.push(t);
+    out.push("<对话记录>\n" + kept.join("\n") + "\n</对话记录>\n");
+  }
+
+  out.push("当前任务：" + quest);
+  // ⭐⭐⭐ 环境信息（可选；默认不注入 ⇒ 生产行为不变）
+  if (envExtra) out.push(envExtra);
+  if (toolTail) {
+    out.push("\n\n上一步的工具返回：\n" + pySlice(textOf(msgs[msgs.length - 1]), 0, MAX_TOOL_RESULT_CHARS));
+    const tailFinal = plainFinalOn() ? "直接写最终回答" : "输出最终回答（action=final）";
+    out.push(
+      "\n\n判断这个结果够不够完成任务：够了就" + tailFinal + "；" +
+        "没够就继续调用工具做下一步（换工具、换参数都行，" +
+        "但不要重复调用刚才那个工具的同一组参数）。",
+    );
+  }
+  // ⚠️ 首轮绝对不能加「直接给出最终回答（action=final）」！
+
+  const ins = toolInstructions(tools);
+  if (ins) {
+    if (toolBlockAtHead()) {
+      // ⭐ 工具块放整个提问最前面（<对话记录> 之前）
+      out.unshift(ins + "\n\n");
+    } else {
+      out.push("\n\n" + ins);
+    }
+  }
+  return out.join("");
+}
