@@ -60,6 +60,10 @@ from live_guard import require_live  # noqa: E402
 
 NOTES: list[str] = []
 
+#: ⭐ 给「最终评测结果（中文）」汇总用 —— 成功 / 失败 / **早退**都要有结论
+STATE: dict = {"course": "", "model": "", "checks": [], "score": None,
+               "total": None, "min_score": None, "hard_failed": [], "reason": ""}
+
 
 def note(msg: str) -> None:
     """⭐ 降级/意外一律记一笔，最后进报告（纪律③：不许静默）。"""
@@ -353,6 +357,57 @@ def run_opencode(base: str, model: str, timeout: int = 600) -> dict:
 
 # ─────────────────────────── 主流程 ───────────────────────────
 
+def write_final(code: int, reason: str = "") -> None:
+    """⇒ 把**中文的最终评测结果**写进 GitHub Step Summary。
+
+    ⭐ 成功 / 硬门槛没过 / 分数不够 / **早退**（凭证作废、课程池空、网关没起来、
+      被 live_guard 拦下）**都**要有一条中文结论 ⇒ 不能只有一行红叉让人自己猜。
+    """
+    ok = (code == 0)
+    why = reason or STATE.get("reason") or ""
+    if code == 3 and not why:
+        why = "被 live_guard 拦下（没放行 POLYMAS_LIVE=1）"
+    checks = STATE.get("checks") or []
+    score = STATE.get("score")
+    total = STATE.get("total")
+    min_score = STATE.get("min_score")
+    hard = STATE.get("hard_failed") or []
+
+    md = ["## 最终评测结果（中文）", ""]
+    md.append("**结论：%s**" % ("✅ 通过" if ok else "❌ 未通过"))
+    md.append("")
+    if score is not None:
+        md.append("- 能力分：**%d / %d**（阈值 %d）" % (score, total, min_score))
+    if STATE.get("course"):
+        md.append("- 课程：**%s**（已排除 %s）" % (STATE["course"], BANNED_COURSE))
+    if STATE.get("model"):
+        md.append("- 模型：**%s**" % STATE["model"])
+    if hard:
+        md.append("- 硬门槛没过：%s" % "、".join(hard))
+    if why:
+        md.append("- 原因：%s" % why.replace(chr(10), " "))
+    if checks:
+        md += ["", "| 判据 | 结果 | 权重 | 细节 |", "|---|---|---|---|"]
+        for c in checks:
+            md.append("| %s | %s | %d | %s |" % (c["name"], "✅" if c["ok"] else "❌",
+                                                c["weight"], c["detail"].replace("|", "/")))
+    if NOTES:
+        md.append("")
+        for n in NOTES:
+            md.append("> ⚠️ " + n)
+    text = chr(10).join(md) + chr(10)
+
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(text)
+    print()
+    print(text, flush=True)
+    if not ok and os.environ.get("GITHUB_ACTIONS") == "true":
+        print("::error title=上游冒烟未通过::%s" % (why or "详见 Summary 的中文评测结果"),
+              flush=True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=int(os.environ.get("CI_SMOKE_PORT", "8403")))
@@ -392,8 +447,12 @@ def main() -> int:
             except OSError:
                 pass
             print("❌ " + err + chr(10) + tail, flush=True)
+            STATE["reason"] = err
             return 1
         print("  ✅ 网关已起：%s（课程=%s）" % (base, course), flush=True)
+
+    STATE["course"] = course
+    STATE["model"] = model
 
     checks = []
 
@@ -544,6 +603,12 @@ def main() -> int:
     for n in NOTES:
         print("  ⚠️ " + n)
 
+    STATE["checks"] = checks
+    STATE["score"] = score
+    STATE["total"] = total
+    STATE["min_score"] = args.min_score
+    STATE["hard_failed"] = hard_bad
+
     report = {"course": course, "model": model, "score": score, "total": total,
               "min_score": args.min_score, "checks": checks, "notes": NOTES,
               "hard_failed": hard_bad, "courses_seen": seen, "codes_seen": codes,
@@ -563,10 +628,6 @@ def main() -> int:
         md.append("> ⚠️ " + n)
     with open(os.path.join(OUT, "report.md"), "w", encoding="utf-8") as f:
         f.write(chr(10).join(md) + chr(10))
-    summary = os.environ.get("GITHUB_STEP_SUMMARY")
-    if summary:
-        with open(summary, "a", encoding="utf-8") as f:
-            f.write(chr(10).join(md) + chr(10))
 
     if hard_bad:
         print("❌ 硬门槛没过：%s" % ", ".join(hard_bad))
@@ -579,4 +640,18 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _code = 1
+    _reason = ""
+    try:
+        _code = main()
+    except SystemExit as _e:
+        if isinstance(_e.code, int):
+            _code = _e.code
+        else:
+            _reason = str(_e.code)
+            _code = 1
+    except Exception as _e:  # noqa: BLE001
+        _reason = "%s: %s" % (type(_e).__name__, str(_e)[:300])
+        _code = 1
+    write_final(_code, _reason)
+    sys.exit(_code)

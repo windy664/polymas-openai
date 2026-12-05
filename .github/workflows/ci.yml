@@ -1,4 +1,5 @@
 name: ci
+run-name: 离线判据（${{ github.event_name }}）
 
 on:
   push:

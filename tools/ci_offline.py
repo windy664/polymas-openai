@@ -5,7 +5,8 @@
 ⭐ 为什么单独写一个（而不是直接跑 tools/test_*.py）：
    · 判据清单要**硬编码**在这里（纪律①：期望值不引用被测对象的常量表）；
    · 每条判据要有**独立超时** + **失败原因要能看见**（纪律③：静默失败不许静默）；
-   · 缺文件 / 超时 / 非零退出 **都算红**，不能因为「没跑起来」而变绿。
+   · 缺文件 / 超时 / 非零退出 **都算红**，不能因为「没跑起来」而变绿；
+   · GitHub 上要有一条**中文的最终评测结果**（成功失败都写）。
 
 用法：
     python3 -u tools/ci_offline.py --list core     # push 门槛（快）
@@ -68,14 +69,13 @@ EXTRA = [
     "tools/test_reqlog.py",
     "tools/test_compact_lite.py",
     "tools/test_bracket_e2e.py",
-    "tools/test_quest_real_user.py",
     "tools/test_speed_ranking.py",
 ]
 
 #: ⚠️ **本地专属**（CI 里跑不了，缺本机产物）：
-#:   test_system_prompt 的第 3 段要拿 `~/polymas_openai.py.bak-20261205-sysprompt`
-#:   对账「补丁前的现状」⇒ 那个备份只在开发机上 ⇒ 在 runner 上必然红。
-#:   ⇒ CI **跳过**，但**打印出来**（纪律③：不能静默地少跑一条）。
+#:   test_system_prompt / test_quest_real_user 要拿 `~/polymas_*.bak-*` 对账
+#:   「补丁前的现状」⇒ 那些备份只在开发机上 ⇒ 在 runner 上必然红。
+#:   ⇒ CI **跳过**，但**打印出来 + 写进报告**（纪律③：不能静默地少跑一条）。
 LOCAL_ONLY = [
     "tools/test_system_prompt.py",
     "tools/test_quest_real_user.py",
@@ -114,6 +114,7 @@ def main() -> int:
     tests = [t for t in tests if t not in LOCAL_ONLY]
     for t in skipped:
         print("SKIP       %s（本地专属：缺开发机产物）" % t, flush=True)
+
     rows = []
     for rel in tests:
         row = run_one(rel, args.timeout)
@@ -131,15 +132,22 @@ def main() -> int:
 
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
+        md = ["## 最终评测结果（中文）", "",
+              "**结论：%s**" % ("✅ 通过" if not bad else "❌ 未通过"), "",
+              "- 离线判据（%s）：**%d / %d** 通过"
+              % (args.list, len(rows) - len(bad), len(rows))]
+        if bad:
+            md.append("- 未通过：%s" % "、".join(r["test"] for r in bad))
+        if skipped:
+            md.append("- 跳过（本地专属，缺开发机产物）：%s" % "、".join(skipped))
+        md += ["", "| 判据 | 结果 | 秒 |", "|---|---|---|"]
+        for r in rows:
+            md.append("| `%s` | %s | %.1f |" % (r["test"],
+                                              "✅" if r["ok"] else "❌", r["sec"]))
+        for t in skipped:
+            md.append("| `%s` | ⏭️ 本地专属（CI 跳过） | - |" % t)
         with open(summary, "a", encoding="utf-8") as f:
-            f.write("### 离线判据（%s）：%d / %d 通过\n\n" % (args.list, len(rows) - len(bad), len(rows)))
-            f.write("| 判据 | 结果 | 秒 |\n|---|---|---|\n")
-            for r in rows:
-                f.write("| `%s` | %s | %.1f |\n" % (r["test"],
-                                                        "✅" if r["ok"] else "❌", r["sec"]))
-            for t in skipped:
-                f.write("| `%s` | ⏭️ 本地专属（CI 跳过） | - |\n" % t)
-            f.write("\n")
+            f.write(chr(10).join(md) + chr(10))
 
     if bad:
         for r in bad:
