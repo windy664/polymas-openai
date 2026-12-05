@@ -12,5 +12,7 @@
 !samples/**/*.json
 __pycache__/
 *.pyc
+# ⭐ CI 冒烟产物（报告 / 网关日志 / opencode 工作区）—— 不进版本库
+ci-smoke-out/
 .env
 .env.*

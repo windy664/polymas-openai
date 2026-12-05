@@ -75,12 +75,18 @@ TOOL_LINE = ("{" + Q + "action" + Q + ": " + Q + "tool_call" + Q + ", "
              + Q + "tool" + Q + ": " + Q + "shell" + Q + ", "
              + Q + "arguments" + Q + ": {...}}")
 REQ_JSON = "直接输出 JSON 本身"
-PLAIN_WORD = "直接用自然语言写回答正文"
-NO_JSON_NOTE = "不调工具时**不用**输出 JSON"
+PLAIN_WORD = "不调工具 ⇒ **直接写回答正文**。"
+SOFT_WORD = "不需要看任何东西 ⇒ **直接写回答正文**。"
+OLD_PLAIN = "直接用自然语言写回答正文"
+BANNED_CONTENT_FIELD = "不要写 content 字段"
+FENCE_BAN = "不要加代码块"
+BANNED_SHELL = "不要把整段回答包成 JSON 外壳"
+JSON_OK_MARKERS = ("要调工具", "调用方", "tool_call")
+NO_JSON_NOTE = "不调工具时直接写回答正文"
 CALLER = "调用方"
 ACTION_FINAL = "action=final"
 TAIL_OFF = "够了就输出最终回答（action=final）"
-TAIL_ON = "够了就直接写最终回答（不要包 JSON）"
+TAIL_ON = "够了就直接写最终回答"
 TRIGGER_PATH = "路径"
 TRIGGER_FILE = "文件名"
 
@@ -134,6 +140,18 @@ def quest(**kw):
     return A.build_agent_question(MSGS_TAIL, TOOLS, "继续", forward_system=False)
 
 
+def json_outside_tool_lines(text):
+    """纪律①：期望硬编码 —— 我们的协议里，JSON 只许出现在工具调用相关的行。"""
+    bad = []
+    for line in text.splitlines():
+        if line.startswith("- "):
+            continue
+        if ("JSON" in line) or ("action=" in line):
+            if not any(m in line for m in JSON_OK_MARKERS):
+                bad.append(line)
+    return bad
+
+
 print("[1] 缺省关 ⇒ 生产逐字不变（现状）")
 i_off = ins()
 check("1.1 缺省：提示词含 final 外壳样例", FINAL_LINE in i_off, repr(i_off[-120:]))
@@ -153,13 +171,34 @@ check("2.5 开：仍写明工具由调用方执行", CALLER in i_on)
 check("2.6 开：仍保留触发条件（路径/文件名）",
       TRIGGER_PATH in i_on and TRIGGER_FILE in i_on)
 check("2.7 开：全文不再出现 action=final", ACTION_FINAL not in i_on, repr(i_on))
-check("2.8 开：no_tools 追加了不用 JSON 的说明", NO_JSON_NOTE in i_on)
+check("2.8 开：no_tools 追加了「不调工具时直接写回答正文」", NO_JSON_NOTE in i_on)
 i_on_soft = ins(POLYMAS_PLAIN_FINAL="1", POLYMAS_AGENT_SOFT_PROTOCOL="1")
 check("2.9 开+软化：也不出现 action=final", ACTION_FINAL not in i_on_soft)
 check("2.10 开+软化：保留触发条件", TRIGGER_PATH in i_on_soft)
 q_on = quest(POLYMAS_PLAIN_FINAL="1")
 check("2.11 开：tool_tail 句改成直接写最终回答", TAIL_ON in q_on)
 check("2.12 开：整条提问不再出现 action=final", ACTION_FINAL not in q_on)
+# ⭐ 2026-12-05 文案方案1（用户指出「已经自然语言了还约束」）：
+#   删掉有害的「不要加代码块」（会禁掉回答里合法的代码块）+ 冗余的「不要写 content 字段」
+check("2.13 开：不再写「不要写 content 字段」", BANNED_CONTENT_FIELD not in i_on, repr(i_on[-160:]))
+check("2.14 开：「不要加代码块」只剩工具 JSON 那一句（回答正文不再被禁代码块）",
+      i_on.count(FENCE_BAN) == 1, "count=" + str(i_on.count(FENCE_BAN)))
+check("2.15 开：旧的自然语言长句已换掉", OLD_PLAIN not in i_on)
+check("2.16 开+软化：软化臂也是新文案",
+      SOFT_WORD in i_on_soft and BANNED_CONTENT_FIELD not in i_on_soft
+      and i_on_soft.count(FENCE_BAN) == 1,
+      "soft=" + str(SOFT_WORD in i_on_soft) + " fence=" + str(i_on_soft.count(FENCE_BAN)))
+# ⭐ 2026-12-05 用户拍板：上游本身就是普通问答 ⇒ 不需要问 JSON 的地方一个字都不提 JSON
+check("2.17 开：JSON 只出现在工具调用相关的行",
+      json_outside_tool_lines(i_on) == [],
+      repr(json_outside_tool_lines(i_on))[:200])
+check("2.18 开：不再提「不要把整段回答包成 JSON 外壳」", BANNED_SHELL not in i_on)
+check("2.19 开+软化：JSON 也只出现在工具调用相关的行",
+      json_outside_tool_lines(i_on_soft) == [],
+      repr(json_outside_tool_lines(i_on_soft))[:200])
+check("2.20 开：整条提问里 JSON 也只在工具调用相关的行",
+      json_outside_tool_lines(q_on) == [],
+      repr(json_outside_tool_lines(q_on))[:200])
 
 print("[3] 开关开 ⇒ 解析（客户端可见结果）")
 k, v, d = parse(PROSE, POLYMAS_PLAIN_FINAL="1")

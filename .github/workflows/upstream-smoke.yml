@@ -1,0 +1,90 @@
+name: upstream-smoke
+
+# ⭐ 真打上游平台上游的冒烟 + 能力评分。
+# ⚠️ 每次跑都会在课代表账号里留下**删不掉**的会话 ⇒ 只在代码改动时跑，
+#    纯文档 push 不触发（paths 过滤）。要全量跑就用 workflow_dispatch。
+on:
+  push:
+    branches: [master]
+    paths:
+      - "polymas_*.py"
+      - "tools/**"
+      - ".github/workflows/upstream-smoke.yml"
+  workflow_dispatch:
+    inputs:
+      course:
+        description: "指定课程（留空 = 自动挑一门非「网络空间安全导论」的课）"
+        required: false
+        default: ""
+      model:
+        description: "上游模型码"
+        required: false
+        default: "kimi-k3.1-pro"
+      min_score:
+        description: "能力分阈值（低于它就红）"
+        required: false
+        default: "60"
+      arm:
+        description: "跑哪一臂：prod = 生产在用的开关；default = 代码缺省"
+        required: false
+        default: "prod"
+      scaffold:
+        description: "POLYMAS_TOOL_SCAFFOLD：on = 现状；off = 不写「你没有工具」那段"
+        required: false
+        default: "on"
+      skip_opencode:
+        description: "跳过真跑 opencode（1 = 跳过）"
+        required: false
+        default: "0"
+  schedule:
+    # 每晚 03:30（北京时间）跑一次
+    - cron: "30 19 * * *"
+
+concurrency:
+  group: upstream-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: 上游冒烟 + 能力评分
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      POLYMAS_LIVE: "1"
+      POLYMAS_COOKIE: ${{ secrets.POLYMAS_COOKIE }}
+      POLYMAS_TOKEN: ${{ secrets.POLYMAS_TOKEN }}
+      POLYMAS_ZHSUID: ${{ secrets.POLYMAS_ZHSUID }}
+      CI_SMOKE_OUT: ${{ github.workspace }}/ci-smoke-out
+      CI_SMOKE_COURSE: ${{ github.event.inputs.course }}
+      CI_SMOKE_MODEL: ${{ github.event.inputs.model || 'kimi-k3.1-pro' }}
+      CI_SMOKE_MIN_SCORE: ${{ github.event.inputs.min_score || '60' }}
+      CI_SKIP_OPENCODE: ${{ github.event.inputs.skip_opencode }}
+      POLYMAS_PLAIN_FINAL: ${{ github.event.inputs.arm == 'default' && '0' || '1' }}
+      POLYMAS_TOOL_SCAFFOLD: ${{ github.event.inputs.scaffold == 'off' && '0' || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: secret 自检（缺了就早失败，别把时间烧在起网关上）
+        run: |
+          if [ -z "${POLYMAS_COOKIE:-}" ] || [ -z "${POLYMAS_TOKEN:-}" ] || [ -z "${POLYMAS_ZHSUID:-}" ]; then
+            echo "::error::缺 POLYMAS_COOKIE / POLYMAS_TOKEN / POLYMAS_ZHSUID secret ⇒ 在开发机上跑 tools/ci_set_secrets.sh"
+            exit 1
+          fi
+          echo "三个 secret 都在（值不打印）"
+      - name: 跑冒烟 + 能力评分
+        run: python3 -u tools/ci_smoke.py
+      - name: 归档报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-smoke-report
+          path: |
+            ci-smoke-out/report.json
+            ci-smoke-out/report.md
+            ci-smoke-out/gw.log
+          if-no-files-found: warn

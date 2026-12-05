@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""tools/ci_offline.py —— CI 的**离线判据**运行器（push 门槛）。
+
+⭐ 为什么单独写一个（而不是直接跑 tools/test_*.py）：
+   · 判据清单要**硬编码**在这里（纪律①：期望值不引用被测对象的常量表）；
+   · 每条判据要有**独立超时** + **失败原因要能看见**（纪律③：静默失败不许静默）；
+   · 缺文件 / 超时 / 非零退出 **都算红**，不能因为「没跑起来」而变绿。
+
+用法：
+    python3 -u tools/ci_offline.py --list core     # push 门槛（快）
+    python3 -u tools/ci_offline.py --list full     # 全集（每晚 / 手动）
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+import time
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+#: ⭐ **core**：协议 / 判据本身 / 本轮改动直接相关的（push 必跑）
+CORE = [
+    "tools/test_plain_final.py",
+    "tools/test_plan_ask_hint.py",
+    "tools/test_tool_scaffold.py",
+    "tools/test_desc_budget.py",
+    "tools/test_agent_protocol.py",
+    "tools/test_agent_lane.py",
+    "tools/test_agent_http.py",
+    "tools/test_soft_protocol.py",
+    "tools/test_proto_failure.py",
+    "tools/test_param_enum.py",
+    "tools/test_tool_block_placement.py",
+    "tools/test_tool_fence.py",
+    "tools/test_trunc_final.py",
+    "tools/test_stream_events.py",
+    "tools/test_stream_empty_guard.py",
+    "tools/test_bracket_complete.py",
+    "tools/test_question_selfcontained.py",
+    "tools/test_reasoning_gate.py",
+    "tools/test_context_clip.py",
+    "tools/test_catalog_routing.py",
+    "tools/test_log_format.py",
+    "tools/test_state_isolation.py",
+    "tools/test_live_guard.py",
+]
+
+#: ⭐ **full** = core + 其余离线判据（每晚 / 手动）
+EXTRA = [
+    "tools/test_auto_tier.py",
+    "tools/test_auto_course.py",
+    "tools/test_api_key_auth.py",
+    "tools/test_speed_merge.py",
+    "tools/test_desc_compression.py",
+    "tools/test_map_kimi.py",
+    "tools/test_map_path.py",
+    "tools/test_upstream_breaker.py",
+    "tools/test_heartbeat.py",
+    "tools/test_client_facts.py",
+    "tools/test_client_gone.py",
+    "tools/test_sent_view.py",
+    "tools/test_clean_time.py",
+    "tools/test_trace_dump.py",
+    "tools/test_watch_incoming.py",
+    "tools/test_reqlog.py",
+    "tools/test_compact_lite.py",
+    "tools/test_bracket_e2e.py",
+    "tools/test_quest_real_user.py",
+    "tools/test_speed_ranking.py",
+]
+
+#: ⚠️ **本地专属**（CI 里跑不了，缺本机产物）：
+#:   test_system_prompt 的第 3 段要拿 `~/polymas_openai.py.bak-20261205-sysprompt`
+#:   对账「补丁前的现状」⇒ 那个备份只在开发机上 ⇒ 在 runner 上必然红。
+#:   ⇒ CI **跳过**，但**打印出来**（纪律③：不能静默地少跑一条）。
+LOCAL_ONLY = [
+    "tools/test_system_prompt.py",
+    "tools/test_quest_real_user.py",
+]
+
+
+def run_one(rel: str, timeout: int) -> dict:
+    path = os.path.join(REPO, rel)
+    row = {"test": rel, "ok": False, "sec": 0.0, "why": ""}
+    if not os.path.exists(path):
+        row["why"] = "文件不存在（判据清单与仓库不同步）"
+        return row
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    t0 = time.time()
+    try:
+        r = subprocess.run([sys.executable, "-u", rel], cwd=REPO, env=env,
+                           capture_output=True, text=True, timeout=timeout)
+        row["ok"] = (r.returncode == 0)
+        row["why"] = ("" if row["ok"] else
+                      ("exit=%d " % r.returncode) + (r.stdout[-800:] + r.stderr[-800:]))
+    except subprocess.TimeoutExpired:
+        row["why"] = "超时 %ds" % timeout
+    row["sec"] = round(time.time() - t0, 1)
+    return row
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--list", default="core", choices=["core", "full"])
+    ap.add_argument("--timeout", type=int, default=180)
+    args = ap.parse_args()
+
+    tests = list(CORE) + (EXTRA if args.list == "full" else [])
+    skipped = list(LOCAL_ONLY)
+    tests = [t for t in tests if t not in LOCAL_ONLY]
+    for t in skipped:
+        print("SKIP       %s（本地专属：缺开发机产物）" % t, flush=True)
+    rows = []
+    for rel in tests:
+        row = run_one(rel, args.timeout)
+        rows.append(row)
+        print(("%s %6.1fs %s" % ("OK  " if row["ok"] else "FAIL", row["sec"], rel)),
+              flush=True)
+        if row["why"]:
+            print("     " + row["why"].replace(chr(10), " ")[-600:], flush=True)
+
+    bad = [r for r in rows if not r["ok"]]
+    if skipped:
+        print("跳过 %d 条本地专属判据：%s" % (len(skipped), ", ".join(skipped)))
+    print()
+    print("=== 离线判据 %s：通过 %d / %d ===" % (args.list, len(rows) - len(bad), len(rows)))
+
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write("### 离线判据（%s）：%d / %d 通过\n\n" % (args.list, len(rows) - len(bad), len(rows)))
+            f.write("| 判据 | 结果 | 秒 |\n|---|---|---|\n")
+            for r in rows:
+                f.write("| `%s` | %s | %.1f |\n" % (r["test"],
+                                                        "✅" if r["ok"] else "❌", r["sec"]))
+            for t in skipped:
+                f.write("| `%s` | ⏭️ 本地专属（CI 跳过） | - |\n" % t)
+            f.write("\n")
+
+    if bad:
+        for r in bad:
+            print("  FAIL " + r["test"])
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

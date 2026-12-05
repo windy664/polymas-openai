@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  offline:
+    name: 离线判据（core）
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 环境
+        run: python3 -V
+      - name: 跑离线判据（core）
+        run: python3 -u tools/ci_offline.py --list core
+      - name: 跑离线判据（full）
+        if: github.event_name != "pull_request"
+        run: python3 -u tools/ci_offline.py --list full

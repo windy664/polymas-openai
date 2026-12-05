@@ -1,0 +1,571 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""tools/ci_smoke.py —— **真打上游**的冒烟 + 能力评分（CI / 手动）。
+
+⚠️⚠️ 每次跑都会在课代表账号里留下**删不掉**的会话 ⇒ 必须 `POLYMAS_LIVE=1` 放行
+   （走 tools/live_guard.py 的同一道闸）。
+
+做什么：
+  1) 选课：上游课程池里挑一门 **hikeAiCourse 且不是「网络空间安全导论」** 的课；
+  2) 选模型：默认 `kimi-k3.1-pro`（该课没有 ⇒ 退到兜底模型，并**写进报告**）；
+  3) 起一个**隔离**网关（独立 speed/log/reqlog/trace，端口默认 8403，绝不用 8402）；
+  4) 打 9 项能力判据（权重与期望**全部硬编码**）⇒ 0-100 分；
+  5) 尽量**真跑 opencode**（装 @opencode/cli，`opencode run` 非交互打网关）；
+  6) 写 report.json / report.md；硬门槛不过或分数低于阈值 ⇒ 退出非 0。
+
+⭐ 判据纪律：
+  · 期望值硬编码在本文件（不引用被测模块的常量表）；
+  · 「实际用了哪门课 / 哪个模型」从**网关自己写的 requests.jsonl** 读回来对账
+    （不是从我们发出去的请求里读）⇒ 能抓到「偷偷用了默认课程」；
+  · 任何降级（换课 / 换模型 / opencode 没跑成）都进报告，不许静默。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# ── ⭐ 硬编码的期望（纪律①：不引用被测对象的常量表）──
+BANNED_COURSE = "网络空间安全导论"
+WANT_MODEL = "kimi-k3.1-pro"
+FALLBACK_MODELS = ["qwen3.8-max", "glm-5.3", "deepseek-v4.1-flash"]
+SHELL_MARK = "{" + chr(34) + "action" + chr(34)
+FENCE_MARK = "```"
+PING_WORD = "PING_OK"
+PROD_PORT = 8402
+TOOL_NAME_WANT = "read"
+ARG_KEYS_WANT = ("filePath", "path", "file", "filename")
+
+OUT = os.path.abspath(os.environ.get("CI_SMOKE_OUT")
+                       or os.path.join(REPO, "ci-smoke-out"))
+os.makedirs(OUT, exist_ok=True)
+os.makedirs(os.path.join(OUT, "trace"), exist_ok=True)
+os.environ["POLYMAS_SPEED_FILE"] = os.path.join(OUT, "speed.json")
+os.environ["POLYMAS_LOG_FILE"] = os.path.join(OUT, "requests.jsonl")
+os.environ["POLYMAS_REQLOG_FILE"] = os.path.join(OUT, "requests_in.jsonl")
+os.environ["POLYMAS_TRACE_DIR"] = os.path.join(OUT, "trace")
+
+sys.path.insert(0, REPO)
+sys.path.insert(0, os.path.join(REPO, "tools"))
+
+from live_guard import require_live  # noqa: E402
+
+NOTES: list[str] = []
+
+
+def note(msg: str) -> None:
+    """⭐ 降级/意外一律记一笔，最后进报告（纪律③：不许静默）。"""
+    NOTES.append(msg)
+    print("  ⚠️ " + msg, flush=True)
+
+
+def load_tools() -> list:
+    p = os.path.join(REPO, "tools", "fixtures", "opencode_tools_20261204.json")
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ─────────────────────────── HTTP ───────────────────────────
+
+def _req(url: str, payload: dict, timeout: int):
+    data = json.dumps(payload).encode("utf-8")
+    return urllib.request.Request(url, data=data,
+                                 headers={"Content-Type": "application/json"})
+
+
+def chat(base: str, model: str, messages: list, tools=None,
+         stream: bool = False, timeout: int = 600) -> dict:
+    """⇒ 一次调用，形状统一成 {ok,status,error,content,reasoning,finish,done,
+    tool_names,tool_args,first_byte_sec,sec}。"""
+    out = {"ok": False, "status": 0, "error": "", "content": "", "reasoning": "",
+           "finish": None, "done": False, "tool_names": [], "tool_args": {},
+           "first_byte_sec": None, "sec": 0.0}
+    payload = {"model": model, "messages": messages, "stream": bool(stream)}
+    if tools:
+        payload["tools"] = tools
+    url = base + "/v1/chat/completions"
+    t0 = time.time()
+    try:
+        with urllib.request.urlopen(_req(url, payload, timeout), timeout=timeout) as r:
+            out["status"] = r.status
+            if not stream:
+                body = r.read().decode("utf-8", "replace")
+                j = json.loads(body)
+                ch = (j.get("choices") or [{}])[0]
+                msg = ch.get("message") or {}
+                out["content"] = msg.get("content") or ""
+                out["reasoning"] = msg.get("reasoning_content") or ""
+                out["finish"] = ch.get("finish_reason")
+                for t in msg.get("tool_calls") or []:
+                    fn = t.get("function") or {}
+                    nm = fn.get("name") or "?"
+                    out["tool_names"].append(nm)
+                    out["tool_args"][nm] = fn.get("arguments") or ""
+                out["ok"] = True
+            else:
+                names: dict = {}
+                args_by: dict = {}
+                for raw in r:
+                    if out["first_byte_sec"] is None:
+                        out["first_byte_sec"] = round(time.time() - t0, 2)
+                    line = raw.decode("utf-8", "replace").strip()
+                    if not line.startswith("data:"):
+                        continue
+                    body = line[5:].strip()
+                    if body == "[DONE]":
+                        out["done"] = True
+                        break
+                    try:
+                        j = json.loads(body)
+                    except ValueError:
+                        continue
+                    ch = (j.get("choices") or [{}])[0]
+                    if ch.get("finish_reason"):
+                        out["finish"] = ch["finish_reason"]
+                    d = ch.get("delta") or {}
+                    if d.get("reasoning_content"):
+                        out["reasoning"] += d["reasoning_content"]
+                    if d.get("content"):
+                        out["content"] += d["content"]
+                    for tc in d.get("tool_calls") or []:
+                        i = tc.get("index", 0)
+                        fn = tc.get("function") or {}
+                        if fn.get("name"):
+                            names[i] = fn["name"]
+                        a = fn.get("arguments")
+                        if a:
+                            args_by[i] = args_by.get(i, "") + a
+                out["tool_names"] = [names.get(i, "?") for i in sorted(names)]
+                out["tool_args"] = {names.get(i, "?"): args_by.get(i, "")
+                                    for i in sorted(names)}
+                out["ok"] = True
+    except urllib.error.HTTPError as e:
+        out["status"] = e.code
+        try:
+            out["error"] = e.read().decode("utf-8", "replace")[:300]
+        except Exception:
+            out["error"] = str(e)[:300]
+    except Exception as e:  # noqa: BLE001
+        out["error"] = type(e).__name__ + ": " + str(e)[:300]
+    out["sec"] = round(time.time() - t0, 1)
+    return out
+
+
+def get_json(url: str, timeout: int = 30):
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as e:  # noqa: BLE001
+        return 0, {"error": type(e).__name__ + ": " + str(e)[:200]}
+
+
+# ─────────────────────────── 选课 / 选模型 ───────────────────────────
+
+def discover(want_course: str, want_model: str):
+    """⇒ (course, model, courses_seen, codes_seen)。只读上游目录接口，不建会话。"""
+    import polymas_openai as P
+
+    cfg = P.Config()
+    src = cfg.load_credentials()
+    cfg.validate()
+    print("  凭证来源：%s" % src, flush=True)
+    if not P.credentials_valid(cfg):
+        raise SystemExit(
+            "❌ 凭证已作废（上游回 401）：CI secret 里的 cookie 过期了。\n"
+            "   ⇒ 在开发机上跑 tools/ci_set_secrets.sh 重新推一次 secret。\n"
+            "   ⚠️ polymas 会话的服务端过期比 JWT 的 exp 早得多（实测 11:46 能用、19:23 就 401）。")
+    print("  ✅ 凭证有效", flush=True)
+    gw = P.Gateway(cfg)
+    courses = gw.courses()
+    seen = [(str(c.get("courseName") or ""), str(c.get("courseType") or ""))
+            for c in courses]
+    pool = [n for n, t in seen if t == "hikeAiCourse" and n and n != BANNED_COURSE]
+    if not pool:
+        raise SystemExit("❌ 课程池里没有可用的 hikeAiCourse（排除 %s 后为空）：%r"
+                         % (BANNED_COURSE, seen))
+    if want_course:
+        if want_course not in pool:
+            raise SystemExit("❌ 指定课程 %r 不在可选池里：%r" % (want_course, pool))
+        course = want_course
+    else:
+        course = pool[0]
+    models = gw.upstream_models(course)
+    codes = [str(m.get("modelCode") or "") for m in models]
+    if want_model in codes:
+        model = want_model
+    else:
+        model = ""
+        for f in FALLBACK_MODELS:
+            if f in codes:
+                model = f
+                break
+        if not model:
+            raise SystemExit("❌ %s 没有可用模型：%r" % (course, codes))
+        note("首选模型 %s 不在「%s」的模型清单里 ⇒ 已退到 %s（清单：%s）"
+             % (want_model, course, model, ",".join(codes)))
+    return course, model, seen, codes
+
+
+# ─────────────────────────── 网关 ───────────────────────────
+
+def start_gateway(port: int, course: str):
+    if port == PROD_PORT:
+        raise SystemExit("❌ 端口 %d 是生产网关，冒烟绝不能用它" % port)
+    env = dict(os.environ)
+    env["POLYMAS_ADDR"] = "127.0.0.1:%d" % port
+    env["POLYMAS_COURSE"] = course
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    log = open(os.path.join(OUT, "gw.log"), "w", encoding="utf-8")
+    p = subprocess.Popen([sys.executable, "-u", "polymas_openai.py"], cwd=REPO,
+                         env=env, stdout=log, stderr=subprocess.STDOUT)
+    base = "http://127.0.0.1:%d" % port
+    for _ in range(90):
+        time.sleep(1)
+        if p.poll() is not None:
+            return p, base, "网关进程退出 code=%s" % p.returncode
+        st, _ = get_json(base + "/v1/models", timeout=8)
+        if st == 200:
+            return p, base, ""
+    return p, base, "网关 90 秒内没起来"
+
+
+def log_rows() -> list:
+    path = os.environ["POLYMAS_LOG_FILE"]
+    rows = []
+    if not os.path.exists(path):
+        return rows
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rows.append(json.loads(line))
+            except ValueError:
+                pass
+    return rows
+
+
+# ─────────────────────────── opencode ───────────────────────────
+
+def run_opencode(base: str, model: str, timeout: int = 600) -> dict:
+    """⇒ 真跑 opencode（装 → 写隔离配置 → `opencode run` 非交互打网关）。"""
+    res = {"ran": False, "ok": False, "why": "", "stdout_tail": "",
+           "requests_delta": 0}
+    ver = os.environ.get("CI_OPENCODE_VERSION", "2.4.5")
+    ws = os.path.join(OUT, "opencode-ws")
+    os.makedirs(ws, exist_ok=True)
+    with open(os.path.join(ws, "README.md"), "w", encoding="utf-8") as f:
+        f.write("# ci smoke workspace" + chr(10))
+    xdg = os.path.join(OUT, "xdg")
+    os.makedirs(os.path.join(xdg, "opencode"), exist_ok=True)
+    model_id = model
+    conf = {
+        "$schema": "https://opencode.ai/config.json",
+        "model": "polymas/" + model_id,
+        "providers": {
+            "polymas": {
+                "name": "polymas CI",
+                "package": "@opencode/ai/providers/openai-compatible",
+                "settings": {"baseURL": base + "/v1", "apiKey": "ci-smoke"},
+                "models": {model_id: {
+                    "name": "CI " + model_id,
+                    "limit": {"context": 80000, "input": 80000, "output": 8192},
+                    "capabilities": {"tools": True}}},
+            }},
+    }
+    for p in (os.path.join(ws, "opencode.json"),
+              os.path.join(xdg, "opencode", "opencode.json")):
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(conf, f, ensure_ascii=False, indent=2)
+
+    env = dict(os.environ)
+    env["XDG_CONFIG_HOME"] = xdg
+    env["XDG_DATA_HOME"] = os.path.join(OUT, "xdg-data")
+    env["XDG_STATE_HOME"] = os.path.join(OUT, "xdg-state")
+    os.makedirs(env["XDG_DATA_HOME"], exist_ok=True)
+    os.makedirs(env["XDG_STATE_HOME"], exist_ok=True)
+
+    if shutil.which("opencode") is None:
+        try:
+            r = subprocess.run(["npm", "i", "-g", "@opencode/cli@" + ver],
+                               capture_output=True, text=True, timeout=600, env=env)
+        except Exception as e:  # noqa: BLE001
+            res["why"] = "npm 安装 opencode 抛异常：%s" % str(e)[:200]
+            return res
+        if r.returncode != 0:
+            res["why"] = "npm 安装 opencode 失败：" + (r.stderr or r.stdout)[-300:]
+            return res
+        try:
+            prefix = subprocess.run(["npm", "prefix", "-g"], capture_output=True,
+                                    text=True, timeout=60, env=env).stdout.strip()
+            env["PATH"] = os.path.join(prefix, "bin") + os.pathsep + env.get("PATH", "")
+        except Exception:  # noqa: BLE001
+            pass
+    if shutil.which("opencode", path=env.get("PATH")) is None:
+        res["why"] = "装完仍找不到 opencode 可执行文件"
+        return res
+
+    before = len(log_rows())
+    prompt = ("请只输出一个词：" + PING_WORD + "，不要调用任何工具，不要解释。")
+    cmd = ["opencode", "run", "--standalone", "--auto", "--archived",
+           "-m", "polymas/" + model_id, prompt]
+    try:
+        r = subprocess.run(cmd, cwd=ws, capture_output=True, text=True,
+                           timeout=timeout, env=env)
+    except Exception as e:  # noqa: BLE001
+        res["why"] = "opencode run 抛异常：%s" % str(e)[:200]
+        return res
+    res["ran"] = True
+    res["stdout_tail"] = (r.stdout or "")[-600:]
+    res["requests_delta"] = len(log_rows()) - before
+    if r.returncode != 0:
+        res["why"] = "opencode run 退出码 %d：%s" % (r.returncode, (r.stderr or "")[-300:])
+        return res
+    if PING_WORD not in (r.stdout or ""):
+        res["why"] = "opencode 输出里没有 " + PING_WORD
+        return res
+    if res["requests_delta"] < 1:
+        res["why"] = "opencode 跑完了，但网关一条请求都没收到（没真的打到网关）"
+        return res
+    res["ok"] = True
+    return res
+
+
+# ─────────────────────────── 主流程 ───────────────────────────
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=int(os.environ.get("CI_SMOKE_PORT", "8403")))
+    ap.add_argument("--course", default=os.environ.get("CI_SMOKE_COURSE", ""))
+    ap.add_argument("--model", default=os.environ.get("CI_SMOKE_MODEL", WANT_MODEL))
+    ap.add_argument("--min-score", type=int,
+                    default=int(os.environ.get("CI_SMOKE_MIN_SCORE", "60")))
+    ap.add_argument("--skip-opencode", action="store_true")
+    ap.add_argument("--base-url", default=os.environ.get("CI_SMOKE_BASE_URL", ""),
+                    help="判据变异测试用：直接打一个已有的 OpenAI 兼容端点，不起网关")
+    args = ap.parse_args()
+
+    require_live("http://127.0.0.1:%d" % args.port, "CI 上游冒烟 + 能力评分")
+
+    if args.base_url:
+        base = args.base_url.rstrip("/")
+        proc = None
+        course = args.course or "(外部网关)"
+        model = args.model
+        seen, codes = [], []
+        print("[1][2] 用外部端点（判据变异测试）：%s 课程=%s 模型=%s"
+              % (base, course, model), flush=True)
+    else:
+        print("[1] 选课 / 选模型（只读目录接口）", flush=True)
+        course, model, seen, codes = discover(args.course, args.model)
+        print("  课程池：%r" % (seen,), flush=True)
+        print("  ✅ 选中课程：%s（已排除 %s）" % (course, BANNED_COURSE), flush=True)
+        print("  ✅ 选中模型：%s" % model, flush=True)
+
+        print("[2] 起隔离网关", flush=True)
+        proc, base, err = start_gateway(args.port, course)
+        if err:
+            tail = ""
+            try:
+                with open(os.path.join(OUT, "gw.log"), encoding="utf-8") as f:
+                    tail = f.read()[-1500:]
+            except OSError:
+                pass
+            print("❌ " + err + chr(10) + tail, flush=True)
+            return 1
+        print("  ✅ 网关已起：%s（课程=%s）" % (base, course), flush=True)
+
+    checks = []
+
+    def add(name, weight, ok, detail, hard=False):
+        checks.append({"name": name, "weight": weight, "ok": bool(ok),
+                       "hard": bool(hard), "detail": detail})
+        print("  %s %-28s %2d分  %s" % ("✅" if ok else "❌", name, weight, detail),
+              flush=True)
+
+    try:
+        model_full = "polymas/%s/%s" % (course, model)
+
+        print("[3] 能力判据", flush=True)
+        # A1 非流式纯文本答复（硬）
+        r1 = chat(base, model_full,
+                  [{"role": "user", "content": "用一句话说明什么是二分查找。"}],
+                  stream=False)
+        ok1 = (r1["ok"] and r1["status"] == 200 and len(r1["content"].strip()) >= 20
+               and r1["finish"] == "stop" and SHELL_MARK not in r1["content"])
+        add("A1 非流式拿到正文", 15, ok1,
+            "status=%s 字数=%d finish=%s err=%s"
+            % (r1["status"], len(r1["content"]), r1["finish"], r1["error"][:80]),
+            hard=True)
+
+        # A2 流式（硬）
+        r2 = chat(base, model_full,
+                  [{"role": "user", "content": "用一句话说明什么是哈希表。"}],
+                  stream=True)
+        ok2 = (r2["ok"] and r2["status"] == 200 and r2["content"].strip()
+               and r2["done"] and r2["finish"] == "stop")
+        add("A2 流式拿到正文", 15, ok2,
+            "status=%s 字数=%d done=%s finish=%s 首字=%ss"
+            % (r2["status"], len(r2["content"]), r2["done"], r2["finish"],
+               r2["first_byte_sec"]), hard=True)
+
+        # A3 指令遵循
+        r3 = chat(base, model_full,
+                  [{"role": "user",
+                    "content": "请只回复三个字：已完成。不要输出别的任何内容。"}],
+                  stream=False)
+        ok3 = ("已完成" in r3["content"] and len(r3["content"].strip()) <= 40)
+        add("A3 指令遵循", 10, ok3,
+            "字数=%d 内容=%r" % (len(r3["content"].strip()), r3["content"].strip()[:40]))
+
+        # A4 工具调用
+        tools = load_tools()
+        msgs4 = [{"role": "user",
+                  "content": "请用 read 工具读取当前目录下的 README.md，然后告诉我它的第一行是什么。"}]
+        r4 = chat(base, model_full, msgs4, tools=tools, stream=True)
+        ok4 = TOOL_NAME_WANT in r4["tool_names"]
+        add("A4 发出工具调用", 20, ok4,
+            "tool_names=%r 字数=%d finish=%s"
+            % (r4["tool_names"], len(r4["content"]), r4["finish"]))
+
+        # A5 工具参数完整
+        raw_args = r4["tool_args"].get(TOOL_NAME_WANT, "")
+        ok5 = False
+        detail5 = "没有 read 的参数"
+        if raw_args:
+            try:
+                parsed = json.loads(raw_args)
+                keys = list(parsed.keys()) if isinstance(parsed, dict) else []
+                ok5 = any(k in keys for k in ARG_KEYS_WANT)
+                detail5 = "keys=%r" % (keys,)
+            except ValueError:
+                detail5 = "参数不是合法 JSON：%r" % raw_args[:80]
+        add("A5 工具参数完整", 5, ok5, detail5)
+
+        # A6 agent 第二轮（把工具结果回灌）
+        ok6 = False
+        detail6 = "前置 A4 没发出工具调用 ⇒ 这一轮没法测"
+        if ok4:
+            call_name = r4["tool_names"][0]
+            call_args = r4["tool_args"].get(call_name, "{}")
+            msgs6 = list(msgs4) + [
+                {"role": "assistant", "content": "", "tool_calls": [
+                    {"id": "call_1", "type": "function",
+                     "function": {"name": call_name, "arguments": call_args}}]},
+                {"role": "tool", "tool_call_id": "call_1",
+                 "content": "1: # polymas-openai"},
+                {"role": "user",
+                 "content": "根据上面的工具输出，直接告诉我第一行内容。"}]
+            r6 = chat(base, model_full, msgs6, tools=tools, stream=True)
+            ok6 = (r6["ok"] and r6["content"].strip()
+                   and SHELL_MARK not in r6["content"] and r6["finish"] == "stop")
+            detail6 = "字数=%d finish=%s 内容=%r" % (
+                len(r6["content"]), r6["finish"], r6["content"].strip()[:60])
+        add("A6 agent 二轮收尾", 15, ok6, detail6)
+
+        # A7 无协议泄漏（跨所有答复）
+        blobs = [r1["content"], r2["content"], r3["content"]]
+        leak = [b for b in blobs if SHELL_MARK in b or FENCE_MARK in b]
+        add("A7 无协议外壳泄漏", 5, not leak,
+            "泄漏条数=%d" % len(leak))
+
+        # A8 首字延迟
+        fb = r2["first_byte_sec"]
+        ok8 = (fb is not None and fb < 60)
+        add("A8 首字 < 60s", 5, ok8, "首字=%s 总时长=%ss" % (fb, r2["sec"]))
+
+        # A9 真跑 opencode
+        if args.skip_opencode or os.environ.get("CI_SKIP_OPENCODE") == "1":
+            add("A9 真跑 opencode", 10, False, "被显式跳过（--skip-opencode）")
+            note("opencode 被显式跳过")
+        else:
+            oc = run_opencode(base, model)
+            add("A9 真跑 opencode", 10, oc["ok"],
+                ("跑通：收到 %s，网关新增 %d 条请求" % (PING_WORD, oc["requests_delta"]))
+                if oc["ok"] else ("没跑成：" + (oc["why"] or "未知")))
+            if not oc["ok"]:
+                note("opencode 没跑成：%s" % (oc["why"] or "未知"))
+                if oc.get("stdout_tail"):
+                    print("     opencode 输出尾部：" + oc["stdout_tail"][-300:], flush=True)
+
+        # ⭐ 硬门槛：网关自己写的日志对账（课程 / 模型）
+        rows = [r for r in log_rows() if r.get("status")]
+        bad_course = [r for r in rows if str(r.get("course") or "") != course]
+        bad_model = [r for r in rows if str(r.get("upstream") or "") != model]
+        ok_log = bool(rows) and not bad_course and not bad_model
+        add("H 日志对账（课/模型）", 0, ok_log,
+            "共 %d 条；课程不符 %d 条；模型不符 %d 条"
+            % (len(rows), len(bad_course), len(bad_model)), hard=True)
+        if not ok_log:
+            if not rows:
+                note("网关日志一条都没有（要么根本没打到网关，要么日志没落盘）")
+            else:
+                note("网关日志里出现了不是 %s/%s 的请求" % (course, model))
+    finally:
+        if proc is not None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=15)
+            except Exception:  # noqa: BLE001
+                try:
+                    proc.kill()
+                except Exception:  # noqa: BLE001
+                    pass
+
+    score = sum(c["weight"] for c in checks if c["ok"])
+    total = sum(c["weight"] for c in checks)
+    hard_bad = [c["name"] for c in checks if c["hard"] and not c["ok"]]
+    print()
+    print("=== 能力评分：%d / %d（阈值 %d）===" % (score, total, args.min_score),
+          flush=True)
+    for c in checks:
+        print("  %s %-28s %2d分  %s" % ("✅" if c["ok"] else "❌", c["name"],
+                                        c["weight"], c["detail"]))
+    for n in NOTES:
+        print("  ⚠️ " + n)
+
+    report = {"course": course, "model": model, "score": score, "total": total,
+              "min_score": args.min_score, "checks": checks, "notes": NOTES,
+              "hard_failed": hard_bad, "courses_seen": seen, "codes_seen": codes,
+              "at": time.strftime("%Y-%m-%d %H:%M:%S")}
+    with open(os.path.join(OUT, "report.json"), "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+    md = ["### 上游冒烟 + 能力评分：%d / %d（阈值 %d）" % (score, total, args.min_score),
+          "",
+          "- 课程：**%s**（已排除 %s）" % (course, BANNED_COURSE),
+          "- 模型：**%s**" % model,
+          "", "| 判据 | 结果 | 权重 | 细节 |", "|---|---|---|---|"]
+    for c in checks:
+        md.append("| %s | %s | %d | %s |" % (c["name"], "✅" if c["ok"] else "❌",
+                                            c["weight"], c["detail"].replace("|", "/")))
+    for n in NOTES:
+        md.append("")
+        md.append("> ⚠️ " + n)
+    with open(os.path.join(OUT, "report.md"), "w", encoding="utf-8") as f:
+        f.write(chr(10).join(md) + chr(10))
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write(chr(10).join(md) + chr(10))
+
+    if hard_bad:
+        print("❌ 硬门槛没过：%s" % ", ".join(hard_bad))
+        return 1
+    if score < args.min_score:
+        print("❌ 分数 %d 低于阈值 %d" % (score, args.min_score))
+        return 1
+    print("✅ 冒烟通过")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

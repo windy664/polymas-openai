@@ -62,8 +62,11 @@ BUDGET_NEW = "7000"
 BUDGET_OLD = "4600"
 DESC_TOTAL_NEW = (6100, 6200)
 DESC_TOTAL_OLD = (4150, 4300)
-LISTING_NEW = (8500, 8700)
-LISTING_OLD = (6600, 6750)
+#: ⚠️ 2026-12-05：参数 schema 上限 200 → 400（question/edit/subagent 的 required
+#:   原来被切在半路）⇒ 清单**变长** ⇒ 区间上界放宽。
+#:   参数是否完整由 tools/test_plan_ask_hint.py 第 [4] 节负责（那里钉死 400 完整 / 200 截断）。
+LISTING_NEW = (8500, 8800)
+LISTING_OLD = (6600, 6850)
 TOOL_COUNT = 13
 
 tools = json.load(open(FIX, encoding="utf-8"))

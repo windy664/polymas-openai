@@ -226,7 +226,7 @@ def _tool_wording_plain() -> bool:
     return (os.environ.get(TOOL_WORDING_ENV) or "").strip().lower() == "plain"
 
 #: 单个工具参数截断（压缩后仍留余量）
-MAX_PARAMS_CHARS = int(os.environ.get("POLYMAS_MAX_PARAMS_CHARS") or 200)
+MAX_PARAMS_CHARS = int(os.environ.get("POLYMAS_MAX_PARAMS_CHARS") or 400)
 #: 工具结果截断
 MAX_TOOL_RESULT_CHARS = 2000
 #: 解套深度上限（上游可能把调用包在 final 的 content 里）
@@ -234,6 +234,27 @@ UNWRAP_DEPTH = 3
 
 PROTOCOL_REQUIREMENT = (
     "要求：直接输出 JSON 本身，不要解释、不要加代码块、不要反问、"
+    "不要教学引导、不要 emoji。"
+)
+
+#: ⭐⭐⭐ **先规划 / 该问就问**（2026-12-05 用户授权；A/B 过了才上生产）
+#:   实测（生产 trace 85 条答复 / 68 次工具调用）：shell 59、todowrite 7、read 2、
+#:   **question 0**；opencode 的 system 42581 字里 todo 出现 **0 次**；
+#:   而我们自己的协议里写着「不要反问」⇒ 与 question 工具直接矛盾。
+#:   ⇒ 开关开：去掉「不要反问」，并加两条与「有路径就去读」并列的触发条件。
+#:   ⚠️ 风险：变成「每轮都列 todo / 乱发问卷」⇒ 必须同窗 A/B 量。
+#:   ⛔ 缺省关 ⇒ 生产逐字不变。
+PLAN_ASK_HINT_ENV = "POLYMAS_PLAN_ASK_HINT"
+
+
+def _plan_ask_hint_on() -> bool:
+    v = (os.environ.get(PLAN_ASK_HINT_ENV) or "").strip().lower()
+    return v in ("1", "on", "true", "yes")
+
+
+#: 开关开时的协议要求（**只去掉「不要反问」**，其余逐字相同）
+PROTOCOL_REQUIREMENT_PLAN = (
+    "要求：直接输出 JSON 本身，不要解释、不要加代码块、"
     "不要教学引导、不要 emoji。"
 )
 
@@ -452,6 +473,25 @@ def extra_prompt() -> str:
 
 def _tool_need_hint_on() -> bool:
     v = os.environ.get(TOOL_NEED_HINT_ENV, "1").strip().lower()
+    return v not in ("0", "off", "false", "no")
+
+#: ⭐⭐ **工具脚手架开关**（2026-12-05 用户拍板）：
+#:   opencode 的 system 已**整段转发**给上游（实测 42581 字）+ 13 个工具定义也一起发，
+#:   ⇒ 上游自己就知道工具怎么用；我们再写「你没有工具 / 不要自己去执行 /
+#:     要不要调工具 / 什么时候必须调工具」就是**跟 system 打架**
+#:   ⇒ 实测（2026-12-04）：上游一条 61493 字思考里 **45.1% 字符是自我回溯**，
+#:     吵架对象正是这些纠正句。
+#:   · 关（=0）：**只留** 工具清单 + 「要调工具 ⇒ 只输出这一条 JSON」+ 样例
+#:     + 「不调工具 ⇒ 直接写回答正文。」（翻译层不能删：上游无原生 tool calling）
+#:   · 开（缺省）：现状逐字不变。
+#:   ⚠️ 回归风险（2026-12-01 实测）：上游**内部自带 agent/工具循环**，会抢在协议
+#:     之前自己去执行清单里的工具 ⇒ 平台没有 read_file ⇒ 它就「假装执行过」然后收尾。
+#:     ⇒ 关掉后必须用**同窗 A/B** 量「该调工具时有没有真的派发工具调用」。
+TOOL_SCAFFOLD_ENV = "POLYMAS_TOOL_SCAFFOLD"
+
+
+def _tool_scaffold_on() -> bool:
+    v = os.environ.get(TOOL_SCAFFOLD_ENV, "1").strip().lower()
     return v not in ("0", "off", "false", "no")
 
 
@@ -1391,24 +1431,36 @@ def tool_instructions(tools: Any) -> str:
         )
     if _plain_final_on():
         no_tools = (no_tools
-                    + "   （不调工具时**不用**输出 JSON ⇒ 直接写回答正文。）\n")
+                    + "   （不调工具时直接写回答正文。）\n")
+    if not _tool_scaffold_on():
+        # ⭐ 脚手架关 ⇒ 「你没有工具 / 不要自己去执行 / 调用方执行」整块不注入
+        no_tools = ""
     if _plain_final_on():
+        _no_ask = "" if _plan_ask_hint_on() else "、不要反问"
         skeleton = (
             "## 输出格式\n"
-            "要调工具 ⇒ 只输出这一条 JSON（不要解释、不要加代码块、不要反问）：\n"
-            '{"action": "tool_call", "tool": "%s", "arguments": {...}}\n'
-            "不调工具 ⇒ **直接用自然语言写回答正文**，"
-            "不要包 JSON、不要写 content 字段、不要加代码块。\n" % names[0]
+            + "要调工具 ⇒ 只输出这一条 JSON（不要解释、不要加代码块" + _no_ask + "）：\n"
+            + '{"action": "tool_call", "tool": "' + names[0]
+            + '", "arguments": {...}}\n'
+            # ⭐ 2026-12-05 用户拍板：**不需要问 JSON 的地方，一个字都不提 JSON**。
+            #   上游本身就是普通问答；JSON 只属于「要调工具」那一行。
+            #   · 「不要加代码块」曾被顺手抄进来（会禁掉回答里合法的代码块）⇒ 删
+            #   · 「不要写 content 字段」与「不要包 JSON」同义 ⇒ 删
+            #   · 「不要把整段回答包成 JSON 外壳」也删 —— 外壳交给**解析侧**兜底
+            #     （老式 final 外壳仍认 + _looks_like_call_attempt 守卫 + loose 恢复），
+            #     泄漏率改由同窗 A/B 量，不靠提示词堆提醒。
+            + "不调工具 ⇒ **直接写回答正文**。\n"
         )
     else:
         skeleton = (
             "## 输出格式\n"
             '{"action": "tool_call", "tool": "%s", "arguments": {...}}\n'
             '{"action": "final", "content": "最终回答"}\n' % names[0]
-            + PROTOCOL_REQUIREMENT
+            + (PROTOCOL_REQUIREMENT if not _plan_ask_hint_on()
+               else PROTOCOL_REQUIREMENT_PLAN)
         )
     hint = ""
-    if _tool_need_hint_on():
+    if _tool_need_hint_on() and _tool_scaffold_on():
         # ⭐⭐⭐ **「什么时候该调工具」必须写死**（2026-12-01 实测抓到的真缺口）：
         #   上游模型**自己知道**该去看文件，但它选了 `action:final`。
         #   原话（trace 抓到的上游原文）：
@@ -1461,12 +1513,29 @@ def tool_instructions(tools: Any) -> str:
             "   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py），"
             "或答案必须**查看/打开/读取**某个东西才知道\n"
             "     ⇒ 发出 action=tool_call 去读它；\n"
-            "   · 不需要看任何东西 ⇒ **直接写回答正文**（不要包 JSON）。\n"
+            "   · 不需要看任何东西 ⇒ **直接写回答正文**。\n"
         )
         if _plain_final_on():
             hint = hint_soft_plain if _soft_protocol_on() else hint_strict_plain
         else:
             hint = hint_soft if _soft_protocol_on() else hint_strict
+    if _plan_ask_hint_on():
+        # ⚠️ 清单里既没有 todowrite 也没有 question ⇒ 这段提示**整段不出现**
+        #   （否则上游会去找不存在的工具）
+        _low = [str(n).lower() for n in names]
+        _has_todo = "todowrite" in _low
+        _has_ask = "question" in _low
+        if _has_todo or _has_ask:
+            _pa = ["ℹ️ **先规划、该问就问**（与上面的「要不要调工具」并列）：\n"]
+            if _has_todo:
+                _pa.append("   · 任务有 **3 步以上**、或用户一次给了好几件事 ⇒ "
+                            "**先用 todowrite 把计划列出来**再动手；\n")
+            if _has_ask:
+                _pa.append("   · 信息缺了必须问用户、或要用户在几个方案里拍板 ⇒ "
+                            "**用 question 工具发问卷**，不要在正文里反问、也不要替用户猜；\n")
+            _pa.append("   · 单步小事、纯闲聊 ⇒ 两者都不用。\n")
+            _blk = "".join(_pa)
+            hint = (hint + _blk) if hint else _blk
     extra = extra_prompt()
     if extra:
         # ⚠️ 放在「## 输出格式」**之前** ⇒ 格式规格仍然在最后
@@ -1719,7 +1788,7 @@ def build_agent_question(messages: list[dict], tools: Any, quest: str,
     if tool_tail:
         out.append("\n\n上一步的工具返回：\n"
                    + _text_of(messages[-1])[:MAX_TOOL_RESULT_CHARS])
-        _tail_final = ("直接写最终回答（不要包 JSON）" if _plain_final_on()
+        _tail_final = ("直接写最终回答" if _plain_final_on()
                        else "输出最终回答（action=final）")
         out.append("\n\n判断这个结果够不够完成任务：够了就" + _tail_final + "；"
                    "没够就继续调用工具做下一步（换工具、换参数都行，"
