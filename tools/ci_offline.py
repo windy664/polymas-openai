@@ -33,6 +33,7 @@ CORE = [
     "tools/test_agent_http.py",
     "tools/test_soft_protocol.py",
     "tools/test_proto_failure.py",
+    "tools/test_protocol_repair.py",
     "tools/test_param_enum.py",
     "tools/test_tool_block_placement.py",
     "tools/test_tool_fence.py",

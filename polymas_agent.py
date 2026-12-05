@@ -661,6 +661,99 @@ def _repair_bad_escapes(s: str) -> str:
     return "".join(out)
 
 
+def _repair_bare_quotes(s: str) -> str:
+    """把 JSON 字符串里**没转义的双引号**补上反斜杠。
+
+    ⭐⭐⭐ **2026-12-05 20:24:36 生产实测**（真样本 `tools/fixtures/bad_2024_36.txt`）：
+      上游吐 `... | sed \"s|$P|." | head -34 ...`
+      ⇒ `sed "s|$P|."` 的**第二个**引号漏了反斜杠
+      ⇒ `json.loads` 报 `Expecting delimiter` ⇒ **整条工具调用被丢掉**
+      ⇒ 网关只回一句「未派发」⇒ opencode 那一轮直接停。
+
+    判据（保守）：只在**字符串内部**遇到未转义的 `"` 时，看它后面（跳过空白）
+    的第一个字符：若是 `,` `}` `]` `:` 或已到结尾 ⇒ 认定为**字符串结束**（不动）；
+    否则 ⇒ 认定为**字符串里的裸引号** ⇒ 补一个反斜杠。
+
+    ⚠️ **只在原样解析失败之后才调用**（由调用方保证）⇒ 误伤面很小。
+    """
+    out: list[str] = []
+    in_str = False
+    i = 0
+    n = len(s)
+    _ws = chr(32) + chr(9) + chr(13) + chr(10)
+    while i < n:
+        c = s[i]
+        if not in_str:
+            if c == chr(34):
+                in_str = True
+            out.append(c)
+            i += 1
+            continue
+        if c == chr(92):
+            if i + 1 >= n:
+                out.append(c)
+                i += 1
+                continue
+            out.append(c)
+            out.append(s[i + 1])
+            i += 2
+            continue
+        if c == chr(34):
+            j = i + 1
+            while j < n and s[j] in _ws:
+                j += 1
+            nxt = s[j] if j < n else ""
+            if nxt == "" or nxt in ",}]:" :
+                in_str = False
+                out.append(c)
+            else:
+                out.append(chr(92))
+                out.append(c)
+            i += 1
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+#: ⭐⭐⭐ 标签式工具调用（2026-12-05 20:14:04 生产实测）
+#:   kimi 平时都吐 JSON 协议，唯独那一轮改吐
+#:   `<tool_call><function=write><parameter=path>...</parameter></function></tool_call>`
+#:   ⇒ 网关不认 ⇒ `tool_calls=0` ⇒ 那段文本被当正文回给 opencode
+#:   ⇒ 写文件没发生（模型下一轮自己补了 JSON 重发）。
+_XML_CALL_RE = re.compile(
+    r"<tool_call>\s*<function=([A-Za-z0-9_-]+)>\s*(.*?)</function>",
+    re.S)
+_XML_CALL_LOOSE_RE = re.compile(
+    r"<function=([A-Za-z0-9_-]+)>\s*(.*?)</function>",
+    re.S)
+_XML_PARAM_RE = re.compile(
+    r"<parameter=([A-Za-z0-9_-]+)>\s*(.*?)\s*</parameter>",
+    re.S)
+
+
+def _extract_xml_calls(text: str, allowed: list[str]) -> list[tuple[str, str]]:
+    """把**标签式**工具调用翻成标准调用 `[(name, args_json)]`。
+
+    ⚠️ **工具名不在白名单 ⇒ 不救**（宁可丢一次，也不乱派发）。
+    ⚠️ 一个参数都没解析出来 ⇒ 不救（多半是散文里碰巧出现 `<function=`）。
+    """
+    t = text or ""
+    if "<function=" not in t:
+        return []
+    blocks = _XML_CALL_RE.findall(t) or _XML_CALL_LOOSE_RE.findall(t)
+    calls: list[tuple[str, str]] = []
+    for name, body in blocks:
+        if name not in (allowed or []):
+            continue
+        args: dict = {}
+        for k, v in _XML_PARAM_RE.findall(body):
+            args[k] = v
+        if not args:
+            continue
+        calls.append((name, json.dumps(args, ensure_ascii=False)))
+    return calls
+
 def _repair_trailing_commas(s: str) -> str:
     """⇒ 去掉 JSON 里**对象/数组末尾的多余逗号**（如 {"a":1,} / [1,2,]）。
 
@@ -2374,6 +2467,14 @@ def parse_agent_reply(answer: str, allowed: list[str],
         if FENCE_RE.search(text):
             # 有围栏但**全部被白名单/JSON 拒了** ⇒ 记一笔，继续走老路
             d["fence_rejected"] = True
+    # ⭐⭐⭐ 标签式工具调用兜底（2026-12-05 20:14:04 生产实测）
+    xc = _extract_xml_calls(text, allowed)
+    if xc:
+        d["kind"] = "calls"
+        d["repaired"] = "xml_tags"
+        d["proto_broken"] = True
+        return ("calls", xc)
+
     _info: dict = {}
     v = extract_json(text, _info)
     if _info.get("loose"):
@@ -2383,6 +2484,13 @@ def parse_agent_reply(answer: str, allowed: list[str],
         # 连 JSON 都不是 ⇒ 可能只是散文，也可能 JSON 坏了 ⇒ 分开说
         if _looks_like_protocol_json(text):
             d["proto_broken"] = True
+            vq = extract_json(_repair_bare_quotes(text))
+            if vq is not None:
+                callsq = _extract_calls(vq, allowed, 0)
+                if callsq:
+                    d["kind"] = "calls"
+                    d["repaired"] = "bare_quote"
+                    return ("calls", callsq)
             # ⭐⭐ 截断修复（2026-12-03）：括号不闭合 ⇒ 试着补齐
             ftext = _repair_truncated_final(text)
             if ftext:
@@ -2422,6 +2530,13 @@ def parse_agent_reply(answer: str, allowed: list[str],
             if calls3:
                 d["kind"] = "calls"
                 return ("calls", calls3)
+        v4 = extract_json(_repair_bare_quotes(text))
+        if v4 is not None:
+            calls4 = _extract_calls(v4, allowed, 0)
+            if calls4:
+                d["kind"] = "calls"
+                d["repaired"] = "bare_quote"
+                return ("calls", calls4)
         # ⭐⭐⭐ **2026-12-04 修的真 bug（生产实测复现）**：
         #   这一轮（截断修复）原来**只在上游答复「完全不是 JSON」时**才跑
         #   ⇒ 但 `extract_json` 抽到**假候选**（正文里一个 `[3]`）时返回的不是 None
