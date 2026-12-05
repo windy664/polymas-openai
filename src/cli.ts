@@ -50,6 +50,11 @@ import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } f
 import {
   ReasoningGate, stripReasoningDrafts, sanitizeReasoning, toolCallsOf,
 } from "./reasoning/gate.ts";
+// ── 阶段 4b-2：响应外壳 / 鉴权 / GET 路由 / POST 早退 ──
+import {
+  handleGet, handlePostEarly, envInt,
+  type Gateway, type Deps, type Request, type Response,
+} from "./server/handler.ts";
 
 /** Python dict[str, str] ⇒ Map（保住插入序；非字符串值按 Python str() 落成字符串） */
 function pyDictToStrMap(d: PyDict): Map<string, string> {
@@ -520,6 +525,51 @@ function runReasoningCase(c: Record<string, unknown>): Record<string, unknown> {
   throw new Error("未知用例 kind: " + kind);
 }
 
+function runHttpCase(fx: Record<string, unknown>, c: Record<string, unknown>): Record<string, unknown> {
+  const env = (c["env"] || {}) as Record<string, string>;
+  // ⚠️ per-case 覆盖全局（api_key / throw_models / throw_env）
+  const apiKey = (c["api_key"] as string) ?? ((fx["api_key"] as string) || "");
+  const throwModels = (c["throw_models"] as boolean) ?? ((fx["throw_models"] as boolean) || false);
+  const throwEnv = (c["throw_env"] as boolean) ?? ((fx["throw_env"] as boolean) || false);
+  const models = mustLoad(JSON.stringify(fx["models"] ?? []));
+  const gw: Gateway = {
+    apiKey: () => apiKey,
+    upstreamModels: () => {
+      if (throwModels) throw new Error(String(fx["throw_models_msg"] || "boom"));
+      return models as unknown[];
+    },
+  };
+  const deps: Deps = {
+    env,
+    freshness: () => fx["freshness"] as never,
+    envReport: () => {
+      if (throwEnv) throw new Error(String(fx["throw_env_msg"] || "env boom"));
+      return mustLoad(JSON.stringify(fx["env_report"] ?? {})) as DumpVal;
+    },
+  };
+  const req: Request = {
+    method: (c["method"] as string) || "GET",
+    path: (c["path"] as string) || "/",
+    headers: (c["headers"] || {}) as Record<string, string>,
+    body: encodeUtf8Strict((c["body"] as string) ?? ""),
+  };
+  let resp: Response | null;
+  let logFields: Record<string, unknown> | null = null;
+  if (req.method === "GET") {
+    resp = handleGet(gw, req, deps);
+  } else {
+    const pe = handlePostEarly(gw, req);
+    resp = pe.resp;
+    logFields = pe.logFields;
+  }
+  return {
+    status: resp === null ? null : resp.status,
+    headers: resp === null ? [] : resp.headers,
+    body_hex: resp === null ? "" : Buffer.from(resp.body).toString("hex"),
+    log_fields: logFields,
+  };
+}
+
 function runLogCase(
   fx: Record<string, unknown>, c: Record<string, unknown>, tmp: string,
 ): Record<string, unknown> {
@@ -782,6 +832,20 @@ async function main(argv: string[]): Promise<number> {
     writeOut(JSON.stringify(out) + String.fromCharCode(10));
     return 0;
   }
+  if (mode === "--http-cases") {
+    const f = argv[1];
+    if (!f) {
+      process.stderr.write("用法: node src/cli.ts --http-cases <cases.json>");
+      return 2;
+    }
+    const fx = JSON.parse(readFileSync(f, "utf8")) as {
+      cases: Record<string, unknown>[];
+    };
+    const out: Record<string, unknown> = {};
+    for (const c of fx.cases) out[c["id"] as string] = runHttpCase(fx, c);
+    writeOut(JSON.stringify(out) + String.fromCharCode(10));
+    return 0;
+  }
   if (mode === "--log-cases") {
     const f = argv[1];
     if (!f) {
@@ -798,7 +862,7 @@ async function main(argv: string[]): Promise<number> {
     writeOut(JSON.stringify(out) + "\n");
     return 0;
   }
-  process.stderr.write("用法: node src/cli.ts --batch <index.json> | --parse <file> | --prompt-batch <index.json> | --upstream-batch <index.json> | --upstream-cases <cases.json> | --frames-cases <cases.json> | --tokens-cases <cases.json> | --log-cases <cases.json> | --reasoning-cases <cases.json>\n");
+  process.stderr.write("用法: node src/cli.ts --batch <index.json> | --parse <file> | --prompt-batch <index.json> | --upstream-batch <index.json> | --upstream-cases <cases.json> | --frames-cases <cases.json> | --tokens-cases <cases.json> | --log-cases <cases.json> | --reasoning-cases <cases.json> | --http-cases <cases.json>\n");
   return 2;
 }
 

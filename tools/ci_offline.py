@@ -49,6 +49,8 @@ CORE = [
     "tools/diff_log_ts_py.py",
     # ── 阶段 4b：思考链闸门（流式路径的地基）──
     "tools/diff_reasoning_ts_py.py",
+    # ── 阶段 4b-2：响应外壳 / 鉴权 / GET 路由 / POST 早退 ──
+    "tools/diff_http_ts_py.py",
     # ⛔ 变异测试（tools/mut_*.py）**故意不进 CI**：
     #    它们会临时改坏 src/*.ts 再还原，CI 中断会留残留；
     #    且价值是「开发时确认判据能红」，不是每次提交都要重跑。

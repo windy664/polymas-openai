@@ -1,0 +1,408 @@
+{
+ "api_key": "",
+ "models": [
+  {
+   "modelCode": "x",
+   "modelName": "X",
+   "reasoningEffort": "a,b"
+  }
+ ],
+ "freshness": {
+  "fresh": true,
+  "started_at_iso": "2026-12-06 00:00:00",
+  "source_newest_iso": "2026-12-06 00:00:00",
+  "stale_files": []
+ },
+ "env_report": {
+  "capabilities": {
+   "gh": {
+    "ok": true
+   }
+  },
+  "rendered": "x",
+  "probes": [
+   "gh"
+  ]
+ },
+ "cases": [
+  {
+   "id": "h_default",
+   "method": "GET",
+   "path": "/health",
+   "covers": [
+    "health"
+   ]
+  },
+  {
+   "id": "h_env",
+   "method": "GET",
+   "path": "/health",
+   "covers": [
+    "health",
+    "mode_env"
+   ],
+   "env": {
+    "POLYMAS_CLEAN_TIME": "always",
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "h_bogus",
+   "method": "GET",
+   "path": "/health",
+   "covers": [
+    "health",
+    "mode_bogus"
+   ],
+   "env": {
+    "POLYMAS_CLEAN_TIME": "bogus",
+    "POLYMAS_AGENT_LANE_MODEL": "nope"
+   }
+  },
+  {
+   "id": "h_upper",
+   "method": "GET",
+   "path": "/health",
+   "covers": [
+    "health",
+    "mode_case"
+   ],
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "ON",
+    "POLYMAS_CLEAN_TIME": "AGENT"
+   }
+  },
+  {
+   "id": "h_query",
+   "method": "GET",
+   "path": "/health?x=1",
+   "covers": [
+    "health",
+    "path_query"
+   ]
+  },
+  {
+   "id": "m_plain",
+   "method": "GET",
+   "path": "/polymas/models",
+   "covers": [
+    "models"
+   ]
+  },
+  {
+   "id": "m_course",
+   "method": "GET",
+   "path": "/polymas/models?course=%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8%E5%AF%BC%E8%AE%BA",
+   "covers": [
+    "models",
+    "models_query"
+   ]
+  },
+  {
+   "id": "m_throw",
+   "method": "GET",
+   "path": "/polymas/models",
+   "covers": [
+    "models_throw"
+   ],
+   "throw_models": true
+  },
+  {
+   "id": "e_ok",
+   "method": "GET",
+   "path": "/polymas/env",
+   "covers": [
+    "env"
+   ]
+  },
+  {
+   "id": "e_throw",
+   "method": "GET",
+   "path": "/polymas/env",
+   "covers": [
+    "env_throw"
+   ],
+   "throw_env": true
+  },
+  {
+   "id": "g_404",
+   "method": "GET",
+   "path": "/nope",
+   "covers": [
+    "not_found"
+   ]
+  },
+  {
+   "id": "g_404_query",
+   "method": "GET",
+   "path": "/nope?x=1",
+   "covers": [
+    "not_found",
+    "path_query"
+   ]
+  },
+  {
+   "id": "g_root",
+   "method": "GET",
+   "path": "/",
+   "covers": [
+    "not_found"
+   ]
+  },
+  {
+   "id": "a_diag_open",
+   "method": "GET",
+   "path": "/polymas/models",
+   "covers": [
+    "auth_diag_open"
+   ],
+   "api_key": "KEY123"
+  },
+  {
+   "id": "a_diag_env",
+   "method": "GET",
+   "path": "/polymas/env",
+   "covers": [
+    "auth_diag_open"
+   ],
+   "api_key": "KEY123"
+  },
+  {
+   "id": "a_health_open",
+   "method": "GET",
+   "path": "/health",
+   "covers": [
+    "auth_diag_open"
+   ],
+   "api_key": "KEY123"
+  },
+  {
+   "id": "p_404",
+   "method": "POST",
+   "path": "/v1/other",
+   "covers": [
+    "post_not_found"
+   ],
+   "body": "{}",
+   "headers": {
+    "Content-Length": "2"
+   }
+  },
+  {
+   "id": "p_404_query",
+   "method": "POST",
+   "path": "/v1/chat/completions?x=1",
+   "covers": [
+    "post_not_found"
+   ],
+   "body": "{}",
+   "headers": {
+    "Content-Length": "2"
+   }
+  },
+  {
+   "id": "p_badjson",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_bad_json"
+   ],
+   "headers": {
+    "Content-Length": "3"
+   },
+   "body": "{ x"
+  },
+  {
+   "id": "p_empty",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_empty_body"
+   ],
+   "headers": {
+    "Content-Length": "0"
+   },
+   "body": ""
+  },
+  {
+   "id": "p_no_cl",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_no_cl"
+   ],
+   "body": ""
+  },
+  {
+   "id": "p_ok",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_ok"
+   ],
+   "body": "{\"model\": \"polymas\"}",
+   "headers": {
+    "Content-Length": "20"
+   }
+  },
+  {
+   "id": "p_tools_str",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_tools_bad",
+    "post_log"
+   ],
+   "body": "{\"tools\": \"nope\", \"stream\": 1}",
+   "headers": {
+    "Content-Length": "30"
+   }
+  },
+  {
+   "id": "p_tools_dict",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_tools_bad",
+    "post_log"
+   ],
+   "body": "{\"tools\": {}}",
+   "headers": {
+    "Content-Length": "13"
+   }
+  },
+  {
+   "id": "p_tools_str_nostream",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_tools_bad",
+    "post_log"
+   ],
+   "body": "{\"tools\": 7}",
+   "headers": {
+    "Content-Length": "12"
+   }
+  },
+  {
+   "id": "p_tools_null",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_tools_null"
+   ],
+   "body": "{\"tools\": null}",
+   "headers": {
+    "Content-Length": "15"
+   }
+  },
+  {
+   "id": "p_tools_empty",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_tools_empty"
+   ],
+   "body": "{\"tools\": []}",
+   "headers": {
+    "Content-Length": "13"
+   }
+  },
+  {
+   "id": "p_astral",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_ok"
+   ],
+   "body": "{\"q\": \"U0001F600\"}",
+   "headers": {
+    "Content-Length": "18"
+   }
+  },
+  {
+   "id": "p_auth_401",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "auth_401"
+   ],
+   "body": "{}",
+   "headers": {
+    "Content-Length": "2"
+   },
+   "api_key": "KEY123"
+  },
+  {
+   "id": "p_auth_ok",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "auth_ok"
+   ],
+   "body": "{}",
+   "headers": {
+    "Authorization": "Bearer KEY123",
+    "Content-Length": "2"
+   },
+   "api_key": "KEY123"
+  },
+  {
+   "id": "p_auth_wrong",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "auth_401"
+   ],
+   "body": "{}",
+   "headers": {
+    "Authorization": "Bearer WRONG",
+    "Content-Length": "2"
+   },
+   "api_key": "KEY123"
+  },
+  {
+   "id": "p_auth_lower",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "auth_ok",
+    "header_case"
+   ],
+   "body": "{}",
+   "headers": {
+    "authorization": "Bearer KEY123",
+    "Content-Length": "2"
+   },
+   "api_key": "KEY123"
+  },
+  {
+   "id": "p_auth_pad",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "auth_ok"
+   ],
+   "body": "{}",
+   "headers": {
+    "Authorization": "  Bearer KEY123  ",
+    "Content-Length": "2"
+   },
+   "api_key": "KEY123"
+  },
+  {
+   "id": "p_auth_nobearer",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "auth_401"
+   ],
+   "body": "{}",
+   "headers": {
+    "Authorization": "KEY123",
+    "Content-Length": "2"
+   },
+   "api_key": "KEY123"
+  }
+ ]
+}
