@@ -17,6 +17,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # ⭐ TS 重构的差分判据需要 Node（Node 26 原生跑 .ts，无需 tsc 构建）
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
       - name: 装依赖
         run: python3 -m pip install -r requirements.txt
       - name: 环境

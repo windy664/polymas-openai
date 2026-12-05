@@ -15,12 +15,27 @@ ENVFILE = os.path.expanduser("~/.config/polymas-openai/env")
 OUT = os.path.join(REPO, "corpus", "prompts")
 MAX_KEEP = 12
 
-# 重放必须用生产真实开关
+# 重放必须用生产真实开关；同时把**提示词相关开关**存进语料（语料必须自包含，
+# 否则 CI 上没有开发机 env 文件就判不了）
+# ⚠️ 刻意**不含任何凭证变量**（语料要进 git）
+PROMPT_KEYS = (
+    "POLYMAS_FORWARD_SYSTEM", "POLYMAS_PLAIN_FINAL", "POLYMAS_TOOL_FENCE",
+    "POLYMAS_BRACKET_COMPLETE", "POLYMAS_TOOL_WORDING", "POLYMAS_DESC_COMPRESS",
+    "POLYMAS_DESC_BUDGET", "POLYMAS_TOOL_ORDER", "POLYMAS_MAX_PARAMS_CHARS",
+    "POLYMAS_CONTEXT_HEAD_RATIO", "POLYMAS_MAX_CONTEXT_CHARS",
+    "POLYMAS_AGENT_SOFT_PROTOCOL", "POLYMAS_QUEST_REAL_USER",
+    "POLYMAS_PLAN_ASK_HINT", "POLYMAS_TOOL_SCAFFOLD",
+    "POLYMAS_AGENT_TOOL_HINT", "POLYMAS_AGENT_EXTRA_PROMPT",
+    "POLYMAS_MAX_DESC_CHARS", "POLYMAS_KEEP_DESC_FULL", "POLYMAS_TOOL_BLOCK_AT",
+)
+RAW = {}
 for line in io.open(ENVFILE, encoding="utf-8"):
     line = line.strip()
     if line and not line.startswith("#") and "=" in line:
         k, v = line.split("=", 1)
+        RAW[k.strip()] = v.strip()
         os.environ[k.strip()] = v.strip()
+ENV_SNAP = {k: RAW[k] for k in PROMPT_KEYS if k in RAW}
 
 sys.path.insert(0, REPO)
 import polymas_agent as AGENT  # noqa: E402
@@ -118,7 +133,7 @@ for q in reversed(que):          # 从最新往回挑，覆盖面优先
     if len(kept) >= MAX_KEEP:
         break
 
-idx = {"forward_system": FS, "count": len(kept), "dropped": dropped, "items": kept}
+idx = {"forward_system": FS, "env": ENV_SNAP, "count": len(kept), "dropped": dropped, "items": kept}
 io.open(os.path.join(OUT, "index.json"), "w", encoding="utf-8").write(
     json.dumps(idx, ensure_ascii=False, indent=1))
 print("入库 %d 条（丢弃不可重放/重复 %d 条）-> %s" % (len(kept), dropped, OUT))

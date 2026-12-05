@@ -48,7 +48,21 @@ STATE_FILES = (
 
 
 def load_prod_env() -> dict:
-    """读生产 env 文件（与 tools/dump_prompt_corpus.py 同一口径）。"""
+    """⭐ **优先读语料自带的 env 快照**（语料必须自包含 ⇒ CI 上没有开发机 env 文件也能跑）；
+    语料没带才回退到开发机的生产 env 文件。
+
+    ⚠️ 快照里**只有提示词相关开关**，刻意不含任何凭证变量（语料要进 git）。
+    """
+    try:
+        idx = json.load(io.open(os.path.join(CORPUS, "index.json"), encoding="utf-8"))
+        snap = idx.get("env")
+        if isinstance(snap, dict) and snap:
+            return dict(snap)
+    except Exception:
+        pass
+    if not os.path.exists(ENVFILE):
+        print("!! 语料没有 env 快照，且开发机生产 env 文件不存在 ⇒ 无法判定（不许当绿）")
+        raise SystemExit(2)
     out = {}
     for line in io.open(ENVFILE, encoding="utf-8"):
         line = line.strip()

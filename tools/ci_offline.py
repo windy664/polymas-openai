@@ -34,6 +34,18 @@ CORE = [
     "tools/test_soft_protocol.py",
     "tools/test_proto_failure.py",
     "tools/test_protocol_repair.py",
+    # ── TS 重构的差分判据（阶段 1/2/3）──
+    # ⚠️ 这些需要 Node（ci.yml 里 setup-node）；TS 侧缺席时它们退出码 3
+    #    ⇒ ci_offline 按 returncode==0 判 ⇒ 缺席即 FAIL（**不许当绿**）
+    "tools/diff_ts_py.py",
+    "tools/test_ts_synth.py",
+    "tools/diff_prompt_ts_py.py",
+    "tools/test_prompt_synth.py",
+    "tools/diff_upstream_ts_py.py",
+    "tools/test_upstream_synth.py",
+    # ⛔ 变异测试（tools/mut_*.py）**故意不进 CI**：
+    #    它们会临时改坏 src/*.ts 再还原，CI 中断会留残留；
+    #    且价值是「开发时确认判据能红」，不是每次提交都要重跑。
     "tools/test_param_enum.py",
     "tools/test_tool_block_placement.py",
     "tools/test_tool_fence.py",
