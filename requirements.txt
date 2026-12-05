@@ -1,0 +1,3 @@
+# ⭐ 网关唯一的第三方依赖（polymas_crypto 用它做 RSA / AES）
+#    本机实测版本 50.0.2；CI 装完离线判据与冒烟才跑得起来。
+cryptography>=42
