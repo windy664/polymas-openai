@@ -26,11 +26,13 @@
    ⇒ 逼它吐 JSON 时**可能**和平台内部工具打架
    ⇒ 所以解析必须**严**：只认「像协议 JSON」的形状（白名单 + 显式 arguments）。
 
-3. **system 消息默认不转发**（照搬 aixueban 的实测结论）：
-   转发客户端 system 会点燃课程 persona ⇒ 实测 **0/5 全挂**。
-   而 agent 路径**根本不需要它**——工具清单是我们自己从 `req.tools`
-   合成的（上游 8/8 精确照抄工具名），比转发原文更准。
-   ⇒ 需要做对照实验时开 `POLYMAS_FORWARD_SYSTEM=1`。
+3. **system 消息默认不转发**（⚠️ **2026-12-05 核查：旧注释的理由已被推翻**）：
+   旧注释写「转发会点燃课程 persona ⇒ 实测 0/5 全挂」，那是**照搬 aixueban** 的结论，
+   而它的上游是**一条 10 节点 dify 工作流**（persona 接管是那套上游的现象；它自己的
+   原始记录是 0/12 → 3/12，不是 0/5）。本项目上游不是它，生产 trace 里
+   「课程助教 / 答疑助手」命中 **0 次** ⇒ **polymas 上从未实测、也从未观察到**。
+   ⇒ 默认仍不转发（保持生产行为不变），但「防 persona」**不是**本项目的实测依据；
+     要下结论得在本项目做同窗 A/B（`POLYMAS_FORWARD_SYSTEM=1`）。
 """
 from __future__ import annotations
 
@@ -157,6 +159,20 @@ FENCE_RE = re.compile(
 
 def _tool_fence_on() -> bool:
     v = (os.environ.get(TOOL_FENCE_ENV) or "").strip().lower()
+    return v in ("1", "on", "true", "yes")
+
+#: ⭐⭐⭐ **不逼 final 的 JSON 包装**（2026-12-05 用户授权）
+#:   实测（今日 346 条）：loose_json 6 条全是 6~9 千字长文本塞进 final 外壳
+#:   ⇒ 字符串转义出错；truncated 5 条里正文只有 58~70 字（JSON 刚开头就断）。
+#:   ⇒ final 的 JSON 包装**完全没必要**：没有工具调用 ⇒ 整段正文就是最终回答。
+#:   ⇒ 开关开：提示词不再要求 final 包 JSON；网关把「没认出调用」的答复
+#:     **逐字**当回答（老式 final 外壳仍然认 ⇒ 兼容）。
+#:   ⛔ 缺省关 ⇒ 生产逐字不变。
+PLAIN_FINAL_ENV = "POLYMAS_PLAIN_FINAL"
+
+
+def _plain_final_on() -> bool:
+    v = (os.environ.get(PLAIN_FINAL_ENV) or "").strip().lower()
     return v in ("1", "on", "true", "yes")
 
 
@@ -362,8 +378,10 @@ def strip_provider_decoration(s: str) -> str:
 #         Platform: linux
 #         Prefer /tmp/opencode over generic system temporary directories…
 #       </env>
-#   ⇒ ① **整段转发** = 提示词 +116 KB ⇒ 极慢，且实测会点燃**课程 persona 接管**
-#      （aixueban：转发 ⇒ 0/5 全挂）⇒ 所以网关历来**不透传 system**；
+#   ⇒ ① **整段转发** = 提示词 +116 KB（**本项目实测**：system 118667 字）
+#      ⇒ ⛔ 旧注释这里的「实测会点燃课程 persona 接管（aixueban：0/5 全挂）」**已作废**
+#         —— 那是 dify 工作流上游的现象，本项目从未实测（见 polymas_openai
+#         `_agent_forward_system()` 的核查说明）⇒ 网关仍**默认不透传 system**；
 #   ⇒ ② 但**不透传 = 上游既不知道工作目录，也不知道本机有什么工具**
 #      ⇒ 上游只会用相对路径 `.`，也不会想到本机**已登录**的 `gh`；
 #   ⇒ ③ 而 `<env>` 块是**结构化的事实**（路径/平台），不是指令
@@ -758,6 +776,66 @@ def _lenient_variants(text: str) -> list[str]:
     return vs
 
 
+#: ⭐⭐⭐ **只补右括号**的候选补齐（2026-12-05）
+#:   实测真样本：上游吐 `{"action": "question", "arguments": {"questions": [...]}`
+#:   —— **外层少一个 `}`**，尾巴还挂着平台装饰 ⇒ 外层候选严格解析必失败，
+#:   唯一能解的是内层 `{"questions": [...]}`（无协议字段）⇒ `no_candidate`
+#:   ⇒ **整条工具调用被当文本丢回客户端**（10:11:06 那轮实测）。
+#:
+#:   ⛔ **安全边界（比功能重要）**：
+#:     · 只补**右括号**，一个字符的内容都不补；
+#:     · 字符串没闭合（in_str）⇒ 那是**内容截断** ⇒ **一律不补**（绝不放出半截命令）；
+#:     · 括号已经平衡 ⇒ 没事可做，直接返回 None。
+#:   ⇒ 缺省**关**（`POLYMAS_BRACKET_COMPLETE=1` 开）⇒ 生产行为逐字不变。
+BRACKET_COMPLETE_ENV = "POLYMAS_BRACKET_COMPLETE"
+_BS = chr(92)
+
+
+def _bracket_complete_on() -> bool:
+    v = (os.environ.get(BRACKET_COMPLETE_ENV) or "").strip().lower()
+    return v in ("1", "on", "true", "yes")
+
+
+def _complete_brackets(s: str) -> str | None:
+    """⇒ 只补右括号后能严格解析的串；不该补/补不了就返回 None。
+
+    ⚠️ 先把**最后一个右括号之后**的尾巴（平台装饰/散文）切掉，
+    否则补出来的串仍然带着尾巴 ⇒ 解析照样失败。
+    """
+    t = (s or "").strip()
+    if not t or t[0] not in "{[":
+        return None
+    end = max(t.rfind("}"), t.rfind("]"))
+    if end < 0:
+        return None
+    core = t[:end + 1]
+    stack: list[str] = []
+    in_str = False
+    esc = False
+    for c in core:
+        if in_str:
+            if esc:
+                esc = False
+            elif c == _BS:
+                esc = True
+            elif c == chr(34):
+                in_str = False
+            continue
+        if c == chr(34):
+            in_str = True
+        elif c in "{[":
+            stack.append("}" if c == "{" else "]")
+        elif c in "}]":
+            if not stack or stack[-1] != c:
+                return None
+            stack.pop()
+    if in_str or esc:
+        return None
+    if not stack:
+        return None
+    return core + "".join(reversed(stack))
+
+
 def _candidates(text: str) -> list[str]:
     """生成候选 JSON 串（**长优先**）。
 
@@ -795,6 +873,15 @@ def _candidates(text: str) -> list[str]:
         if c and c not in seen:
             seen.add(c)
             uniq.append(c)
+    if _bracket_complete_on():
+        extra: list[str] = []
+        for c in list(uniq):
+            v = _complete_brackets(c)
+            if v and v not in seen:
+                seen.add(v)
+                extra.append(v)
+        if extra:
+            uniq.extend(extra)
     uniq.sort(key=len, reverse=True)
     return uniq
 
@@ -1302,12 +1389,24 @@ def tool_instructions(tools: Any) -> str:
             f"   工具由**调用方**执行：你只管输出{fmt}格式的 JSON，"
             "调用方会执行它并把结果回给你。\n"
         )
-    skeleton = (
-        "## 输出格式\n"
-        '{"action": "tool_call", "tool": "%s", "arguments": {...}}\n'
-        '{"action": "final", "content": "最终回答"}\n' % names[0]
-        + PROTOCOL_REQUIREMENT
-    )
+    if _plain_final_on():
+        no_tools = (no_tools
+                    + "   （不调工具时**不用**输出 JSON ⇒ 直接写回答正文。）\n")
+    if _plain_final_on():
+        skeleton = (
+            "## 输出格式\n"
+            "要调工具 ⇒ 只输出这一条 JSON（不要解释、不要加代码块、不要反问）：\n"
+            '{"action": "tool_call", "tool": "%s", "arguments": {...}}\n'
+            "不调工具 ⇒ **直接用自然语言写回答正文**，"
+            "不要包 JSON、不要写 content 字段、不要加代码块。\n" % names[0]
+        )
+    else:
+        skeleton = (
+            "## 输出格式\n"
+            '{"action": "tool_call", "tool": "%s", "arguments": {...}}\n'
+            '{"action": "final", "content": "最终回答"}\n' % names[0]
+            + PROTOCOL_REQUIREMENT
+        )
     hint = ""
     if _tool_need_hint_on():
         # ⭐⭐⭐ **「什么时候该调工具」必须写死**（2026-12-01 实测抓到的真缺口）：
@@ -1348,7 +1447,26 @@ def tool_instructions(tools: Any) -> str:
             "     ⇒ 发出 action=tool_call 去读它；\n"
             "   · 不需要看任何东西 ⇒ **直接给答案**（action=final 即可）。\n"
         )
-        hint = hint_soft if _soft_protocol_on() else hint_strict
+        hint_strict_plain = (
+            "⛔ **什么时候必须调工具**：\n"
+            "   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py）；\n"
+            "   · 或者答案必须**查看/打开/读取**某个东西才能知道。\n"
+            "   ⇒ 这两种情况**一律先输出 action=tool_call 去读它**，"
+            "**不许**直接写回答收尾。\n"
+            "   ⇒ 尤其**不许**用「无法判断 / 信息不足 / 需要进一步查看 / 请提供文件内容」"
+            "这类文案收尾 —— 那说明你**该去调工具**，而不是该放弃。\n"
+        )
+        hint_soft_plain = (
+            "ℹ️ **要不要调工具**（两种都合法，**按需选一个**，不用反复权衡）：\n"
+            "   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py），"
+            "或答案必须**查看/打开/读取**某个东西才知道\n"
+            "     ⇒ 发出 action=tool_call 去读它；\n"
+            "   · 不需要看任何东西 ⇒ **直接写回答正文**（不要包 JSON）。\n"
+        )
+        if _plain_final_on():
+            hint = hint_soft_plain if _soft_protocol_on() else hint_strict_plain
+        else:
+            hint = hint_soft if _soft_protocol_on() else hint_strict
     extra = extra_prompt()
     if extra:
         # ⚠️ 放在「## 输出格式」**之前** ⇒ 格式规格仍然在最后
@@ -1446,6 +1564,99 @@ def clip_history(parts: list[str], limit: int,
     return head, tail, omitted
 
 
+#: ⭐⭐⭐ **「当前任务」别取成工具输出**（2026-12-05 实测）
+#:   网关历来把「最后一条 user 消息」当本轮任务，但 opencode 的**工具输出也是 user 角色**
+#:   （`<background-result …>`）⇒ 实测 89 轮里 **70 轮（79%）**的「当前任务」
+#:   是一段 shell 输出 ⇒ 模型每轮被告知「你的任务是这堆 shell 输出」⇒ 持续跑偏。
+#:   开关 `POLYMAS_QUEST_REAL_USER=1`（**缺省关 ⇒ 生产行为逐字不变**）：
+#:     · 任务取**最后一条真实用户输入**（工具输出与 checkpoint 摘要不当任务）
+#:     · 它们留在对话记录里，标签从 `[用户]` 改成 `[工具结果]`
+#:     · ⚠️ 整段历史里**没有**真实用户输入 ⇒ **回落现状**（不许把任务弄丢）
+QUEST_REAL_USER_ENV = "POLYMAS_QUEST_REAL_USER"
+
+
+def _quest_real_user_on() -> bool:
+    v = (os.environ.get(QUEST_REAL_USER_ENV) or "").strip().lower()
+    return v in ("1", "on", "true", "yes")
+
+
+def _is_toolish_user_text(t: str) -> bool:
+    """这条 user 消息其实是**工具输出 / 会话摘要**，不是用户指令。"""
+    s = (t or "").lstrip()[:60]
+    return s.startswith("<background-result") or s.startswith("<conversation-checkpoint")
+
+
+def pick_quest(messages: list[dict], fallback: str = "") -> tuple[int, str]:
+    """⇒ (本轮任务在 messages 里的下标, 任务文本)。
+
+    ⚠️ 开关关 ⇒ **现状**：最后一条有正文的 user 消息（与旧代码逐字一致）。
+    """
+    idxs = [i for i, m in enumerate(messages or [])
+            if str(m.get("role") or "") == "user" and _text_of(m)]
+    if not idxs:
+        return -1, fallback
+    if _quest_real_user_on():
+        real = [i for i in idxs if not _is_toolish_user_text(_text_of(messages[i]))]
+        if real:
+            i = real[-1]
+            return i, _text_of(messages[i])
+    i = idxs[-1]
+    return i, _text_of(messages[i])
+
+
+def build_plain_question(messages: list[dict], quest: str,
+                         forward_system: bool = False) -> str:
+    """把「对话记录 + 当前任务」拼成**不带工具清单、不带输出协议**的 query。
+
+    ⭐⭐ 用途（2026-12-05 实测）：opencode 的**自动压缩（checkpoint 汇总）**请求
+       —— 最后一条 user 是固定那句
+       Update the existing checkpoint in the conversation above into one
+       consolidated summary。
+       它只要一份摘要：塞 13 个工具描述 + 逼 {"action": ...} JSON 纯属浪费
+       （实测 8 小时 13 次、今日 11 次跑完合计 52.6 分钟、平均 287 秒），
+       而且**万一上游对汇总请求吐了 tool_call，网关会把它派发出去**（隐患）。
+
+    ⚠️ 与 build_agent_question 的差别**只有两处**：
+       ① 不注入工具块（tool_instructions）；
+       ② 不注入 tool_tail 的「够了就 action=final」提示。
+       历史渲染口径（角色标签 / 不转发 system / 按消息边界裁剪）**完全一致**。
+    """
+    last_user, _quest_pick = pick_quest(messages, "")
+    history = [m for i, m in enumerate(messages) if i != last_user]
+
+    parts: list[str] = []
+    for m in history:
+        t = _text_of(m)
+        if not t:
+            s = tool_call_summary(m)
+            if s:
+                parts.append("[助手] " + s)
+            continue
+        role = str(m.get("role") or "")
+        if role in ("system", "developer") and not forward_system:
+            continue
+        label = {
+            "system": "系统设定", "developer": "系统设定",
+            "assistant": "助手", "tool": "工具结果", "function": "工具结果",
+        }.get(role, "用户")
+        if (label == "用户" and _quest_real_user_on()
+                and _is_toolish_user_text(t)):
+            label = "工具结果"
+        parts.append("[%s] %s" % (label, t))
+
+    NL = chr(10)
+    out: list[str] = []
+    if parts:
+        head, tail, omitted = clip_history(parts, MAX_CONTEXT_CHARS)
+        kept = list(head)
+        if omitted:
+            kept.append("[…中间省略 %d 字…]" % omitted)
+        kept.extend(tail)
+        out.append("<对话记录>" + NL + NL.join(kept) + NL + "</对话记录>" + NL)
+    out.append("当前任务：" + quest)
+    return "".join(out)
+
+
 def build_agent_question(messages: list[dict], tools: Any, quest: str,
                          forward_system: bool = False,
                          env_extra: str = "") -> str:
@@ -1458,10 +1669,7 @@ def build_agent_question(messages: list[dict], tools: Any, quest: str,
     它**不**进「对话记录」⇒ 不会重复出现。
     """
     # 找到最后一条 user 消息 ⇒ 它就是「本轮任务」，**不**进历史
-    last_user = -1
-    for i, m in enumerate(messages):
-        if str(m.get("role") or "") == "user" and _text_of(m):
-            last_user = i
+    last_user, _quest_pick = pick_quest(messages, "")
     # ⚠️ 历史 = **除了那条 user 消息以外的全部**（含 assistant 的 tool_calls
     #    与 tool 结果）⇒ 不能用 `messages[:last_user]`（那会把后面的
     #    assistant/tool 消息也丢掉 —— 而 agent 循环里它们恰恰是上下文）
@@ -1485,6 +1693,9 @@ def build_agent_question(messages: list[dict], tools: Any, quest: str,
             "system": "系统设定", "developer": "系统设定",
             "assistant": "助手", "tool": "工具结果", "function": "工具结果",
         }.get(role, "用户")
+        if (label == "用户" and _quest_real_user_on()
+                and _is_toolish_user_text(t)):
+            label = "工具结果"
         parts.append(f"[{label}] {t}")
 
     tool_tail = bool(messages) and str(messages[-1].get("role") or "") in ("tool", "function")
@@ -1508,7 +1719,9 @@ def build_agent_question(messages: list[dict], tools: Any, quest: str,
     if tool_tail:
         out.append("\n\n上一步的工具返回：\n"
                    + _text_of(messages[-1])[:MAX_TOOL_RESULT_CHARS])
-        out.append("\n\n判断这个结果够不够完成任务：够了就输出最终回答（action=final）；"
+        _tail_final = ("直接写最终回答（不要包 JSON）" if _plain_final_on()
+                       else "输出最终回答（action=final）")
+        out.append("\n\n判断这个结果够不够完成任务：够了就" + _tail_final + "；"
                    "没够就继续调用工具做下一步（换工具、换参数都行，"
                    "但不要重复调用刚才那个工具的同一组参数）。")
     # ⚠️⚠️ **首轮绝对不能**加「直接给出最终回答（action=final）」！
@@ -1931,6 +2144,33 @@ def _repair_truncated_calls(text: str, allowed: list[str]) -> list[tuple[str, st
     return None
 
 
+def _repair_truncated_final(text: str) -> str | None:
+    """从被截断的协议 JSON 里恢复 action=final 的正文。
+
+    截断的 tool_call 一律拦截（半截命令危险，绝不派发）；
+    但 final 正文没有执行风险，而且实测内容常常是完整的
+    （上游只是丢了结尾的一个引号加一个括号）。
+    原来 _repair_truncated_calls 只认 tool_call ⇒ final 完全没有修复路径
+    ⇒ 整段正文被当成协议残片剥掉，用户只看到一句「工具调用未派发」。
+    """
+    for opener in ('{"action"', '{"tool_calls"'):
+        i = text.find(opener)
+        if i < 0:
+            continue
+        fixed = _close_truncated_json(text[i:])
+        if not fixed:
+            continue
+        fv = extract_json(fixed)
+        if not isinstance(fv, dict):
+            continue
+        if fv.get("action") != "final":
+            continue
+        c = fv.get("content")
+        if isinstance(c, str) and c.strip():
+            return c
+    return None
+
+
 def _truncated_result(text: str, fcalls: list[tuple[str, str]],
                         d: dict) -> tuple[str, Any]:
     """⇒ 遇到**被截断**的调用 ⇒ **拦截**（不执行半截命令）+ 明确说明。
@@ -1982,6 +2222,57 @@ def _peek_names(v: Any) -> list[str]:
     return out[:5]
 
 
+def _looks_like_call_attempt(v: Any) -> bool:
+    """PLAIN_FINAL 的安全守卫：**长得像工具调用的候选不许当回答逐字放出去**。
+
+    ⭐ 为什么（2026-12-05 实测）：开关开之后，「白名单外的工具名」原本会被
+       剥掉并明说「工具调用未派发」；若按 plain 规则逐字当回答，裸 JSON
+       就直接泄给客户端了 ⇒ 必须保留老行为（剥掉 + 说明 + 记 proto_broken）。
+    """
+    if not isinstance(v, dict):
+        return False
+    a = v.get("action")
+    if isinstance(a, str) and a == "tool_call":
+        return True
+    if isinstance(v.get("tool_calls"), list):
+        return True
+    t = v.get("tool")
+    if isinstance(t, str) and t:
+        return True
+    fn = v.get("function")
+    if isinstance(fn, dict) and isinstance(fn.get("name"), str):
+        return True
+    return False
+def _plain_final_text(text: str, v: Any, d: dict) -> tuple[str, Any]:
+    """PLAIN_FINAL：没认出工具调用 ⇒ 优先把原文**逐字**当回答。
+
+    ⭐ 为什么不能沿用老路：老路在「解出了 JSON 但没有调用」时会去解 content、
+       置 proto_broken ⇒ 纯文本回答里**碰巧**出现的 JSON（举例、代码块）
+       会被当成协议 ⇒ 回答被改写，甚至被加上「工具调用未派发」。
+    ⭐ 只有原文**本身就是老式 final 外壳**（上游偶尔还会包）才解 content。
+    """
+    body = text or ""
+    head = _strip_outer_fence(body).lstrip()
+    legacy = head.startswith('{"action"') or head.startswith('{"tool_calls"')
+    if not legacy and isinstance(v, dict) and v.get("action") == "final":
+        i = body.find('{"action"')
+        if i >= 0:
+            end = _match_span(body, i)
+            rest = body[end:].strip() if end else ""
+            if not rest:
+                legacy = True
+    if legacy:
+        t = _deepest_content(v, 0)
+        if t is not None:
+            d["plain_final_legacy"] = True
+            return ("text", t)
+        if isinstance(v, dict):
+            cv = v.get("content")
+            if isinstance(cv, str) and cv.strip():
+                d["plain_final_legacy"] = True
+                return ("text", cv.strip())
+    d["plain_final"] = True
+    return ("text", body)
 def parse_agent_reply(answer: str, allowed: list[str],
                       diag: dict | None = None) -> tuple[str, Any]:
     """解析上游答复。
@@ -1997,7 +2288,7 @@ def parse_agent_reply(answer: str, allowed: list[str],
       ⇒ 否则「上游给散文」与「上游 JSON 解析失败」在日志里长得一样
       ⇒ 这类 bug 只能靠肉眼抓。
     """
-    text = (answer or "").strip()
+    text = strip_provider_decoration(answer or "").strip()
     d = diag if diag is not None else {}
     d.setdefault("kind", "text")
     d.setdefault("proto_broken", False)
@@ -2024,10 +2315,20 @@ def parse_agent_reply(answer: str, allowed: list[str],
         if _looks_like_protocol_json(text):
             d["proto_broken"] = True
             # ⭐⭐ 截断修复（2026-12-03）：括号不闭合 ⇒ 试着补齐
+            ftext = _repair_truncated_final(text)
+            if ftext:
+                d["proto_broken"] = True
+                d["truncated"] = True
+                d["proto_shape"] = "truncated_final_recovered"
+                d["recovered_final"] = True
+                d["kind"] = "text"
+                return ("text", ftext)
             fcalls = _repair_truncated_calls(text, allowed)
             if fcalls:
                 return _truncated_result(text, fcalls, d)
         # 原样当文本（正常：上游答了一段散文）
+        if _plain_final_on():
+            d["plain_final"] = True
         return ("text", text)
     calls = _extract_calls(v, allowed, 0)
     if calls:
@@ -2058,6 +2359,14 @@ def parse_agent_reply(answer: str, allowed: list[str],
         #   ⇒ **整个截断修复被跳过** ⇒ 本可救回的调用被丢掉
         #     （真样本：上游把超长脚本塞进一次 shell 调用 ⇒ 答复在 JSON 中途截断）
         #   ⇒ 现在：**没抽到调用就再试这一轮**（与 v 是否为 None 无关）
+        ftext = _repair_truncated_final(text)
+        if ftext:
+            d["proto_broken"] = True
+            d["truncated"] = True
+            d["proto_shape"] = "truncated_final_recovered"
+            d["recovered_final"] = True
+            d["kind"] = "text"
+            return ("text", ftext)
         fcalls = _repair_truncated_calls(text, allowed)
         if fcalls:
             return _truncated_result(text, fcalls, d)
@@ -2072,6 +2381,8 @@ def parse_agent_reply(answer: str, allowed: list[str],
             d["proto_shape"] = "no_call"         # 认得名字但不是调用（如 action=final）
         else:
             d["proto_shape"] = "no_candidate"    # 压根没认出调用形状
+    if _plain_final_on() and not _looks_like_call_attempt(v):
+        return _plain_final_text(text, v, d)
     t = _deepest_content(v, 0)
     if t is not None:
         return ("text", t)
@@ -2113,7 +2424,7 @@ def parse_agent_reply_safe(answer: str, allowed: list[str],
     if kind == "calls":
         return (kind, val)
     text = val if isinstance(val, str) else ""
-    if d.get("proto_broken"):
+    if d.get("proto_broken") and not d.get("recovered_final"):
         stripped, did = strip_protocol_json(text)
         if did:
             d["stripped"] = True

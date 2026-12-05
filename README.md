@@ -319,7 +319,8 @@ polymas/auto                      → ⭐ **自动选最优**（见下）
    </env>
    ```
 
-2. ⭐ 网关历来**不透传 system**（防课程 persona 接管，实测 0/5 全挂）
+2. ⭐ 网关历来**不透传 system**（⛔ 原注「防课程 persona 接管，实测 0/5 全挂」已于 2026-12-05
+   核查作废：那是 aixueban / dify 上游的结论，本项目从未实测）
    ⇒ ⇒ 上游**连工作目录都不知道** ⇒ 只会用相对路径 `.`，
    也不会想到本机**已登录的 `gh`**（本机 `gh auth status` ⇒ 账号 `windy664`，
    scopes 含 `repo` ⇒ **能直接读那个私有仓库**）。
@@ -1045,7 +1046,10 @@ opencode run -m polymas/netsec "这门课的考核方式有哪些？"
 ⚠️ 真实载荷已固化成 fixture（`tools/fixtures/opencode_tools.py`）⇒ 换客户端也能照此重测。
 
 ⚠️ **system 消息默认不透传**（`POLYMAS_FORWARD_SYSTEM=1` 可开）
-⇒ 照搬 aixueban 的实测结论（转发 ⇒ persona 接管 0/5 全挂）。
+⇒ ⛔ **2026-12-05 核查：原注「照搬 aixueban 的实测结论（转发 ⇒ persona 接管 0/5 全挂）」作废**
+   —— aixueban 的上游是 10 节点 dify 工作流，它自己的原始记录是 0/12 → 3/12；
+   本项目上游不是它，生产 trace 里「课程助教 / 答疑助手」命中 0 次 ⇒ **polymas 上从未实测**。
+   默认仍不转发（行为不变），但「转发会怎样」目前是**未知**。
 
 ⭐⭐⭐ **「什么时候必须调工具」必须写死**（2026-12-01 晚，实测 + A/B 验证）：
 用户在 opencode 问「`/home/user/Projects/Youer` 这是一个什么项目」⇒ 模型答

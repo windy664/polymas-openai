@@ -188,7 +188,7 @@ def main() -> int:
     check("任务不在对话记录里重复", q3.count("读 /a") == 1,
           f"出现 {q3.count('读 /a')} 次")
 
-    # ── ⑥ system 消息默认不转发（aixueban 实测：转发 ⇒ persona 接管 0/5）──
+    # ── ⑥ system 消息默认不转发（默认行为；⛔「防 persona」不是本项目实测依据）──
     print("\n[6] system 消息处理")
     sm = [{"role": "system", "content": "你是编程助手，只用工具工作"},
           {"role": "user", "content": "读 /a"}]

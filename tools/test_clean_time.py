@@ -28,6 +28,13 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# ⭐⭐ 纪律②（2026-12-05 实测补的洞）：这个判据**起真 HTTP 服务器 + 走真 Handler**
+#   ⇒ 会写 speed.json / requests.jsonl / requests_in.jsonl。
+#   之前**漏了隔离** ⇒ 每跑一遍离线全集就改写**生产 speed.json**
+#   （实测 9457 → 9452 字节）⇒ 会影响 auto 选路（历史上就因此一直挑最慢的模型）。
+#   ⚠️ 必须排在 import polymas_openai **之前**。
+import isolate_state  # noqa: F401,E402
+
 import polymas_openai as P  # noqa: E402
 
 FAILED: list = []

@@ -136,7 +136,33 @@ def _stream_empty_guard_on() -> bool:
     return (os.environ.get('POLYMAS_STREAM_EMPTY_GUARD', '') or '').strip() != '0'
 
 
-def _guard_empty_stream(handler, emitted: list) -> str:
+#: ⭐⭐⭐ **上游非答复事件不许静默丢**（2026-12-04 实测 23:34 两轮）：
+#:   流式路径原来只认 answer / reasoning ⇒ 上游的 error / OUT_COMPLETE
+#:   被**整个丢掉**（不进日志、不进 trace、不抛异常）⇒
+#:   「上游报错」和「上游真的空流」在网关看来一模一样。
+#:   ⇒ 现在：记进 trace + 日志；空答复时带进给客户端的说明里。
+def _fmt_stream_events(events) -> str:
+    '''把上游的**非答复**事件压成一句短文本（给日志 / 空答复说明用）。'''
+    if not events:
+        return ""
+    parts = []
+    for kind, text in list(events)[:4]:
+        parts.append(str(kind) + (("=" + str(text)) if text else ""))
+    return "; ".join(parts)[:200]
+
+
+def _take_stream_events(gw) -> list:
+    '''从网关取走本轮上游的非答复事件（桩网关没这个方法 ⇒ 返回空）。'''
+    fn = getattr(gw, "take_stream_events", None)
+    if not callable(fn):
+        return []
+    try:
+        return list(fn() or [])
+    except Exception:
+        return []
+
+
+def _guard_empty_stream(handler, emitted: list, events=None) -> str:
     '''上游这一轮没给任何答复内容 ⇒ 写一句说明，返回日志用的 error 串。
 
     返回空串表示**没触发**（开关关 / 已经有内容）。
@@ -147,22 +173,34 @@ def _guard_empty_stream(handler, emitted: list) -> str:
         return ''
     if ''.join(emitted).strip():
         return ''
-    emitted.append(STREAM_EMPTY_NOTE)
-    handler.wfile.write(_openai_chunk(STREAM_EMPTY_NOTE))
+    note = STREAM_EMPTY_NOTE
+    ev_txt = _fmt_stream_events(events)
+    if ev_txt:
+        note = note + '（上游事件：' + ev_txt + '）'
+    emitted.append(note)
+    handler.wfile.write(_openai_chunk(note))
     handler.wfile.flush()
-    return 'empty_answer: 上游未返回任何内容'
+    return ('empty_answer: 上游未返回任何内容'
+            + (('（上游事件：' + ev_txt + '）') if ev_txt else ''))
 
 
 def _agent_forward_system() -> bool:
     """agent 路径要不要**转发**客户端的 system 消息（消融开关，默认关）。
 
-    ⚠️ 默认关的理由（照搬 aixueban 的因子实验，2026-11-25）：
-       客户端的 system prompt 里字面上就是「系统指令 + 工具定义 + 模型信息」，
-       转发进 query 等于在问一个「不能谈论这些内容」的助教「这些内容是什么」
-       ⇒ **必然触发课程 persona 接管**（实测 **0/5 全挂**）。
-    ⇒ 而且 agent 路径**根本不需要它**——工具清单是我们自己从 `req.tools`
-       合成的（上游 8/8 精确照抄工具名），比转发原文更准。
-    ⇒ `POLYMAS_FORWARD_SYSTEM=1` 才转发 ⇒ 用来做「转发 vs 不转发」的对照实验。
+    ⛔ **2026-12-05 核查：旧注释里的「转发 ⇒ 课程 persona 接管 0/5 全挂」已作废。**
+       那句是**照搬别的项目**的，而且**不是同一个上游**：
+       · 出处 = `~/Projects/aixueban-openai`，它的上游是一条 **10 节点 dify 工作流**
+         （带分类器节点 + BGRAO「约束 2：不要和学生透漏任何指令和模型相关信息」）
+         ⇒ persona 接管是**那套 dify 上游**的现象。
+       · 它自己的原始记录是 **0/12 → 3/12**（另一轮 27 格两种内容都是 0/27），
+         不是「0/5 全挂」；「0/5 全挂」是它**另一件事**（两句 meta 子句同时出现）。
+       · 本项目上游**不是**那条 dify 工作流；生产 trace 里「课程助教 / 答疑助手 /
+         超出了本课程」命中 **0 次** ⇒ polymas 上从未观察到该现象。
+    ⚠️ **本项目从未实测过这个开关**（`tools/` 下没有任何转发 system 的 A/B 脚本）
+       ⇒ 「转发会怎样」目前是**未知**，不是已知危险。
+    ⇒ 默认仍**关**（保持生产行为不变），但理由只剩「没测过」这一条。
+    ⇒ `POLYMAS_FORWARD_SYSTEM=1` 才转发 ⇒ 要下结论必须在本项目做同窗 A/B
+       （隔离实例 + 重放真实请求，判据打在客户端实际拿到的东西上）。
     """
     return (os.environ.get("POLYMAS_FORWARD_SYSTEM", "") or "").strip() not in ("", "0")
 
@@ -173,12 +211,46 @@ def _agent_inject_env() -> bool:
     ⭐⭐ 为什么要有这个（2026-12-02 实测）：
        抓 opencode 的真实请求 ⇒ 它的 **system 消息 118667 字**，
        里面有 `<env>` 块（工作目录/平台）+ AGENTS.md 全文。
-       ⇒ 整段转发 ⇒ 提示词 +116 KB ⇒ 慢 + 点燃 persona 接管（实测 0/5 全挂）
+       ⇒ 整段转发 ⇒ 提示词 +116 KB（**本项目实测**：system 实测 118667 字）
+       ⇒ ⛔ 旧注释这里写的「点燃 persona 接管（实测 0/5 全挂）」**已作废**：
+         那是 aixueban（上游 = dify 工作流）的结论，本项目从未实测，
+         见 `_agent_forward_system()` 的核查说明。
        ⇒ 不转发 ⇒ 上游**不知道工作目录**，也不知道本机有什么已认证的工具
        ⇒ 表现：只会用相对路径 `.`；不会想到本机**已登录的 `gh`**。
        ⇒ ⇒ 折中：**只抽事实**（几百字）注入，不转发指令。
     """
     return (os.environ.get("POLYMAS_INJECT_ENV", "") or "").strip() not in ("", "0")
+
+
+#: ⭐⭐⭐ **opencode 自动压缩（checkpoint 汇总）请求的固定开场白**（2026-12-05 实测）
+#:   实测：8 小时 13 次（23:43 → 07:29），与主请求**并发**（晚 0.05~0.11 秒），
+#:   每次 20 万字 prompt、平均 287 秒 ⇒ 今日 11 次跑完合计 52.6 分钟。
+COMPACT_MARK = ("Update the existing checkpoint in the conversation above "
+                "into one consolidated summary")
+
+
+def _compact_lite_mode() -> bool:
+    """压缩请求要不要走**轻量路径**（默认关 ⇒ 行为逐字不变）。
+
+    ⭐ 轻量路径 = 不注入工具清单、不注入输出协议、**不解析也不派发 tool_call**。
+    ⚠️ 默认关：只有 POLYMAS_COMPACT_LITE=1 才开（未验证的改动不许缺省开）。
+    """
+    return _env_int("POLYMAS_COMPACT_LITE", 0) > 0
+
+
+def _is_compaction_request(msgs) -> bool:
+    """最后一条**有正文**的 user 消息是不是 opencode 的压缩指令。"""
+    try:
+        for m in reversed(list(msgs or [])):
+            if str(m.get("role") or "") != "user":
+                continue
+            t = AGENT._text_of(m) or ""
+            if not t:
+                continue
+            return t.lstrip().startswith(COMPACT_MARK)
+    except Exception:
+        return False
+    return False
 
 
 # ─────────────────────────────── 上游常量 ───────────────────────────────
@@ -249,6 +321,35 @@ SYSTEM_PROMPT = (
     "请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、"
     "避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。"
 )
+
+#: ⭐⭐⭐ 上游 metadata.prompt（= 平台给「AI 课代表」的人设提示词）可切换（2026-12-05）
+#:   现状是**照抄前端抓包**来的（见 docs/设计.md）⇒ 本网关是给 opencode 用的反代，
+#:   课代表人设对用途无益；实测它会让模型在「有后台任务待办」的轮次选 action=final
+#:   （2026-12-05：待办轮 22 轮里 5 次 final，模型思考流逐字引用了这句提示词）。
+#:
+#:   取值（**读环境变量的时刻 = 每次构造 body 时** ⇒ A/B 两臂可以各用各的）：
+#:     · 不设 / 空 / persona / default  ⇒ **现状逐字不变**（缺省）
+#:     · task                          ⇒ 任务导向的中性提示
+#:     · custom:<文本>                  ⇒ 用你给的文本
+#:     · 其它任何值                     ⇒ **一律当现状**（写错不会误改行为）
+SYSTEM_PROMPT_ENV = "POLYMAS_SYSTEM_PROMPT"
+TASK_PROMPT = (
+    "本轮以当前任务为准：若对话记录里有未完成的任务，直接继续执行下一步；"
+    "只有任务确实完成时才给最终答复。"
+)
+
+
+def _system_prompt() -> str:
+    """⇒ 这一轮发给上游的 metadata.prompt（缺省 = 现状逐字不变）。"""
+    v = (os.environ.get(SYSTEM_PROMPT_ENV) or "").strip()
+    if not v:
+        return SYSTEM_PROMPT
+    low = v.lower()
+    if low in ("task", "task_first", "1", "on", "true", "yes"):
+        return TASK_PROMPT
+    if low.startswith("custom:"):
+        return v[len("custom:"):].strip() or SYSTEM_PROMPT
+    return SYSTEM_PROMPT
 BIZ_CODE = "hike_teach_center"
 
 #: ⭐ **trace 文件大小上限**（2026-12-04）
@@ -1133,7 +1234,7 @@ class Upstream:
             "optPlatform": "Web", "msgId": msg_id,
             "msgKey": f"{rand}_{rand[:8]}_{now}", "msgTime": now, "traceId": rand,
             "redirectVisual": False, "scenarioType": "DAILY_CHAT",
-            "model": model, "prompt": SYSTEM_PROMPT, "webRetrieve": 1,
+            "model": model, "prompt": _system_prompt(), "webRetrieve": 1,
             "configMsg": {
                 "webRetrieve": 1, "useTools": 1, "model": model,
                 "bizCode": BIZ_CODE, "agentInstanceId": "",
@@ -1749,6 +1850,32 @@ class Gateway:
             pass
 
     # ── trace（默认关）──────────────────────────────────────────
+    # ── 上游**非答复**事件（error / OUT_COMPLETE / …）的一次性传递 ──────
+    def _reset_stream_events(self) -> None:
+        '''清空本轮记下的上游非答复事件（每轮流式开始时调 ⇒ 不串到下一轮）。'''
+        tls = getattr(self, "_tls", None)
+        if tls is None:
+            tls = self._tls = threading.local()
+        tls.stream_events = []
+
+    def _note_stream_event(self, kind: str, text: str) -> None:
+        '''记一条上游的**非答复**事件（原先被静默丢弃 ⇒ 2026-12-04 修）。'''
+        tls = getattr(self, "_tls", None)
+        if tls is None:
+            tls = self._tls = threading.local()
+        ev = getattr(tls, "stream_events", None)
+        if ev is None:
+            ev = tls.stream_events = []
+        ev.append((str(kind), " ".join((text or "").split())[:80]))
+
+    def take_stream_events(self) -> list:
+        '''取走本轮上游的**非答复**事件（读走即清 ⇒ 不会串到同一线程的下一轮）。'''
+        tls = getattr(self, "_tls", None)
+        ev = list(getattr(tls, "stream_events", None) or []) if tls is not None else []
+        if tls is not None:
+            tls.stream_events = []
+        return ev
+
     def _trace(self, kind: str, text: str, extra: dict | None = None) -> None:
         """把**上游原文**落盘（`POLYMAS_TRACE_DIR` 没设就不写 ⇒ 默认无副作用）。
 
@@ -2473,6 +2600,7 @@ class Gateway:
                                          model or DEFAULT_MODEL)
         ans: list[str] = []
         rsn: list[str] = []
+        self._reset_stream_events()
         try:
             # ⭐⭐ 读超时按 prompt 规模给（大上下文上游更慢 ⇒ 更长）
             for kind, text in self.up._chat_events(
@@ -2483,6 +2611,9 @@ class Gateway:
                 elif kind == "reasoning":
                     rsn.append(text)
                     yield (kind, text)
+                else:
+                    # ⭐⭐⭐ 上游的**非答复**事件不许静默丢（2026-12-04）
+                    self._note_stream_event(kind, text)
         except Exception as e:
             # ⚠️ **传输层失败** ⇒ 计入熔断（别让客户端干等 240s×N）
             #    ⭐ 长上下文上的读超时算「慢」（门槛更高）
@@ -2490,9 +2621,21 @@ class Gateway:
             self._breaker_fail(timeout=_to, soft=_to and self._long_ctx(question))
             raise
         self._breaker_ok()
+        _tls = getattr(self, "_tls", None)
+        _evs = list(getattr(_tls, "stream_events", None) or []) if _tls is not None else []
         self._trace("answer", "".join(ans),
                     {"reasoning": "".join(rsn), "course": course,
-                     "model": model, "stream": True})
+                     "model": model, "stream": True,
+                     "events": [{"kind": k, "text": t} for k, t in _evs]})
+        if _evs and (not "".join(ans).strip()
+                     or any("error" in str(k).lower() for k, _ in _evs)):
+            print("[polymas-openai] ⚠ 上游非答复事件："
+                  + _fmt_stream_events(_evs))
+
+        # ⭐⭐⭐ 事件要**交给 handler**：心跳会把生成器放到**工作线程**跑
+        #   ⇒ thread-local 在 handler 线程里取不到（2026-12-05 04:07 实测）
+        #   ⇒ 用哨兵帧传出去（心跳原样转发 item）。
+        yield ("__events__", list(_evs))
 
     # ── 上游模型发现 ──
     def upstream_models(self, course: str = "") -> list[dict]:
@@ -3079,19 +3222,29 @@ class Handler(BaseHTTPRequestHandler):
                  "tools": raw_tools or []})
         except Exception:
             pass
+        # ⭐⭐⭐ **opencode 自动压缩（checkpoint 汇总）请求**（2026-12-05）：
+        #   最后一条 user 是固定那句「Update the existing checkpoint…」
+        #   ⇒ 它只要一份摘要：**不需要工具、也不该被逼吐 {"action": …} JSON**
+        #   ⇒ 开关 POLYMAS_COMPACT_LITE=1（默认关）时走轻量路径。
+        #   ⚠️ 开关关 ⇒ 压缩请求仍走 agent 协议路径 ⇒ 行为**逐字不变**。
+        compact_lite = bool(agent_mode and _compact_lite_mode()
+                            and _is_compaction_request(msgs))
+        #: 「协议模式」= 真正要工具协议的那条路（压缩轻量路径**不是**）
+        proto_mode = bool(agent_mode and not compact_lite)
         allowed = AGENT.declared_tool_names(raw_tools) if agent_mode else []
 
         user_texts = [AGENT._text_of(m) for m in msgs
                       if str(m.get("role") or "") == "user"]
         question = "\n".join(t for t in user_texts if t)
-        if agent_mode:
+        if proto_mode:
             # 本轮任务 = **最后一条** user 消息；历史由 polymas_agent 自己拼
-            quest = next((t for t in reversed(user_texts) if t), question)
+            quest = AGENT.pick_quest(msgs, question)[1]
             # ⭐⭐⭐ **环境事实**（可选；默认**不注入** ⇒ 生产行为不变）
             #   ① 客户端事实：从 system 的 `<env>` 块抽（工作目录/平台/临时目录）
             #   ② 主机能力  ：`polymas_env` 探测（gh/git/docker/工具链…）
-            #   ⚠️ 只给**客观事实**，不给指令 ⇒ 不会点燃课程 persona 接管
-            #   （整段转发 system 会被实测点爆：aixueban 转发 ⇒ 0/5 全挂）
+            #   ⚠️ 只给**客观事实**，不给指令（设计取向，不是实测结论）
+            #   ⛔ 旧注释「整段转发 system 会被实测点爆：aixueban 转发 ⇒ 0/5 全挂」已作废：
+            #      那是**别的项目 + 别的上游（dify 工作流）**的结论，本项目从未实测。
             env_extra = ""
             if _agent_inject_env():
                 try:
@@ -3112,6 +3265,15 @@ class Handler(BaseHTTPRequestHandler):
             self.gw._trace("question", question,
                            {"agent": True, "tools": len(raw_tools),
                             "messages": len(msgs)})
+        elif compact_lite:
+            # ⭐⭐⭐ **压缩请求走轻量路径**（2026-12-05）：只要摘要
+            #   ⇒ 不注入工具清单、不注入输出协议、**不解析也不派发 tool_call**
+            quest = AGENT.pick_quest(msgs, question)[1]
+            question = AGENT.build_plain_question(
+                msgs, quest, forward_system=_agent_forward_system())
+            self.gw._trace("question", question,
+                           {"agent": True, "compact_lite": True,
+                            "tools": 0, "messages": len(msgs)})
         # 课程可以放在 model 字段里（见 Gateway.split_model）：
         #   polymas / polymas/国家安全教育 / polymas/国家安全教育/glm-5.3
         #   国家安全教育 / 国家安全教育/glm-5.3
@@ -3252,7 +3414,7 @@ class Handler(BaseHTTPRequestHandler):
                    "content": AGENT.strip_provider_decoration(answer)}
             finish = "stop"
             _diag: dict = {}
-            if agent_mode:
+            if proto_mode:
                 # ⭐ 解析成工具调用 ⇒ 返回标准 `tool_calls`
                 # ⭐⭐ 2026-12-03：改用 **safe 版** ⇒ 兜底不再伪装成功
                 #    （剥掉裸 JSON 残片 + 明说「工具调用未派发」+ 留 diag 供日志查）
@@ -3313,6 +3475,8 @@ class Handler(BaseHTTPRequestHandler):
                         tokens_in=_usage["prompt_tokens"],
                         tokens_out=_usage["completion_tokens"],
                         finish=finish,
+                        # ⭐ 压缩轻量路径记 kind=summary（复用既有字段）
+                        kind=("summary" if compact_lite else None),
                         tool_calls=len(msg.get("tool_calls") or []),
                         # ⭐⭐ 协议故障可观测（2026-12-03）：
                         #   proto_broken = 上游给了 JSON 但解析失败
@@ -3350,6 +3514,9 @@ class Handler(BaseHTTPRequestHandler):
         # ⭐ 流式路径的统计（给按请求日志用）
         raw_reasoning: list[str] = []
         s_kind = ""
+        # ⭐ 压缩轻量路径：记 kind=summary（**复用既有字段** ⇒ 契约字段集不动）
+        if compact_lite:
+            s_kind = "summary"
         s_ans_chars = 0
         s_tool_calls = 0
         # ⭐⭐ 协议故障诊断（2026-12-03）⇒ 写进日志，供事后查
@@ -3373,7 +3540,7 @@ class Handler(BaseHTTPRequestHandler):
             #   （踩过：先前 agent 分支自己写了 `tool_calls`、收尾又写一个 `stop`
             #    ⇒ 客户端收到**两个** finish_reason。）
             finish_reason = "stop"
-            if agent_mode:
+            if proto_mode:
                 # ⭐⭐ **agent 流式**：上游内容**必须缓冲**——
                 #   JSON 只有在末尾才完整 ⇒ 没法边收边发。
                 #   （aixueban 的 agent_stream 也是缓冲整个上游答复再发帧。）
@@ -3390,7 +3557,11 @@ class Handler(BaseHTTPRequestHandler):
                 _hb = _env_int("POLYMAS_HEARTBEAT", 0)
                 if _hb > 0:
                     _gen = _with_heartbeat(_gen, self._send_keepalive, _hb)
+                up_events = None
                 for kind_, text in _gen:
+                    if kind_ == "__events__":
+                        up_events = text
+                        continue
                     if not text:
                         continue
                     if kind_ == "reasoning":
@@ -3448,7 +3619,8 @@ class Handler(BaseHTTPRequestHandler):
                         self.wfile.write(_openai_chunk(_txt))
                 # ⭐⭐⭐ 流式空答复保护（2026-12-04）：上游一个字节都没给
                 #   ⇒ 明说失败 + 日志记 502/ok=0（不改 HTTP 状态码：头已发出）
-                _empty_err = _guard_empty_stream(self, emitted)
+                _empty_err = _guard_empty_stream(self, emitted,
+                                           up_events)
                 if _empty_err:
                     up_err = _empty_err
             else:
@@ -3464,7 +3636,11 @@ class Handler(BaseHTTPRequestHandler):
                 _hb2 = _env_int("POLYMAS_HEARTBEAT", 0)
                 if _hb2 > 0:
                     _gen2 = _with_heartbeat(_gen2, self._send_keepalive, _hb2)
+                up_events = None
                 for kind_, text in _gen2:
+                    if kind_ == "__events__":
+                        up_events = text
+                        continue
                     if not text:
                         continue
                     if kind_ == "reasoning":
@@ -3491,6 +3667,10 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(_openai_chunk(tail))
                     self.wfile.flush()
                 t_ans = time.time()
+                # ⭐⭐ **非协议路径（含压缩轻量路径）也要记 answer_chars**
+                #   ⇒ 否则日志写 answer_chars=0，看着像「上游一个字节都没给」
+                #   （实测 2026-12-05 08:30:28 那轮真给了 4,614 字 / 1,082 token）
+                s_ans_chars = len("".join(emitted))
                 # ⭐⭐⭐ **非 agent 的流式路径也要喂观测**（2026-12-02 夜补）
                 #   旧行为：只有 agent 路径记录 ⇒ 真实用户最常见的「普通问答+流式」
                 #   **完全不进 registry** ⇒ 路由器只学 agent 样本（偏科）。
@@ -3500,7 +3680,8 @@ class Handler(BaseHTTPRequestHandler):
                                        tool_ok=False, prompt_chars=len(question))
                 # ⭐⭐⭐ 流式空答复保护（2026-12-04）：同上
                 #   ⚠️ 必须放在 SPEED 记录**之后** ⇒ 否则说明串会让 ok 变成 True
-                _empty_err = _guard_empty_stream(self, emitted)
+                _empty_err = _guard_empty_stream(self, emitted,
+                                           up_events)
                 if _empty_err:
                     up_err = _empty_err
         except (BrokenPipeError, ConnectionResetError) as e:
