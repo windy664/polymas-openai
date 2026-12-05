@@ -227,14 +227,25 @@ def start_gateway(port: int, course: str):
     p = subprocess.Popen([sys.executable, "-u", "polymas_openai.py"], cwd=REPO,
                          env=env, stdout=log, stderr=subprocess.STDOUT)
     base = "http://127.0.0.1:%d" % port
-    for _ in range(90):
-        time.sleep(1)
+    # ⭐⭐ 就绪探针必须用**纯本地**端点（/polymas/env）。
+    #    2026-12-05 CI 实测踩过：拿 /v1/models 探就绪 ⇒ 它要打上游拉全课程目录 +
+    #    探测别名表 ⇒ CI 里每次探针都超 8 秒 ⇒ 90 次探针烧掉 **13 分钟**才报「没起来」，
+    #    而网关其实一直是好的（gw.log 里全是 BrokenPipe = 我们自己把连接掐了）。
+    deadline = time.time() + 120
+    while time.time() < deadline:
         if p.poll() is not None:
             return p, base, "网关进程退出 code=%s" % p.returncode
-        st, _ = get_json(base + "/v1/models", timeout=8)
+        st, _ = get_json(base + "/polymas/env", timeout=5)
         if st == 200:
-            return p, base, ""
-    return p, base, "网关 90 秒内没起来"
+            break
+        time.sleep(1)
+    else:
+        return p, base, "网关 120 秒内没起来（/polymas/env 一直不响应）"
+    # 目录预热：让别名表/课程缓存在判据开始前就绪（**不阻塞、不算失败**）
+    t0 = time.time()
+    st, _ = get_json(base + "/v1/models", timeout=180)
+    print("  目录预热 /v1/models：status=%s 用时=%.1fs" % (st, time.time() - t0), flush=True)
+    return p, base, ""
 
 
 def log_rows() -> list:
