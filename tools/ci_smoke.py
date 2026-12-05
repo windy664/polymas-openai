@@ -43,6 +43,13 @@ PING_WORD = "PING_OK"
 PROD_PORT = 8402
 TOOL_NAME_WANT = "read"
 ARG_KEYS_WANT = ("filePath", "path", "file", "filename")
+#: ⭐ 顾问模型（用户 2026-12-05 拍板：**直接用 deepseek-v4.1-flash**）
+#:   ⚠️ **不要 glm-5.3**：它会长时间「大思考」（实测 agent 路径 407 秒）⇒ 顾问要快。
+#:   且**不能是被测模型自己**（自评没意义）。
+JUDGE_PREF = ["deepseek-v4.1-flash", "qwen3.8-max", "Doubao-Seed-2.1-pro"]
+JUDGE_BANNED = ["glm-5.3"]
+JUDGE_WEIGHT = 20
+JUDGE_MIN = 12
 
 OUT = os.path.abspath(os.environ.get("CI_SMOKE_OUT")
                        or os.path.join(REPO, "ci-smoke-out"))
@@ -357,6 +364,66 @@ def run_opencode(base: str, model: str, timeout: int = 600) -> dict:
 
 # ─────────────────────────── 主流程 ───────────────────────────
 
+def pick_judge(codes: list, tested: str) -> str:
+    """⇒ 顾问模型：首选 deepseek-v4.1-flash；**不许 glm-5.3**；也不许用被测模型自己。"""
+    for c in JUDGE_PREF:
+        if c in codes and c != tested and c not in JUDGE_BANNED:
+            return c
+    for c in codes:
+        if c and c != tested and c not in JUDGE_BANNED:
+            return c
+    return ""
+
+
+def ask_judge(base: str, course: str, judge: str, qa: list) -> dict:
+    """⇒ 让顾问模型给被测回答打分（0-100）+ 一句中文理由。
+
+    ⚠️ 判据纪律③：顾问没跑成 / 输出不是 JSON / 没有数字 score ⇒ **都算失败**，
+       不许静默当成「没打分」。
+    """
+    q = chr(34)
+    example = ("{" + q + "score" + q + ": 85, " + q + "reason" + q + ": "
+               + q + "不超过60字的中文理由" + q + "}")
+    lines = []
+    for i, pair in enumerate(qa, 1):
+        lines.append("【问题%d】%s" % (i, pair[0]))
+        lines.append("【回答%d】%s" % (i, (pair[1] or "(空)").strip()[:1200]))
+    prompt = chr(10).join([
+        "你是严格的评审。下面是同一个模型对若干问题的回答。",
+        "请按「正确性、完整性、是否照做指令、表达是否干净」综合打分，0 到 100 分。",
+        "只输出一个 JSON，不要输出任何别的内容，格式如下：",
+        example,
+        "",
+    ] + lines)
+    r = chat(base, "polymas/%s/%s" % (course, judge),
+             [{"role": "user", "content": prompt}], stream=False, timeout=600)
+    out = {"ok": False, "score": None, "reason": "", "why": "",
+           "raw": (r["content"] or "")[:300]}
+    if not r["ok"] or not r["content"].strip():
+        out["why"] = "顾问模型没返回内容（%s）" % (r["error"] or "空答复")
+        return out
+    txt = r["content"]
+    i = txt.find("{")
+    j = txt.rfind("}")
+    if i < 0 or j <= i:
+        out["why"] = "顾问输出里没有 JSON"
+        return out
+    try:
+        d = json.loads(txt[i:j + 1])
+    except ValueError:
+        out["why"] = "顾问输出的 JSON 解析失败"
+        return out
+    try:
+        sc = float(d.get("score"))
+    except (TypeError, ValueError):
+        out["why"] = "顾问 JSON 里没有数字 score"
+        return out
+    out["ok"] = True
+    out["score"] = max(0.0, min(100.0, sc))
+    out["reason"] = str(d.get("reason") or "")[:80]
+    return out
+
+
 def write_final(code: int, reason: str = "") -> None:
     """⇒ 把**中文的最终评测结果**写进 GitHub Step Summary。
 
@@ -382,6 +449,14 @@ def write_final(code: int, reason: str = "") -> None:
         md.append("- 课程：**%s**（已排除 %s）" % (STATE["course"], BANNED_COURSE))
     if STATE.get("model"):
         md.append("- 模型：**%s**" % STATE["model"])
+    if STATE.get("judge_total"):
+        j = STATE.get("judge") or {}
+        md.append("- 顾问评分：**%d / %d**（阈值 %s；顾问模型：%s，给分 %s/100）"
+                  % (STATE.get("judge_points") or 0, STATE["judge_total"],
+                     STATE.get("min_judge"), j.get("model", "?"),
+                     ("%.0f" % j["score"]) if j.get("score") is not None else "无"))
+        if j.get("reason"):
+            md.append("  - 顾问理由：%s" % j["reason"])
     if hard:
         md.append("- 硬门槛没过：%s" % "、".join(hard))
     if why:
@@ -416,6 +491,10 @@ def main() -> int:
     ap.add_argument("--min-score", type=int,
                     default=int(os.environ.get("CI_SMOKE_MIN_SCORE", "60")))
     ap.add_argument("--skip-opencode", action="store_true")
+    ap.add_argument("--skip-judge", action="store_true",
+                    help="跳过顾问模型评分（判据变异测试用）")
+    ap.add_argument("--min-judge", type=int,
+                    default=int(os.environ.get("CI_SMOKE_MIN_JUDGE", str(JUDGE_MIN))))
     ap.add_argument("--base-url", default=os.environ.get("CI_SMOKE_BASE_URL", ""),
                     help="判据变异测试用：直接打一个已有的 OpenAI 兼容端点，不起网关")
     args = ap.parse_args()
@@ -456,11 +535,13 @@ def main() -> int:
 
     checks = []
 
-    def add(name, weight, ok, detail, hard=False):
+    def add(name, weight, ok, detail, hard=False, group="mech", points=None):
+        pts = (weight if ok else 0) if points is None else int(points)
         checks.append({"name": name, "weight": weight, "ok": bool(ok),
-                       "hard": bool(hard), "detail": detail})
-        print("  %s %-28s %2d分  %s" % ("✅" if ok else "❌", name, weight, detail),
-              flush=True)
+                       "hard": bool(hard), "detail": detail,
+                       "group": group, "points": pts})
+        print("  %s %-28s %2d/%2d分  %s" % ("✅" if ok else "❌", name, pts,
+                                             weight, detail), flush=True)
 
     try:
         model_full = "polymas/%s/%s" % (course, model)
@@ -523,6 +604,7 @@ def main() -> int:
 
         # A6 agent 第二轮（把工具结果回灌）
         ok6 = False
+        ans6 = ""
         detail6 = "前置 A4 没发出工具调用 ⇒ 这一轮没法测"
         if ok4:
             call_name = r4["tool_names"][0]
@@ -540,6 +622,7 @@ def main() -> int:
                    and SHELL_MARK not in r6["content"] and r6["finish"] == "stop")
             detail6 = "字数=%d finish=%s 内容=%r" % (
                 len(r6["content"]), r6["finish"], r6["content"].strip()[:60])
+            ans6 = r6["content"]
         add("A6 agent 二轮收尾", 15, ok6, detail6)
 
         # A7 无协议泄漏（跨所有答复）
@@ -567,14 +650,52 @@ def main() -> int:
                 if oc.get("stdout_tail"):
                     print("     opencode 输出尾部：" + oc["stdout_tail"][-300:], flush=True)
 
+        # ⭐⭐ J 顾问模型评分（用户要求：机械判断 + 上游顾问模型）
+        judge_used = ""
+        qa = [("用一句话说明什么是二分查找。", r1["content"]),
+              ("请只回复三个字：已完成。", r3["content"])]
+        if ans6:
+            qa.append(("根据工具输出，README.md 的第一行是什么？", ans6))
+        if args.skip_judge:
+            add("J 顾问模型评分", JUDGE_WEIGHT, False, "被显式跳过（--skip-judge）",
+                hard=True, group="judge", points=0)
+            note("顾问模型评分被显式跳过")
+        else:
+            judge = pick_judge(codes, model)
+            if not judge:
+                add("J 顾问模型评分", JUDGE_WEIGHT, False,
+                    "该课没有能当顾问的其它模型（被测=%s）" % model,
+                    hard=True, group="judge", points=0)
+            else:
+                judge_used = judge
+                jr = ask_judge(base, course, judge, qa)
+                if not jr["ok"]:
+                    add("J 顾问模型评分", JUDGE_WEIGHT, False,
+                        "顾问=%s 没跑成：%s" % (judge, jr["why"]),
+                        hard=True, group="judge", points=0)
+                else:
+                    pts = int(round(jr["score"] / 100.0 * JUDGE_WEIGHT))
+                    STATE["judge"] = {"model": judge, "score": jr["score"],
+                                      "points": pts, "reason": jr["reason"]}
+                    add("J 顾问模型评分", JUDGE_WEIGHT, pts >= args.min_judge,
+                        "顾问=%s 打分=%.0f/100 ⇒ %d/%d 分；理由：%s"
+                        % (judge, jr["score"], pts, JUDGE_WEIGHT, jr["reason"]),
+                        group="judge", points=pts)
+
         # ⭐ 硬门槛：网关自己写的日志对账（课程 / 模型）
+        #   允许的模型 = 被测模型 **+ 顾问模型**（顾问那一调用本来就该是另一个模型）
+        allowed = {model}
+        if judge_used:
+            allowed.add(judge_used)
         rows = [r for r in log_rows() if r.get("status")]
         bad_course = [r for r in rows if str(r.get("course") or "") != course]
-        bad_model = [r for r in rows if str(r.get("upstream") or "") != model]
+        bad_model = [r for r in rows if str(r.get("upstream") or "") not in allowed]
         ok_log = bool(rows) and not bad_course and not bad_model
+        seen_models = sorted({str(r.get("upstream") or "") for r in rows})
         add("H 日志对账（课/模型）", 0, ok_log,
-            "共 %d 条；课程不符 %d 条；模型不符 %d 条"
-            % (len(rows), len(bad_course), len(bad_model)), hard=True)
+            "共 %d 条；课程不符 %d 条；模型不符 %d 条（出现的模型：%s）"
+            % (len(rows), len(bad_course), len(bad_model), ",".join(seen_models)),
+            hard=True)
         if not ok_log:
             if not rows:
                 note("网关日志一条都没有（要么根本没打到网关，要么日志没落盘）")
@@ -591,15 +712,23 @@ def main() -> int:
                 except Exception:  # noqa: BLE001
                     pass
 
-    score = sum(c["weight"] for c in checks if c["ok"])
-    total = sum(c["weight"] for c in checks)
+    mech = [c for c in checks if c.get("group") != "judge"]
+    jrows = [c for c in checks if c.get("group") == "judge"]
+    score = sum(c.get("points", 0) for c in mech)
+    total = sum(c["weight"] for c in mech)
+    judge_points = sum(c.get("points", 0) for c in jrows)
+    judge_total = sum(c["weight"] for c in jrows)
     hard_bad = [c["name"] for c in checks if c["hard"] and not c["ok"]]
     print()
-    print("=== 能力评分：%d / %d（阈值 %d）===" % (score, total, args.min_score),
+    print("=== 机械判据：%d / %d（阈值 %d）===" % (score, total, args.min_score),
           flush=True)
+    if judge_total:
+        print("=== 顾问评分：%d / %d（阈值 %d，顾问模型=%s）==="
+              % (judge_points, judge_total, args.min_judge,
+                 (STATE.get("judge") or {}).get("model", "?")), flush=True)
     for c in checks:
-        print("  %s %-28s %2d分  %s" % ("✅" if c["ok"] else "❌", c["name"],
-                                        c["weight"], c["detail"]))
+        print("  %s %-28s %2d/%2d分  %s" % ("✅" if c["ok"] else "❌", c["name"],
+                                             c.get("points", 0), c["weight"], c["detail"]))
     for n in NOTES:
         print("  ⚠️ " + n)
 
@@ -608,9 +737,14 @@ def main() -> int:
     STATE["total"] = total
     STATE["min_score"] = args.min_score
     STATE["hard_failed"] = hard_bad
+    STATE["judge_points"] = judge_points
+    STATE["judge_total"] = judge_total
+    STATE["min_judge"] = args.min_judge
 
     report = {"course": course, "model": model, "score": score, "total": total,
               "min_score": args.min_score, "checks": checks, "notes": NOTES,
+              "judge_points": judge_points, "judge_total": judge_total,
+              "min_judge": args.min_judge, "judge": STATE.get("judge"),
               "hard_failed": hard_bad, "courses_seen": seen, "codes_seen": codes,
               "at": time.strftime("%Y-%m-%d %H:%M:%S")}
     with open(os.path.join(OUT, "report.json"), "w", encoding="utf-8") as f:
@@ -633,7 +767,10 @@ def main() -> int:
         print("❌ 硬门槛没过：%s" % ", ".join(hard_bad))
         return 1
     if score < args.min_score:
-        print("❌ 分数 %d 低于阈值 %d" % (score, args.min_score))
+        print("❌ 机械判据 %d 低于阈值 %d" % (score, args.min_score))
+        return 1
+    if judge_total and judge_points < args.min_judge:
+        print("❌ 顾问评分 %d 低于阈值 %d" % (judge_points, args.min_judge))
         return 1
     print("✅ 冒烟通过")
     return 0
