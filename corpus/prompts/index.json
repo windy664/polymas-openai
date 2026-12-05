@@ -1,0 +1,98 @@
+{
+ "forward_system": true,
+ "count": 6,
+ "dropped": 152,
+ "items": [
+  {
+   "id": "0001",
+   "file": "0001.json",
+   "tags": [
+    "agent",
+    "many_tools",
+    "tool_tail"
+   ],
+   "messages": 48,
+   "tools": 13,
+   "want_chars": 175695,
+   "compact_lite": false
+  },
+  {
+   "id": "0002",
+   "file": "0002.json",
+   "tags": [
+    "agent",
+    "many_tools",
+    "tool_tail"
+   ],
+   "messages": 46,
+   "tools": 13,
+   "want_chars": 175461,
+   "compact_lite": false
+  },
+  {
+   "id": "0003",
+   "file": "0003.json",
+   "tags": [
+    "agent",
+    "many_tools"
+   ],
+   "messages": 44,
+   "tools": 13,
+   "want_chars": 168851,
+   "compact_lite": false
+  },
+  {
+   "id": "0004",
+   "file": "0004.json",
+   "tags": [
+    "agent",
+    "many_tools"
+   ],
+   "messages": 43,
+   "tools": 13,
+   "want_chars": 167312,
+   "compact_lite": false
+  },
+  {
+   "id": "0005",
+   "file": "0005.json",
+   "tags": [
+    "agent",
+    "many_tools",
+    "huge_history"
+   ],
+   "messages": 134,
+   "tools": 13,
+   "want_chars": 254051,
+   "compact_lite": false
+  },
+  {
+   "id": "0006",
+   "file": "0006.json",
+   "tags": [
+    "agent",
+    "many_tools",
+    "tool_tail",
+    "huge_history"
+   ],
+   "messages": 122,
+   "tools": 13,
+   "want_chars": 236203,
+   "compact_lite": false
+  }
+ ],
+ "env": {
+  "POLYMAS_FORWARD_SYSTEM": "1",
+  "POLYMAS_PLAIN_FINAL": "1",
+  "POLYMAS_TOOL_FENCE": "0",
+  "POLYMAS_BRACKET_COMPLETE": "1",
+  "POLYMAS_TOOL_WORDING": "plain",
+  "POLYMAS_DESC_COMPRESS": "1",
+  "POLYMAS_DESC_BUDGET": "7000",
+  "POLYMAS_TOOL_ORDER": "head",
+  "POLYMAS_CONTEXT_HEAD_RATIO": "0.5",
+  "POLYMAS_MAX_CONTEXT_CHARS": "600000",
+  "POLYMAS_AGENT_SOFT_PROTOCOL": "1",
+  "POLYMAS_QUEST_REAL_USER": "1"
+ }
+}
