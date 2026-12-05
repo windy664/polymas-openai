@@ -1,0 +1,77 @@
+## Objective
+- 胸片多标签分类决赛（`决赛` 分支）收尾：用 1559 study 全量实测分 + 官方 T4 `cost.json` 重写 24 项申报 xlsx，重打 `<NAME>_提交材料.zip` 交队长上传（截止 2026-12-07 23:59；平台最高 78.03 / ID 37737）。
+
+## Requirements
+- 不擅自提交/撤销平台作品、不擅自往 Kaggle push/run（取 T4 `cost.json` 须队长点头）。
+- 结论只能来自**读回**（命令输出、SHA-256、代码行号、rc + 产物存在性），不能「没报错就算过」。
+- 硬指标：官方 T4 口径 `≤100ms/study`（batch=1、5 次不计时预热）；推理实际加载解压后 `≤500MB`；运行时禁联网；包名 `队长名_提交材料.zip`（`docs/finals_handover.md:68,122`，≤2G）。
+- 红线：仅非医学开源权重（不收 gated）；禁用非赛方数据；成员若把 valid 并入训练不得再用同一 valid 搜权重/阈值；推理禁跨 study/跨患者聚合（初赛 α=0.225/k=3 患者平滑必删）。
+- 申报表 24 项不得留「待补充/待X」或旧方案残留；F1/F2 只写实测数；G2 需环境版本+日志+可复现。
+- 沟通偏好：开门见山给数、少术语、别空转轮询（Kaggle 每轮只查一次）。
+- 措辞原则：只写**可核查事实**，不写「代码里没有」这类会被 grep 打脸的绝对句。
+
+## Decisions
+- 交付锁**单成员 `v32`**：两成员融合 `104.961ms` 超线；`soup(v32,v52)` 权重余弦 `0.19464` 判废、同骨干 soup `0.520898` < 基线 `0.534586`；旧 `v32+v27` 因 v27 主干属 DINOv3（`convnext.py:1141-1146` 无 `url=`、license=dinov3-license）不合 A2 ⇒ 弃。申报理由写「超硬线不可交」。
+- `w_final.npz` 退化为首行全 1、次行全 0 + 实测 `gate_study=0.42`；单成员路径 `m52 is None` 时直接 `return prob32` ⇒ 云数据集旧两成员 npz 不影响耗时/概率，取 cost 只需 push+run 内核一次。
+- xlsx 编辑一律 `/usr/bin/python3`；门槛链 `rewrite_xlsx3.py → audit_xlsx.py → check_claims.py → make_pkg.py`，全部 fail-closed。
+- 排练用**明确标注的假数据**验门槛链（`/tmp/dry/cost_dry.json`，`device=DRY-REHEARSAL-NOT-REAL`）；产物只写 `/tmp/dry/` 且核对后 `rm` + `test -f` 确认真删；正式 xlsx（SHA `353f707e…`）与正式包路径不得污染。
+- 申报冲突时**从源头改文案**而非放宽审计；E1/E3 已取证属实不改。
+- `/tmp` 是 tmpfs 重启即清 ⇒ 交付实物整份备份到 `/home/user/cxr_experiment_archive/national_final/backup_single_20261205/`，符号链接已实体化（0 个悬空链接，SHA 逐件校过）。
+- G2「可复现」口径如实收口：库内只有脚本+台账+许可证，无交付实物；申报写成「脚本/配置/日志/哈希齐备，权重本体随包」。
+
+## Work State
+### Completed
+- 1559 主指标定稿：`/tmp/f1559/v32_f1559.npz`（`131,466B`、`probs (1559,10)` f32）→ `primary=0.607697`、`scored=9`、逐类 `[0.4408,0.6143,0.4958,0.4825,0.6946,0.6346,0.676,0.6068,0.8238]`、正例 `[59,72,81,121,215,350,343,372,439]`。
+- Gate 贯通三件：`0.42`（`wF1(study)=0.699279`、`wF1(label)=0.531275`）；`w_final.npz 862B/7385eb82…`；《推理文件清单.csv》`606B` 合计 `82,495,045B = 78.7MiB ≤500MB`；`submission_valid1559.csv` 15,591 行、首行 `study_20000,1,0.008438,0.420000`。
+- 排练链全闭环：`rewrite rc=0 → audit 问题数=0 → check_claims 失配=0 → make_pkg rc=0`（33 件、排练包 `77,261,804B sha256=26172238…`、`model/ 78.7MiB`，核对后已真删）。
+- A8（行 13）改写：句内显式写 `code/predict_and_cost.py` 文件名 → `check_claims` 从 2 失配到 0（§7.94 committed，`dfb8e950` 已 push）。
+- `tools/finals_single/check_claims.py`（改进版，已 commit）：同句引用取并集、解析斜杠写法（`121/267`）、负面测试注入 `第 9999` 到行 34 验证 `rc=1 失配>0` 且出现 `越界` 文案（判据修正为 `n1>=1 and '越界'`）。
+- T4 零补丁自证内核 `tools/finals_single/cxr-ts-t4-verify-single.py`（已 commit+push）：修掉 `shutil.glob` 占位 bug、路径走 `VFY_DS/VFY_W/VFY_T` 环境变量、`VFY_PICK=1` 离线认件自检正例/反例实测通过。
+- `tools/finals_single/go_t4_verify_single.sh`（已 commit+push）：不带 `--yes` 时只做本地前置校验（staging SHA + 内核认件自检）然后 `exit 1` 零网络；加 `--yes` 才 `datasets create → kernels push → run → 拉 cost.json`。
+- T4 staging 目录 `/home/user/cxr_experiment_archive/national_final/t4_single_staging_20261205/`：三件套 SHA-256 全验证通过（`predict_and_cost.py 30,053B/698ed71e`、`v32.ts 82,494,183B/b1bd317f`、`w_final.npz 862B/7385eb82`）、不含 `v52.ts`、`dataset-metadata.json` 就位（`is_private:true`、slug `cxr-single-deliverables-20261205`）。
+- `/home` 备份 `backup_single_20261205/` 自包含（0 符号链接，关键件 SHA 逐件校过）。
+- 禁联网红线静态审计：交付主程序非注释网络命中 = 0；仅本地 IO 4 处。CLI 对齐官方模板。
+- view 字段三方一致（study 1,559、图 2,568、混合正/侧位 697）。
+- 台账已 push 至 §7.95；链上 §7.89 `1ecd269e`→…→§7.94 `dfb8e950`→§7.95。
+
+### Active
+- **正在诊断新发现的硬问题**（一支只读后台在飞，未回数）：`predict_and_cost.py` 的 meta csv 格式（必需列 `Study_id`/`Dicom_id`/`ViewPosition`）与 Kaggle 挂载盘路径映射（`--data_root` 指向 `subject_*` 图目录父路径，`Dicom_id` 须为相对于 `data_root` 的路径，如 `subject_12061/study_20938/pic_034617.jpg`）。`cxr-ts-verify` 数据集（图数据）里 `kaggle datasets files` 未见含 `Study_id+Dicom_id` 表头的 csv ⇒ 新内核 `find_meta()` 会 `raise SystemExit('拒绝：没找到含 Study_id/Dicom_id 的 meta csv')`。须判定是补一份 csv 进 staging、还是在内核里走旧内核那条「从路径自造 meta」的 fallback 路径。
+
+### Blocked
+- **缺官方 T4 `cost.json`** ⇒ F1/F2 不落笔，`finalize.sh`/`make_pkg.py` 按设计拒稿；队长点头跑 `bash tools/finals_single/go_t4_verify_single.sh --yes` 后还要解决上面的 csv/路径问题才能真正出 `avg_cost`。
+- `cxr-ts-verify` 图数据集缺 meta csv（`find_meta` 拒绝）；`cxr-ts-final-models`/`-v2` 数据集挂的是旧两成员件（`29,695B`/`2,776B`/`v52.ts`），新内核按 SHA 会拒收 ⇒ 须先 `datasets create` 新 staging 数据集（需队长点头）。
+- 决赛平台状态本机查不到（12-04 那份 27 条目包是否已交、剩余窗口）⇒ 须队长登录确认。
+- 正式申报 xlsx 仍是旧表（SHA `353f707e…`，16 行含 v32+v27 旧事实）；`/tmp/single_pkg/<NAME>_提交材料.zip` 仍不存在。
+- 用户原话仍待回：「要不要我现在顺手租一台 40G 的机器把 v52 再跑一份做双保险？」默认不租。
+
+## Next Move
+1. 读回在飞那支（诊断 meta csv / data_root 映射那支）：确认 `predict_and_cost.py` 实际需要的列名与路径拼接方式，确认 `cxr-ts-verify` 有无可用 csv，确认本机有无 `subject_*` 图目录可造冒烟集。
+2. 决策：在 staging 目录补一份 `valid.csv`（从 `/home/user/cxr_experiment_archive/national_final/merged/valid.csv` 取 1559 study 子集或全量，含 `Study_id/Dicom_id/ViewPosition` 列）还是在内核里走路径自造 fallback。如补 csv 则更新 staging 目录并重新 SHA。
+3. 队长点头后：`bash tools/finals_single/go_t4_verify_single.sh --yes`（先 `datasets create` staging → `kernels push` → run → 拉 cost.json，约 20–40 分钟）。
+4. `bash tools/finals_single/finalize.sh /tmp/t4cost/cost.json`（四道门槛：rewrite → audit → check_claims → make_pkg）。
+5. 核对包内 `model/ 82,495,045B = 78.7MiB`、条目 33+1 cost、zip SHA-256 → 写台账 §7.96 并 commit+push → 交队长上传（实交不晚于 12-07 上午）。
+6. 若实测 `avg_cost > 100ms`：`finalize.sh` 前置断言直接停 ⇒ 砍预处理（旧 `38.603ms` 里省 ≥`4.96ms`），不得加成员。
+
+## Relevant Files
+- `/home/user/Projects/cxr_challenge/tools/finals_single/finalize.sh`: 拿到真 cost 后的唯一收尾入口（四道门槛 + `>100ms` 停线 + `DRY` 假数据拒收）。
+- `/home/user/Projects/cxr_challenge/tools/finals_single/cxr-ts-t4-verify-single.py`: 新零补丁自证内核（`VFY_PICK=1` 离线认件 + 完整实测路径）。
+- `/home/user/Projects/cxr_challenge/tools/finals_single/go_t4_verify_single.sh`: 替代旧 `go_t4_verify.sh`，含本地前置检查（不带 `--yes` = 零网络 exit 1）。
+- `/home/user/Projects/cxr_challenge/tools/finals_single/check_claims.py`: 行号断言独立核验器（语义锚现搜、同句并集、`越界`/`失配=0` 两档判据）。
+- `/home/user/cxr_experiment_archive/national_final/t4_single_staging_20261205/`: 待 push 到 Kaggle 的新 staging（三件套 + `dataset-metadata.json`，79MB，无 v52.ts）。
+- `/home/user/cxr_experiment_archive/national_final/backup_single_20261205/`: /home 持久自包含备份（0 符号链接，逐件 SHA 校过）。
+- `/home/user/cxr_experiment_archive/national_final/submit_staging/模型核验材料与数据申明清单.xlsx`: 待重写正式申报表（现 SHA `353f707e…`，旧表未被排练污染）。
+- `/tmp/single_pkg/`: 交付骨架（33 件、`model/ 82,495,045B = 78.7MiB`、`code/predict_and_cost.py 30,053B/698ed71e`）。
+- `/home/user/Projects/cxr_challenge/docs/finals_progress_20261204.md`: 决赛台账（已 push 至 §7.95）。
+- `/home/user/cxr_experiment_archive/national_final/merged/valid.csv`: 1559 标签与 `ViewPosition` 源（可能需拷入 staging 供 T4 内核 `find_meta` 找到）。
+- `/home/user/cxr_experiment_archive/national_final/<NAME>_提交材料.zip`: 12-04 已交包（229,036,161B、27 条目），diff 基准与 model card 来源。
+- `/tmp/f1559/{dump_one.py,final_score.py,v32_f1559.npz,sj1559_v2.json}`: 1559 概率与打分主线（已随包，`dump_one.py:92` 历史标签见 `README_1559脚本.md`）。
+
+## Important Context
+- 分数账：单 v32 1559(520) `0.607697` = 申报头条数；旧 `v32+v27`/`0.619635`/`0.626711±0.012164` 已弃不再引用。
+- 耗时账：两成员 `104.961ms`（预处理 `38.603` + 前向 `66.358`）；单成员估 `~71.8ms`；包内 `model/ 82,495,045B = 78.7MiB`。
+- 举证哈希：`v32.ts b1bd317fa5d03a24…`；`w_final.npz 7385eb828e4666e3…`；主程序 `698ed71ef65319f8…`。
+- 交付脚本常量：`USE_FP16=True`(61)、`GATE_THRESHOLD=0.36`(63)、`STUDY_AGG="mean"`(64)、`WRITE_GATE=True`(65)、`COST_STUDIES=100`(66)、`COST_WARMUP=5`(67)、`COST_SEED=2026`(68)、`channels_last`(126/267)、`cudnn.benchmark`(132/622)、TF32(624-625)。
+- Kaggle：账号 `shaiufghiafsuihyfvi`；`export PYTHONPATH=/home/user/cxr_experiment_archive/kaggle_ipv4`；私有数据集偶发 `403/access` 为假阴性；CLI 2.2.5（`--owner`/`-m` 参数名不对，只认 `kaggle datasets files <slug>` 和 `kaggle kernels status <slug>`）。
+- cxr-ts-verify 挂载读回（13:16）：有 `test/subject_*/study_*/pic_*.jpg` 图目录；`predict_and_cost.py = 29,895B`（又一个旧版，与申报 `30,053B` 不符）；未见含 `Study_id+Dicom_id` 表头的 csv ⇒ 新内核 `find_meta` 会拒绝。
+- 指标口径：主指标 $=\tfrac12\overline{\mathrm{AUC}}+\tfrac12\overline{\mathrm{AP}}$；副指标 $\mathrm{wF1}=\sum_i (N_i/N_{total})F1_i$。
+- 避坑：`rm -f … && echo` 假成功（必须 `test -f`）；判存在只认 `--check`/`test -f`；探针按**源件路径**查不按 dst 查；`re.sub` 删多行会连带删空语句体；往子进程 `%` 拼路径致 TypeError；门槛「读不到就跳过」等于放行；并发写同一台账先数小节；`pgrep -f` 匹配自身；`args.json img_size=448` 是训练尺寸、概率用 `DUMP_RESIZE=520`；py_compile 通过 ≠ 运行期不崩（`shutil.glob` AttributeError 是教训）；`ws.save()` 不存在要 `wb.save()`；负面测试判据应写「作用发生」(`n1>=1 and '越界'`) 而非「增量等于我口算的数」。<br/><span style="color: #C9CDD4;">（AI生成）</span>

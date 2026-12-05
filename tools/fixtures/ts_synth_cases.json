@@ -1,0 +1,440 @@
+{
+ "_comment": [
+  "TS 合成判据用例集（tools/test_ts_synth.py 用）。",
+  "目的：补 199 条生产语料对 11 个修复器的盲区 —— 实测把 Python 侧",
+  "_repair_raw_newlines / _repair_bad_escapes / _repair_single_quotes / _repair_smart_quotes /",
+  "_strip_outer_fence / _fence_contents / _json_has_protocol_hint / _deepest_content /",
+  "_peek_names / _looks_like_call_attempt / _complete_brackets 改成恒等或空，",
+  "199 条语料输出一条都不变 ⇒ tools/diff_ts_py.py 全绿证明不了这些路径搬对了。",
+  "path = 这条用例覆盖哪条路径；switch = 只有打开这些开关才会走到该分支。",
+  "期望值不在本文件里硬编码：判据每次都用 Python 版现算（Python 版就是黄金标准）。",
+  "两条 id 以 valid_escape_* 开头的用例，文本里是合法转义（回归保护，别被修复器误伤）。"
+ ],
+ "allowed": [
+  "edit",
+  "glob",
+  "grep",
+  "question",
+  "read",
+  "shell",
+  "skill",
+  "subagent",
+  "todowrite",
+  "webfetch",
+  "websearch",
+  "write",
+  "execute"
+ ],
+ "cases": [
+  {
+   "id": "raw_newline",
+   "path": "_repair_raw_newlines（字符串内裸换行/裸制表符）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"line1\nline2\"}}"
+  },
+  {
+   "id": "valid_escape_bs_quote",
+   "path": "回归保护：合法转义 \\\\ + 裸单引号字符不许被修复器改坏",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"grep\",\"arguments\":{\"pattern\":\"a\\\\'b\"}}"
+  },
+  {
+   "id": "valid_escape_bs_alpha",
+   "path": "回归保护：合法转义 \\\\d / \\\\q 不许被修复器改坏",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"grep\",\"arguments\":{\"pattern\":\"x\\\\d+\\\\q\"}}"
+  },
+  {
+   "id": "single_quotes",
+   "path": "_repair_single_quotes（JSON5 单引号）",
+   "switch": [],
+   "text": "{'action':'tool_call','tool':'shell','arguments':{'command':'ls -la'}}"
+  },
+  {
+   "id": "single_quotes_dq_inside",
+   "path": "_repair_single_quotes（单引号串内的双引号要转义）",
+   "switch": [],
+   "text": "{'action':'tool_call','tool':'shell','arguments':{'command':'echo \"hi\"'}}"
+  },
+  {
+   "id": "smart_quotes",
+   "path": "_repair_smart_quotes（中文弯引号）",
+   "switch": [],
+   "text": "{“action”:“tool_call”,“tool”:“shell”,“arguments”:{“command”:“date”}}"
+  },
+  {
+   "id": "fullwidth_colon",
+   "path": "_repair_smart_quotes（全角冒号）",
+   "switch": [],
+   "text": "{\"action\"：\"tool_call\",\"tool\"：\"shell\",\"arguments\"：{\"command\"：\"date\"}}"
+  },
+  {
+   "id": "outer_fence",
+   "path": "_strip_outer_fence（外层 ```json 围栏）",
+   "switch": [],
+   "text": "```json\n{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"date\"}}\n```"
+  },
+  {
+   "id": "fence_content",
+   "path": "_fence_contents（围栏内容作额外候选）",
+   "switch": [],
+   "text": "here is prose\n```json\n{\"action\":\"tool_call\",\"tool\":\"read\",\"arguments\":{\"filePath\":\"/tmp/a\"}}\n```\ntail prose"
+  },
+  {
+   "id": "candidate_compete",
+   "path": "_json_has_protocol_hint（候选竞争：短候选不抢占真调用）",
+   "switch": [],
+   "text": "prose rows[0] and {ms} then\n{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"echo 1\"}}"
+  },
+  {
+   "id": "hint_key_case",
+   "path": "_json_has_protocol_hint（键大小写/空白归一）",
+   "switch": [],
+   "text": "{\" ACTION \":\"tool_call\",\"TOOL\":\"shell\",\"Arguments\":{\"command\":\"date\"}}"
+  },
+  {
+   "id": "deepest_content",
+   "path": "_deepest_content（final 套两层）",
+   "switch": [],
+   "text": "{\"action\":\"final\",\"content\":\"{\\\"action\\\":\\\"final\\\",\\\"content\\\":\\\"inner text\\\"}\"}"
+  },
+  {
+   "id": "deepest_content2",
+   "path": "_deepest_content（content 是对象 ⇒ json.dumps）",
+   "switch": [],
+   "text": "{\"action\":\"final\",\"content\":{\"a\":1,\"b\":[1,2]}}"
+  },
+  {
+   "id": "name_rejected",
+   "path": "_peek_names + proto_shape=name_rejected；PF=1 另覆盖 _plain_final_text",
+   "switch": [
+    "POLYMAS_PLAIN_FINAL"
+   ],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"nonexistent_tool\",\"arguments\":{\"x\":1}}"
+  },
+  {
+   "id": "no_candidate",
+   "path": "_peek_names + proto_shape=no_candidate",
+   "switch": [],
+   "text": "{\"foo\":1,\"bar\":2}"
+  },
+  {
+   "id": "no_call_final",
+   "path": "_peek_names + proto_shape=no_call；PF=1 另覆盖 _plain_final_text",
+   "switch": [
+    "POLYMAS_PLAIN_FINAL"
+   ],
+   "text": "{\"action\":\"final\",\"content\":\"just an answer\"}"
+  },
+  {
+   "id": "trunc_final",
+   "path": "_repair_truncated_final（截断 final 正文恢复）",
+   "switch": [],
+   "text": "{\"action\":\"final\",\"content\":\"hello world"
+  },
+  {
+   "id": "trunc_calls",
+   "path": "_repair_truncated_calls（截断调用 ⇒ 拦截不派发）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"rm -rf /tmp/x"
+  },
+  {
+   "id": "trunc_calls2",
+   "path": "_repair_truncated_calls（散文 + 截断 JSON）",
+   "switch": [],
+   "text": "prose first\n{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"ls"
+  },
+  {
+   "id": "xml_tags",
+   "path": "_extract_xml_calls（严格正则：<tool_call> 包装）",
+   "switch": [],
+   "text": "<tool_call>\n<function=write>\n<parameter=path>/x/y.py</parameter>\n<parameter=content>print(1)</parameter>\n</function>\n</tool_call>"
+  },
+  {
+   "id": "xml_loose",
+   "path": "_extract_xml_calls（loose 正则兜底）",
+   "switch": [],
+   "text": "<function=shell><parameter=command>date</parameter></function>"
+  },
+  {
+   "id": "xml_unknown_tool",
+   "path": "_extract_xml_calls（白名单外不救）",
+   "switch": [],
+   "text": "<tool_call><function=nosuch><parameter=a>b</parameter></function></tool_call>"
+  },
+  {
+   "id": "xml_no_params",
+   "path": "_extract_xml_calls（一个参数都没有不救）",
+   "switch": [],
+   "text": "<tool_call><function=shell></function></tool_call>"
+  },
+  {
+   "id": "stripped_note",
+   "path": "strip_protocol_json + PROTOCOL_ERROR_NOTE（剥残片 + 明说未派发）",
+   "switch": [],
+   "text": "some prose here\n{\"action\":\"tool_call\",\"tool\":\"nope\",\"arguments\":{\"a\":1}}"
+  },
+  {
+   "id": "args_string",
+   "path": "_one_call（arguments 是字符串 ⇒ 原样透传）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":\"{\\\"command\\\":\\\"date\\\"}\"}"
+  },
+  {
+   "id": "args_null",
+   "path": "_one_call（arguments=null 等同缺键 ⇒ 取 args）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":null,\"args\":{\"command\":\"date\"}}"
+  },
+  {
+   "id": "args_missing",
+   "path": "_one_call（没有参数 ⇒ \"{}\"）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"shell\"}"
+  },
+  {
+   "id": "function_shape",
+   "path": "_one_call / _resolve_call（function.name 形状）",
+   "switch": [],
+   "text": "{\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":{\"command\":\"date\"}}}]}"
+  },
+  {
+   "id": "action_as_tool",
+   "path": "_resolve_call（action 位置当工具名 + 白名单消歧）",
+   "switch": [],
+   "text": "{\"action\":\"write\",\"arguments\":{\"path\":\"/a\",\"content\":\"b\"}}"
+  },
+  {
+   "id": "action_kw",
+   "path": "_resolve_call（action 是协议关键字 ⇒ 不算工具名）",
+   "switch": [],
+   "text": "{\"action\":\"final\",\"tool\":\"shell\",\"arguments\":{\"command\":\"date\"}}"
+  },
+  {
+   "id": "tool_calls_array",
+   "path": "_extract_calls（tool_calls 数组）",
+   "switch": [],
+   "text": "{\"tool_calls\":[{\"name\":\"shell\",\"arguments\":{\"command\":\"a\"}},{\"name\":\"read\",\"arguments\":{\"filePath\":\"b\"}}]}"
+  },
+  {
+   "id": "tool_calls_empty",
+   "path": "_extract_calls（数组没解出调用 ⇒ 继续看顶层）",
+   "switch": [],
+   "text": "{\"tool_calls\":[{\"name\":\"nope\",\"arguments\":{}}],\"tool\":\"shell\",\"arguments\":{\"command\":\"z\"}}"
+  },
+  {
+   "id": "trailing_comma",
+   "path": "_repair_trailing_commas（尾逗号）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"date\",},}"
+  },
+  {
+   "id": "bare_quote",
+   "path": "_repair_bare_quotes（字符串内未转义双引号）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"sed \\\"s|a|b\\\" x\"}}"
+  },
+  {
+   "id": "scalar_top",
+   "path": "extract_json（顶层数组/标量也进候选池）",
+   "switch": [],
+   "text": "[1,2]"
+  },
+  {
+   "id": "scalar_str",
+   "path": "extract_json（顶层字符串）",
+   "switch": [],
+   "text": "\"just a string\""
+  },
+  {
+   "id": "scalar_num",
+   "path": "extract_json（顶层数字）",
+   "switch": [],
+   "text": "123"
+  },
+  {
+   "id": "scalar_null",
+   "path": "extract_json（顶层 null ⇒ 视为「没解出来」）",
+   "switch": [],
+   "text": "null"
+  },
+  {
+   "id": "ws_x1c",
+   "path": "pyStrip（Python 空白集含 \\x1c-\\x1f / \\x85，JS trim 不含）",
+   "switch": [],
+   "text": "\u001c{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"date\"}}\u001f"
+  },
+  {
+   "id": "decor_span",
+   "path": "strip_provider_decoration（<span>（AI生成）</span> 形态）",
+   "switch": [],
+   "text": "answer text<br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
+  },
+  {
+   "id": "decor_bare",
+   "path": "strip_provider_decoration（裸（AI生成）形态）",
+   "switch": [],
+   "text": "answer text（AI生成）"
+  },
+  {
+   "id": "decor_tail_br",
+   "path": "strip_provider_decoration（尾部 <br/> 清理）",
+   "switch": [],
+   "text": "answer text<br/><br/>"
+  },
+  {
+   "id": "decor_in_json",
+   "path": "strip_provider_decoration（装饰出现在 JSON 内部）",
+   "switch": [],
+   "text": "{\"action\":\"final\",\"content\":\"hi（AI生成）\"}"
+  },
+  {
+   "id": "deep_unwrap",
+   "path": "_extract_calls / _deepest_content（UNWRAP_DEPTH 上限）",
+   "switch": [],
+   "text": "{\"action\":\"final\",\"content\":\"{\\\"action\\\":\\\"final\\\",\\\"content\\\":\\\"{\\\"action\\\":\\\"final\\\",\\\"content\\\":\\\"{\\\"action\\\":\\\"final\\\",\\\"content\\\":\\\"{\\\"action\\\":\\\"final\\\",\\\"content\\\":\\\"deep\\\"}\\\"}\\\"}\\\"}\"}"
+  },
+  {
+   "id": "missing_bracket",
+   "path": "_complete_brackets（只补右括号 + 平台装饰尾巴）",
+   "switch": [
+    "POLYMAS_BRACKET_COMPLETE"
+   ],
+   "text": "{\"action\": \"question\", \"arguments\": {\"questions\": [{\"q\":\"a\"}]}<br/><span>（AI生成）</span>"
+  },
+  {
+   "id": "tool_fence",
+   "path": "_extract_fence_calls（```tool:<名> 围栏）",
+   "switch": [
+    "POLYMAS_TOOL_FENCE"
+   ],
+   "text": "```tool:shell\n{\"command\":\"date\"}\n```"
+  },
+  {
+   "id": "tool_fence_rejected",
+   "path": "FENCE_RE.search ⇒ diag.fence_rejected",
+   "switch": [
+    "POLYMAS_TOOL_FENCE"
+   ],
+   "text": "```tool:nosuch\n{\"command\":\"date\"}\n```"
+  },
+  {
+   "id": "tool_fence_badjson",
+   "path": "_extract_fence_calls（参数体解不出 JSON 对象 ⇒ 跳过）",
+   "switch": [
+    "POLYMAS_TOOL_FENCE"
+   ],
+   "text": "```tool:shell\nnot json\n```"
+  },
+  {
+   "id": "tool_fence_empty",
+   "path": "_extract_fence_calls（空参数体 ⇒ {}）",
+   "switch": [
+    "POLYMAS_TOOL_FENCE"
+   ],
+   "text": "```tool:shell\n\n```"
+  },
+  {
+   "id": "plain_prose",
+   "path": "兜底：纯散文原样回吐；PF=1 另覆盖 _plain_final_text",
+   "switch": [
+    "POLYMAS_PLAIN_FINAL"
+   ],
+   "text": "just a normal answer, no json at all"
+  },
+  {
+   "id": "prose_with_example_fence",
+   "path": "_looks_like_protocol_json（围栏示例不算协议痕迹）",
+   "switch": [],
+   "text": "here:\n```json\n{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"x\"}}\n```"
+  },
+  {
+   "id": "empty",
+   "path": "兜底：空串",
+   "switch": [],
+   "text": ""
+  },
+  {
+   "id": "nums",
+   "path": "pyjson：float repr（2.10/13e2/1e16/1e-5）+ 大整数 + -0.0",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"a\",\"timeout\":2.10,\"n\":13e2,\"big\":123456789012345678901234567890,\"neg\":-0.0,\"e\":1e16,\"s\":1e-5}}"
+  },
+  {
+   "id": "dup_keys",
+   "path": "pyjson：重复键（首次位置、末次值）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"a\":1,\"b\":2,\"a\":3}}"
+  },
+  {
+   "id": "unicode_args",
+   "path": "pyjson：非 ASCII / 非 BMP 原样 + 码点长度",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"write\",\"arguments\":{\"content\":\"中文：“引号” 😀\",\"path\":\"/x\"}}"
+  },
+  {
+   "id": "lone_surrogate_escape",
+   "path": "pyjson：孤立代理转义原样保留",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"write\",\"arguments\":{\"content\":\"x\\ud800y\",\"path\":\"/x\"}}"
+  },
+  {
+   "id": "ctrl_in_args",
+   "path": "pyjson：控制字符转义（\\u00xx 小写，0x7f 不转义）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"write\",\"arguments\":{\"content\":\"a\\u0000b\\u001fc\\u007fd\",\"path\":\"/x\"}}"
+  },
+  {
+   "id": "bad_escape_sq",
+   "path": "_repair_bad_escapes（非法转义：反斜杠+单引号）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"grep\",\"arguments\":{\"pattern\":\"a\\'b\"}}"
+  },
+  {
+   "id": "bad_escape_d",
+   "path": "_repair_bad_escapes（非法转义：\\d / \\w）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"grep\",\"arguments\":{\"pattern\":\"x\\d+\\w\"}}"
+  },
+  {
+   "id": "bad_escape_mixed",
+   "path": "_repair_bad_escapes（非法转义与合法转义混排）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"grep\",\"arguments\":{\"pattern\":\"p|\\\"[^\\\"]{4,}\\\"|\\'[^\\']{4,}\\'\"}}"
+  },
+  {
+   "id": "bad_escape_trailing_bs",
+   "path": "_repair_bad_escapes（结尾孤立反斜杠 ⇒ break 丢弃）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"echo \\"
+  },
+  {
+   "id": "bad_escape_u_short",
+   "path": "_repair_bad_escapes（\\u 不足 4 位十六进制）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"a\\u12\"}}"
+  },
+  {
+   "id": "bad_escape_u_ok",
+   "path": "_repair_bad_escapes（合法 \\uXXXX 不被误伤）",
+   "switch": [],
+   "text": "{\"action\":\"tool_call\",\"tool\":\"shell\",\"arguments\":{\"command\":\"a\\u4e2d\"}}"
+  },
+  {
+   "id": "bracket_missing_outer",
+   "path": "_complete_brackets（外层少一个 }）",
+   "switch": [
+    "POLYMAS_BRACKET_COMPLETE"
+   ],
+   "text": "{\"action\": \"question\", \"arguments\": {\"questions\": [{\"q\":\"a\"}]}"
+  },
+  {
+   "id": "bracket_missing_two",
+   "path": "_complete_brackets（少两个右括号）",
+   "switch": [
+    "POLYMAS_BRACKET_COMPLETE"
+   ],
+   "text": "{\"action\": \"tool_call\", \"tool\": \"shell\", \"arguments\": {\"command\": \"date\""
+  }
+ ]
+}

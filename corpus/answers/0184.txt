@@ -1,0 +1,3 @@
+判据的变异测试**五条全按期望**（A=三成员、B=超线改交 `32+new`、C/D/E=兜底），说明 `judge.py` 会红、不是假绿。内核仍在 `QUEUED`，兜底包检查在后台跑。趁这段时间补一件一直没做的事：**今晚这条计划还没记进账本**（纪律要求：事实+证据+哈希，只记结论）。先找账本落点。
+
+{"action": "tool_call", "tool": "shell", "arguments": {"command": "cd /home/user/Projects/cxr_challenge && git rev-parse --abbrev-ref HEAD\ntimeout 20 ls docs | head -30", "timeout": 40}}<br/><span style="color: #C9CDD4;">（AI生成）</span>

@@ -1,0 +1,159 @@
+## Objective
+- Maximize the final ranking by trying a three-member submission `v32 + v27 + new fast member` within the remaining `2026-12-06` / `2026-12-07` slots, using a new Kaggle member trained on `train + 700 added valid`; fall back to a `cv2`-fixed rebuild if the three-member path fails.
+
+## Requirements
+- §五 supersedes the same-score §二 cleanup: current best `59.76` is below third prize `60.89`, so remaining slots are for score improvement.
+- Do not withdraw `59.76` or `57.77`.
+- New member training set: `train 26513 + 700 added valid = 27213 study / 44591 image`.
+- Clean `859 valid` must not enter parameter updates; it may be used for model selection, threshold selection, and fusion.
+- The added `700 valid` studies must not be used for selection, thresholding, or fusion.
+- Candidate must be fast enough for official `≤100ms/study`; suggested `DenseNet-121@320` or `EffNetV2-S@320`.
+- Tonight’s required Kaggle kernel must:
+  1. Train the new `320px` member on `train_plus700.json`.
+  2. Export TorchScript `.ts`.
+  3. Dump new-member probabilities on clean `859 valid`.
+  4. Time end-to-end `v32 + v27 + new member` with `batch=1`, `100 samples`, `1 round`, `5 warmup`.
+- New small Kaggle dataset may contain only JSONs: `train_plus700.json` and `valid859.json`; images still come from `shaiufghiafsuihyfvi/cxr-ft-520`.
+- If three-member timing/fusion fails, `2026-12-06` fallback is a `070b80e1` `cv2`-fix rebuild, not the `e2bd966f` same-score package.
+- Preserve v27 preprocessing `441 resize + secondary crop`, `GATE_THRESHOLD=0.5`, and `w_v32v27.npz` in fallback/v27-containing paths.
+- Fusion metric should remain locked to `$0.5\cdot\mathrm{AUC}+0.5\cdot\mathrm{PR\text{-}AUC}$` over classes `1..9` with degenerate classes skipped.
+- Keep ledger entries conclusion-only; record hashes/evidence, not process noise.
+- Exclude leakage models `v34/v35/v36/v37/v39/v40/v41/v42/v43` permanently.
+
+## Decisions
+- Prioritize the three-member bet for `2026-12-06` if kernel outputs pass fusion/OOS/timing.
+- Use captain-side `ft_d121_320_kernel` skeleton as the new member kernel base rather than rewriting a new kernel.
+- Use `train_plus700.json` as the merged training JSON and `valid859.json` as clean selection/validation JSON.
+- Use existing `soft_train_td22_flip.npz`; confirmed it covers original train image keys only, so the new `700` fall back to hard labels through dataset logic.
+- Choose `DenseNet-121@320` as the immediate candidate because skeleton already contains that recipe and the model file size remains feasible.
+- Keep `v52`/`57.77` work frozen; v52-related artifacts are only fallback/measurement context.
+- Use `070b80e1` fallback only if the three-member path fails or misses the official timing requirement.
+
+## Work State
+### Completed
+- Pinned true `2026-12-04 v32+v27` artifacts from `归档_旧构件_1204_<NAME>_提交材料.zip`:
+  - `code/predict_and_cost.py`: `29,895B`, SHA `30396c2e6da80de316812bea4cd6c68fd58dcc8e0c2f1b547b0f9456d583277d`.
+  - `model/v32.ts`: `82,494,183B`, SHA `b1bd317fa5d03a248a7b3103bf865307aa592d26781838849ebe1357f4cdaea0`.
+  - `model/v27.ts`: `350,971,661B`, SHA `c6959361794cc06e459ea2298c2f29d2003430c2b8cae9f76f63c34778f713b7`.
+  - `model/w_v32v27.npz`: `754B`, SHA `62e6ba54bf219f3565febaaa84d2696c2aa94a508979016b643717143204da86`.
+  - `模型核验材料与数据申明清单.xlsx`: `33,040B`, SHA `353f707e1812f50e0a6cda9c448f309e1cfb34d9687a359e96b33f489646e5eb`.
+- Built fallback v27 staging and dead-code variant:
+  - Directory: `/home/user/cxr_experiment_archive/national_final/pkg_v27_20261206`.
+  - `e2bd966f` script with lines `87–99` deleted: `29,454B`, SHA `4e972a6a6167df19a149da6c448d4a2a1e4950a8cb21818467744c83ecccb25c`.
+  - Static equivalence passed: remaining top-level AST identical, module `co_names` identical after excluding `LabelCoupling`, `LabelCoupling` references zero, compile succeeded.
+  - Three model files sum to `433,466,598B = 413.39MiB`, under `500MB`.
+- Verified `859` / `700` split:
+  - `train.json`: `26513 study / 43445 image`.
+  - `valid.json`: `1559 study / 2568 image`.
+  - `valid_local.json`: `859 study / 1422 image`.
+  - `859 ⊂ 1559 = True`.
+  - Added `700 = study_30438..study_31137`, `700 study / 1146 image`.
+  - Merged target matches captain count: `train_plus700 = 27213 study / 44591 image`.
+  - Clean validation target matches: `valid859 = 859 study / 1422 image`.
+- Built JSON staging:
+  - `/home/user/cxr_experiment_archive/national_final/ft_d121_jsons/train_plus700.json`: `8,105,830B`, SHA `e04bdfef7471ace9e3c293380696a36d5ecb852354b94b7c3a25f5f0443f9d3d`.
+  - `/home/user/cxr_experiment_archive/national_final/ft_d121_jsons/valid859.json`: `257,226B`, SHA `8721dfe4decf0000d3c7c845fea98806c083d228faf66db24663eedffd88c56b`.
+  - `/home/user/cxr_experiment_archive/national_final/ft_d121_jsons/dataset-metadata.json` created for Kaggle dataset id `shaiufghiafsuihyfvi/cxr-ft700-jsons`.
+- Confirmed local image source for added `700` exists under `/home/user/cxr_experiment_archive/national_final/kaggle_staging/ft520/data/valid/...`, matching the uploaded `cxr-ft-520` layout; local `data/valid` has `443 subject dirs / 1559 study dirs / 2568 jpg`.
+- Confirmed training/inference contracts:
+  - `train.py` supports `--extra-train-json`, but current plan can use `train_plus700.json` directly.
+  - `train.py` evaluates `valid.json` by macro AUC and saves `model_best.pt`.
+  - `eval_valid.py --dump` writes `.npz` keys `studies` and `probs`.
+  - `dataset.py` soft-label key is `study_id/filename`; missing keys fall back to hard labels.
+  - `soft_train_td22_flip.npz`: keys `keys`, `probs`; `keys` shape `(30344,)`, `probs` shape `(30344, 10)`, dtype float16; new `700` hit count `0`.
+  - `model_utils.build_model(ck, num_classes, img_size=None)` is available for rebuilding checkpoints.
+  - `ts_export_local/export_ts.py` shows the expected TorchScript export flow: build model from checkpoint, `torch.jit.trace`, save `.ts`, A/B numeric check.
+- Confirmed Kaggle resource state:
+  - Kaggle GPU quota: `25.73h` remaining at check time.
+  - `shaiufghiafsuihyfvi/cxr-ft-520` status `ready`.
+  - `cxr-ft520-assets` contains `train.py`, `dataset.py`, `eval_valid.py`, `model_utils.py`, `soft_train_td22_flip.npz`, `train.json`, `valid.json`.
+  - `cxr-ts-verify` contains `predict_and_cost.py`, `v32.ts`, `v27.ts`, `w_v32v27.npz`, and test image subset for timing.
+
+### Active
+- Preparing/creating the small Kaggle JSON dataset `cxr-ft700-jsons`; last command attempted `kaggle datasets create` and status checks.
+- Adapting `ft_d121_320_kernel/entry.py` from train/dump-only skeleton to train/export/dump/timing kernel.
+- Updating `ft_d121_320_kernel/kernel-metadata.json` dataset sources to mount JSON dataset, image dataset, assets, and timing fixture dataset.
+- Searching for existing clean `859` probability dumps for `v32` / `v27` needed for fusion.
+
+### Blocked
+- Three-member submission cannot be built yet because the kernel has not been modified, pushed, completed, or fetched.
+- Need confirm Kaggle-side availability of added `700` images in `cxr-ft-520`; local staging exists, but remote probe was still in progress.
+- Missing v27 clean `859` probability dumps block local fusion unless found or recomputed:
+  - expected but not found: `/home/user/cxr_experiment_archive/national_final/dumps/flip2/v27_vf.npz`
+  - expected but not found: `/home/user/cxr_experiment_archive/national_final/dumps/noaug/v27_vf.npz`
+- Need still confirm whether v32@859 probability dump exists locally; not yet pinned in this checkpoint.
+- Three-member timing result is unknown until kernel run completes.
+
+## Next Move
+1. Check whether `cxr-ft700-jsons` dataset was created/pushed; if not, run:
+   ```bash
+   export PYTHONPATH=/home/user/cxr_experiment_archive/kaggle_ipv4
+   kaggle datasets create -p /home/user/cxr_experiment_archive/national_final/ft_d121_jsons -q
+   ```
+   and confirm status `ready`.
+2. Update `ft_d121_320_kernel/kernel-metadata.json` to mount:
+   - `shaiufghiafsuihyfvi/cxr-ft700-jsons`
+   - `shaiufghiafsuihyfvi/cxr-ft-520`
+   - `shaiufghiafsuihyfvi/cxr-ft520-assets`
+   - likely `shaiufghiafsuihyfvi/cxr-ts-verify` for timing fixture/images.
+3. Modify `ft_d121_320_kernel/entry.py` so that:
+   - `train.json` on the training path is the `train_plus700.json` content.
+   - `valid.json` is the clean `valid859.json` content.
+   - image paths are rewritten to the discovered `cxr-ft-520` DATA root using the `/cxr-ft-520/` anchor.
+   - data sanity asserts all `train_plus700` and `valid859` images exist.
+   - training uses `densenet121.tv_in1k`, `--img-size 320`, existing recipe, `soft_train_td22_flip.npz`, `--save-topk 0`, `--fixed-last` only if intended by recipe, and saves `model_best.pt`.
+   - export a TorchScript `.ts` from `model_best.pt` using `model_utils.build_model` + `torch.jit.trace`, with a small A/B numeric check.
+   - dump clean `859` probabilities with `eval_valid.py --dump RESULTS/new_member_859.npz`.
+   - run three-member timing for `v32 + v27 + new_member`, preserving v27 `441` preprocessing, `Gate=0.5`, and official batch timing parameters.
+   - copy outputs to `/kaggle/working/results`: `.pt`, `.ts`, `args.json`, `859 npz`, `cost.json`, logs, hashes.
+4. Push and start the kernel so queue time can run overnight.
+5. In parallel, locate or reconstruct clean `859` probability dumps:
+   - v32@859,
+   - v27@859 with correct v27 geometry,
+   - if missing, queue local GPU/CPU dump using the clean `859` JSON and correct preprocessing.
+6. When kernel outputs arrive:
+   - verify new member `.ts` size and SHA,
+   - verify `859 npz` shape/order,
+   - verify timing `≤100ms/study`,
+   - fit three-member per-class fusion on clean `859`,
+   - run split-half OOS before deciding to submit.
+7. If three-member passes all gates, build the three-member `2026-12-06` package and submit.
+8. If three-member fails timing or OOS/fusion, build the `070b80e1` fallback package with `cv2` fix, v27 `441` path, `Gate=0.5`, and `w_v32v27.npz`.
+
+## Relevant Files
+- `/home/user/Projects/cxr_challenge/docs/提交真相表与冻结清单.md`: authoritative §五/§二 rules and score constraints.
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_320_kernel/entry.py`: current new-member kernel skeleton to modify.
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_320_kernel/kernel-metadata.json`: current kernel id, GPU flag, and dataset sources.
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_jsons/train_plus700.json`: merged `train + 700 added valid` JSON, target `27213 study / 44591 image`.
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_jsons/valid859.json`: clean selection/fusion validation JSON, target `859 study / 1422 image`.
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_jsons/dataset-metadata.json`: Kaggle JSON dataset metadata.
+- `/home/user/cxr_experiment_archive/national_final/kaggle_staging/ft520/data/valid`: local source tree confirming added `700` images exist.
+- `/home/user/cxr_experiment_archive/national_final/kaggle_staging/ft520/assets/train.py`: training script contract.
+- `/home/user/cxr_experiment_archive/national_final/kaggle_staging/ft520/assets/eval_valid.py`: validation dump contract.
+- `/home/user/cxr_experiment_archive/national_final/kaggle_staging/ft520/assets/model_utils.py`: checkpoint rebuild helper.
+- `/home/user/cxr_experiment_archive/national_final/ts_export_local/export_ts.py`: TorchScript export pattern to copy into kernel.
+- `/home/user/Projects/cxr_challenge/tools/finals_single/cxr-ts-t4-verify-single.py`: existing T4 timing guard/cost structure to adapt.
+- `/home/user/cxr_experiment_archive/national_final/pkg_v27_20261206`: verified fallback v27 package staging.
+- `/home/user/cxr_experiment_archive/national_final/归档_旧构件_1204_<NAME>_提交材料.zip`: verified source of original `59.76` v27 artifacts.
+
+## Important Context
+- `2026-12-04 08:44:42`: submit `8894966 = 59.76`, `v32+v27`, `e2bd966f` script, `413.6MiB` model volume.
+- `2026-12-05 17:06:32`: submit `8895398 = 57.77`, `v32+v52`, later script; frozen.
+- Prize-line facts from user: `322` teams; third `60.89`; second `61.69`; first `62.31`.
+- Known levers measured insufficient if used alone: weight refit about `+0.06`; normal extra member about `+0.11`.
+- `070b80e1` fallback script: `29,716B`, SHA `b97f95d41c0f333208fa2d306ed22da5fe97b2e74ea50f2e061e1f9607b145ee`.
+- `070b80e1` fixes the `e2bd966f` half-resolution `cv2` decoding bug but is not the preferred same-score baseline.
+- `valid_local.json` is the clean `859` subset; added `700` range is `study_30438..study_31137`.
+- `train.json` and `valid.json` have zero study overlap.
+- Soft label npz key format is `study_id/filename`; new `700` keys are absent, so dataset falls back to hard labels.
+- `eval_valid.py --dump` output format is:
+  ```python
+  np.savez(path, studies=np.array(sorted(sp)), probs=np.stack([sp[s] for s in sorted(sp)]))
+  ```
+- Kaggle CLI helper path if needed:
+  ```bash
+  export PYTHONPATH=/home/user/cxr_experiment_archive/kaggle_ipv4
+  ```
+- Current git branch is `决赛`; working tree has uncommitted modifications in:
+  - `tools/finals_single/cxr-ts-t4-verify-single.py`
+  - `tools/finals_single/go_t4_verify_single.sh`<br/><span style="color: #C9CDD4;">（AI生成）</span>

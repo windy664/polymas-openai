@@ -1,0 +1,72 @@
+## Objective
+- Ship a three-member submission (`v32 + v27 + d121_320`) in the `2026-12-06` slot via a Kaggle-trained new member, falling back to the `070b80e1` cv2-fixed rebuild only if timing/fusion gates fail; then use the `2026-12-07` slot for the second attempt.
+
+## Requirements
+- §五 supersedes §二 same-score cleanup: best `59.76` < third prize `60.89` (322 teams; second `61.69`, first `62.31`) ⇒ both slots chase score.
+- Never withdraw `8894966`/`59.76` or `8895398`/`57.77`.
+- New member trains on `train_plus700.json` (27213 study / 44591 img); clean `859 valid` (859/1422) is the only data used for selection, thresholds, weights, fusion; added `700` never touch them.
+- Must fit official `≤100 ms/study` (batch=1, 100 studies, 1 round, 5 warmup, seed 2026) and `≤500 MB` unpacked.
+- Fusion metric locked to $0.5\cdot\mathrm{AUC}+0.5\cdot\mathrm{PR\text{-}AUC}$ over classes `1..9`, degenerate classes skipped.
+- Declaration content must match in-package bytes (filenames, sizes, SHA, members, gate, cost numbers, measured environment).
+- Preserve v27 preprocessing (`441` resize → `384` crop), `GATE_THRESHOLD=0.5`, `w_v32v27.npz` in v27-containing paths.
+- Ledger stays conclusion-only (facts + evidence + hashes).
+
+## Decisions
+- `12-06` primary = three-member bet gated on timing **and split-half OOS**; else `070b80e1` fallback (not `e2bd966f`).
+- Judge thresholds hard-coded in a separate script (discipline ①), never read the kernel's own conclusions: `avg_cost ≤ 100.0` with `97.0` safe margin, `n_samples=100 && n_fail=0`, OOS gain ≥ `0.0020`; priority `32+27+new` → `32+new` → fallback.
+- Kernel-side fixes applied before push: `p3 = (X * W3[None]).sum(axis=1)` (was `W3.T`, broadcast bug), added split-half OOS block (`seed=2026`, pairs `32+27`/`32+27+new`/`32+new`), wrapped timing in `try/except` writing `timing_error` so a timing crash cannot lose the night's training output.
+- `densenet121.tv_in1k @320`, 16 ep, lr 3e-4, bce, EMA 0.999, seed 121, `save-topk 0`, distill alpha 0.7 / T 3, `--data-dir` staged with `train.json←train_plus700.json`, `valid.json←valid859.json`.
+- Timing measured for four configs in one run rather than assuming three members fit (two-member official history 83.8~92.1 ms, one historical `104.961 ms`).
+- `v52`/`57.77` line stays frozen.
+
+## Work State
+### Completed
+- Kernel `shaiufghiafsuihyfvi/cxr-ft-train-d121-320` **version 1 pushed**, `KernelWorkerStatus.QUEUED` since 20:12; `entry.py` 14,700B `6c7d07bbc02ceceb`, `kernel-metadata.json` 654B `329cc67d38d21889`, both compile clean, no stale `__*BLOCK__` markers.
+- Dataset `shaiufghiafsuihyfvi/cxr-ft700-jsons` new version **`ready`**: `train_plus700.json` `e04bdfef7471ace9`, `valid859.json` `8721dfe4decf0000`, `predict.py` `b331098ee49aa0c8`, `time3.py` `d4edc80f2cb354f7`, `v32_vf.npz` `4b56d0e955cba335`, `v27_vf.npz` `3b60dba3f111c9f1`, `w_v32v27.npz` `62e6ba54bf219f35`.
+- Module-closure blocker resolved: `predict.py` (has `def make_views`, no circular top-level import) shipped into the jsons dataset next to `eval_valid.py`'s bare `from predict import make_views`.
+- Anchor/path rewrite pre-checked offline: `0` paths missing `/cxr-ft-520/`, local mapping hit `44591/44591` and `1422/1422` (so the in-kernel `assert not missing` should pass).
+- `time3.py` CLI contract verified against `entry.py`'s call (`--pac --data_root --valid_json --ts32 --ts27 --tsnew --w --out`, plus `--n_samples/--warmup/--seed`).
+- Clean-859 baseline recomputed locally: `v32 0.6561` / `v27 0.6476` / **`v32+v27(W) 0.6666`** (AUC9 0.8332, PR9 0.5001) / `eq 0.6609`; flip2/noaug variants 0.6676 / 0.6667 ⇒ baseline not dump-variant sensitive.
+- `judge.py` written at `national_final/decide_1206/judge.py` (5,878B `82b55c3bea6599e2`), compiles, and **mutation-tested 5/5 as expected** (green→`32+27+new`; over-redline→`32+new`; small gain / bad `n_samples,n_fail` / no timing→`FALLBACK_070b80e1`).
+- Ledger section「五-补 · 2026-12-05 20:30 三成员内核已推」appended to `docs/提交真相表与冻结清单.md` and committed as `46d90970` on branch `决赛`.
+- `v27.ts` confirmed present remotely (`kaggle datasets download -f v27.ts` produced a 198 MB partial before timeout).
+- Fallback staging verified: `pkg_v27_20261206/model` = 413.39 MiB < 500 MB (`v27.ts` 350,971,661B / `v32.ts` 82,494,183B / `w_v32v27.npz` 754B).
+
+### Active
+- Waiting on the queued kernel (no polling per harness rule) for `results/fusion_report.json` + `cost_matrix.json` + `d121_320.ts` + `w_3member_859.npz`.
+- Checking the fallback package script identity: `pkg_v27_20261206/code/predict_and_cost.py` is `29,895B 30396c2e6da80de3` with `IMREAD_REDUCED_COLOR_2` ×2 = **`e2bd966f`**, not the intended `070b80e1` (`29,716B b97f95d41c0f3332`, REDUCED=0, also present at `/home/user/Projects/cxr_challenge/code/predict_and_cost.py`).
+- Three-member delivery script does not exist yet (must be written from `pkg_v27_20261206/code/predict_and_cost.py`: `load_model` only loads two `.ts`, `predict_batch` hardcodes `W[0]*prob32 + W[1]*prob27`).
+
+### Blocked
+- Nothing blocking local work; the `12-06` decision is blocked on kernel completion (queue observed 2h+; GPU quota 25.73 h remaining at push).
+- Three-member package volume/`cost_matrix` cannot be finalized until the kernel emits `d121_320.ts` and the four-config timing matrix.
+
+## Next Move
+1. Resolve the fallback-script mismatch: put `070b80e1` bytes (`29,716B b97f95d4…`) into `pkg_v27_20261206/code/predict_and_cost.py` (or keep the current file but re-document that the fallback = `e2bd966f`), so `judge.py`'s `FALLBACK_070b80e1` branch is actually deliverable.
+2. Write the three-member `predict_and_cost.py` (and a `32+new` variant) from the v27 package: third `.ts` load + per-class `(3,10)` weights + fp16/channels_last, with the new member's input geometry byte-identical to the kernel's `dump859` path (`520` short-side + center crop → `F.interpolate` to `368` → center crop `320` → `/255` → ImageNet mean/std), keeping v32 `448` crop and v27 `441→384`.
+3. When kernel lands: `kaggle kernels output shaiufghiafsuihyfvi/cxr-ft-train-d121-320 -p /tmp/kout_d121`, then run `judge.py --report .../results/fusion_report.json --out decide_1206/decision.json`.
+4. Build the decided package (three-member / `32+new` / fallback): verify unpacked size ≤500 MB, package SHA, official smoke `rc=0` with `cost.json` seven keys, script equivalence proof, and fill the 33-item declaration from measured bytes/environment.
+5. Submit `12-06`, then plan `12-07` before ~10:00 (scoring takes 5–15 h); keep the fallback package permanently submission-ready.
+6. Append the outcome (facts + evidence + hashes) to the ledger after the decision.
+
+## Relevant Files
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_320_kernel/entry.py`: pushed kernel — train → `.ts` export → `dump859` → fusion + split-half OOS → four-config timing; journal markers for crash localization.
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_320_kernel/kernel-metadata.json`: kernel id, GPU+internet, four dataset sources.
+- `/home/user/cxr_experiment_archive/national_final/decide_1206/judge.py`: the only accepted decision path from `fusion_report.json` → `decision.json` (mutation-tested).
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_jsons/time3.py`: in-kernel timing harness (official 口径, writes `cost_matrix.json`).
+- `/home/user/cxr_experiment_archive/national_final/pkg_v27_20261206/`: fallback staging + `model/` + `code/predict_and_cost.py` (script identity under check; three-member母本).
+- `/home/user/Projects/cxr_challenge/code/predict_and_cost.py`: the `070b80e1` 29,716B full-res-decode version.
+- `/home/user/Projects/cxr_challenge/docs/提交真相表与冻结清单.md`: §五 rules, tonight's 五-补 entry (committed `46d90970`), rule quick reference.
+- `/home/user/Projects/cxr_challenge/dumps/v32_vf.npz`, `.../v27_vf.npz`, `.../w_v32v27.npz`: local clean-859 member probabilities / `(2,10)` weights (also copied into the jsons dataset).
+- `/home/user/Projects/cxr_challenge/tools/finals_single/cxr-ts-t4-verify-single.py`: official-口径 timing guards (`COST_STUDIES/COST_WARMUP`, 认件, `IMG_ROOT`); has uncommitted edits alongside `go_t4_verify_single.sh`.
+- `/home/user/cxr_experiment_archive/national_final/kaggle_staging/ft520/assets/eval_valid.py`: dump path that imports `make_views`; `.../ts_export_local/export_ts.py`: trace + A/B ≤1e-3 pattern.
+- `/tmp/opencode/judge_mut/`: the five `judge.py` mutation fixtures.
+
+## Important Context
+- Current time at last check ~`2026-12-05 20:34`; kernel still `KernelWorkerStatus.QUEUED`; local load average 2–4 (no local GPU work possible anyway).
+- `/usr/bin/python3` has numpy but **no torch** ⇒ all tracing/dumping/timing happens inside the kernel; Kaggle CLI needs `export PYTHONPATH=/home/user/cxr_experiment_archive/kaggle_ipv4` and its venv python is `/home/user/.local/share/uv/tools/kaggle/bin/python` (no `kaggle` module importable from system python).
+- Kaggle listing quirks: `kaggle datasets files --csv` emitted empty `name/size` columns and rejected `-p`; `api.dataset_list_files('user','ref', page_token=…)` raised `multiple values for argument 'page_token'` ⇒ presence checks are done by name-probe download instead.
+- Timing headroom is thin: two-member official T4 history `83.8~92.1 ms/study` (from the delivery script's own comment), plus a historical `104.961 ms` = preprocessing `38.603` + forward that got eliminated ⇒ only ~`10–19 ms` for a third member.
+- Kernel journal breakpoint order for post-mortem: `TRAIN_DONE` → `A/B worst|dlogit|=` → `DUMP_OK` → `FUSION_REPORT` → `SPLIT_HALF_OOS` → `cost_matrix`.
+- Submission mechanics: 1/day, blocked while a submission is unscored, scoring 5–15 h, deadline `2026-12-07 23:59`; evaluation takes the highest non-withdrawn historical score, tie-break undefined.
+- User's standing instruction this session was simply「继续」— keep executing the plan without re-deriving status.<br/><span style="color: #C9CDD4;">（AI生成）</span>

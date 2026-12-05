@@ -1,0 +1,66 @@
+## Objective
+- 决赛收尾（`决赛` 分支，截止 2026-12-07 23:59）：12-04 那份 `<NAME>_提交材料.zip` 已在官方 T4 出分 **59.76**，故今晚只做「修正包」——模型三件套字节不动，重写申报表与补 v52 训练证据，12-06 前交给队长上传。
+
+## Requirements
+- 队长 12-05 指令：申报表 9 栏**照抄成稿**，别自己组织语言；三件套与 `code/predict_and_cost.py` 字节一律不许动；今晚不做重训/改 npz/改 Gate/加成员/TTA/重拟权重/扩台账/**②1559 重算**。
+- 19:00 前交三样：① 改好的申报表 xlsx ② 修正包 zip ③ 三行自检输出（zip 文件清单+SHA256；申报表 `v52/w_final/0.36/157.34MiB/59.76` 计数；本机按官方命令跑一次 `predict_and_cost.py` 的 rc 与 cost.json 七键）。19:00 不齐 → 12-06 上午交，绝不拖到 12-07。
+- 所有「已验证」结论必须在同一条输出贴 `rc`/哈希/行数，贴不出写「未验证」；先读输出再写结论；反例判据看拒绝语原文。
+- 不擅自提交/撤销平台作品；Kaggle 复测让它排队、不阻塞出包；耗时数须写实测环境（Kaggle T4 / torch 2.11.0+cu130 / 4 核；官方 8 核 + torch 2.10.0+cu128），不得写「官方环境实测」。
+- 官方硬指标：`≤100ms/study`、解压后 `≤500MB`、运行时禁联网、包名 `<NAME>_提交材料.zip`；申报表条目数不改（33 条全填、0 空项；「27」是 zip 文件数）。
+
+## Decisions
+- **头号风险从分数改为「材料与随包模型不符」**：59.76 是地板；复现/材料不过 = 成绩不予认定（初赛曾被短信打回）。
+- 成稿基准 = `/home/user/cxr_experiment_archive/national_final/申报表修正稿_20261205.md`（14 栏块：A1/A2/A5/B2/B3/B4/D1/D2/D4/D6/E2/F1/F2/G2）；队长明示「不需要改」的栏目（A3/A4/A6/A7/A8、B1/B5/B6/B7/B8、C1、D3/D5、E1/E3/E4、G1/G3/G4）保留原文，故其中 `v27`/`413.6` 字样属**有意保留**，不再自行改写。
+- 出包路径改为**从原 zip 原样抽取 + 补证**（`pkg_fix_20261205/` → `fixpkg_20261205/<NAME>_提交材料.zip`），**不走 `make_pkg.py`**：其 `BAN` 常量含 `'v52'`、`'413.6'`、`'v32+v'`，且 `files()` 只列单成员 13 件 ⇒ 两成员口径必被自己拦下。
+- G2 的自测耗时**留空占位** `____ ms` 待 T4 落地回填；平台数改写为「官方评测机已复现出分 59.76」。
+- 12-06 提交后出分 ≥59.76 ⇒ 撤销 12-04 那份、保留修正包；<59.76 ⇒ 撤销修正包、保留原件；12-07 的单成员彩票包优先级低、可不做。
+- 上一轮疑似「第二次 Kaggle 写」已结案：日志内 `push 数据集` 次数 = **1**、`Kernel version 1 successfully pushed` = **1**，`ps` 里第二个 PID 是脚本自身子进程（父 606401）⇒ **无重复写**。
+
+## Work State
+### Completed
+- 申报表 9 栏回填并逐字读回：`/tmp/dry23/模型核验材料与数据申明清单.xlsx`（35,228B，sha16=`8ce4880e96838c81`）——14 栏全部「与成稿逐字一致=True」，编号↔行号无不符，条目 33 / 空项 0 / 行数 197；新串计数 `v52=32, w_final=10, 0.36=4, 157.34=3, 164,980,774=2, 59.76=1, 2,776=1, 82,483,815=1`；旧串 `w_v32v27/83.888/754/Gate 0.5/未搜索` 均为 **0**。
+- 残留定位完成（可读回）：`413.6` 仅 1 处在 **G3 行43**（队长列为不改项）；`v27` 6 处在 A6/A7/B6/D1/G2/G3；占位符 `____` 1 处在 G2 行42。
+- 修正包 staging 已建：`pkg_fix_20261205/` 由原包解出 27 件（四件认件全部 `一致=True`：`30,136B 559c515d8b3454d1` / `82,494,183B b1bd317f` / `82,483,815B 8b9a00cf` / `2,776B f0481478`），补入 `evidence/v52_train/` 共 13 件（`args.json 818B 318f9467`、`train_log.txt 1,944,031B 816f8d9f`、`pip_freeze.txt 18,093B fea4000a`、`code/` 8 件、`kernel/` 2 件）与 `code/train/train_args_v52.json 778B`、`run_v52.sh 315B` ⇒ **42 文件 / 253,359,469B**。
+- v52 证据链读回（写进 B2/D1–D6/G2 的依据）：`args.json` `seed=52/epochs=16/img_size=448/label_coupling=False/distill_alpha=0.7/distill_T=3.0/soft_labels=…/soft_train_td22_flip.npz`；`train_log.txt` `saved-best 4 行`，尾行 `epoch 10: valid_macro_auc=0.8029 [saved best]`（117 行）。
+- 包内实况读回：原包 27 件 / 251,342,747B（队长口径 229,036,161B 为 zip 压缩体积）；`推理文件清单.csv` 已写 v32.ts/v52.ts/w_final.npz + `合计 164,980,774B` + Gate 0.36；包内 `evidence/` 无 v52_train（证实队长第三节）；本机 `submit_staging` 申报表与原包 `sha` 相同（`353f707e…`）⇒ 二者同一份。
+- T4 复测链路正常：15:33:51 授权启动，数据集 `cxr-two-deliverables-20261205` push 成功、内核 `cxr-ts-t4-verify-two` version 1 push 成功，之后持续 `QUEUED`（15:56 仍在排队）；本地等待件 `/tmp/dry21/t4wait.log` 已挂（纯本地读，不再打 Kaggle API）。
+
+### Active
+- **出修正包 zip**：后台 `sh_245372c07001lUjvPO52kk31GE`（PID 652270）正在写 `/home/user/cxr_experiment_archive/national_final/fixpkg_20261205/<NAME>_提交材料.zip` 并打印清单/SHA/关键串计数，结果尚未读回。
+- 自检③（本机按官方命令跑 `predict_and_cost.py` 出 rc + cost.json 七键）尚未执行。
+- `tools/finals_single/finalize.sh` 的 DRY 闸门收口（换 `/tmp/dry17/gate_new.py` 等价内联版）已发起改写，**读回结果未见 ⇒ 未验证**；库内两个脚本仍 `M` 未 commit。
+
+### Blocked
+- G2 的 `____ ms` 依赖 Kaggle T4 排队出结果，本机无法压队列（按队长指示不阻塞出包，先留空）。
+- 队长待回的一句：**「18:30 能不能给出修正包 zip 的路径？」** —— 尚未答复。
+
+## Next Move
+1. 读回 `sh_245372c07001lUjvPO52kk31GE.out`，确认 `fixpkg_20261205/<NAME>_提交材料.zip` 落地（条目应 42、解压合计应 ≈253,359,469B、四件 SHA 前缀命中）并贴 zip 自身 SHA-256。
+2. 回队长那句 18:30：给出 zip 绝对路径 + 三样交付件位置（xlsx / zip / 自检三行）。
+3. 补自检③：用 `verify_venv` 按官方命令本机跑一次包内 `code/predict_and_cost.py`，贴 `rc` 与 `cost.json` 七键（`avg_cost/avg_cost_infer/n_samples/n_fail/warmup/seed/metric`）。
+4. 出最终三行自检：① zip 内清单+每件 SHA-256（模型四件标 OK）② 申报表关键串计数与旧串残留 ③ 本机冒烟 rc/七键。
+5. T4 完成通上游达后核对 `n_samples=100 / warmup=5 / seed=2026 / members=['v32','v52'] / bind` 四件哈希，回填 G2 `____ ms` 并重打 zip、重记 SHA。
+6. `tools/finals_single/` 两脚本 + `finalize.sh` 闸门落库后 commit/push，并同步 `/home` 备份（6 个工具此前显示「缺」）；台账不扩条目。
+
+## Relevant Files
+- `/home/user/cxr_experiment_archive/national_final/fixpkg_20261205/<NAME>_提交材料.zip`：今晚要交给队长的修正包（正在生成）。
+- `/home/user/cxr_experiment_archive/national_final/pkg_fix_20261205/`：出包 staging（42 件；含补入的 `evidence/v52_train/`、`code/train/train_args_v52.json`、`run_v52.sh`）。
+- `/tmp/dry23/模型核验材料与数据申明清单.xlsx`：已回填 14 栏的成稿（`8ce4880e96838c81`）。
+- `/home/user/cxr_experiment_archive/national_final/申报表修正稿_20261205.md`：唯一文案来源（逐栏成稿 + 必补 4 件 + 5 个一致性点）。
+- `/home/user/cxr_experiment_archive/national_final/<NAME>_提交材料.zip`：12-04 已出分原件（27 件），抽取基准。
+- `/home/user/cxr_experiment_archive/national_final/submit_staging/evidence/v52_train/`：v52 训练证据源（args/train_log/code/pip_freeze/kernel）。
+- `/tmp/t4run.log`：T4 复测现场输出（唯一取数入口，勿轮询）。
+- `/tmp/dry21/t4wait.log`：本地等待件输出（cost 落地即回）。
+- `/home/user/Projects/cxr_challenge/tools/finals_single/make_pkg.py`：旧单成员出包器，`BAN` 含 `v52/413.6/v32+v` ⇒ 今晚不用，后续需改写否则必自拦。
+- `/home/user/Projects/cxr_challenge/tools/finals_single/finalize.sh`：DRY 闸门收口待验证（**未 commit**）。
+- `/home/user/Projects/cxr_challenge/tools/finals_single/{cxr-ts-t4-verify-single.py,go_t4_verify_single.sh}`：认件表已切随包四件（`git status` 显示 `M`，HEAD 为 `f972d479`）。
+- `/tmp/dry17/gate_new.py`：已实测的新闸门实现（待内联进 `finalize.sh`）。
+
+## Important Context
+- 分数账：官方 **59.76** 为已出分地板；单成员 v32@1559 `0.607697`、两成员 859 历史 `primary_equal=0.61102533 / primary_fitted=0.6125295` —— 按队长指示 B2 **不写 valid 主指标**，故 1559 重算取消。
+- 体积账：`model/` 三件 = `82,494,183 + 82,483,815 + 2,776 = 164,980,774B = 157.34MiB`（`推理文件清单.csv` 写 `164,980,774 / 164.98MB`，与 F1 文字须逐字一致）；原表 `413.6MiB` 属 v32+v27。
+- 随包 `w_final.npz` 键值：`members=['v32','v52']`、`gate_study=0.36`、`gate_label=0.36`、`shrink_t=0.25`、`per_class(9,)`、`weights(2,10)`、`support=[24,37,46,68,115,177,193,214,260]`、`classes=[1..9]`。
+- 随包预处理几何是 `short=520 → center crop → 448`（脚本 L178/197/243），与 `dump_one.py` 默认 `DUMP_RESIZE=520` 同、与 `dump_v52.py` 的 `515` 不同 —— 若将来要算 valid 数必须用 520。
+- 交付常量：`USE_FP16=True`、`GATE_THRESHOLD=0.36`（`code/predict_and_cost.py:63/149/664` 优先取 npz）、`COST_STUDIES=100`/`COST_WARMUP=5`/`COST_SEED=2026`（L66-68）。
+- 避坑：台账/文档一律**带引号 heredoc**（未加引号曾致未授权 Kaggle 写，记于 `f3173709`）；认件失败先回查**自己写的期望值**（曾把 v52 尺寸抄成 v32 的 `82,494,183`）；`§7.104` 里「finalize DRY 闸门恒开」的措辞不实（旧闸门吃 DRY 假件即 `rc=1`，原文 `AssertionError: 排练假数据，严禁用于正式出包`）。
+- Kaggle：账号 `shaiufghiafsuihyfvi`；CLI 需 `export PYTHONPATH=/home/user/cxr_experiment_archive/kaggle_ipv4`；平台提交页本机无鉴权通路（无 cookie/token/netrc/kaggle.json），状态只能队长登录看。<br/><span style="color: #C9CDD4;">（AI生成）</span>

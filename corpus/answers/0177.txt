@@ -1,0 +1,3 @@
+上游 `judge.py` 的落点检查还在后台跑（`sh_246233`），先做一件真正要紧且不重叠的事：**内核已进队列，但脚本里的跨段引用名/参数名一旦对不上，整晚 GPU 就白烧**——尤其 `entry.py` 调 `time3.py` 的那七个命令行参数，以及 `CODE/CXRD/RUN/sha/t0` 这些跨段使用的变量是否真有定义。
+
+{"action": "tool_call", "tool": "shell", "arguments": {"command": "date '+now: %F %T'\nset -u\nK=/home/user/cxr_experiment_archive/national_final/ft_d121_320_kernel/entry.py\nT=/home/user/cxr_experiment_archive/national_final/ft_d121_jsons/time3.py\ntimeout 25 grep -nE '^(CODE|CXRD|RESULTS|RUN|WORK|INP) *=|^def (sha|find_dir|find_assets|run)|^t0|    t0 = ' \"$K\"\ntimeout 20 grep -oE '\"--[a-z_]+\"' \"$T\" | sort -u | tr '\\n' ' '\ntimeout 20 awk 'NR>=333 && NR<=345 {printf \"%4d\\t%s\\n\", NR, $0}' \"$K\"", "timeout": 40}}<br/><span style="color: #C9CDD4;">（AI生成）</span>

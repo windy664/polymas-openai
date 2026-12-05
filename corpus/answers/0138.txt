@@ -1,0 +1,82 @@
+## Objective
+- Maximize the final ranking by shipping a three-member submission `v32 + v27 + new fast member` in the remaining `2026-12-06` / `2026-12-07` slots, using a Kaggle-trained new member on `train + 700 added valid`, with clean `859 valid` reserved for selection/threshold/fusion; fall back to a `cv2`-fixed rebuild only if the three-member path fails.
+
+## Requirements
+- §五 supersedes the same-score §二 cleanup: best `59.76` is below third prize `60.89` (322 teams; second `61.69`, first `62.31`), so both slots are for score gain.
+- Never withdraw `59.76` or `57.77`.
+- New member trains on `train 26513 + 700 added valid = 27213 study / 44591 image`; clean `859 valid` never enters parameter updates; the added `700` never enter selection, thresholds, or fusion.
+- Candidate must fit official `≤100ms/study`; suggested `DenseNet-121@320` or `EffNetV2-S@320`.
+- Tonight's kernel must do four things in one queued run: train on `train_plus700.json`, export `.ts`, dump new-member probabilities on clean `859`, and time `v32 + v27 + new member` with `batch=1`, `100` samples, `1` round, `5` warmup.
+- JSON-only small Kaggle dataset is allowed (`~8MB`); images still from `shaiufghiafsuihyfvi/cxr-ft-520`.
+- Fallback for `2026-12-06` if three-member fails: `070b80e1` `cv2`-fix rebuild, not the `e2bd966f` same-score package.
+- Preserve v27 preprocessing (`441` resize + secondary crop), `GATE_THRESHOLD=0.5`, `w_v32v27.npz` in v27-containing paths.
+- Fusion metric locked to `$0.5\cdot\mathrm{AUC}+0.5\cdot\mathrm{PR\text{-}AUC}$` over classes `1..9`, degenerate classes skipped.
+- Leakage family excluded permanently: `v34/v35/v36/v37/v39/v40/v41/v42/v43` (`valid AUC9=1.0000`).
+- Ledger stays conclusion-only (facts, evidence, hashes).
+
+## Decisions
+- `2026-12-06` primary = three-member bet if timing + fusion + split-half OOS pass; else `070b80e1` fallback.
+- `2026-12-07` = second gamble slot, must be submitted before ~`10:00` (scoring takes `5–15h`).
+- Adapt the captain-side `ft_d121_320_kernel` skeleton rather than writing a new kernel.
+- Use `train_plus700.json` directly (not `--extra-train-json`); `valid859.json` as the in-kernel `valid.json` so selection uses clean 859 only.
+- Keep `soft_train_td22_flip.npz`: verified it covers only original train keys, so the new `700` fall back to hard labels through `dataset.py` logic (zero leakage of soft labels into added data).
+- Choose `densenet121.tv_in1k @320`, `epochs 16`, `lr 3e-4`, `bce`, `ema 0.999`, `seed 121`, `save-topk 0`, distill alpha 0.7 / T 3.
+- v52 / `57.77` work stays frozen (fallback context only).
+
+## Work State
+### Completed
+- True `2026-12-04` v32+v27 artifacts pinned from `归档_旧构件_1204_<NAME>_提交材料.zip`: script `29,895B` `30396c2e…`, `v32.ts` `82,494,183B` `b1bd317f…`, `v27.ts` `350,971,661B` `c6959361…`, `w_v32v27.npz` `754B` `62e6ba54…`, xlsx `33,040B` `353f707e…`.
+- Fallback staging `/home/user/cxr_experiment_archive/national_final/pkg_v27_20261206` built; `e2bd966f` minus lines `87–99` = `29,454B` `4e972a6a…`; static AST/co_names/compile equivalence passed; model volume `413.39MiB < 500MB`.
+- Split verified numerically: `859 ⊂ 1559`; added `700 = study_30438..study_31137` (700 study / 1146 image); `train ∩ valid = 0`; merged target hits captain count `27213 / 44591`; clean target `859 / 1422`.
+- JSON dataset built and **pushed to Kaggle, status `ready`**: `shaiufghiafsuihyfvi/cxr-ft700-jsons` with `train_plus700.json` `8,105,830B` sha `e04bdfef7471ace9e3c293380696a36d5ecb852354b94b7c3a25f5f0443f9d3d`, `valid859.json` `257,226B` sha `8721dfe4decf0000d3c7c845fea98806c083d228faf66db24663eedffd88c56b`.
+- Added-700 images confirmed present both locally (`kaggle_staging/ft520/data/valid`, 443 subject / 1559 study / 2568 jpg) and remotely (single-file download probe of `valid/subject_17969/study_30438/pic_050095.jpg` succeeded).
+- **Clean-859 member probability dumps located** (fusion unblocked): `/home/user/Projects/cxr_challenge/dumps/v32_vf.npz` and `dumps/v27_vf.npz`, keys `studies`/`probs`, `(859,10)` float32, study order exactly equal to `valid859.json`; variants also exist under `dumps/flip2/` and `dumps/noaug/`.
+- `w_v32v27.npz` structure pinned: keys `weights`,`members`; shape `(2,10)`; members `['v32_vf.npz','v27_vf.npz']`.
+- Contracts pinned: `train.py` reads `train.json` + `valid.json` from `--data-dir`, saves `model_best.pt` on best valid macro AUC, ckpt dict carries `backbone`/`img_size`/`state_dict`/`label_coupling`; `eval_valid.py --dump` writes `np.savez(path, studies=sorted, probs=stack)`; `model_utils.build_model(ck, num_classes, img_size=None)`; `ts_export_local/export_ts.py` shows the trace + A/B + load-path self-check pattern.
+- Kaggle state: GPU quota `25.73h` remaining; `cxr-ft-520` ready; `cxr-ft520-assets` holds train/dataset/eval/model_utils/infer/dump + soft npz + train/valid json (no `predict.py`); `cxr-ts-verify` holds `predict_and_cost.py` + test images, `v32.ts`/`w_v32v27.npz` download-confirmed.
+
+### Active
+- Rewriting `ft_d121_320_kernel/entry.py` into train → export `.ts` → dump clean-859 probs → three-member timing, with correct mounted inputs.
+- Updating `kernel-metadata.json` dataset sources (add `cxr-ft700-jsons`, timing-fixture dataset).
+- Recomputing the baseline two-member `859` primary score locally from the found dumps to set the improvement bar before pushing the kernel.
+
+### Blocked
+- `eval_valid.py` line 15 does bare `from predict import make_views`, but `predict.py` is **not** in `cxr-ft520-assets` ⇒ the current skeleton would crash at the dump step; a `predict.py` containing `def make_views` must be shipped into the JSON dataset (or the dump step rewritten to be dependency-free).
+- Remote presence of `v27.ts` inside `cxr-ts-verify` still unconfirmed (CLI pagination truncates; only `v32.ts`/`w_v32v27.npz` were download-probed). Local copies exist at `/tmp/kaggle_ts_verify_ds/` and `pkg_v27_20261206/model/`.
+- Timing budget unmeasured: only CPU `cost.json` results exist on disk (avg `2044`–`10257ms`); no GPU two-member number found, so the `≤100ms/study` headroom for a third member is unknown.
+- Three-member package cannot be built until the kernel has run.
+
+## Next Move
+1. Compute the local baseline: load `dumps/v32_vf.npz` + `dumps/v27_vf.npz` in study order, apply per-class weights as `P = W[0]*P32 + W[1]*P27` with `W` shape `(2,10)` (the earlier `.T` broadcast attempt raised `operands could not be broadcast together with shapes (2,) (859,10)`), and report `AUC9 / PR9 / primary` for `v32`, `v27`, and the fused pair against the hard labels from `valid859.json`.
+2. Add a `predict.py` exposing `make_views` (source it from an existing tree, e.g. `final_package*/code/predict.py` or `pkg_fix_20261205/evidence/v52_train/code/predict.py`) into `ft_d121_jsons` and push a new dataset version, so the kernel's `eval_valid.py` imports cleanly.
+3. Confirm remote `v27.ts` via `kaggle datasets files shaiufghiafsuihyfvi/cxr-ts-verify --csv` with full pagination; if absent, push a timing-fixture dataset version containing `v32.ts` + `v27.ts` + `w_v32v27.npz` + `test_subset.csv` + enough study images (≥`COST_STUDIES + COST_WARMUP = 105`).
+4. Rewrite `ft_d121_320_kernel/entry.py`: stage `train.json` ← `train_plus700.json`, `valid.json` ← `valid859.json`, rewrite `/cxr-ft-520/` anchors to the discovered DATA root, assert zero missing images, train `densenet121.tv_in1k @320`, trace/export `.ts` with A/B check, `eval_valid.py --view-fusion --dump RESULTS/d121_320_859.npz`, then run three-member official-口径 timing writing `cost.json`, copying `.pt`, `.ts`, `args.json`, npz, hashes, logs to `/kaggle/working/results`.
+5. Update `kernel-metadata.json` sources to `cxr-ft-520`, `cxr-ft520-assets`, `cxr-ft700-jsons`, and the timing fixture; push with `PYTHONPATH=/home/user/cxr_experiment_archive/kaggle_ipv4` and start the kernel now so queue time runs overnight.
+6. In parallel, fit candidate three-member per-class weights on clean `859` (never touching the added 700) and prepare split-half OOS harness so results can be judged the moment the kernel lands.
+7. Gate the `2026-12-06` decision: submit three-member only if timing ≤100ms/study and split-half OOS shows real gain over the 859 baseline; otherwise build the `070b80e1` `cv2`-fix fallback package with v27 `441` path, `Gate=0.5`, `w_v32v27.npz`, plus package SHA, official smoke `rc + cost.json`, and script equivalence proof.
+
+## Relevant Files
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_320_kernel/entry.py`: kernel skeleton to rewrite (train/export/dump/timing).
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_320_kernel/kernel-metadata.json`: kernel id `shaiufghiafsuihyfvi/cxr-ft-train-d121-320`, GPU+internet on, dataset sources to extend.
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_jsons/`: pushed JSON dataset staging (`train_plus700.json`, `valid859.json`, `dataset-metadata.json`).
+- `/home/user/Projects/cxr_challenge/dumps/v32_vf.npz`, `/home/user/Projects/cxr_challenge/dumps/v27_vf.npz`: clean-859 per-member probabilities for fusion baseline.
+- `/home/user/Projects/cxr_challenge/dumps/w_v32v27.npz`: per-class two-member weights `(2,10)`.
+- `/home/user/cxr_experiment_archive/national_final/kaggle_staging/ft520/assets/eval_valid.py`: dump contract and the blocking `from predict import make_views`.
+- `/home/user/cxr_experiment_archive/national_final/kaggle_staging/ft520/assets/train.py`, `model_utils.py`, `dataset.py`, `infer_image.py`: training/rebuild/soft-label contracts.
+- `/home/user/cxr_experiment_archive/national_final/ts_export_local/export_ts.py`: TorchScript export + A/B + load-path self-check pattern.
+- `/home/user/Projects/cxr_challenge/tools/finals_single/cxr-ts-t4-verify-single.py`: official-口径 timing guards (`COST_STUDIES`/`COST_WARMUP`, 认件, IMG_ROOT) to reuse.
+- `/tmp/kaggle_ts_verify_ds/`: local timing fixture dir (`v27.ts`, `v32.ts`, `w_v32v27.npz`, `test_subset.csv`, `test.tar`).
+- `/home/user/cxr_experiment_archive/national_final/pkg_v27_20261206/`: verified fallback staging and model dir.
+- `/home/user/Projects/cxr_challenge/docs/提交真相表与冻结清单.md`: authoritative §五/§二 rules.
+
+## Important Context
+- `2026-12-04 08:44:42`: submit `8894966 = 59.76` (`v32+v27`, script `e2bd966f`, `413.6MiB`). `2026-12-05 17:06:32`: submit `8895398 = 57.77` (`v32+v52`, `30,136B` `559c515d…`); both scored, no withdrawal.
+- `070b80e1`: `2026-12-04 14:54` script, `29,716B`, sha `b97f95d41c0f333208fa2d306ed22da5fe97b2e74ea50f2e061e1f9607b145ee`; fixes the `e2bd966f` half-resolution `cv2` decode bug; fallback only.
+- Known insufficient single levers: weight refit ≈ `+0.06`; ordinary extra member ≈ `+0.11`; best partner search remains `v32+v27`.
+- Study/image geometry: `train.json 26513/43445`, `valid.json 1559/2568`, clean `859/1422`, added `700/1146`; added studies are the contiguous block `study_30438..study_31137` (different domain from clean `study_20000..study_20937`).
+- `valid859.json` view mix: AP 584 / PA 364 / LATERAL 284 / LL 151 / empty 39; `train_plus700.json`: AP 17843 / PA 11203 / LATERAL 9659 / LL 4122 / empty 1762 / `PA LLD` 2 — view fusion (`--view-fusion`, frontal weight 0.75) is available and matches the delivery script's `aggregate_study`.
+- `soft_train_td22_flip.npz`: `keys (30344,) <U26` shaped `study_id/filename`, `probs (30344,10)` float16; zero hits for the added 700 studies.
+- Kaggle CLI is a uv tool (`/home/user/.local/bin/kaggle`): the `kaggle` Python module is **not** importable from `/usr/bin/python3`, and `datasets files` truncates without `--csv`; CLI needs `export PYTHONPATH=/home/user/cxr_experiment_archive/kaggle_ipv4`.
+- `/usr/bin/python3` has numpy but **no torch** on this host ⇒ any local dump/export must not be attempted with it; GPU work stays on Kaggle.
+- v52@1559 dump `/tmp/dry25/v52_f1559.npz` scores `primary = nan | scored=0 n=0` with `缺 meta: "$META"` (frozen context only).
+- Local git: branch `决赛`, uncommitted edits in `tools/finals_single/cxr-ts-t4-verify-single.py` and `tools/finals_single/go_t4_verify_single.sh`; no ledger entry written yet for tonight's plan.<br/><span style="color: #C9CDD4;">（AI生成）</span>

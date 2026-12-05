@@ -1,0 +1,41 @@
+## 晚上好｜当前状态（2026-12-05 约 20:23）
+
+### 主线：三成员赌注已进入排队
+
+| 环节 | 状态 |
+|---|---|
+| 内核 `cxr-ft-train-d121-320` | **已推送并 QUEUED**（Kernel version 1 successfully pushed），四个数据源齐：`cxr-ft-520` / `cxr-ft520-assets` / `cxr-ft700-jsons` / `cxr-ts-verify` |
+| 内核内容 | 训练 `densenet121.tv_in1k@320`（train+700=27213 study / 44591 图）→ 导出 `.ts`（GPU A/B 门限 $10^{-3}$）→ 干净 859 落概率 → 融合报告 → 四配置计时矩阵 |
+| 语法/AST 校验 | `entry.py SYNTAX OK`、`ENTRY COMPILE OK`、无残留 `__*_BLOCK__`；`ASSETS/JSONS/DATA/TS_PATH/DUMP_NPZ/TSV` 均在 `main()` 内赋值 |
+| 数据集 `cxr-ft700-jsons` | 新版本已 `ready`：含 `train_plus700.json`、`valid859.json`、`predict.py`、`time3.py`、`v32_vf.npz`、`v27_vf.npz`、`w_v32v27.npz` |
+
+### 本轮修掉的三个真问题
+
+1. **`W3` 广播写反**：`(X * W3.T[None])` → `(X * W3[None])`（`X` 形状 $(859,3,10)$，权重 $(3,10)$）。
+2. **决策只认拟合分**：补了 **split-half OOS**（权重在 A 半拟、B 半评，`seed=2026`），对 `32+27` / `32+27+new` / `32+new` 各出一对 `A->B`、`B->A` 及均值——因为 859 上自拟自评的 `0.6666` 本身就带权重过拟合。
+3. **计时段可能连累整晚**：给 `time3.py` 调用套了 `try/except`，失败只写 `timing_error` 并继续落盘融合结果（纪律③：静默失败不许静默）。
+
+### 判据已就位
+
+`/home/user/cxr_experiment_archive/national_final/decide_1206/judge.py`（已确认真实落盘并编译通过，早先那次「找不到文件」是路径检查跑在写入之前）。门限硬编码、不采信内核结论字段：
+
+- 计时 $avg\_cost \le 100.0\,\text{ms}$（红线），$97.0\,\text{ms}$ 内算有余量，且必须 $n\_samples=100,\ n\_fail=0$；
+- 增益：split-half OOS 均值比同口径 `v32+v27` 基线高 $\ge 0.0020$；
+- 优先序 `32+27+new` → `32+new` → 兜底 `070b80e1` 重建版。
+
+正在对它跑**变异测试**（后台 `sh_246263720`）：五个夹具期望 `A=32+27+new / B=32+new / C=FALLBACK / D=FALLBACK / E=FALLBACK`——按纪律⑧，判据必须先证明自己会红。
+
+### 待判的硬事实
+
+- 干净 859 基线：`v32 0.6561` / `v27 0.6476` / **`v32+v27(W) 0.6666`**（AUC9 0.8332、PR9 0.5001）。
+- 计时余量很薄：官方 T4 两成员历史 **83.8~92.1 ms/study**，曾有环境测到 `104.961ms`（预处理 38.603 + 前向）⇒ 只剩约 $10\sim19\,\text{ms}$，所以内核测的是四个配置而非假设三成员能塞下。
+- 排名现实：现役 `59.76` < 三等 `60.89`（322 队，二等 61.69、一等 62.31）⇒ 两个槽位（12-06、12-07 上午 10:00 前）都是抢分，不退 `8894966` / `8895398`。
+
+### 接下来
+
+1. 等变异测试五夹具结果，确认 `judge.py` 不是假绿；
+2. 内核跑完取 `results/fusion_report.json` + `cost_matrix.json`，直接喂 `judge.py` 出 `decision.json`；
+3. 判决落地后按分支打包（三成员 / `v32+new` 替换 / `070b80e1` 兜底：包 SHA、官方冒烟 `rc=0` + `cost.json` 七键、脚本等价性证明）；
+4. 补记结论式 ledger（事实、证据、哈希），今晚这条计划目前还没入账。
+
+风险就一个：**排队时间**。队列实测 2h+，16 epoch 训练 + 导出 + dump + 四轮计时，明早才可能有数——12-07 的提交窗在上午，所以兜底包的材料必须一直保持在可直接交的状态。<br/><span style="color: #C9CDD4;">（AI生成）</span>

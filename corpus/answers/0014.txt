@@ -1,0 +1,80 @@
+## Objective
+- 胸片多标签分类决赛（`决赛` 分支）收尾：以 1559 study 全量实测分 + 官方 T4 `cost.json` 重写 24 项申报 xlsx，重打 `<NAME>_提交材料.zip` 交队长上传（截止 2026-12-07 23:59；平台最高 78.03 / ID 37737）。
+
+## Requirements
+- 不擅自提交/撤销平台作品、不擅自往 Kaggle push/run（取 T4 `cost.json` 须队长点头）。
+- 结论只能来自**读回**（命令输出、SHA-256、代码行号、rc + 产物存在性）；判 rc 必须裸取 `$?`，不能「没报错就算过」。
+- 硬指标：官方 T4 口径 `≤100ms/study`（batch=1、5 次不计时预热）；推理实际加载解压后 `≤500MB`；运行时禁联网；包名 `队长名_提交材料.zip`（`docs/finals_handover.md:68,122`，≤2G）。
+- 红线：仅非医学开源权重；禁用非赛方数据；成员若把 valid 并入训练不得再用同一 valid 搜权重/阈值；推理禁跨 study/跨患者聚合（初赛 α=0.225/k=3 必删）。
+- 申报表 24 项不得留「待补充」或旧方案残留；F1/F2 只写实测数；G2 需环境版本+日志+可复现。
+- 沟通偏好：开门见山给数、少术语、别空转轮询（Kaggle 每轮只查一次）；只写可核查事实，不写会被 grep 打脸的绝对句。
+
+## Decisions
+- 交付锁**单成员 `v32`**：两成员融合 `104.961ms` 超线；`soup(v32,v52)` 余弦 `0.19464` 判废；旧 `v32+v27` 因 DINOv3 主干不合 A2 弃。申报理由写「超硬线不可交」。
+- `w_final.npz` 退化为首行全 1、次行全 0 + `gate_study=0.42`（1559 实测 60 点扫描，v32 train-only 只在 valid 上搜，合规）；单成员路径 `m52 is None` 直接返回。
+- 门槛链固定 `rewrite_xlsx3.py --gate 0.42 → audit_xlsx.py（问题数=0）→ check_claims.py（失配=0）→ make_pkg.py`，全 fail-closed；xlsx 一律 `/usr/bin/python3`。
+- 取 T4 实测改**零补丁自证内核** `cxr-ts-t4-verify-single.py`：按「字节数 + SHA-256 前缀」认 `predict_and_cost.py/v32.ts/w_final.npz`，认不出即拒；**不挂 `v52.ts`** 让交付件判空分支产生单成员路径；`cost.json` 写回 `bind/device/members` 作绑定证据。旧内核 `_REPS` 打补丁版废弃（对交付件锚点仅命中 5/8，且云数据集挂 `29,695B`/`29,895B` 旧脚本、`2,776B` 旧 npz）。
+- 入口换成 `go_t4_verify_single.sh`：不带 `--yes` 只做本地前置（staging SHA + 认件自检）后 `exit 1`、零网络（假 `kaggle` 桩实测调用数 0）；`--yes` 才 push 数据集+内核。
+- 挂载盘无现成 meta csv ⇒ 内核补「按 `<subject_*>/<study_*>/<pic_*.jpg>` 现场生成 `Dicom_id,Subject_id,Study_id`」兜底 + `VFY_META` 显式覆盖 + `VFY_PROBE=1` 离线定位自检；并如实记录合成 meta 无 `ViewPosition`（不触发 `697/1559` 加权分支）⇒ **F1 用本机 1559 全量、F2 用 T4 取样，不得写成同一批数据**。
+- 排练只用标注假数据 `/tmp/dry/cost_dry.json`；产物核对后 `rm` + 存在性复验；正式 xlsx（`353f707e…`）与正式包路径不得污染。
+- 台账历史小节不删只加指向；`/tmp` 是 tmpfs ⇒ 交付实物整份实体化备份到 `/home/…/backup_single_20261205/`（0 符号链接，逐件 SHA 校过）。
+- G2「可复现」口径收口：库内只有脚本+台账+许可证，无交付实物。
+
+## Work State
+### Completed
+- 主指标/Gate 证据链：`/tmp/f1559/v32_f1559.npz`（`131,466B`，`probs (1559,10)`）→ `primary=0.607697`、`scored=9`、逐类 `[0.4408,0.6143,0.4958,0.4825,0.6946,0.6346,0.676,0.6068,0.8238]`；Gate `0.42`（`wF1(study)=0.699279`、`wF1(label)=0.531275`）；《推理文件清单.csv》合计 `82,495,045B = 78.7MiB`；长表 `15,590` 行/`1,559` study/每 study 10 行、Gate 仅首行、落非 class1 = 0。
+- 交付件静态审计：非注释网络命中 0（仅 `jit.load`@115/118、`open`@374、`pd.read_csv`@628）；CLI 与官方模板逐参一致（590–598）；meta 契约 `required=(Dicom_id,Subject_id,Study_id)`@629、路径 `<data_root>/<Subject_id>/<Study_id>/<Dicom_id>.jpg`（文档第 16 行、`resolve_image`@333–368）。
+- `check_claims.py` 已改进并验证：同句引用取并集、支持 `121/267` 斜杠写法、负面注入 `第 9999` 到行 34 得 `rc=1 + 越界 + 失配>0`（判据改为「作用发生」而非增量口算）；当前排练表 `含引用句数=5 引用总数=8 语义锚核验=8 失配=0`。
+- A8（行 13）改写：两个含行号分句各自显式写 `code/predict_and_cost.py`（`61`、`121/267`、`126/267`、`132/622`、`624-625` 全部与交付件真身对得上）→ 三关全绿（rewrite rc=0、audit 问题数 0、check_claims 0）。
+- 出包链真跑闭环：FILES 33 件（含捞回的 `licenses/modelcard-tf_efficientnetv2_s.in21k_ft_in1k.md 4,203B/0f287c27…`、`evidence/1559概率_dump_one.py`、`evidence/1559打分_final_score.py`、`README_1559脚本.md`），排练包 `77,271,573B` 核对后已真删；`--check` 仅缺 `/tmp/t4cost/cost.json`。
+- T4 staging 已建并自校：`/home/…/t4_single_staging_20261205/` = `predict_and_cost.py 30,053B/698ed71e`、`v32.ts 82,494,183B/b1bd317f`、`w_final.npz 862B/7385eb82`、`上传清单_sha256.txt`、`dataset-metadata.json`（`is_private:true`），无 `v52.ts`；`du` 79M。
+- 内核离线自检：正例（自包含备份当挂载盘）`VFY_PICK=1` 三件全命中并打印 `[bind]`；反例（`truncate` 造的同尺寸全零件）`rc=1` 抛 `AssertionError: 拒绝：/tmp/dry/negdir 里找不到与申报一致的 predict_and_cost.py` ⇒ 证明拦的是内容哈希。
+- `go_t4_verify_single.sh` 行为实测：不带 `--yes` 裸取 `真实 rc=1`、假 kaggle 桩被调 0 次；桩测毕已 `rm` 并复验不存在。
+- Kaggle 只读：`cxr-ts-verify` 挂 `test/subject_12061/study_20938/pic_034617.jpg` 图像树 + `predict_and_cost.py 29,895B`（旧版），无 meta csv；`cxr-single-deliverables-20261205` 尚未创建（`You don't have access`）。
+- 台账 push 链：§7.93 `2e8ad58d`、§7.94 `dfb8e950`、§7.95 `12e8e544`、§7.96 `1c2784bf`。
+
+### Active
+- **§7.97 后台（整份重写内核去掉 `shutil.glob`/嵌套转义、补 `_jpgs()`、离线正例 `VFY_PICK=1`+`VFY_PROBE=1`（期望 meta 5 行）与两个反例、假 kaggle 桩先建目录并加 `--yes` 阳性对照、写台账 §7.97 + commit/push）结果未读回**。
+- **13:33 后台 `sh_244b51b24`（本机 CPU 端到端冒烟：从 `merged/valid.csv` 取与镜像交集行造 `/tmp/smoke3/meta.csv`，用 `verify_venv/bin/python` 跑随包 `predict_and_cost.py`，比对 `cost.json` 键名与 rewrite/finalize 读取键；并把复检结论写 `/home/…/T4_PRECHECK_NOTES.md`）结果未读回**。
+- 远端风险待确认：§7.96 那笔 `1c2784bf` 把**语法就崩的内核**推上了 `决赛`（`SyntaxError: unterminated string literal` at line 118，`VFY_PICK/PROBE` 全部 `rc=1` 且原因同一）⇒ 须以 §7.97 的 AST + 离线执行读回为准，未确认前不得宣称内核可用。
+
+### Blocked
+- **缺官方 T4 `cost.json`** ⇒ F1/F2 不落笔，`finalize.sh`/`make_pkg.py` 按设计拒稿；须队长点头跑 `bash tools/finals_single/go_t4_verify_single.sh --yes`（1 次数据集 push + 1 次内核 push/run，约 20–40 分钟）。
+- 决赛平台状态本机查不到（12-04 那份 27 条目包是否仍在交、剩余窗口）⇒ 须队长登录确认。
+- 正式申报 xlsx 仍是旧表（SHA `353f707e…`）；`/tmp/single_pkg/<NAME>_提交材料.zip` 不存在。
+- 用户原话仍待回：「要不要我现在顺手租一台 40G 的机器把 v52 再跑一份做双保险？」默认不租。
+
+## Next Move
+1. 读回 §7.97：`git show HEAD:tools/finals_single/cxr-ts-t4-verify-single.py | python3 -c ast.parse` 必须过；确认 `VFY_PICK=1` rc=0、`VFY_PROBE=1` rc=0 且 `[meta] 由图像路径现场生成 5 行`、两个反例各自的拒绝语正确、桩阳性对照（带 `--yes` 时桩被调 ≥1）。
+2. 读回 `sh_244b51b24`：本机冒烟 rc 与 `cost.json` 实际键名；若与 `rewrite_xlsx3.py`/`finalize.sh` 读的 `avg_cost|preprocess_ms|forward_ms|n_samples` 不一致，先改读取键再谈出包。
+3. 定 T4 meta 来源：用现场生成（无 `ViewPosition`）还是 `VFY_META` 指向含该列的真实 csv（`merged/valid.csv` 2,568 行，需先核验 study 编号与挂载图树对得上），并把选择写进台账。
+4. 队长点头后 `bash tools/finals_single/go_t4_verify_single.sh --yes` → 结果存 `/tmp/t4cost/cost.json`。
+5. `bash tools/finals_single/finalize.sh /tmp/t4cost/cost.json`（rewrite → audit 0 → check_claims 0 → make_pkg + 包体自检 + zip SHA-256）。
+6. 核对包内 `model/ 82,495,045B = 78.7MiB`、条目 33+cost → 写 §7.98 commit/push → 交队长上传（实交不晚于 12-07 上午）。
+7. 若实测 `avg_cost > 100ms`：门槛直接停 ⇒ 只砍预处理（旧 `38.603ms` 里省 ≥`4.96ms`），不得加成员。
+
+## Relevant Files
+- `/home/user/Projects/cxr_challenge/tools/finals_single/cxr-ts-t4-verify-single.py`: 新零补丁自证内核；远端 HEAD 版本可能仍是 §7.96 的语法崩版，须 §7.97 读回确认。
+- `/home/user/Projects/cxr_challenge/tools/finals_single/go_t4_verify_single.sh`: 唯一取 T4 实测入口（不带 `--yes` = 零网络 exit 1，已实测）。
+- `/home/user/cxr_experiment_archive/national_final/t4_single_staging_20261205/`: 待 push 的交付三件套 + `dataset-metadata.json`（SHA 全验、无 `v52.ts`）。
+- `/home/user/Projects/cxr_challenge/tools/finals_single/finalize.sh`: 拿到真 cost 后的唯一收尾入口（四道门槛 + DRY 拒收 + `>100ms` 停线）。
+- `/home/user/Projects/cxr_challenge/tools/finals_single/check_claims.py`: 行号断言独立核验器（语义锚现搜、同句并集、`越界`/`失配` 两档）。
+- `/home/user/Projects/cxr_challenge/tools/finals_single/{rewrite_xlsx3.py,audit_xlsx.py,make_pkg.py}`: 出包三件套（FILES 33 件、A8 文案已补文件名）。
+- `/tmp/single_pkg/`: 交付骨架；`/tmp/single_pkg/code/predict_and_cost.py` 为评委实际执行件（`30,053B/698ed71e…/665 行`）。
+- `/home/user/cxr_experiment_archive/national_final/backup_single_20261205/`: /home 自包含备份（0 符号链接），可当内核离线挂载盘。
+- `/home/user/cxr_experiment_archive/national_final/submit_staging/模型核验材料与数据申明清单.xlsx`: 待重写正式申报表（现 `353f707e…`，旧表未被污染）。
+- `/home/user/Projects/cxr_challenge/docs/finals_progress_20261204.md`: 决赛台账（已 push 至 §7.96；§7.97 待确认）。
+- `/home/user/cxr_experiment_archive/national_final/merged/valid.csv`: `2,568` 行含 `ViewPosition`，`VFY_META` 候选源。
+- `/home/user/cxr_experiment_archive/p40/cxr_challenge/finals_sim/pictures_100`: 本机 `subject_*/study_*/pic_*.jpg` 镜像（CPU 冒烟 `--data_root`）。
+- `/home/user/Projects/cxr_challenge/tools/finals_single/cxr-ts-t4-verify.py`: 旧打补丁内核（已废，`_REPS` 5/8 命中）。
+- `/home/user/cxr_experiment_archive/national_final/T4_PRECHECK_NOTES.md`: 仓库外笔记（kaggle 正确语法复检结论，避免与 git 并发）。
+- `/home/user/Projects/cxr_challenge/docs/finals_handover.md`: 命名、目录结构、官方运行命令（`:68,79,122`）。
+
+## Important Context
+- 分数账：申报头条数唯一取 **1559(520) `0.607697`**；`859(448) 0.609404`、`859(520) 0.611114`、soup `0.520898`、旧 `v32+v27 0.619635/0.626711±0.012164` 均不得再引用。
+- 耗时/体积账：两成员 `104.961ms`（预处理 `38.603` + 前向 `66.358`）；单成员估 `~71.8ms`；`model/ 82,495,045B = 78.7MiB ≤ 500MB`；未压缩 `85,684,680B = 81.7MiB`。
+- 举证哈希：`v32.ts 82,494,183B b1bd317fa5d03a24`、`w_final.npz 862B 7385eb828e4666e3`、主程序 `30,053B 698ed71ef65319f8`、model card `4,203B 0f287c27f7fd5394`（其第 7 行 `license: apache-2.0` 可兼证 A3/A4）、原始 `.pth 86,570,281B d7dafa417e9edb0b`。
+- 交付常量：`USE_FP16=True`@61、`GATE_THRESHOLD=0.36`@63、`STUDY_AGG="mean"`@64、`WRITE_GATE=True`@65、`COST_STUDIES=100`@66、`COST_WARMUP=5`@67、`COST_SEED=2026`@68、`frontal_weight = 0.75`@394、`channels_last`@126/267、`cudnn.benchmark`@132/622、TF32@624-625、`if prob52 is None:`@278、`if m52 is None:`@139。
+- Kaggle：账号 `shaiufghiafsuihyfvi`；`export PYTHONPATH=/home/user/cxr_experiment_archive/kaggle_ipv4`；CLI 2.2.5 只认 `kaggle datasets files <slug>`、`kaggle kernels status <slug>`（`-p/--csv`、`--owner`、`-m` 均报 `unrecognized arguments`，其输出不构成证据）；私有数据集 `403/access` 常为假阴性。
+- 环境：`nproc=8`、`/home` 余约 351G、`/tmp` tmpfs 16G（重启即清）；`/usr/bin/python3` 3.14.x 带 openpyxl 3.1.5+pandas；`verify_venv` = torch 2.10.0+cpu/timm 1.0.30（无 CUDA/openpyxl）；负载 ~1.6–2.2。
+- 已犯并须防的错（本轮新增）：Python 里嵌 Python 源码打补丁 → 内层 `\n` 被吃 → `SyntaxError` 还被 commit+push（`py_compile`/AST 未同条命令真跑就落账）；`openpyxl` 要 `wb.save()` 非 `ws.save()`；负面测试判据要断言「作用发生」；`IMG_ROOT, META = find_data_root(), find_meta()` 元组赋值会让 `find_meta` 里引用 `IMG_ROOT` 成 `NameError`；`shutil` 没有 `glob`。<br/><span style="color: #C9CDD4;">（AI生成）</span>

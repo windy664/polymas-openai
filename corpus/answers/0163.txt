@@ -1,0 +1,75 @@
+## Objective
+- Maximize final rank by shipping a three-member submission `v32 + v27 + new fast member` in the `2026-12-06` / `2026-12-07` slots, via a Kaggle kernel that tonight trains a new member on `train + 700 added valid`, exports TorchScript, dumps clean-`859` probabilities, and measures per-configuration timing; fall back to the `070b80e1` `cv2`-fixed two-member rebuild if the three-member path fails.
+
+## Requirements
+- §五 supersedes the same-score §二 cleanup: best `59.76` is below third prize `60.89` (322 teams; second `61.69`, first `62.31`), so both slots target score gain.
+- Never withdraw `59.76` (8894966) or `57.77` (8895398).
+- New member trains on `train_plus700` = `27213 study / 44591 image`; clean `859 valid / 1422 image` never enters parameter updates, selection, thresholds, or fusion; the added `700` never enter selection/fusion.
+- Candidate must fit official `≤100ms/study`; suggested `DenseNet-121@320` or `EffNetV2-S@320`.
+- One queued GPU kernel run must do: train → export `.ts` → dump clean-859 probs → timing with `batch=1`, `100` samples, `1` round, `5` warmup.
+- Timing/fusion must reuse the delivery primitives (`build_file_index` / `resolve_image` / `read_one` / `decode_and_preprocess` / `aggregate_study`), so scoring geometry equals inference geometry.
+- Preserve v27 preprocessing (`520 → interpolate 441 → crop 384`), `GATE_THRESHOLD=0.5`, `w_v32v27.npz` in v27-containing paths; fusion metric locked to $0.5\cdot\mathrm{AUC}+0.5\cdot\mathrm{PR\text{-}AUC}$ over classes $1..9$, degenerate classes skipped.
+- Ledger stays conclusion-only (facts, evidence, hashes); submission declaration must match package bytes.
+
+## Decisions
+- `2026-12-06` primary = three-member bet only if timing ≤100ms and split-half OOS gain; else `070b80e1` fallback (not the same-score `e2bd966f`).
+- `2026-12-07` = second gamble slot, submitted before ~`10:00` (scoring takes 5–15h).
+- Adapt captain-side `ft_d121_320_kernel/entry.py` skeleton; stage `train.json`←`train_plus700.json`, `valid.json`←`valid859.json`, rewrite `/cxr-ft-520/` anchors to discovered DATA root, hard-assert `(27213,44591)` / `(859,1422)` and zero missing images.
+- Keep `soft_train_td22_flip.npz` (verified: covers only original train keys, added 700 fall back to hard labels ⇒ no leakage).
+- Recipe: `densenet121.tv_in1k @320`, `bs 64`, `epochs 16`, `lr 3e-4`, `bce`, `mixup 0`, `ema 0.999`, `wd 1e-4`, `seed 121`, `save-topk 0`, distill `alpha 0.7 / T 3`, `timm==1.0.30`.
+- **Drop `eval_valid.py` for the dump step**: `eval_valid.py:15 from predict import make_views` and `predict.py:62 from eval_valid import ...` form a circular import and `predict.py` is absent from `cxr-ft520-assets` ⇒ kernel writes an inline `dump859.py` using delivery geometry (`520` short-side → `interpolate 368` → `crop 320`, fp16, view-fusion frontal 0.75).
+- **Kernel must time four configurations** (`["32","27"]`, `["32","27","new"]`, `["32","new"]`, `["new"]`) because two-member official T4 cost is already `83.8~92.1ms/study` (docs also record `104.961ms = preprocess 38.603 + forward`) ⇒ only ~10–19ms headroom; the third member likely forces a **replacement** (`v32 + new`) rather than an addition.
+- Timing images use the mounted `cxr-ft-520` DATA root with clean `valid.json` (guarantees ≥105 studies with images) rather than the `cxr-ts-verify` test subset (local `test_subset.csv` only 246 rows, study count unconfirmed).
+- Three-member per-class weights fit on clean 859 by `np.linalg.lstsq` per class, saved as `w_3member_859.npz`; both `W859` and equal-weight fusion reported.
+
+## Work State
+### Completed
+- Baseline on clean 859 recomputed (fixed `(2,10)` weight broadcast as `W[0][None,:]*p32 + W[1][None,:]*p27`): `v32 0.6561`, `v27 0.6476`, **`v32+v27(W) 0.6666` (AUC9 0.8332 / PR9 0.5001)**; variants flip2 `0.6676`, noaug `0.6667` ⇒ new member must clearly beat 0.6666.
+- `v27.ts` **confirmed present remotely** in `shaiufghiafsuihyfvi/cxr-ts-verify`: `-f v27.ts` probe downloaded `198,180,864B` of `350,971,661B`; `v32.ts` and `w_v32v27.npz` previously probed; `predict_and_cost.py 29,895B` in listing (page 1 of 21 rows, Next Page Token present — the earlier CLI `--csv` "远端在场=False" result was a false negative from space-delimited pagination output).
+- `predict.py` (8633B, sha `b331098ee49aa0c883ef9bd99b35d2dead342a2cc0b3f35f2ae53e054b713b97`, has `make_views`) staged into `ft_d121_jsons/`; `v32_vf.npz`, `v27_vf.npz`, `w_v32v27.npz` copied there for the in-kernel fusion report.
+- `ft_d121_320_kernel/entry.py` fully rewritten: `find_dir`/`cand_dirs` discovery of ASSETS/JSONS/DATA/TSV, path-anchor rewrite, geometry asserts, env print, pip timm, training with `train.log`, `model_best.pt` copy, TorchScript export with A/B gate `<1e-3`, inline `dump859.py`, fusion report, `time3.py` invocation, per-artifact sha256 listing.
+- `ft_d121_jsons/time3.py` written: loads `predict_and_cost.py` via `importlib`, reuses official read/decode/aggregate, per-member secondary crops (`448` crop, `441→384`, `368→320`), synthetic warmup `bs=1..8` + nvJPEG preheat, `COST 100 / warmup 5 / seed 2026`, writes `cost_matrix.json` with `avg_cost / p50 / p90 / max / avg_cost_infer / n_samples / n_fail / env`.
+- Fallback staging `pkg_v27_20261206` verified (`e2bd966f` minus lines 87–99 = `29,454B` `4e972a6a…`, AST/co_names/compile equivalence, model volume `413.39MiB < 500MB`).
+- Split + JSON dataset `shaiufghiafsuihyfvi/cxr-ft700-jsons` built and pushed (status `ready`): `train_plus700.json 8,105,830B sha e04bdfef…`, `valid859.json 257,226B sha 8721dfe4…`; added 700 = contiguous `study_30438..study_31137`, images present locally and remotely.
+- `12-04` artifacts pinned from `归档_旧构件_1204_<NAME>_提交材料.zip`: script `29,895B 30396c2e…`, `v32.ts 82,494,183B b1bd317f…`, `v27.ts 350,971,661B c6959361…`, `w_v32v27.npz 754B 62e6ba54…`, xlsx `33,040B 353f707e…`; `train_args_v32` = effnetv2-s@448/18ep/seed32, `train_args_v27` = convnext_base.dinov3@384/ldam/16ep/seed27.
+
+### Active
+- Final `py_compile` + AST verification of `entry.py` (post fusion/timing edits) and `time3.py` — last shown compile result predates the fusion block (237 lines, marker still at line 233).
+- Pushing a new `cxr-ft700-jsons` dataset version that contains `predict.py`, `time3.py`, `v32_vf.npz`, `v27_vf.npz`, `w_v32v27.npz`.
+- Updating `kernel-metadata.json` `dataset_sources` (still only `cxr-ft-520` + `cxr-ft520-assets`; must add `cxr-ft700-jsons` and `cxr-ts-verify`), then push and start the kernel.
+
+### Blocked
+- Kernel not yet pushed/queued ⇒ three-member timing and new-member 859 score unknown until the run lands; only stale CPU `cost.json` values (2044–10257ms) exist locally.
+- Three-member package cannot be built before kernel output; split-half OOS harness for the new weights not yet written.
+
+## Next Move
+1. Re-run `python3 -m py_compile` on `ft_d121_320_kernel/entry.py` and `ft_d121_jsons/time3.py`, plus the AST probe confirming `ASSETS/JSONS/DATA/TS_PATH/DUMP_NPZ/TSV` are all assigned in `main()` and no stale `__*_BLOCK__` markers remain.
+2. Push new version: `kaggle datasets version -p ft_d121_jsons -m "add predict.py + time3.py + member dumps"` with `PYTHONPATH=/home/user/cxr_experiment_archive/kaggle_ipv4`, then confirm status `ready`.
+3. Update `kernel-metadata.json` `dataset_sources`/`dataset_data_sources` to `cxr-ft-520`, `cxr-ft520-assets`, `cxr-ft700-jsons`, `cxr-ts-verify`; `kaggle kernels push` and immediately `kaggle kernels status` to confirm it entered the queue.
+4. In parallel, write the split-half OOS harness on clean 859 (fit per-class weights on half, score the other half) for `v32+v27` vs `v32+v27+new` vs `v32+new` so the kernel's npz can be judged the moment it lands.
+5. Gate the `2026-12-06` decision from `cost_matrix.json` + `fusion_report.json`: submit three-member only if its `avg_cost ≤100ms` and OOS gain is real; if only `["32","new"]` fits the budget, evaluate that replacement pair; otherwise build the `070b80e1` fallback package with package SHA, official smoke `rc=0` + `cost.json` seven keys, and script equivalence proof.
+6. Write the conclusion-only ledger entry for tonight's plan, the 0.6666 baseline, and the 83.8–92.1ms budget finding.
+
+## Relevant Files
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_320_kernel/entry.py`: tonight's kernel (train/export/dump/fusion/timing) — needs final compile check.
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_320_kernel/kernel-metadata.json`: kernel `shaiufghiafsuihyfvi/cxr-ft-train-d121-320`, GPU+internet on, dataset sources to extend.
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_jsons/time3.py`: four-configuration official-口径 timing script producing `cost_matrix.json`.
+- `/home/user/cxr_experiment_archive/national_final/ft_d121_jsons/`: JSON dataset staging (`train_plus700.json`, `valid859.json`, `predict.py`, member npz, `time3.py`) awaiting a version push.
+- `/home/user/cxr_experiment_archive/national_final/pkg_v27_20261206/code/predict_and_cost.py`: delivery primitives the timing script imports (lines 169–503: `preprocess`, `decode_and_preprocess`, `predict_batch`, `run_cost`, `aggregate_study`).
+- `/home/user/Projects/cxr_challenge/dumps/v32_vf.npz`, `dumps/v27_vf.npz`, `dumps/w_v32v27.npz`: clean-859 member probabilities and `(2,10)` weights.
+- `/home/user/cxr_experiment_archive/national_final/kaggle_staging/ft520/assets/`: `train.py`, `dataset.py`, `model_utils.py`, `eval_valid.py` (circular-import source), `dump_valid.py`.
+- `/tmp/kaggle_ts_verify_ds/`: local timing fixture (`v32.ts`, `v27.ts`, `w_v32v27.npz`, `predict_and_cost.py`, `test.tar 400,291,840B`, `test_subset.csv 246 rows`).
+- `/home/user/Projects/cxr_challenge/docs/提交真相表与冻结清单.md`: §五/§二 rules, timing precedent, slot plan.
+- `/home/user/cxr_experiment_archive/national_final/ts_export_local/export_ts.py`: trace + A/B + load-path self-check pattern copied into the kernel.
+
+## Important Context
+- Timing precedent: two-member official T4 `83.8~92.1ms/study` (docs `88.0ms`; one environment logged `104.961ms` = preprocess `38.603` + forward, i.e. previously disqualified) ⇒ 100ms budget leaves ~10–19ms, so adding a member likely breaks the limit and replacement must be evaluated.
+- Clean-859 improvement bar: `v32+v27(W) = 0.6666`; known insufficient levers — weight refit ≈ +0.06, ordinary extra member ≈ +0.11.
+- Kaggle GPU quota `25.73h` remaining; queue measured `2h+` ⇒ kernel must start tonight.
+- Kaggle CLI is a uv tool (`#!/home/user/.local/share/uv/tools/kaggle/bin/python`); `kaggle` is not importable from `/usr/bin/python3`, and CLI needs `PYTHONPATH=/home/user/cxr_experiment_archive/kaggle_ipv4`; working API call is `api.dataset_list_files('user','ref', page_token=...)` (positional, `page_size` clashes with `page_token` in this version); `datasets files --csv` prints space-separated first page only.
+- `/usr/bin/python3` has numpy but **no torch** ⇒ all export/dump/timing work stays inside the Kaggle GPU kernel.
+- `valid859.json` view mix AP 584 / PA 364 / LATERAL 284 / LL 151 / empty 39; `train_plus700.json` AP 17843 / PA 11203 / LATERAL 9659 / LL 4122 / empty 1762 / `PA LLD` 2.
+- `soft_train_td22_flip.npz`: keys `(30344,)` `<U26` of `study_id/filename`, probs `(30344,10)` float16, zero hits for the added 700.
+- `070b80e1` fallback script: 12-04 14:54, `29,716B`, sha `b97f95d41c0f333208fa2d306ed22da5fe97b2e74ea50f2e061e1f9607b145ee`, fixes the half-resolution `cv2` decode bug; full-resolution decode is ~4× slower ⇒ timeout risk if the official image lacks torchvision.
+- Leakage family permanently excluded: `v34/v35/v36/v37/v39/v40/v41/v42/v43` (`valid AUC9 = 1.0000`); v52/`57.77` work frozen.
+- Local git in `~/Projects/cxr_challenge`: branch `决赛`, uncommitted edits in `tools/finals_single/cxr-ts-t4-verify-single.py` and `tools/finals_single/go_t4_verify_single.sh`; no ledger entry written yet for tonight.<br/><span style="color: #C9CDD4;">（AI生成）</span>

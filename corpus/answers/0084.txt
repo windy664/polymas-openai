@@ -1,0 +1,71 @@
+## Objective
+- 决赛收尾：保住官方已出分 **59.76**，今晚交「修正包」三样（改好的申报表 xlsx / 修正包 zip / 三行自检）；并行推进唯一提分项 ②（在 valid 1559 上重拟逐类融合权重）。
+
+## Requirements
+- 队长 17:00：四段替换文字**照抄**（行11 A6 / 行12 A7 / 行20 B6 / **行43 G3 整行重写**）+ 行42 G2 第一段末尾加 teacher 举证句；旧串 `413.6 / w_v32v27 / v27 / 83.888 / 754B / 104.961 / Gate 0.5 / v32+v27 / 未搜索` 在**任何一栏**都要归零，清单必须给「文件+行号+第5列原文」且**分行列**。
+- `v27` 只允许留在行26(D1)、行42(G2) 的 teacher 血统披露；行11/12/20/43 不得把 v27 写成推理成员。
+- SHA 一律**完整 64 位**；`42`=zip 文件数、`33`=申报表条目数，两数不混。
+- 冒烟必须用**从 zip 解出来的** `code/predict_and_cost.py`（先贴 SHA-256=`559c515d8b3454d1…`），meta 固定 `--data_root /home/user/cxr_experiment_archive/p40/cxr_first/test --meta /home/user/cxr_experiment_archive/p40/cxr_first/test.csv`；只贴 rc + `cost.json` 七键；**CPU 耗时不作 ≤100ms 证据**。
+- **不许为填 T4 自测数重打包**；G2 主证据 =「官方评测机已出分 59.76」，自测那条留空。
+- 17:05 三条防呆：① 先做锚点自检（必须复现 primary=0.607697，打分只用 `/tmp/wm/valid_wide.csv` 的 `label_*`）② 读 `dump_one.py` 判 meta 是否参与枚举（不参与就别 kill）③ **19:00 三样用现版权重先交，不等 ②**。
+- 今晚不做：重训、改模型字节、加成员、TTA、扩台账、finalize.sh 五例回归、/home 备份同步、commit。
+- 19:00 全绿⇒今天提交；19:00 不绿⇒12-06 上午交，绝不拖到 12-07；12-07 23:59 前可撤销。
+
+## Decisions
+- **19:00 交现版权重包**（`w_final.npz` sha `f0481478…` / Gate 0.36 / t=0.25），② 的结论走 **12-06 第二次提交**，两件事互不阻塞；只有 OOS 明显优于现版才换权重。
+- **B3/B4 空引用今晚填现版口径**：拟合集＝赛方 valid **859 study（区域赛 root 域）**，Gate 0.36 同源，依据 §7.49 的 859 上 `primary 0.612530` vs 等权 `0.611025`（增益 +0.0015，t=0.25）。
+- 锚点自检通过 ⇒ 度量口径锁定 `refit_v52.score_col`（`0.5*roc_auc_score + 0.5*average_precision_score`，只对类 1..9 求均值，无正例/全正例返回 None 跳过）；不另写一套指标。
+- `dump_one.py` 的 meta **不参与 study/图枚举** ⇒ 在飞那支 PID 687476 **不 kill，让它跑完**（枚举来自 `--sj sj1559_v2.json`，`np.savez` 在 L73，`load_labels([a.meta])` 在 L80 只用于事后打分）。
+- 出包仍走 staging 重打（因 A7 文字属内容修正），**不走 `make_pkg.py`**（其 `BAN` 含 `'v52'`/`'413.6'`/`'v32+v'`）。
+- 出分处置不变：≥59.76 撤 12-04 那份留修正包；<59.76 撤修正包留原件。
+
+## Work State
+### Completed
+- **锚点自检（17:05 第 1 条）复现成功**：`/tmp/dry29/anchor.py` 用 `verify_venv` 跑 ⇒ `meta study=1559 | npz study=1559 | 参与计算 study=1559`、`scored=9 类逐值 [0.4408,0.6143,0.4958,0.4825,0.6946,0.6346,0.676,0.6068,0.8238]`、正例数 `[59,72,81,121,215,350,343,372,439]`、**`primary = 0.607697 | 复现=True`**、全零行=0。
+- **meta 用途结论已取得**（贴出原文行号）：`L31 --meta default=…/p40/cxr_first/valid.csv`、`L35 studies=json.load(open(a.sj))`、`L73 np.savez(a.out,…)`、`L80 labels=R.load_labels([a.meta])`、`L81 keep=[s for s in sids if s in labels]` ⇒ 仅事后打印指标用。
+- **修正包已重打一版**（含四段替换，但 A7 有我的错字）：`fixpkg_20261205/<NAME>_提交材料.zip` = `230,193,268B` / 文件数 `42` / 解压 `253,361,847B = 241.62MiB` / sha256 `ab10b20e289a74f09dbea570517e2747d0f26e582d608e06c90d7adea7c67916`；包内 `xlsx e16c121e82f8d00f999201e2a2770166ac70ffe67a0ef5c7858cdf99a6242656 (35,418B)`；四件回读 `OK=True`：`559c515d8b3454d166da3a56ddda78a8288c8a1b5898d0bc7ee9cab31677be20` / `b1bd317fa5d03a248a7b3103bf865307aa592d26781838849ebe1357f4cdaea0` / `8b9a00cf07199579718eed28635824c5de6729553b48f531264b55bfb794e2fe` / `f0481478462b84d70e780cb3304263f8dfda11eecb04ce59d62e470c8bfdb5eb`。
+- 旧串归零已核（该行版本）：`w_v32v27/83.888/754B/ 754/413.6/104.961/Gate 0.5/v32+v27/未搜索/0.5 取` 全 **0 处**；`v27` 共 10 处全部落在 A6/B6/D1/G2/G3 的 teacher 语境；条目数 33 / 空项 0 / 行数 197 / 占位符 `____` 仅 1 处（G2）。
+- **冒烟（从新 zip 解出件）已在飞并出 cost**：PID 695261，`/tmp/dry26/smoke.log` 打印 `[init] … 图片数=2218 Study数=1414`、`[model] weights=w_final.npz members=v32+v52 Gate=0.36000001430511475`、`[cost] avg_cost=10257.119ms (推理+后处理 9933.638ms, n=100, 失败 0)`；`/tmp/dry26/smoke_out/cost.json` 已落 `217B`（进程未退 ⇒ 尚未读到七键原文）。
+- `code/finals/refit_v52.py` 源码已读：`MEMBERS=("v32","v27","v52")`、`SCORED=1..9`、`simplex_grid(k,step)` 默认 `--step 0.05`、`--shrink t`（`W=(1-t)W_eq+t·W_fit`）、`load_labels` 兼容 `label_N` 宽列与 `Predict_class`、默认 `--meta` 指向只有 700 study 的 `/tmp/newcsv/…`（**不用**）。
+- 上一版 zip（未修 A7 前）`6dc41223d09eef33…` / 230,193,076B 已作废。
+
+### Active
+- 修 A7 错字：staging xlsx `A7 行12 (161字)` 仍含**「本队自培训」**（队长成稿为「自训练」）⇒ 覆盖后五栏逐字核验全 True，再重打 zip 并重记完整 64 位 SHA。
+- B3 行17 那句「在赛方 valid 上以决赛新口径指标为目标拟合（拟合集与 Gate 的确定集见 B4）」待替换为 859/root 域口径；B4 行18 待补拟合集行。
+- ②-① `v52@1559` 概率在飞（PID 687476 + 4 个 dataloader worker，同一 out `/tmp/dry25/v52_f1559.npz`）：已到 `batch 75 图 600 用时 1372s`（约 0.44 图/s，比首批慢，与冒烟抢核 load 15.0+）⇒ 2568 图估 17:40–18:30 落盘。
+- 待读 `code/finals/oos_weight_check.py`（split-half OOS 入口）。
+
+### Blocked
+- Kaggle T4 复测仍 `KernelWorkerStatus.QUEUED`（最后一条 16:10:27）⇒ G2 的 `____ms` 按队长指示留空，不阻塞出包。
+- ② 的重拟/OOS 依赖 `v52_f1559.npz` 落盘；但按 17:05 决定**不再阻塞今晚交包**。
+
+## Next Move
+1. 覆盖 A6/A7/B6/G3 + G2 追加句（照抄队长 17:00 原文），改后贴五栏 `逐字相等=True`（A7 必须含「自**训练**」）。
+2. 替换 B3 空引用句 + 给 B4 加拟合集行（859 root 域 / 0.612530 vs 0.611025 / t=0.25 / Gate 同源），贴行号+改后原文。
+3. 重打 zip ⇒ 报新 zip 完整 64 位 SHA + 42 件每件完整 64 位 SHA + 旧串归零清单（分行+行号）+ v27 位点合法性。
+4. 读 `/tmp/dry26/smoke_out/cost.json` 七键与小样本支捕获的真 rc，套最小拒稿闸门（缺 cost.json / n_samples<100 / warmup<5 ⇒ 拒出包）。
+5. 回队长三句：① 锚点 `primary=0.607697 / n=1559` ② meta 不参与枚举、不 kill ③ 新 zip 完整 SHA + 冒烟 rc/七键 + ② ETA。
+6. 19:00 交三样（现版权重）；② 出数后算现版在 1559 的主指标 → 重拟 → split-half ⇒ 若明显更优，走 12-06 二次提交（新 Gate/npz SHA + 同步 B3/B4/F1/F2 与《推理文件清单.csv》）。
+
+## Relevant Files
+- `/home/user/cxr_experiment_archive/national_final/fixpkg_20261205/<NAME>_提交材料.zip`：今晚交付件（当前 `ab10b20e…`，待 A7 修正后再重打）。
+- `/home/user/cxr_experiment_archive/national_final/pkg_fix_20261205/模型核验材料与数据申明清单.xlsx`：出包唯一 xlsx 来源（A7 仍含「自培训」，B3/B4 待填）。
+- `/tmp/dry29/anchor.py`：锚点自检脚本（复现 0.607697 的命令原文，② 打分口径依赖它）。
+- `/home/user/Projects/cxr_challenge/code/finals/refit_v52.py`：目标函数/shrink/step 入口（② 重拟）。
+- `/home/user/Projects/cxr_challenge/code/finals/oos_weight_check.py`：split-half OOS 入口（**尚未读**）。
+- `/tmp/wm/valid_wide.csv`：1559 行宽表，打分唯一标签源。
+- `/tmp/f1559/dump_one.py`：概率产出脚本（L31/35/73/80 已核，DUMP_RESIZE=520）。
+- `/tmp/dry25/v52_1559.log` → `/tmp/dry25/v52_f1559.npz`：②-① 在飞件。
+- `/tmp/dry26/smoke.log` / `/tmp/dry26/smoke_out/cost.json`：自检③（七键待读）。
+- `/tmp/f1559/v32_f1559.npz`：v32@1559 概率基线（0.607697）。
+- `/home/user/cxr_experiment_archive/申报表修正稿_20261205.md`：队长 17:00 四段原文所在（若 G3 转录存疑可回查）。
+- `/home/user/cxr_experiment_archive/national_final/merged/valid.csv`：② 重启用时才需要的真 meta。
+- `/tmp/t4run.log`：T4 队列唯一取数入口（勿轮询）。
+
+## Important Context
+- 台账数字：单成员 v32@1559 `0.607697`；859 上 `primary_fitted 0.612530` vs `primary_equal 0.611025`（§7.49）；现版 `w_final.npz` 键：`members=['v32','v52']`、`gate_study=gate_label=0.36`、`shrink_t=0.25`、`weights(2,10)`、`support=[24,37,46,68,115,177,193,214,260]`。
+- 体积账：`82,494,183 + 82,483,815 + 2,776 = 164,980,774B = 157.34MiB ≤ 500MB`（G3/B4 文字须与此逐字一致）。
+- 避坑：`finals_metrics.load_meta` 遇 `Predict_class` 会静默跳过 ⇒ 标签全 0 退化成 nan/0.5 不报错；`refit_v52.py` 默认 meta 只 700 study；交付几何 `DUMP_RESIZE=520`（`dump_v52.py` 的 515 不用）。
+- 曾把「前 60 行 study/pic 直连命中=0」误读为缺数据：实际层级 `test/subject_XXXX/study_YYYY/pic_ZZZZ.jpg`，冒烟自己已打印 `图片数=2218 Study数=1414`。
+- 库内状态：`HEAD f972d479`，`M tools/finals_single/cxr-ts-t4-verify-single.py`、`M tools/finals_single/go_t4_verify_single.sh` 仍未 commit（队长令今晚不碰）。
+- Kaggle 账号 `shaiufghiafsuihyfvi`；CLI 需 `export PYTHONPATH=/home/user/cxr_experiment_archive/kaggle_ipv4`；台账/文档写入一律带引号 heredoc。<br/><span style="color: #C9CDD4;">（AI生成）</span>

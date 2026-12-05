@@ -1,0 +1,54 @@
+## 19:00 三样已齐，现交（不等 ②）
+
+| 样 | 路径 | 完整 64 位 SHA-256 |
+|---|---|---|
+| ① 改好的申报表 | `/home/user/cxr_experiment_archive/national_final/fixpkg_20261205/模型核验材料与数据申明清单_定稿_20261205.xlsx`（35,701B） | `6b7ef20a5c6662501af1b5b0aa3b46e60772d9303686b78f41fba63a753e524c` |
+| ② 修正包 | `/home/user/cxr_experiment_archive/national_final/fixpkg_20261205/<NAME>_提交材料.zip`（230,193,612B / **42 文件** / 解压 253,362,130B） | `3b5ee28e103be524aba6173b21d404578d1b5ffc7c19d3e7b68690bdb1710d5d` |
+| ③ 三行自检 | `清单_sha256.txt`（4,247B，42 行）+ 下面正文 | `0be68a1a4eebcba20716212041e2b022ddd6424be688d86cf26a87485237c458` |
+
+第①样与 zip 内第 42 件**字节完全一致**（`sb == inb = True`），两处不会打架。
+
+## 自检三行
+
+**① 件数与每件 SHA**：zip 内 **42 件**每件都是完整 64 位；认件四件套回读全部 `OK`：
+
+```
+code/predict_and_cost.py   30,136B  559c515d8b3454d166da3a56ddda78a8288c8a1b5898d0bc7ee9cab31677be20
+model/v32.ts            82,494,183B  b1bd317fa5d03a248a7b3103bf865307aa592d26781838849ebe1357f4cdaea0
+model/v52.ts            82,483,815B  8b9a00cf07199579718eed28635824c5de6729553b48f531264b55bfb794e2fe
+model/w_final.npz             2,776B  f0481478462b84d70e780cb3304263f8dfda11eecb04ce59d62e470c8bfdb5eb
+```
+
+申报硬指标按解压后算：
+
+$$
+\frac{253{,}362{,}130}{1{,}048{,}576} = 241.62\ \mathrm{MiB} \le 500\ \mathrm{MB}
+$$
+
+推理实加载 $82{,}494{,}183+82{,}483{,}815+2{,}776 = 164{,}980{,}774\ \mathrm{B} = 157.34\ \mathrm{MiB}$，与 G3/F1/F2 文字逐字一致。
+
+**② 旧串归零 + 新串落点**（文件=包内 `模型核验材料与数据申明清单.xlsx` 第 5 列，逐行号）：`w_v32v27 / 83.888 / 754B / 754 / 413.6 / 104.961 / Gate 0.5 / v32+v27 / 未搜索 / 自培训 / 拟合集与Gate的确定集见B4` **全 0 处**；上轮我写进 B3 的 LaTeX 残留（字面 `$\u00bd$`、`**`）已清成 `0.5*AUC+0.5*PR-AUC`，现全表 `$`、`**`、字面反斜杠-u **各 0 处**。四段替换逐字相等：`A6 行11(134字) / A7 行12(161字) / B6 行20(222字) / G3 行43(520字)` = True，`G2 行42` 含 teacher 举证追加句 = True。条目数 **33**、空项 0。`v27` 共 12 处，只落在 `A6 / B6 / D1 / G2 / G3` 的 teacher 血统语境。
+
+**③ 冒烟 rc + 七键**（用的是**从这个最终 zip 解出来**的 `predict_and_cost.py`，解包回读 SHA = `559c515d…` 一致 True）：
+
+- 小样本支（12 study / 17 图，唯一目的＝拿真 rc）：**`RC=0`**；产物 `submission.csv 4,217B / 120 数据行 / 表头 Study_id,Predict_class,Probability,Gate / 唯一study=12 / 读图失败 0`。
+- 全量支（官方 meta，`2218 图 / 1414 study`，`members=v32+v52 Gate=0.36000001430511475`）七键：`avg_cost=10257.119`、`avg_cost_infer=9933.638`、`n_samples=100`、`n_fail=0`、`warmup=5`、`seed=2026`、`metric=ms, 单 study 端到端(多图合并一次前向+study 聚合), batch=1(study)`。
+- 最小拒稿闸门三条（缺 cost.json / `n_samples<100` / `warmup<5`）**触发=False ⇒ 放行**（以全量支 $n=100$ 为准；小样本支 $n=7$ 只用于取 rc）。CPU 那两个数值**不作** $\le 100\,\mathrm{ms}$ 证据。
+
+## 两处如实交代
+
+1. `G2` 的自测耗时仍留空占位 `____ms`；主证据是「官方评测机已出分 **59.76**」。T4 最后一条状态仍是 `KernelWorkerStatus.QUEUED`（16:10:27）。仓库现状核对：当前分支 `决赛`，`HEAD` 的 `.github/workflows/` 计 1 个文件，`master` 上是 `kaggle-train.yml`；`gh workflow list` 里有 `Kaggle outputs fetch (manual only)`（active，id `440990649`）⇒ 你给的 `-f kernel=… -f max_hours=4` 那条确实可用，已挂在飞的那支里执行；**拿到数也不为它重打包**。
+2. 12-04 原包 vs 现包：只多 `+2.02MiB`（`evidence/v52_train/` 等举证件），模型三件套字节一字未动。
+
+## ②（提分线）ETA，不用我盯
+
+在飞 `v52@1559`：`batch 200 图 1600 用时 3734s` ⇒
+
+$$
+r=\frac{1600}{3734}\approx 0.4285\ \text{图/s},\qquad
+\Delta t=\frac{2568-1600}{0.4285}\approx 2260\ \mathrm{s}\approx 38\ \mathrm{min}
+$$
+
+即约 **18:01 落盘**；已挂哨兵 PID `792336`（`/tmp/dry32/oos_1559.log`），687476 一退就自动跑 `refit_v52 --help` 留档 + `oos_weight_check.py` split-half（`--meta /tmp/wm/valid_wide.csv`、`--delivered` 指到现版 `w_final.npz`，绕开那两个会静默出假数的默认值），约 **18:10–18:15 出 OOS 结论**。结论只走 **12-06 第二次提交**，OOS 不明显优于现版就沿用现版。
+
+**要不要我现在把这三样的路径 + `3b5ee28e…` 这段原样发给队长，然后本机停手、只等 18:15 的 ② 输出？**<br/><span style="color: #C9CDD4;">（AI生成）</span>

@@ -1,0 +1,72 @@
+## Objective
+- 决赛收尾：12-06 上午交 **v32+v27 口径「复现清理包」**（预期≈59.76 同分、材料更干净）；12-07 可选交 **v32+v27+v52 三成员**提分彩票包（需 Kaggle 实测 <100ms + 1559 重拟 OOS 增益两个前提）。
+
+## Requirements
+- 队长纠正一：**不提撤销**，59.76 与 57.77 都保留；分数 <59.76 的新提交没意义别交；并列时以最新提交的材料为准。
+- 队长纠正二：**17:06 那份（57.77，v32+v52 口径）锁死，不再改它**；今晚做的是**下一份**。
+- 12-06 包脚本基线 = **e2bd966f（29,895B，12-04 02:51）**（070b80e1 是 14:54 的，在上传后，不可用）；**只删第 87–99 行 class LabelCoupling（13 行，从未实例化）**，diff 必须只有那 13 行并留痕；保留 v27 的 441 resize+二次裁切、GATE_THRESHOLD=0.5、w_v32v27.npz 加载；**不要用 30,136B（559c515d）那版**。
+- model/ = v32.ts（82,494,183B，`b1bd317f…`）+ v27.ts（350,971,661B，sha 自核）+ w_v32v27.npz（754B，`62e6ba54…`）≈ **413.6MiB ≤500MB，务必实算**。
+- 申报表以 **12-04 版**（`申报清单_填写中.xlsx` + `docs/申报表草稿_20261204.md`）为准，**只改三处**：① B2 如实写选模（v32 valid859 macro AUC best 0.8209@epoch9 EMA；v27 best 从 `evidence/convnextb_dinov3_384_v27.log` grep 照写；"valid 未参与参数更新（train-only）"）② E3 "跨标签耦合死代码已删除（只定义、从未实例化）" ③ G2 改官方 T4 已复现出分 59.76（≤100ms/study 与 ≤500MB 均通过）。其余栏（A1/A2/A5/B3/B4/D1–D6/E1/E2/E4/F1/F2/G1/G3/G4）按 12-04 原样。
+- 硬证据：**同一批图上 e2bd966f 原版 vs 删死代码版，逐 study max|ΔP| 必须 = 0**，贴出。
+- 本机按官方命令跑重建版（真 meta `/home/user/cxr_experiment_archive/p40/cxr_first/test.csv`，data_root 同级 test/），贴 rc + cost.json 七键。
+- 三行自检：zip 清单+每件完整 64 位 SHA；旧串清单按新口径（**413.6MiB 应在 F1 与 G3 各 1 处、`w_v32v27.npz 754B`、`Gate 0.5` 均合法**；v27 出现在 A1/A2/A5/B2/B4/D*/E2/F1/F2/G2 合法）；冒烟 rc+七键。
+- 并行起两件：**v27@1559 概率**（CPU 40–80min，同一套流程）；**三成员计时内核今晚推 Kaggle**（队列实测 2h+，明早才有数）。
+- 19:00 前交三样；别再扩台账；今晚不动 Actions（runner 纯 CPU、YAML 踩坑史）；不 commit；**任何新包都要用带 441 路径的脚本**；别照搬 master 的 `kaggle/entry.py`（初赛违规管线 pipeline_shrink）。
+- T4 的 QUEUED 用 `gh workflow run kaggle-fetch.yml -f kernel=shaiufghiafsuihyfvi/cxr-ts-t4-verify-two -f max_hours=4` 或本地轮询盯，拿到数不为它重打包。
+
+## Decisions
+- 57.77 掉分归因（队长判定）= "换人 v52 + 删 v27 专用 441 resize 预处理"叠加；v27 留在包里，12-06 起以 e2bd966f 为唯一脚本基线。
+- 12-07 定位是**彩票不是主攻**：队长已量参考（859 valid 新口径：随包 w_v32v27 0.6189，同成员对网格最优 0.6195 ⇒ 重拟只值 +0.06 分；加第三成员 +0.0011）；OOS 无明显增益就只交 12-06。
+- 57.77 包的 v32+v52 申报修正工作视为已完成并冻结（用在 57.77 上）。
+- 大冒烟（1414 study，PID 695261）已 kill 让 CPU 给 v52@1559；12-study 冒烟已拿到真 RC=0。
+
+## Work State
+### Completed
+- 57.77 交付线全绿并冻结：`fixpkg_20261205/<NAME>_提交材料.zip` 230,193,612B/42 件/解压 253,362,130B=241.62MiB，sha `3b5ee28e103be524aba6173b21d404578d1b5ffc7c19d3e7b68690bdb1710d5d`；xlsx `6b7ef20a…`；旧串归零/排版残留 0；已单独写 `交付自检_20261205.txt`。
+- 真 rc 已捕获：从最终 zip 解出的脚本跑 12-study 小样本 **RC=0**（submission.csv 4,217B/120 行/表头 `Study_id,Predict_class,Probability,Gate`，读图失败 0）。
+- 锚点自检复现 `primary=0.607697`（1559 study，`/tmp/dry29/anchor.py`）；`refit_v52.py` 全文已读（`score_col`=½AUC+½AP、类 1..9、`simplex_grid(step=0.05)`、`--shrink`、npz weights 形状 (K,10)、第 10 类填等权）。
+- `oos_weight_check.py` CLI 已读：两个必须显式覆盖的默认值（`DEF_LBL=cxr_first/valid.csv` 含 Predict_class 会静默出假数 ⇒ 用 `--meta /tmp/wm/valid_wide.csv`；`DEF_DEL=w_v32v27.npz` ⇒ 显式指）。
+- 几何核查（队长问"是否压缩分辨率"）：30,136B 脚本 `short=520→crop520→448`，L277 注释自证"省掉旧 v27 的 441 resize+二次裁切"；v32/v52 训练 `img_size=448` 一致；12-04 各历史脚本副本大小/SHA 已全列出（e2bd966f 对应 29,895B 待从 git 取回核对）。
+
+### Active
+- v52@1559 概率在飞：PID 687476，末行 `batch 275 图 2200 用时 4834s`（共 2568 图，接近尾声）→ `/tmp/dry25/v52_f1559.npz`；哨兵 792336（`/tmp/dry32/oos_1559.sh`）会在其退出后自动跑两成员 split-half。
+- `/tmp/dry34/…` 在飞：`git show e2bd966f:code/predict_and_cost.py`（存 `/tmp/dry34/base.py`，核 87–99 行 LabelCoupling）、定位归档中 v27.ts/w_v32v27.npz、对照 12-04 与 12-05 两个 zip 内容。
+- gh run 47504207203（kaggle-fetch）已 dispatched（17:25，queued）盯 T4。
+
+### Blocked
+- v27.ts / w_v32v27.npz 的确切落点与完整 SHA 未确认（等 dry34；候选源 `/home/user/cxr_experiment_archive/national_final/归档_旧构件_1204_<NAME>_提交材料.zip` 803,146,296B 与 `…/national_final/<NAME>_提交材料.zip` 229,036,161B）。
+- v27@1559 概率未起；三成员计时内核未推 Kaggle。
+- 12-04 版申报表（xlsx）的 B2/E3/G2 原文与 v27 best valid macro AUC 数值尚未 grep 出。
+- T4 仍 `KernelWorkerStatus.QUEUED`（最后 16:10:27）。
+
+## Next Move
+1. 读 dry34 输出：确认 `e2bd966f` 脚本 29,895B/SHA 与 87–99 行原文；从归档 zip 提取并核 `v27.ts`（350,971,661B）与 `w_v32v27.npz`（754B，`62e6ba54…`）完整 SHA。
+2. 建 12-06 staging：e2bd966f 脚本只删 87–99 行（`diff` 输出留痕 = 恰好 13 行）；model 三件套入包；实算解压后 ≤500MB（≈413.6MiB）。
+3. 等价性验证：同批图（建议 ≥100 study）跑 e2bd966f 原版与删死代码版，贴逐 study `max|ΔP|=0`。
+4. 本机官方命令跑重建版（真 meta），贴 rc + cost.json 七键；出 19:00 三样（包 + 改三处后的申报表 + 新口径三行自检）。
+5. 并行起：v27@1559 概率（按 dump_one 同流程、几何与 441 路径一致）；三成员计时内核推 Kaggle（今晚必须推，明早取数）。
+6. 从 `evidence/convnextb_dinov3_384_v27.log` grep v27 best valid macro AUC，填 B2；E3/G2 按队长口径改。
+7. 687476 退出后看 `/tmp/dry32/oos_1559.log`（两成员结论）；三成员权重按 3×10 重拟 + split-half，仅当 OOS 明显增益才备 12-07 包。
+
+## Relevant Files
+- `/home/user/Projects/cxr_challenge`：仓库（当前分支 `决赛`；基线提交 e2bd966f；HEAD f972d479）。
+- `/tmp/dry34/base.py`：e2bd966f 版脚本副本（等价性验证的"原版"，待落定）。
+- `/home/user/cxr_experiment_archive/national_final/归档_旧构件_1204_<NAME>_提交材料.zip`（803,146,296B）与 `/home/user/cxr_experiment_archive/national_final/<NAME>_提交材料.zip`（229,036,161B）：v27.ts / w_v32v27.npz 与 12-04 申报表原件的取回源。
+- `/home/user/cxr_experiment_archive/national_final/申报清单_填写中.xlsx` + `/home/user/Projects/cxr_challenge/docs/申报表草稿_20261204.md`：12-06 申报基线（只改 B2/E3/G2）。
+- `/home/user/cxr_experiment_archive/national_final/fixpkg_20261205/`：57.77 已交包，**锁死勿动**。
+- `/tmp/dry25/v52_1559.log` → `/tmp/dry25/v52_f1559.npz`；`/tmp/f1559/v32_f1559.npz`；`/tmp/wm/valid_wide.csv`：② 概率与标签源。
+- `/tmp/dry32/oos_1559.sh` / `/tmp/dry32/oos_1559.log`：自动 OOS 哨兵。
+- `code/finals/refit_v52.py`、`code/finals/oos_weight_check.py`：重拟与 split-half 入口（默认值必须覆盖）。
+- `evidence/effv2s_448_v32td22distill.log`、`evidence/convnextb_dinov3_384_v27.log`：B2 选模数字来源。
+- `/home/user/cxr_experiment_archive/p40/cxr_first/test.csv` + 同级 `test/`：本机官方口径冒烟用。
+- `/tmp/t4run.log`：T4 队列取数入口。
+
+## Important Context
+- 分数-配置对应：**59.76 = 12-04 08:44 v32+v27**（e2bd966f 脚本、441 路径、Gate 0.5、w_v32v27.npz）；**57.77 = 12-05 17:06 v32+v52**（30,136B `559c515d…` 脚本、删 441、Gate 0.36）；v27→v52 换人发生在 12-05 03:33（§7.52）。
+- 关键 SHA：`v32.ts 82,494,183B b1bd317fa5d03a248a7b3103bf865307aa592d26781838849ebe1357f4cdaea0`；`v52.ts 82,483,815B 8b9a00cf…`；`w_final.npz 2,776B f0481478…`（属 57.77 线，12-06 不用）；`w_v32v27.npz 754B 62e6ba54…`（待核）；`v27.ts 350,971,661B`（待核）。
+- 12-06 体积账：$82{,}494{,}183+350{,}971{,}661+754 \approx 413.6\ \mathrm{MiB} \le 500\ \mathrm{MB}$。
+- 指标口径锁 `refit_v52.score_col`（$0.5\cdot\mathrm{AUC}+0.5\cdot\mathrm{PR\text{-}AUC}$，类 1..9，退化类跳过）；锚点 `0.607697` 已复现；859 上参考 0.6189/0.6195。
+- `dump_one.py`：meta 不参与 study/图枚举（不 kill 重启）；v52 流程 `DUMP_RESIZE=520`；`test/subject_XXXX/study_YYYY/pic_ZZZZ.jpg` 层级。
+- `load_meta/load_labels` 遇 `Predict_class` 列会静默跳过 ⇒ 标签必须用 `/tmp/wm/valid_wide.csv`。
+- 踩坑勿复发：`'%s'%+chr(9)` 拼接优先级 TypeError；写进 xlsx 的文本禁 `$`/`\u00bd`/`**` LaTeX 残留；`pgrep -f '/tmp/dryXX/'` 会匹配到自身 shell（曾把自己 SIGTERM，143）；认件失败先回查自己写的期望值。
+- Kaggle 账号 `shaiufghiafsuihyfvi`；CLI 需 `export PYTHONPATH=/home/user/cxr_experiment_archive/kaggle_ipv4`；`.github/workflows/kaggle-fetch.yml` 在决赛分支存在；未 commit 改动：`tools/finals_single/cxr-ts-t4-verify-single.py`、`tools/finals_single/go_t4_verify_single.sh`。<br/><span style="color: #C9CDD4;">（AI生成）</span>
