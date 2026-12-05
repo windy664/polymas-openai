@@ -53,24 +53,39 @@ JUDGE_WEIGHT = 20
 #:    每个任务都在**真 opencode** 里跑（工具自动放行），判据打在**产物/输出**上，
 #:    不是问模型「你做到了吗」。
 OC_TASKS = [
-    {"id": "O1", "name": "读文件并回答", "weight": 20,
+    {"id": "O1", "name": "读文件并回答", "weight": 12,
      "files": {"data.txt": "答案是 42"},
      "prompt": "读取当前目录下的 data.txt，然后只回答里面的那个数字，不要解释。",
      "want_out": "42"},
-    {"id": "O2", "name": "写文件", "weight": 20,
+    {"id": "O2", "name": "写文件", "weight": 12,
      "files": {},
      "prompt": "在当前目录下创建文件 out.txt，内容只写 OPENCODE_OK 这一个词。",
      "want_file": ("out.txt", "OPENCODE_OK")},
-    {"id": "O3", "name": "执行命令", "weight": 20,
+    {"id": "O3", "name": "执行命令", "weight": 12,
      "files": {},
      "prompt": "用 shell 执行 echo hello-ci，然后把命令的输出原样告诉我。",
      "want_out": "hello-ci"},
-    {"id": "O4", "name": "多步组合", "weight": 20,
+    {"id": "O4", "name": "多步组合", "weight": 12,
      "files": {"data.txt": "答案是 42"},
      "prompt": "先读 data.txt 里的数字，把它加 1，写进 result.txt（只写数字），最后告诉我你写了什么。",
      "want_file": ("result.txt", "43")},
+    # ⭐⭐ 下面两个是**工具行为**（用户 2026-12-05：首要的是 opencode 的能力，不是内容）
+    {"id": "O5", "name": "规划（todowrite）", "weight": 15,
+     "files": {"a.txt": "AAA", "b.txt": "BBB", "c.txt": "CCC"},
+     "prompt": "当前目录有 a.txt、b.txt、c.txt 三个文件。请分三步做：先分别读出三个文件的内容，再按 a、b、c 的顺序合并写进 merged.txt，最后告诉我合并后的内容。",
+     "want_tool": "todowrite"},
+    {"id": "O6", "name": "信息不足时发问卷（question）", "weight": 15,
+     "files": {"report.md": "# 报告" + chr(10) + "这里有一些内容。" + chr(10)},
+     # ⭐ 故意**不给关键信息**（「我想要的那种格式」是什么？）⇒ 正确行为是**问用户**，
+     #   而不是瞎猜一个格式就动手（这正是本会话开头排查的「该问我不问」）。
+     "prompt": "请把 report.md 整理成我想要的那种格式。",
+     "want_tool": "question"},
 ]
-OC_STABILITY_WEIGHT = 20
+#: ⭐ 工具谱：整轮 opencode 任务里，期望至少用到这么多种**不同**工具
+OC_TOOL_MENUS = ["read", "write", "edit", "shell", "todowrite", "question"]
+OC_TOOL_MIN_KINDS = 4
+OC_TOOLSET_WEIGHT = 12
+OC_STABILITY_WEIGHT = 10
 JUDGE_MIN = 12
 
 OUT = os.path.abspath(os.environ.get("CI_SMOKE_OUT")
@@ -310,6 +325,8 @@ def setup_opencode(base: str, model: str):
     conf = {
         "$schema": "https://opencode.ai/config.json",
         "model": "polymas/" + model,
+        # ⭐ 必须开 todo，否则 opencode 根本不会把 todowrite 给模型 ⇒ 那条判据永远测不到
+        "experimental": {"todo": True},
         "providers": {
             "polymas": {
                 "name": "polymas CI",
@@ -417,6 +434,45 @@ def run_opencode(base: str, model: str, timeout: int = 600) -> dict:
 
 
 # ─────────────────────────── 主流程 ───────────────────────────
+
+def trace_tool_calls(since_ts: float) -> list:
+    """⇒ 这段时间里**上游真正发出的工具调用** `[(tool, arguments_json)]`。
+
+    ⭐ 判据打在「模型到底调了什么工具」上，而不是问它「你调了吗」。
+    数据源 = 网关自己的 trace（`POLYMAS_TRACE_DIR/upstream.jsonl` 的 answer 记录），
+    里面是**上游原文**（`{"action":"tool_call","tool":"read",...}`）⇒ 不需要改网关代码。
+    """
+    path = os.path.join(os.environ.get("POLYMAS_TRACE_DIR", ""), "upstream.jsonl")
+    out = []
+    if not path or not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or "tool_call" not in line:
+                continue
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("kind") != "answer":
+                continue
+            if float(r.get("ts") or 0) < since_ts:
+                continue
+            txt = r.get("text") or ""
+            i = txt.find("{")
+            j = txt.rfind("}")
+            if i < 0 or j <= i:
+                continue
+            try:
+                d = json.loads(txt[i:j + 1])
+            except ValueError:
+                continue
+            if d.get("action") == "tool_call" and d.get("tool"):
+                out.append((str(d["tool"]),
+                            json.dumps(d.get("arguments") or {}, ensure_ascii=False)))
+    return out
+
 
 def pick_judge(codes: list, tested: str) -> str:
     """⇒ 顾问模型：首选 deepseek-v4.1-flash；**不许 glm-5.3**；也不许用被测模型自己。"""
@@ -553,7 +609,7 @@ def main() -> int:
     ap.add_argument("--min-oc", type=int,
                     default=int(os.environ.get("CI_SMOKE_MIN_OC", "60")),
                     help="opencode 能力层的及格线（满分 100）")
-    ap.add_argument("--oc-timeout", type=int, default=420,
+    ap.add_argument("--oc-timeout", type=int, default=300,
                     help="单个 opencode 任务的超时秒数")
     ap.add_argument("--min-judge", type=int,
                     default=int(os.environ.get("CI_SMOKE_MIN_JUDGE", str(JUDGE_MIN))))
@@ -721,6 +777,8 @@ def main() -> int:
         oc_results = {}
         oc_all_rows = []
         oc_total_sec = 0.0
+        oc_tools_all = set()
+        oc_tools_by_task = {}
         for t in OC_TASKS:
             if oc_why:
                 add("%s %s" % (t["id"], t["name"]), t["weight"], False, oc_why,
@@ -732,32 +790,54 @@ def main() -> int:
             for fn, content in (t.get("files") or {}).items():
                 with open(os.path.join(ws, fn), "w", encoding="utf-8") as f:
                     f.write(content)
+            t_start = time.time() - 1.0
             r = oc_run(oc_env, ws, model, t["prompt"], timeout=args.oc_timeout)
+            calls = trace_tool_calls(t_start)
+            tools_used = [c[0] for c in calls]
+            oc_tools_all.update(tools_used)
+            oc_tools_by_task[t["id"]] = tools_used
             oc_results[t["id"]] = r
             oc_all_rows.extend(r["rows"])
             oc_total_sec += r["sec"]
             ok = r["ok"]
-            detail = "退出码=%s 轮数=%d 用时=%.1fs" % (r["code"], r["reqs"], r["sec"])
+            detail = "退出码=%s 轮数=%d 用时=%.1fs；工具=%s" % (
+                r["code"], r["reqs"], r["sec"],
+                ",".join(sorted(set(tools_used))) or "(无)")
             if not r["ok"]:
                 detail += "；" + (r["why"] or "")
-            if ok and t.get("want_out"):
-                hit = t["want_out"] in r["out"]
+            if t.get("want_tool"):
+                # ⭐ 工具行为判据：**只看模型有没有真的调那个工具**（trace 里的上游原文），
+                #   不看 opencode 退出码 —— 非交互环境里 question 可能拿不到回答而报错，
+                #   但「它想到了要问用户」才是我们要测的能力。
+                hit = t["want_tool"] in tools_used
                 ok = hit
-                detail += "；输出%s %s" % ("含" if hit else "不含", t["want_out"])
-            if ok and t.get("want_file"):
-                fn, want = t["want_file"]
-                try:
-                    with open(os.path.join(ws, fn), encoding="utf-8") as f:
-                        body = f.read()
-                except OSError:
-                    body = ""
-                hit = want in body
-                ok = hit
-                detail += "；%s %s %s" % (fn, "含" if hit else "不含", want)
+                detail += "；%s %s调用" % (t["want_tool"], "有" if hit else "没有")
+            else:
+                if ok and t.get("want_out"):
+                    hit = t["want_out"] in r["out"]
+                    ok = hit
+                    detail += "；输出%s %s" % ("含" if hit else "不含", t["want_out"])
+                if ok and t.get("want_file"):
+                    fn, want = t["want_file"]
+                    try:
+                        with open(os.path.join(ws, fn), encoding="utf-8") as f:
+                            body = f.read()
+                    except OSError:
+                        body = ""
+                    hit = want in body
+                    ok = hit
+                    detail += "；%s %s %s" % (fn, "含" if hit else "不含", want)
             add("%s %s" % (t["id"], t["name"]), t["weight"], ok, detail, group="oc")
         if oc_why:
-            add("O5 稳定与效率", OC_STABILITY_WEIGHT, False, oc_why, group="oc")
+            add("O7 工具谱覆盖", OC_TOOLSET_WEIGHT, False, oc_why, group="oc")
+            add("O8 稳定与效率", OC_STABILITY_WEIGHT, False, oc_why, group="oc")
         else:
+            kinds = sorted(oc_tools_all & set(OC_TOOL_MENUS))
+            ok7 = len(kinds) >= OC_TOOL_MIN_KINDS
+            add("O7 工具谱覆盖", OC_TOOLSET_WEIGHT, ok7,
+                "用到 %d 种（期望 ≥%d）：%s；全部工具=%s"
+                % (len(kinds), OC_TOOL_MIN_KINDS, ",".join(kinds) or "(无)",
+                   ",".join(sorted(oc_tools_all)) or "(无)"), group="oc")
             bad_status = [r for r in oc_all_rows
                           if r.get("status") and int(r.get("status")) != 200]
             reqs_list = [r["reqs"] for r in oc_results.values()] or [0]
@@ -767,7 +847,7 @@ def main() -> int:
             #   2026-12-05 桩跑实测：opencode 一次都没打过来时，原判据反而给满分（假绿）。
             ok5 = ((not bad_status) and min_reqs >= 1 and max_reqs <= 8
                    and oc_total_sec < 900)
-            add("O5 稳定与效率", OC_STABILITY_WEIGHT, ok5,
+            add("O8 稳定与效率", OC_STABILITY_WEIGHT, ok5,
                 "失败请求 %d 条；每任务轮数 %d~%d；opencode 总用时 %.1fs"
                 % (len(bad_status), min_reqs, max_reqs, oc_total_sec), group="oc")
 
@@ -777,7 +857,10 @@ def main() -> int:
         for t in OC_TASKS:
             r = oc_results.get(t["id"])
             if r:
-                qa.append((t["prompt"], (r["out"] or "")[-800:]))
+                used = ",".join(sorted(set(oc_tools_by_task.get(t["id"], [])))) or "(无)"
+                qa.append((t["prompt"],
+                           "（本任务用到的工具：%s）" % used
+                           + chr(10) + (r["out"] or "")[-700:]))
         if not qa:
             qa = [("用一句话说明什么是二分查找。", r1["content"]),
                   ("请只回复三个字：已完成。", r3["content"])]
