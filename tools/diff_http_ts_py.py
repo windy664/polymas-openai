@@ -47,20 +47,57 @@ EXPECT_BODY = {
         + DQ + "boom" + DQ + "}}",
     "e_throw": "{" + DQ + "error" + DQ + ": {" + DQ + "message" + DQ + ": "
         + DQ + "env boom" + DQ + "}}",
+    "p_cl_short": "{" + DQ + "error" + DQ + ": {" + DQ + "message" + DQ + ": "
+        + DQ + "bad json" + DQ + "}}",
+    "p_badutf8": "{" + DQ + "error" + DQ + ": {" + DQ + "message" + DQ + ": "
+        + DQ + "bad json" + DQ + "}}",
+    "p_stream_empty_list": "{" + DQ + "error" + DQ + ": {" + DQ + "message" + DQ + ": "
+        + DQ + "tools 必须是数组" + DQ + ", " + DQ + "type" + DQ + ": "
+        + DQ + "invalid_request_error" + DQ + "}}",
+    "p_stream_zero": "{" + DQ + "error" + DQ + ": {" + DQ + "message" + DQ + ": "
+        + DQ + "tools 必须是数组" + DQ + ", " + DQ + "type" + DQ + ": "
+        + DQ + "invalid_request_error" + DQ + "}}",
+    "p_stream_emptystr": "{" + DQ + "error" + DQ + ": {" + DQ + "message" + DQ + ": "
+        + DQ + "tools 必须是数组" + DQ + ", " + DQ + "type" + DQ + ": "
+        + DQ + "invalid_request_error" + DQ + "}}",
+    "p_stream_str0": "{" + DQ + "error" + DQ + ": {" + DQ + "message" + DQ + ": "
+        + DQ + "tools 必须是数组" + DQ + ", " + DQ + "type" + DQ + ": "
+        + DQ + "invalid_request_error" + DQ + "}}",
+    "p_stream_obj": "{" + DQ + "error" + DQ + ": {" + DQ + "message" + DQ + ": "
+        + DQ + "tools 必须是数组" + DQ + ", " + DQ + "type" + DQ + ": "
+        + DQ + "invalid_request_error" + DQ + "}}",
 }
 EXPECT_STATUS = {
     "g_404": 404, "p_404": 404, "p_badjson": 400, "p_tools_str": 400,
     "p_auth_401": 401, "m_throw": 500, "e_throw": 500,
     "a_diag_open": 200, "a_diag_env": 200, "a_health_open": 200,
     "h_default": 200, "m_plain": 200, "e_ok": 200,
+    "p_cl_short": 400, "p_badutf8": 400,
+    "p_stream_empty_list": 400, "p_stream_zero": 400,
+    "p_stream_emptystr": 400, "p_stream_str0": 400, "p_stream_obj": 400,
 }
 #: 进入正文流程（4b-3/4b-4 才搬）⇒ status 必须是 None
 EXPECT_ENTERED = ("p_ok", "p_empty", "p_no_cl", "p_tools_null", "p_tools_empty",
-                   "p_astral", "p_auth_ok", "p_auth_lower", "p_auth_pad")
+                   "p_astral", "p_auth_ok", "p_auth_lower", "p_auth_pad",
+                   "p_cl_neg", "p_cl_big", "p_cl_pad", "p_cl_underscore")
+#: Python 侧**冒异常**（`int(Content-Length)` 失败 ⇒ 连接被重置）
+EXPECT_RAISED = ("p_cl_abc", "p_cl_hex", "p_cl_empty", "p_cl_float")
+#: **已知偏差**（两边都要钉住形状，不许静默放过）
+#: Python: json.loads 成功但不是 dict ⇒ req.get() AttributeError ⇒ 连接被重置
+#: TS    : 回 400 bad json（记入 docs/TS侧待修清单-2026-12-05.md）
+EXPECT_DIVERGE = ("p_nonobj_list", "p_nonobj_str", "p_nonobj_num")
+EXPECT_DIVERGE_TS_STATUS = 400
+EXPECT_DIVERGE_TS_BODY = ("{" + DQ + "error" + DQ + ": {" + DQ + "message" + DQ + ": "
+                           + DQ + "bad json" + DQ + "}}")
 EXPECT_LOG = {
     "p_tools_str": {"status": 400, "ok": 0, "error": "tools 必须是数组", "stream": 1},
     "p_tools_dict": {"status": 400, "ok": 0, "error": "tools 必须是数组", "stream": 0},
     "p_tools_str_nostream": {"status": 400, "ok": 0, "error": "tools 必须是数组", "stream": 0},
+    "p_stream_empty_list": {"status": 400, "ok": 0, "error": "tools 必须是数组", "stream": 0},
+    "p_stream_zero": {"status": 400, "ok": 0, "error": "tools 必须是数组", "stream": 0},
+    "p_stream_emptystr": {"status": 400, "ok": 0, "error": "tools 必须是数组", "stream": 0},
+    "p_stream_str0": {"status": 400, "ok": 0, "error": "tools 必须是数组", "stream": 1},
+    "p_stream_obj": {"status": 400, "ok": 0, "error": "tools 必须是数组", "stream": 0},
 }
 EXPECT_MODES = {
     "h_default": ("off", "off"),
@@ -147,9 +184,11 @@ def run_one(PO, LOG, fx, c):
     for k, v in (c.get("env") or {}).items():
         os.environ[k] = v
 
-    h = FakeHandler(StubGw(), c["path"], CI(c.get("headers") or {}),
-                    (c.get("body") or "").encode("utf-8"))
+    raw_body = (bytes.fromhex(c["body_hex"]) if c.get("body_hex")
+                else (c.get("body") or "").encode("utf-8"))
+    h = FakeHandler(StubGw(), c["path"], CI(c.get("headers") or {}), raw_body)
     entered = False
+    raised = False
     try:
         if c["method"] == "GET":
             h.do_GET()
@@ -157,6 +196,8 @@ def run_one(PO, LOG, fx, c):
             h.do_POST()
     except _Enter:
         entered = True
+    except Exception:  # noqa: BLE001 —— Python 侧冒出去的异常（连接被重置）
+        raised = True
     finally:
         LOG.request, LOG.incoming = old_req, old_inc
         PO.FRESH.freshness = old_fresh
@@ -164,9 +205,13 @@ def run_one(PO, LOG, fx, c):
         os.environ.clear()
         os.environ.update(old_environ)
 
+    if raised:
+        return {"raised": True, "status": None, "headers": [], "body_hex": "",
+                "log_fields": captured or None}
     if entered:
-        return {"status": None, "headers": [], "body_hex": "", "log_fields": None}
-    return {"status": h.status, "headers": [list(x) for x in h.sent],
+        return {"raised": False, "status": None, "headers": [], "body_hex": "",
+                "log_fields": captured or None}
+    return {"raised": False, "status": h.status, "headers": [list(x) for x in h.sent],
             "body_hex": h.wfile.getvalue().hex(),
             "log_fields": captured or None}
 
@@ -235,6 +280,30 @@ def main(argv: list) -> int:
             bad += 1
             print("✗ Python 侧异常 %s: %s" % (cid, pr["_py_exc"]))
             continue
+        py_raised = bool(pr.get("raised"))
+        ts_raised = bool(tr.get("raised"))
+        if cid in EXPECT_DIVERGE:
+            # 已知偏差：两边形状都要钉死
+            if not py_raised:
+                bad += 1
+                print("✗ %s 预期 Python 冒异常，实际没抛" % cid)
+            if ts_raised or tr.get("status") != EXPECT_DIVERGE_TS_STATUS:
+                bad += 1
+                print("✗ %s 预期 TS 回 %d，实际 %r"
+                      % (cid, EXPECT_DIVERGE_TS_STATUS, tr.get("status")))
+            else:
+                got = bytes.fromhex(tr.get("body_hex") or "").decode("utf-8")
+                if got != EXPECT_DIVERGE_TS_BODY:
+                    bad += 1
+                    print("✗ %s TS 响应体不符: %r" % (cid, got))
+            cover["known_divergence"] = cover.get("known_divergence", 0) + 1
+            continue
+        if py_raised or ts_raised:
+            if py_raised != ts_raised:
+                bad += 1
+                print("✗ 抛异常不一致 %s: PY=%s TS=%s"
+                      % (cid, py_raised, ts_raised))
+            continue
         for k in ("status", "headers", "body_hex", "log_fields"):
             if pr.get(k) != tr.get(k):
                 bad += 1
@@ -247,6 +316,9 @@ def main(argv: list) -> int:
             indep_bad += 1
             print("✗ 硬编码状态码不符 %s: 期望 %r 实际 %r"
                   % (cid, EXPECT_STATUS[cid], pr.get("status")))
+        if cid in EXPECT_RAISED and not pr.get("raised"):
+            indep_bad += 1
+            print("✗ 硬编码预期 Python 抛异常 %s，实际没抛" % cid)
         if cid in EXPECT_ENTERED and pr.get("status") is not None:
             indep_bad += 1
             print("✗ %s 应当进入正文流程（status=None），实际 %r" % (cid, pr.get("status")))
@@ -268,7 +340,7 @@ def main(argv: list) -> int:
                       % (cid, (want_lane, want_ct),
                          (body.get("agent_lane_mode"), body.get("clean_time_mode"))))
         # 所有 JSON 响应的外壳形状
-        if pr.get("status") is not None:
+        if pr.get("status") is not None and not pr.get("raised"):
             hdr = dict(pr.get("headers") or [])
             body_len = len(bytes.fromhex(pr.get("body_hex") or ""))
             if hdr.get("Content-Type") != "application/json; charset=utf-8":

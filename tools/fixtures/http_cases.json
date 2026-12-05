@@ -321,6 +321,235 @@
    }
   },
   {
+   "id": "p_cl_abc",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "cl_bad_int"
+   ],
+   "headers": {
+    "Content-Length": "abc"
+   },
+   "body": "{}"
+  },
+  {
+   "id": "p_cl_hex",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "cl_bad_int"
+   ],
+   "headers": {
+    "Content-Length": "0x10"
+   },
+   "body": "{}"
+  },
+  {
+   "id": "p_cl_empty",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "cl_bad_int"
+   ],
+   "headers": {
+    "Content-Length": ""
+   },
+   "body": "{}"
+  },
+  {
+   "id": "p_cl_float",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "cl_bad_int"
+   ],
+   "headers": {
+    "Content-Length": "1.5"
+   },
+   "body": "{}"
+  },
+  {
+   "id": "p_cl_neg",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "cl_neg"
+   ],
+   "headers": {
+    "Content-Length": "-1"
+   },
+   "body": "{}"
+  },
+  {
+   "id": "p_cl_big",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "cl_big"
+   ],
+   "headers": {
+    "Content-Length": "999"
+   },
+   "body": "{}"
+  },
+  {
+   "id": "p_cl_pad",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "cl_pad",
+    "post_ok"
+   ],
+   "headers": {
+    "Content-Length": " 2 "
+   },
+   "body": "{}"
+  },
+  {
+   "id": "p_cl_short",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "cl_short",
+    "post_bad_json"
+   ],
+   "headers": {
+    "Content-Length": "2"
+   },
+   "body": "{\"a\": 1}"
+  },
+  {
+   "id": "p_cl_underscore",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "cl_underscore",
+    "post_ok"
+   ],
+   "headers": {
+    "Content-Length": "1_0"
+   },
+   "body": "{}"
+  },
+  {
+   "id": "p_stream_empty_list",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_tools_bad",
+    "post_log",
+    "stream_truthy"
+   ],
+   "body": "{\"tools\": 1, \"stream\": []}",
+   "headers": {
+    "Content-Length": "26"
+   }
+  },
+  {
+   "id": "p_stream_zero",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_tools_bad",
+    "post_log",
+    "stream_truthy"
+   ],
+   "body": "{\"tools\": 1, \"stream\": 0}",
+   "headers": {
+    "Content-Length": "25"
+   }
+  },
+  {
+   "id": "p_stream_emptystr",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_tools_bad",
+    "post_log",
+    "stream_truthy"
+   ],
+   "body": "{\"tools\": 1, \"stream\": \"\"}",
+   "headers": {
+    "Content-Length": "26"
+   }
+  },
+  {
+   "id": "p_stream_str0",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_tools_bad",
+    "post_log",
+    "stream_truthy"
+   ],
+   "body": "{\"tools\": 1, \"stream\": \"0\"}",
+   "headers": {
+    "Content-Length": "27"
+   }
+  },
+  {
+   "id": "p_stream_obj",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_tools_bad",
+    "post_log",
+    "stream_truthy"
+   ],
+   "body": "{\"tools\": 1, \"stream\": {}}",
+   "headers": {
+    "Content-Length": "26"
+   }
+  },
+  {
+   "id": "p_badutf8",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_bad_utf8"
+   ],
+   "headers": {
+    "Content-Length": "9"
+   },
+   "body_hex": "7b2261223a22ff227d"
+  },
+  {
+   "id": "p_nonobj_list",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_non_object"
+   ],
+   "body": "[1, 2]",
+   "headers": {
+    "Content-Length": "6"
+   }
+  },
+  {
+   "id": "p_nonobj_str",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_non_object"
+   ],
+   "body": "\"hello\"",
+   "headers": {
+    "Content-Length": "7"
+   }
+  },
+  {
+   "id": "p_nonobj_num",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "covers": [
+    "post_non_object"
+   ],
+   "body": "7",
+   "headers": {
+    "Content-Length": "1"
+   }
+  },
+  {
    "id": "p_auth_401",
    "method": "POST",
    "path": "/v1/chat/completions",

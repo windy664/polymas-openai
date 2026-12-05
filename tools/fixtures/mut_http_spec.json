@@ -1,0 +1,62 @@
+[
+ {
+  "label": "Content-Type 少了 charset",
+  "old": "application/json; charset=utf-8",
+  "new": "application/json"
+ },
+ {
+  "label": "401 文案被改",
+  "old": "无效的 API key",
+  "new": "无效 key"
+ },
+ {
+  "label": "header 查找退化成大小写敏感",
+  "old": "if (k.toLowerCase() === want) return h[k];",
+  "new": "if (k === name) return h[k];"
+ },
+ {
+  "label": "clean_time 未知值不再当 off",
+  "old": "return s === \"off\" || s === \"agent\" || s === \"always\" ? s : \"off\";",
+  "new": "return s;"
+ },
+ {
+  "label": "Content-Length 与实际字节数不符",
+  "old": "String(raw.length)",
+  "new": "String(raw.length + 1)"
+ },
+ {
+  "label": "404 文案大小写变了",
+  "old": "d.set(\"error\", \"not found\");",
+  "new": "d.set(\"error\", \"Not Found\");"
+ },
+ {
+  "label": "Content-Length 非法值不再抛（退回 parseInt）",
+  "old": "? pyIntStrict(headerOf(req.headers, \"Content-Length\")) : 0;",
+  "new": "? parseInt(headerOf(req.headers, \"Content-Length\"), 10) : 0;"
+ },
+ {
+  "label": "Content-Length 头存在与否不再区分",
+  "old": "const n = headerHas(req.headers, \"Content-Length\")",
+  "new": "const n = headerOf(req.headers, \"Content-Length\") !== \"\""
+ },
+ {
+  "label": "负的 Content-Length 不再读到 EOF",
+  "old": "const slice = n < 0 ? raw : raw.subarray(0, n);",
+  "new": "const slice = raw.subarray(0, n);"
+ },
+ {
+  "label": "UTF-8 解码失败不再当 bad json",
+  "old": "text = new TextDecoder(\"utf-8\", { fatal: true }).decode(slice);",
+  "new": "text = new TextDecoder(\"utf-8\").decode(slice);"
+ },
+ {
+  "label": "tools 非数组那条的 stream 用 JS 真值",
+  "old": "stream: pyTruthy(parsed.get(\"stream\")) ? 1 : 0,",
+  "new": "stream: parsed.get(\"stream\") ? 1 : 0,"
+ },
+ {
+  "label": "非 dict 的 JSON 不再回 400",
+  "old": "if (!(parsed instanceof PyDict)) {",
+  "new": "if (false) {"
+ }
+]

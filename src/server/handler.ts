@@ -6,9 +6,9 @@
 //
 // ⚠️ 本文件只搬 4b-2：响应外壳 / 鉴权 / GET 路由 / POST 早退 / 空答复保护。
 //   流式状态机（agent 缓冲 + 闸门 + HOLD 尾巴）在 4b-4。
-import { PyDict } from "../protocol/pyjson.ts";
+import { PyDict, pyLoads, type PyVal } from "../protocol/pyjson.ts";
 import { pyDump, encodeUtf8Strict, type DumpVal } from "../openai/pydump.ts";
-import { pyLen, pySlice } from "../prompt/pystr.ts";
+import { pyLen, pySlice, pyIntStrict, pyTruthy } from "../prompt/pystr.ts";
 
 export type Headers = [string, string][];
 
@@ -51,6 +51,15 @@ export function headerOf(h: Record<string, string>, name: string): string {
     if (k.toLowerCase() === want) return h[k];
   }
   return "";
+}
+
+/** header 是否存在（Python 的 HTTPMessage.get 有默认值，**存在但为空**不算缺） */
+export function headerHas(h: Record<string, string>, name: string): boolean {
+  const want = name.toLowerCase();
+  for (const k of Object.keys(h)) {
+    if (k.toLowerCase() === want) return true;
+  }
+  return false;
 }
 
 /** Python _env_int(name, default)：非法值 ⇒ 退回默认，不炸 */
@@ -201,32 +210,42 @@ export function handlePostEarly(gw: Gateway, req: Request): PostEarly {
   const unauth = checkAuth(gw, req);
   if (unauth !== null) return { resp: unauth, req: null, logFields: null };
 
-  const cl = headerOf(req.headers, "Content-Length");
-  const n = cl ? parseInt(cl, 10) : 0;
-  const raw = req.body.length > 0 ? req.body : new Uint8Array(0);
-  let parsed: unknown;
+  // ⚠️ Python: `n = int(self.headers.get("Content-Length", "0"))`
+  //    ⇒ 头**存在**但不是合法整数 ⇒ ValueError 冒出去（不是 400，是连接被重置）
+  const n = headerHas(req.headers, "Content-Length")
+    ? pyIntStrict(headerOf(req.headers, "Content-Length")) : 0;
+  const raw = req.body;
+  // Python `rfile.read(n)`：n < 0 ⇒ 读到 EOF（全部）；n > 实际长度 ⇒ 读到什么算什么
+  const slice = n < 0 ? raw : raw.subarray(0, n);
+  // ⚠️ Python `json.loads(bytes)` 解码失败 ⇒ UnicodeDecodeError ⇒ 被 except 吞成 400
+  let text = "";
   try {
-    // ⚠️ 这里读的是**客户端发来的合法 JSON** ⇒ 用 JSON.parse 是安全的
-    //    （「不许用 JSON.parse」那条约束针对的是**上游吐的非法 JSON**）
-    const text = new TextDecoder("utf-8").decode(raw.subarray(0, Number.isFinite(n) ? n : raw.length));
-    parsed = JSON.parse(text === "" ? "{}" : text);
+    text = new TextDecoder("utf-8", { fatal: true }).decode(slice);
   } catch {
     return { resp: jsonResponse(400, errObj("bad json")), req: null, logFields: null };
   }
-  if (!(parsed instanceof Object) || Array.isArray(parsed)) {
+  // ⭐ 用 pyLoads（Python json.loads 的逐字移植）⇒ 拿到的就是 **PyDict**
+  //    ⇒ 4b-3 的 textOf / roleOf / pyDump 全靠 PyVal 语义，不能用 JSON.parse
+  const lr = pyLoads(text === "" ? "{}" : text);
+  if (!lr.ok) {
     return { resp: jsonResponse(400, errObj("bad json")), req: null, logFields: null };
   }
-  const body = parsed as Record<string, unknown>;
-  const rawTools = body["tools"];
-  if (rawTools !== undefined && rawTools !== null && !Array.isArray(rawTools)) {
+  const parsed = lr.value;
+  if (!(parsed instanceof PyDict)) {
+    // ⚠️ Python 这里**不早退**：非 dict ⇒ 后面 req.get() 抛 AttributeError ⇒ 连接被重置。
+    //    TS 侧记为已知偏差（docs/TS侧待修清单-2026-12-05.md），先回 400。
+    return { resp: jsonResponse(400, errObj("bad json")), req: null, logFields: null };
+  }
+  const rawTools = parsed.get("tools");
+  if (rawTools !== null && !Array.isArray(rawTools)) {
     return {
       resp: jsonResponse(400, errObj("tools 必须是数组", "invalid_request_error")),
       req: null,
       logFields: {
         status: 400, ok: 0, error: "tools 必须是数组",
-        stream: body["stream"] ? 1 : 0,
+        stream: pyTruthy(parsed.get("stream")) ? 1 : 0,
       },
     };
   }
-  return { resp: null, req: body as unknown as PyDict, logFields: null };
+  return { resp: null, req: parsed, logFields: null };
 }

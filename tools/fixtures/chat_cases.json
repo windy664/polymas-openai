@@ -1,0 +1,3906 @@
+{
+ "now_seq": [
+  1700000000.5,
+  1700000002.25,
+  1700000002.5,
+  1700000003.75,
+  1700000004.125,
+  1700000005.0
+ ],
+ "now_ns": "1700000000123456789",
+ "facts": {
+  "Working directory": "/tmp/x",
+  "Platform": "linux"
+ },
+ "caps": {
+  "gh": true,
+  "git": true
+ },
+ "rendered": "\n\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\n- 当前工作目录：/tmp/x\n",
+ "cases": [
+  {
+   "id": "plain_basic",
+   "covers": [
+    "plain",
+    "question_join",
+    "log_fields",
+    "usage"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "你好呀",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "plain_multi_user",
+   "covers": [
+    "plain",
+    "question_join"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"system\", \"content\": \"你是助教\"}, {\"role\": \"user\", \"content\": \"第一问\"}, {\"role\": \"assistant\", \"content\": \"第一答\"}, {\"role\": \"user\", \"content\": \"第二问\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "第二答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "plain_empty_user_skipped",
+   "covers": [
+    "plain",
+    "question_join",
+    "empty_text"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"\"}, {\"role\": \"user\", \"content\": \"   \"}, {\"role\": \"user\", \"content\": \"真问题\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "plain_no_user",
+   "covers": [
+    "plain",
+    "no_user"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"assistant\", \"content\": \"只有助手\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "plain_no_messages",
+   "covers": [
+    "plain",
+    "no_messages"
+   ],
+   "body": "{\"model\": \"polymas\"}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "plain_multimodal",
+   "covers": [
+    "plain",
+    "multimodal"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"看图\"}, {\"type\": \"image_url\", \"image_url\": {\"url\": \"x\"}}]}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "plain_reasoning",
+   "covers": [
+    "plain",
+    "reasoning",
+    "trace_reasoning"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"想一下\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "最终答复",
+     "我先想想……"
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "plain_decor",
+   "covers": [
+    "plain",
+    "decor"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "正文（AI生成）",
+     "思考（AI生成）"
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "plain_empty_answer",
+   "covers": [
+    "plain",
+    "empty_answer",
+    "speed_ok_false"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "plain_blank_answer",
+   "covers": [
+    "plain",
+    "empty_answer",
+    "speed_ok_false"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "   \n  ",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "plain_astral",
+   "covers": [
+    "plain",
+    "astral",
+    "usage"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"😀问题😀\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "😀答复😀",
+     "😀思考😀"
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "plain_stream_false",
+   "covers": [
+    "plain",
+    "stream_false"
+   ],
+   "body": "{\"model\": \"polymas\", \"stream\": false, \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "model_absent",
+   "covers": [
+    "model",
+    "model_absent"
+   ],
+   "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "model_null",
+   "covers": [
+    "model",
+    "model_null"
+   ],
+   "body": "{\"model\": null, \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "model_num",
+   "covers": [
+    "model",
+    "model_num"
+   ],
+   "body": "{\"model\": 7, \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "model_bool",
+   "covers": [
+    "model",
+    "model_bool"
+   ],
+   "body": "{\"model\": true, \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "model_course",
+   "covers": [
+    "model",
+    "model_course"
+   ],
+   "body": "{\"model\": \"polymas/国家安全教育/glm-5.3\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "国家安全教育",
+     "glm-5.3"
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "model_empty_course_env",
+   "covers": [
+    "model",
+    "course_env"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_COURSE": "默认课程"
+   }
+  },
+  {
+   "id": "model_empty_course_noenv",
+   "covers": [
+    "model",
+    "course_empty"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_text",
+   "covers": [
+    "agent",
+    "proto",
+    "parse_text"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读一下 a.txt\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "我先看看",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_call",
+   "covers": [
+    "agent",
+    "proto",
+    "parse_calls",
+    "tool_calls",
+    "finish"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读一下 a.txt\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "{\"action\": \"tool_call\", \"tool\": \"read\", \"arguments\": {\"path\": \"a.txt\"}}",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_call_two",
+   "covers": [
+    "agent",
+    "proto",
+    "parse_calls",
+    "tool_calls"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读写\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "{\"tool_calls\": [{\"tool\": \"read\", \"arguments\": {\"path\": \"a.txt\"}}, {\"tool\": \"write\", \"arguments\": {\"path\": \"b.txt\", \"text\": \"😀\"}}]}",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_call_wrapped",
+   "covers": [
+    "agent",
+    "proto",
+    "parse_calls",
+    "unwrap"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "{\"action\": \"final\", \"content\": \"{\\\"action\\\": \\\"tool_call\\\", \\\"tool\\\": \\\"read\\\", \\\"arguments\\\": {\\\"path\\\": \\\"z\\\"}}\"}",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_call_unknown_tool",
+   "covers": [
+    "agent",
+    "proto",
+    "diag_tool_names"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "{\"action\": \"tool_call\", \"tool\": \"nope\", \"arguments\": {\"x\": 1}}",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_broken_json",
+   "covers": [
+    "agent",
+    "proto",
+    "diag_proto_broken",
+    "diag_stripped"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "前言 {\"action\": \"tool_call\", \"tool\": \"read\", \"arguments\": {\"path\": \"a",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_truncated",
+   "covers": [
+    "agent",
+    "proto",
+    "diag_truncated"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "{\"action\": \"tool_call\", \"tool\": \"read\", \"arguments\": {\"path\": \"a.txt\"}",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_loose_json",
+   "covers": [
+    "agent",
+    "proto",
+    "diag_loose"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "好的：{\"action\": \"tool_call\", \"tool\": \"read\", \"arguments\": {\"path\": \"a\"}} 完毕",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_reasoning_draft",
+   "covers": [
+    "agent",
+    "proto",
+    "reasoning",
+    "sanitize"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     "思考里复述一遍 {\"action\": \"tool_call\", \"tool\": \"read\", \"arguments\": {\"path\": \"a\"}} 结束"
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_reasoning_long",
+   "covers": [
+    "agent",
+    "proto",
+    "reasoning",
+    "cap"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_empty_answer",
+   "covers": [
+    "agent",
+    "proto",
+    "empty_answer",
+    "speed_ok_false"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_blank_answer",
+   "covers": [
+    "agent",
+    "proto",
+    "empty_answer",
+    "speed_ok_false"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "   \n ",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_decor_only",
+   "covers": [
+    "agent",
+    "proto",
+    "empty_answer",
+    "decor"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "（AI生成）",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_tools_empty",
+   "covers": [
+    "agent",
+    "tools_empty"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_tool_history",
+   "covers": [
+    "agent",
+    "tool_history"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"call_0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"文件内容\", \"tool_call_id\": \"call_0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "agent_tool_calls_empty_list",
+   "covers": [
+    "agent",
+    "tool_history",
+    "truthy"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"assistant\", \"content\": \"x\", \"tool_calls\": []}, {\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "compact_on",
+   "covers": [
+    "compact",
+    "compact_on",
+    "kind_summary"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"历史\"}, {\"role\": \"user\", \"content\": \"Update the existing checkpoint in the conversation above into one consolidated summary\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "摘要",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_COMPACT_LITE": "1"
+   }
+  },
+  {
+   "id": "compact_on_lead_ws",
+   "covers": [
+    "compact",
+    "text_of_strip"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"  \\n\\tUpdate the existing checkpoint in the conversation above into one consolidated summary\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "摘要",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_COMPACT_LITE": "1"
+   }
+  },
+  {
+   "id": "compact_on_py_ws",
+   "covers": [
+    "compact",
+    "text_of_strip",
+    "py_ws"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"\\u001cUpdate the existing checkpoint in the conversation above into one consolidated summary\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "摘要",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_COMPACT_LITE": "1"
+   }
+  },
+  {
+   "id": "compact_on_not_compaction",
+   "covers": [
+    "compact",
+    "compact_off_path"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"普通问题\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_COMPACT_LITE": "1"
+   }
+  },
+  {
+   "id": "compact_off",
+   "covers": [
+    "compact",
+    "compact_off"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"Update the existing checkpoint in the conversation above into one consolidated summary\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "compact_on_no_agent",
+   "covers": [
+    "compact",
+    "compact_needs_agent"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"Update the existing checkpoint in the conversation above into one consolidated summary\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_COMPACT_LITE": "1"
+   }
+  },
+  {
+   "id": "compact_bad_env",
+   "covers": [
+    "compact",
+    "env_int"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"Update the existing checkpoint in the conversation above into one consolidated summary\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_COMPACT_LITE": "abc"
+   }
+  },
+  {
+   "id": "compact_last_user_empty",
+   "covers": [
+    "compact",
+    "skip_empty_user"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"Update the existing checkpoint in the conversation above into one consolidated summary\"}, {\"role\": \"user\", \"content\": \"\"}, {\"role\": \"assistant\", \"content\": \"x\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "摘要",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_COMPACT_LITE": "1"
+   }
+  },
+  {
+   "id": "ct_off",
+   "covers": [
+    "clean_time",
+    "ct_off"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_CLEAN_TIME": "off"
+   }
+  },
+  {
+   "id": "ct_agent_on",
+   "covers": [
+    "clean_time",
+    "ct_agent"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_CLEAN_TIME": "agent"
+   }
+  },
+  {
+   "id": "ct_agent_plain",
+   "covers": [
+    "clean_time",
+    "ct_agent",
+    "ct_not_agent"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_CLEAN_TIME": "agent"
+   }
+  },
+  {
+   "id": "ct_always_plain",
+   "covers": [
+    "clean_time",
+    "ct_always"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_CLEAN_TIME": "always"
+   }
+  },
+  {
+   "id": "ct_bogus",
+   "covers": [
+    "clean_time",
+    "ct_bogus"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_CLEAN_TIME": "bogus"
+   }
+  },
+  {
+   "id": "ct_upper",
+   "covers": [
+    "clean_time",
+    "ct_case"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_CLEAN_TIME": "ALWAYS"
+   }
+  },
+  {
+   "id": "ct_set_throws",
+   "covers": [
+    "clean_time",
+    "ct_set_throws"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": {
+     "raise": "set boom"
+    }
+   },
+   "env": {
+    "POLYMAS_CLEAN_TIME": "always"
+   }
+  },
+  {
+   "id": "auto_ok",
+   "covers": [
+    "auto",
+    "auto_ok"
+   ],
+   "body": "{\"model\": \"polymas-auto\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": true,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "自动课",
+     "qwen3.7-max"
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "auto_throw",
+   "covers": [
+    "auto",
+    "auto_throw",
+    "err_502"
+   ],
+   "body": "{\"model\": \"polymas-auto\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": true,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": {
+     "raise": "选路炸了"
+    },
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "上游答复",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "auto_throw_long",
+   "covers": [
+    "auto",
+    "auto_throw",
+    "err_trunc"
+   ],
+   "body": "{\"model\": \"polymas-auto\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": true,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": {
+     "raise": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长"
+    },
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "上游答复",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "auto_isauto_throws",
+   "covers": [
+    "auto",
+    "is_auto_throws"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": {
+     "raise": "is_auto boom"
+    },
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "lane_off",
+   "covers": [
+    "lane",
+    "lane_off"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "lane_takeover",
+   "covers": [
+    "lane",
+    "lane_takeover",
+    "auto_flag_2"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_no_tool_history",
+   "covers": [
+    "lane",
+    "lane_no_history"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"纯问答\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_codes_throw",
+   "covers": [
+    "lane",
+    "lane_codes_throw"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": {
+     "raise": "codes boom"
+    },
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_codes_empty",
+   "covers": [
+    "lane",
+    "lane_codes_empty"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_resolve_throw",
+   "covers": [
+    "lane",
+    "lane_resolve_throw",
+    "lane_log"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": {
+     "raise": "泳道炸了"
+    },
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_resolve_throw_long",
+   "covers": [
+    "lane",
+    "lane_resolve_throw",
+    "err_trunc"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": {
+     "raise": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长"
+    },
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_empty_model",
+   "covers": [
+    "lane",
+    "lane_empty_model"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_course_only",
+   "covers": [
+    "lane",
+    "lane_course_only"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "真课",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_course_known",
+   "covers": [
+    "lane",
+    "lane_course_known"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [
+     {
+      "courseName": "课A"
+     },
+     {
+      "courseName": "课B"
+     }
+    ],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_course_unknown",
+   "covers": [
+    "lane",
+    "lane_course_unknown"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [
+     {
+      "courseName": "别的课"
+     }
+    ],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_courses_throw",
+   "covers": [
+    "lane",
+    "lane_courses_throw"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": {
+     "raise": "courses boom"
+    },
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_courses_nondict",
+   "covers": [
+    "lane",
+    "lane_courses_nondict"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [
+     "不是字典"
+    ],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_course_only_throws",
+   "covers": [
+    "lane",
+    "lane_course_only_throws"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": {
+     "raise": "split boom"
+    },
+    "courses": [
+     {
+      "courseName": "课A"
+     }
+    ],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_bogus_env",
+   "covers": [
+    "lane",
+    "lane_bogus"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "nope"
+   }
+  },
+  {
+   "id": "lane_plain_request",
+   "covers": [
+    "lane",
+    "lane_needs_agent"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "resolve_throw",
+   "covers": [
+    "err_502",
+    "resolve_throw"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": {
+     "raise": "课程不存在"
+    },
+    "ask": [
+     "上游答复",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "resolve_throw_long",
+   "covers": [
+    "err_502",
+    "err_trunc"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": {
+     "raise": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长"
+    },
+    "ask": [
+     "上游答复",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "ask_throw",
+   "covers": [
+    "err_502",
+    "ask_throw",
+    "speed_fail"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": {
+     "raise": "上游 500"
+    },
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "ask_throw_long",
+   "covers": [
+    "err_502",
+    "err_trunc",
+    "speed_fail"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": {
+     "raise": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长"
+    },
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "ask_throw_agent",
+   "covers": [
+    "err_502",
+    "ask_throw",
+    "agent"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": {
+     "raise": "上游 500"
+    },
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "fwd_on",
+   "covers": [
+    "forward_system",
+    "fwd_on"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"system\", \"content\": \"你是助手\"}, {\"role\": \"developer\", \"content\": \"补充\"}, {\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_FORWARD_SYSTEM": "1"
+   }
+  },
+  {
+   "id": "fwd_off",
+   "covers": [
+    "forward_system",
+    "fwd_off"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"system\", \"content\": \"你是助手\"}, {\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "fwd_zero",
+   "covers": [
+    "forward_system",
+    "fwd_zero"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"system\", \"content\": \"你是助手\"}, {\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_FORWARD_SYSTEM": "0"
+   }
+  },
+  {
+   "id": "inject_on",
+   "covers": [
+    "inject_env",
+    "inject_on",
+    "env_calls"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"system\", \"content\": \"<env>\\nWorking directory: /tmp\\n</env>\"}, {\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_INJECT_ENV": "1"
+   }
+  },
+  {
+   "id": "inject_on_throw",
+   "covers": [
+    "inject_env",
+    "inject_throw"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"system\", \"content\": \"sys\"}, {\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_INJECT_ENV": "1"
+   },
+   "facts_raise": "facts boom"
+  },
+  {
+   "id": "inject_off",
+   "covers": [
+    "inject_env",
+    "inject_off"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"system\", \"content\": \"sys\"}, {\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "msg_nondict",
+   "covers": [
+    "raise",
+    "msg_nondict"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [\"不是字典\"]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "msg_nondict_agent",
+   "covers": [
+    "raise",
+    "msg_nondict",
+    "agent"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}, 7]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "msg_nondict_compact",
+   "covers": [
+    "raise",
+    "msg_nondict",
+    "compact"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [null, {\"role\": \"user\", \"content\": \"Update the existing checkpoint in the conversation above into one consolidated summary\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_COMPACT_LITE": "1"
+   }
+  },
+  {
+   "id": "msg_nondict_lane",
+   "covers": [
+    "raise",
+    "msg_nondict"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}, 7]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "msg_string",
+   "covers": [
+    "raise",
+    "msg_not_list"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": \"abc\"}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "msg_dict",
+   "covers": [
+    "raise",
+    "msg_not_list"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": {\"role\": \"user\"}}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "msg_null",
+   "covers": [
+    "plain",
+    "msg_null"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": null}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "msg_empty_list",
+   "covers": [
+    "plain",
+    "msg_empty"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": []}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "lane_tool_calls_empty",
+   "covers": [
+    "lane",
+    "tool_history",
+    "truthy"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}, {\"role\": \"assistant\", \"content\": \"x\", \"tool_calls\": []}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "游道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_tool_calls_zero",
+   "covers": [
+    "lane",
+    "tool_history",
+    "truthy"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}, {\"role\": \"assistant\", \"content\": \"x\", \"tool_calls\": 0}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "游道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "lane_tool_role_msg",
+   "covers": [
+    "lane",
+    "tool_history"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}, {\"role\": \"tool\"}]}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "游道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "role_empty",
+   "covers": [
+    "role",
+    "role_truthy"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"\", \"content\": \"x\"}, {\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "role_null",
+   "covers": [
+    "role",
+    "role_truthy"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": null, \"content\": \"x\"}, {\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "role_num",
+   "covers": [
+    "role",
+    "role_truthy"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": 0, \"content\": \"x\"}, {\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "role_missing",
+   "covers": [
+    "role",
+    "role_missing"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"content\": \"x\"}, {\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "role_upper",
+   "covers": [
+    "role",
+    "role_case"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"USER\", \"content\": \"x\"}, {\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "trace_incoming_top",
+   "covers": [
+    "trace",
+    "trace_incoming",
+    "trace_top"
+   ],
+   "body": "{\"model\": \"polymas\", \"stream\": false, \"max_tokens\": 100, \"temperature\": 0.5, \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"system\", \"content\": \"sys\"}, {\"role\": \"user\", \"content\": \"q\"}, {\"role\": \"assistant\", \"content\": \"a\"}, {\"role\": \"tool\", \"content\": \"t\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "trace_incoming_no_user",
+   "covers": [
+    "trace",
+    "trace_incoming",
+    "trace_no_user"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"assistant\", \"content\": \"a\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "trace_incoming_many_roles",
+   "covers": [
+    "trace",
+    "trace_incoming",
+    "trace_roles_40"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q0\"}, {\"role\": \"user\", \"content\": \"q1\"}, {\"role\": \"user\", \"content\": \"q2\"}, {\"role\": \"user\", \"content\": \"q3\"}, {\"role\": \"user\", \"content\": \"q4\"}, {\"role\": \"user\", \"content\": \"q5\"}, {\"role\": \"user\", \"content\": \"q6\"}, {\"role\": \"user\", \"content\": \"q7\"}, {\"role\": \"user\", \"content\": \"q8\"}, {\"role\": \"user\", \"content\": \"q9\"}, {\"role\": \"user\", \"content\": \"q10\"}, {\"role\": \"user\", \"content\": \"q11\"}, {\"role\": \"user\", \"content\": \"q12\"}, {\"role\": \"user\", \"content\": \"q13\"}, {\"role\": \"user\", \"content\": \"q14\"}, {\"role\": \"user\", \"content\": \"q15\"}, {\"role\": \"user\", \"content\": \"q16\"}, {\"role\": \"user\", \"content\": \"q17\"}, {\"role\": \"user\", \"content\": \"q18\"}, {\"role\": \"user\", \"content\": \"q19\"}, {\"role\": \"user\", \"content\": \"q20\"}, {\"role\": \"user\", \"content\": \"q21\"}, {\"role\": \"user\", \"content\": \"q22\"}, {\"role\": \"user\", \"content\": \"q23\"}, {\"role\": \"user\", \"content\": \"q24\"}, {\"role\": \"user\", \"content\": \"q25\"}, {\"role\": \"user\", \"content\": \"q26\"}, {\"role\": \"user\", \"content\": \"q27\"}, {\"role\": \"user\", \"content\": \"q28\"}, {\"role\": \"user\", \"content\": \"q29\"}, {\"role\": \"user\", \"content\": \"q30\"}, {\"role\": \"user\", \"content\": \"q31\"}, {\"role\": \"user\", \"content\": \"q32\"}, {\"role\": \"user\", \"content\": \"q33\"}, {\"role\": \"user\", \"content\": \"q34\"}, {\"role\": \"user\", \"content\": \"q35\"}, {\"role\": \"user\", \"content\": \"q36\"}, {\"role\": \"user\", \"content\": \"q37\"}, {\"role\": \"user\", \"content\": \"q38\"}, {\"role\": \"user\", \"content\": \"q39\"}, {\"role\": \"user\", \"content\": \"q40\"}, {\"role\": \"user\", \"content\": \"q41\"}, {\"role\": \"user\", \"content\": \"q42\"}, {\"role\": \"user\", \"content\": \"q43\"}, {\"role\": \"user\", \"content\": \"q44\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "trace_incoming_tools_names",
+   "covers": [
+    "trace",
+    "trace_incoming",
+    "trace_tools"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}, {\"type\": \"function\", \"function\": {\"name\": \"read\"}}, {\"type\": \"function\", \"function\": {\"name\": \"\"}}, {\"name\": \"裸名\"}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "trace_incoming_astral",
+   "covers": [
+    "trace",
+    "trace_incoming",
+    "astral"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"😀😀😀\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "trace_question_agent",
+   "covers": [
+    "trace",
+    "trace_question"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "trace_question_compact",
+   "covers": [
+    "trace",
+    "trace_question",
+    "compact"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"Update the existing checkpoint in the conversation above into one consolidated summary\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "env": {
+    "POLYMAS_COMPACT_LITE": "1"
+   }
+  },
+  {
+   "id": "trace_none_plain",
+   "covers": [
+    "trace",
+    "trace_none"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "upstream_default",
+   "covers": [
+    "upstream",
+    "default_model"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "课",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "upstream_explicit",
+   "covers": [
+    "upstream"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "课",
+     "my-model"
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "upstream_default_agent",
+   "covers": [
+    "upstream",
+    "default_model",
+    "agent"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "课",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "答",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "seam_bad_json",
+   "covers": [
+    "seam",
+    "post_bad_json"
+   ],
+   "body": "{ x",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "上游答复",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "seam_tools_str",
+   "covers": [
+    "seam",
+    "post_tools_bad"
+   ],
+   "body": "{\"tools\": \"nope\", \"stream\": true, \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "上游答复",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "seam_empty_body",
+   "covers": [
+    "seam",
+    "post_empty_body"
+   ],
+   "body": "",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "上游答复",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "seam_nonobj",
+   "covers": [
+    "seam",
+    "post_non_object"
+   ],
+   "body": "[1,2]",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "上游答复",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "seam_401",
+   "covers": [
+    "seam",
+    "auth_401"
+   ],
+   "body": "{\"messages\": []}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "上游答复",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "api_key": "KEY123"
+  },
+  {
+   "id": "seam_404",
+   "covers": [
+    "seam",
+    "post_not_found"
+   ],
+   "body": "{}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "上游答复",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "path": "/v1/other"
+  }
+ ]
+}

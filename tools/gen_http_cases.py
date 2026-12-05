@@ -88,6 +88,50 @@ add_post("p_tools_null", ["post_tools_null"], "{" + DQ + "tools" + DQ + ": null}
 add_post("p_tools_empty", ["post_tools_empty"], "{" + DQ + "tools" + DQ + ": []}")
 add_post("p_astral", ["post_ok"], "{" + DQ + "q" + DQ + ": " + DQ + "U0001F600" + DQ + "}")
 
+# ── Content-Length 的边界（Python: `int(headers.get("Content-Length", "0"))`）──
+#    ⚠️ 头**存在**但不是合法整数 ⇒ ValueError 冒到 socketserver（连接被重置）
+add("p_cl_abc", "POST", "/v1/chat/completions", ["cl_bad_int"],
+    headers={"Content-Length": "abc"}, body="{}")
+add("p_cl_hex", "POST", "/v1/chat/completions", ["cl_bad_int"],
+    headers={"Content-Length": "0x10"}, body="{}")
+add("p_cl_empty", "POST", "/v1/chat/completions", ["cl_bad_int"],
+    headers={"Content-Length": ""}, body="{}")
+add("p_cl_float", "POST", "/v1/chat/completions", ["cl_bad_int"],
+    headers={"Content-Length": "1.5"}, body="{}")
+add("p_cl_neg", "POST", "/v1/chat/completions", ["cl_neg"],
+    headers={"Content-Length": "-1"}, body="{}")
+add("p_cl_big", "POST", "/v1/chat/completions", ["cl_big"],
+    headers={"Content-Length": "999"}, body="{}")
+add("p_cl_pad", "POST", "/v1/chat/completions", ["cl_pad", "post_ok"],
+    headers={"Content-Length": " 2 "}, body="{}")
+add("p_cl_short", "POST", "/v1/chat/completions", ["cl_short", "post_bad_json"],
+    headers={"Content-Length": "2"}, body="{" + DQ + "a" + DQ + ": 1}")
+add("p_cl_underscore", "POST", "/v1/chat/completions", ["cl_underscore", "post_ok"],
+    headers={"Content-Length": "1_0"}, body="{}")
+
+# ── stream 的**真值**（Python bool()）—— tools 非数组那条日志字段 ──
+add_post("p_stream_empty_list", ["post_tools_bad", "post_log", "stream_truthy"],
+         "{" + DQ + "tools" + DQ + ": 1, " + DQ + "stream" + DQ + ": []}")
+add_post("p_stream_zero", ["post_tools_bad", "post_log", "stream_truthy"],
+         "{" + DQ + "tools" + DQ + ": 1, " + DQ + "stream" + DQ + ": 0}")
+add_post("p_stream_emptystr", ["post_tools_bad", "post_log", "stream_truthy"],
+         "{" + DQ + "tools" + DQ + ": 1, " + DQ + "stream" + DQ + ": " + DQ + DQ + "}")
+add_post("p_stream_str0", ["post_tools_bad", "post_log", "stream_truthy"],
+         "{" + DQ + "tools" + DQ + ": 1, " + DQ + "stream" + DQ + ": " + DQ + "0" + DQ + "}")
+add_post("p_stream_obj", ["post_tools_bad", "post_log", "stream_truthy"],
+         "{" + DQ + "tools" + DQ + ": 1, " + DQ + "stream" + DQ + ": {}}")
+
+# ── 非法 UTF-8（Python json.loads(bytes) ⇒ UnicodeDecodeError ⇒ 400）──
+add("p_badutf8", "POST", "/v1/chat/completions", ["post_bad_utf8"],
+    headers={"Content-Length": "9"}, body_hex="7b2261223a22ff227d")
+
+# ── 非对象 JSON（**已知偏差**，两边都要钉住）──
+#    Python: json.loads 成功 ⇒ 后面 req.get() 抛 AttributeError ⇒ 连接被重置
+#    TS    : 回 400 bad json（记入 docs/TS侧待修清单-2026-12-05.md）
+add_post("p_nonobj_list", ["post_non_object"], "[1, 2]")
+add_post("p_nonobj_str", ["post_non_object"], DQ + "hello" + DQ)
+add_post("p_nonobj_num", ["post_non_object"], "7")
+
 # ── POST 鉴权 ──
 add_post("p_auth_401", ["auth_401"], "{}", api_key="KEY123")
 add_post("p_auth_ok", ["auth_ok"], "{}", api_key="KEY123",

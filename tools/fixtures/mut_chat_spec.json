@@ -1,0 +1,137 @@
+[
+ {
+  "label": "model 缺省把 null 也当缺省",
+  "old": "const model = body.has(\"model\") ? pyStr(body.get(\"model\")) : \"polymas\";",
+  "new": "const model = pyStr(body.get(\"model\") ?? \"polymas\");"
+ },
+ {
+  "label": "roleOf 对非 dict 静默返回空串",
+  "old": "export function roleOf(m: PyVal): string {\n  if (!(m instanceof PyDict)) {\n    throw new Error(\"object has no attribute get\");",
+  "new": "export function roleOf(m: PyVal): string {\n  if (!(m instanceof PyDict)) {\n    return \"\";"
+ },
+ {
+  "label": "泳道失败日志截断 160 改成 200",
+  "old": "pySlice(errStr(e), 0, 160)",
+  "new": "pySlice(errStr(e), 0, 200)"
+ },
+ {
+  "label": "自动选路失败文案少了冒号",
+  "old": "errObj(\"自动选路失败：\" + errStr(e), \"upstream_error\")",
+  "new": "errObj(\"自动选路失败\" + errStr(e), \"upstream_error\")"
+ },
+ {
+  "label": "泳道接管不再记 auto=2",
+  "old": "const autoFlag = agentLane ? 2 : (isAuto ? 1 : 0);",
+  "new": "const autoFlag = isAuto ? 1 : 0;"
+ },
+ {
+  "label": "ct 日志字段恒为 0",
+  "old": "ct: cleanTime ? 1 : 0,",
+  "new": "ct: 0,"
+ },
+ {
+  "label": "压缩摘要不再记 kind=summary",
+  "old": "kind: compactLite ? \"summary\" : null,",
+  "new": "kind: null,"
+ },
+ {
+  "label": "ask 失败时 speed 记 0 秒（少读一次时钟）",
+  "old": "deps.speedRecord(up, deps.now() - t0, { ok: false });",
+  "new": "deps.speedRecord(up, 0, { ok: false });"
+ },
+ {
+  "label": "hasToolHistory 的 tool_calls 不看真值",
+  "old": "if (pyTruthy(m.get(\"tool_calls\"))) return true;",
+  "new": "if (m.get(\"tool_calls\") !== null) return true;"
+ },
+ {
+  "label": "思考链没剥平台装饰",
+  "old": "sanitizeReasoning(stripProviderDecoration(reasoning))",
+  "new": "sanitizeReasoning(reasoning)"
+ },
+ {
+  "label": "created 改成四舍五入",
+  "old": "out.set(\"created\", Math.trunc(deps.now()));",
+  "new": "out.set(\"created\", Math.round(deps.now()));"
+ },
+ {
+  "label": "messages 用 Array.isArray 而不是真值",
+  "old": "const msgs = (pyTruthy(msgsV) ? msgsV : []) as PyVal[];",
+  "new": "const msgs = (Array.isArray(msgsV) ? msgsV : []) as PyVal[];"
+ },
+ {
+  "label": "trace 的 top_keys 不排序",
+  "old": "extra.set(\"top_keys\", pySorted(body.keys));",
+  "new": "extra.set(\"top_keys\", body.keys);"
+ },
+ {
+  "label": "trace 的 roles 不截 40",
+  "old": "extra.set(\"roles\", roles.slice(0, 40));",
+  "new": "extra.set(\"roles\", roles);"
+ },
+ {
+  "label": "prompt_chars 用码元长度而不是码点",
+  "old": "prompt_chars: pyLen(question), answer_chars: pyLen(comp),",
+  "new": "prompt_chars: question.length, answer_chars: pyLen(comp),"
+ },
+ {
+  "label": "入站 trace 少写 system_len",
+  "old": "    extra.set(\"system_len\", pyInt(pyLen(sysText)));\n",
+  "new": ""
+ },
+ {
+  "label": "usage 的 completion 少算一段",
+  "old": "const usage = usageFor(question, comp);",
+  "new": "const usage = usageFor(question, comp + \"x\");"
+ },
+ {
+  "label": "agent 失败分支不再记 ok=0",
+  "old": "auto: autoFlag,\n      ms: Math.trunc((deps.now() - t0) * 1000), status: 502, ok: 0,",
+  "new": "auto: autoFlag,\n      ms: Math.trunc((deps.now() - t0) * 1000), status: 502, ok: 1,"
+ },
+ {
+  "label": "reasoning_content 只在协议模式才写",
+  "old": "  if (reasoning) {\n    msg.set(\"reasoning_content\"",
+  "new": "  if (reasoning && protoMode) {\n    msg.set(\"reasoning_content\""
+ },
+ {
+  "label": "协议模式的任务不再走 pickQuest",
+  "old": "  if (protoMode) {\n    const quest = pickQuest(msgs, question)[1];",
+  "new": "  if (protoMode) {\n    const quest = question;"
+ },
+ {
+  "label": "多条 user 用空格拼而不是换行",
+  "old": "let question = userTexts.filter((t) => t).join(\"\\n\");",
+  "new": "let question = userTexts.filter((t) => t).join(\" \");"
+ },
+ {
+  "label": "ask 失败不再记 speed",
+  "old": "    deps.speedRecord(up, deps.now() - t0, { ok: false });\n",
+  "new": ""
+ },
+ {
+  "label": "resolve 失败日志不记 course",
+  "old": "      model, course, agent: agentMode ? 1 : 0, status: 502, ok: 0,",
+  "new": "      model, agent: agentMode ? 1 : 0, status: 502, ok: 0,"
+ },
+ {
+  "label": "非协议路径的 speed.ok 恒 true",
+  "old": "ok: String(c === null || c === undefined ? \"\" : c).trim() !== \"\",",
+  "new": "ok: true,"
+ },
+ {
+  "label": "协议路径的 speed.ok 恒 true",
+  "old": "ok: kind === \"calls\" || String(val === null || val === undefined ? \"\" : val).trim() !== \"\",",
+  "new": "ok: true,"
+ },
+ {
+  "label": "入站 trace 的 tools_names 恒空",
+  "old": "extra.set(\"tools_names\", agentMode ? declaredToolNames(rawTools) : []);",
+  "new": "extra.set(\"tools_names\", []);"
+ },
+ {
+  "label": "课程兜底不再读 POLYMAS_COURSE",
+  "old": "    course = c === undefined || c === null ? \"\" : String(c);",
+  "new": "    course = \"\";"
+ }
+]

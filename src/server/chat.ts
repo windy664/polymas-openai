@@ -1,0 +1,415 @@
+// chat.ts —— POST /v1/chat/completions 的**非流式**正文流程（4b-3）
+//
+// ⚠️ 逐字照搬 Python do_POST 的非流式分支（含**每一个**日志字段与早退形状）。
+// ⚠️ 流式分支在 4b-4；本文件遇到 stream=true 时**不处理**（判据也不覆盖）。
+//
+// ⭐ 四个必须记住的语义（都是判据抓出来的）：
+//   ① `body` 必须是 **PyDict**（pyLoads 解出来的）⇒ textOf / roleOf 靠 instanceof PyDict
+//   ② Python 的 `str(m.get("role") or "")` 对**非 dict** 会 AttributeError
+//      ⇒ roleOf 也必须抛（否则「messages 里有非 dict」这条会静默走通）
+//   ③ `msg.get("tool_calls")` 是**真值**判定（空数组 ⇒ 不追加 dump）
+//   ④ 失败分支里 Python 读了**两次**时钟（record 一次、ms 一次）⇒ 不能合并成一次
+import { PyDict, PyNum, pySorted, type PyVal } from "../protocol/pyjson.ts";
+import { pyDump, type DumpVal } from "../openai/pydump.ts";
+import { pyLen, pySlice, pyStr, pyLstrip, pyTruthy } from "../prompt/pystr.ts";
+import { textOf, pickQuest } from "../prompt/history.ts";
+import { buildAgentQuestion, buildPlainQuestion } from "../prompt/build.ts";
+import { declaredToolNames } from "../prompt/schema.ts";
+import { parseAgentReplySafe, stripProviderDecoration } from "../protocol/index.ts";
+import { sanitizeReasoning, toolCallsOf } from "../reasoning/gate.ts";
+import { usageFor } from "../openai/tokens.ts";
+import {
+  jsonResponse, envInt, cleanTimeMode, agentLaneMode,
+  type Response, type Gateway,
+} from "./handler.ts";
+
+export const DEFAULT_MODEL = "deepseek-v4.1-flash";
+export const COMPACT_MARK =
+  "Update the existing checkpoint in the conversation above into one consolidated summary";
+export const NO_USER_TEXT = "(无 user 文本)";
+
+export interface ChatGateway extends Gateway {
+  splitModel(model: string): [string, string];
+  isAuto(model: string): boolean;
+  courseModelCodes(course: string): string[];
+  splitCourseOnly(model: string): string;
+  courses(): PyVal[];
+  resolveAuto(model: string, agentMode: boolean, promptChars: number, forceLane?: boolean): [string, string];
+  resolve(course: string): PyVal;
+  ask(course: string, question: string, model: string): [string, string];
+  setCleanTime(ct: string): void;
+  trace(kind: string, text: string, extra: PyDict | null): void;
+}
+
+export interface ChatDeps {
+  env: Record<string, string | undefined>;
+  now(): number;
+  nowNs(): string;
+  logRequest(fields: Record<string, unknown>): void;
+  logIncoming(req: PyVal, agent: number): void;
+  speedRecord(model: string, secs: number,
+              opts: { ok: boolean; toolOk?: boolean; promptChars?: number }): void;
+  extractClientFacts(sysText: string): PyVal;
+  renderEnv(facts: PyVal, caps: PyVal): string;
+  detectEnv(): PyVal;
+}
+
+/** Python time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()) */
+export function nowStamp(now: () => number): string {
+  const d = new Date(now() * 1000);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+    " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+}
+
+/**
+ * Python `str(e)`。
+ * ⚠️ JS 的 Error 没有 Python 异常语义：Python `str(RuntimeError(msg))` == msg，
+ *    而 `String(new Error(msg))` == "Error: msg" ⇒ **必须只取 message**。
+ *    （KeyError 之类 `str()` 是 repr 的异常在本网关里不出现；真出现了要另立判据。）
+ */
+export function errStr(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  return pyStr(e as PyVal);
+}
+
+/** Python `str(m.get("role") or "")`；非 dict ⇒ AttributeError（照搬，不许静默） */
+export function roleOf(m: PyVal): string {
+  if (!(m instanceof PyDict)) {
+    throw new Error("object has no attribute get");
+  }
+  const r = m.get("role");
+  return pyTruthy(r) ? pyStr(r as PyVal) : "";
+}
+
+/** Python `{str(c.get("courseName")) for c in gw.courses()}`；非 dict ⇒ 抛 */
+function courseNameOf(c: PyVal): string {
+  if (!(c instanceof PyDict)) {
+    throw new Error("object has no attribute get");
+  }
+  return pyStr(c.get("courseName"));
+}
+
+/** Python _agent_forward_system()（默认关） */
+export function agentForwardSystem(env: Record<string, string | undefined>): boolean {
+  const v = env["POLYMAS_FORWARD_SYSTEM"];
+  const s = (v === undefined || v === null ? "" : String(v)).trim();
+  return s !== "" && s !== "0";
+}
+
+/** Python _agent_inject_env()（默认关） */
+export function agentInjectEnv(env: Record<string, string | undefined>): boolean {
+  const v = env["POLYMAS_INJECT_ENV"];
+  const s = (v === undefined || v === null ? "" : String(v)).trim();
+  return s !== "" && s !== "0";
+}
+
+/** Python _compact_lite_mode()：_env_int(...) > 0 */
+export function compactLiteMode(env: Record<string, string | undefined>): boolean {
+  return envInt(env, "POLYMAS_COMPACT_LITE", 0) > 0;
+}
+
+/** Python _is_compaction_request(msgs)：最后一条**有正文**的 user 是不是压缩指令 */
+export function isCompactionRequest(msgs: PyVal[]): boolean {
+  try {
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      const m = msgs[i];
+      if (roleOf(m) !== "user") continue;
+      const t = textOf(m) || "";
+      if (!t) continue;
+      return pyLstrip(t).startsWith(COMPACT_MARK);
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+/** Python _has_tool_history(msgs)：非 dict 跳过；tool_calls 走**真值** */
+export function hasToolHistory(msgs: PyVal[]): boolean {
+  for (const m of msgs || []) {
+    if (!(m instanceof PyDict)) continue;
+    if (roleOf(m) === "tool") return true;
+    if (pyTruthy(m.get("tool_calls"))) return true;
+  }
+  return false;
+}
+
+function errObj(message: string, type?: string): PyDict {
+  const inner = new PyDict();
+  inner.set("message", message);
+  if (type !== undefined) inner.set("type", type);
+  const d = new PyDict();
+  d.set("error", inner);
+  return d;
+}
+
+function pyInt(n: number): PyNum {
+  return new PyNum(String(n));
+}
+
+/** 非流式正文（stream=false） */
+export function handleChatNonStream(
+  gw: ChatGateway,
+  body: PyDict,
+  deps: ChatDeps,
+): Response {
+  const msgsV = body.get("messages");
+  const msgs = (pyTruthy(msgsV) ? msgsV : []) as PyVal[];
+  const rawTools = body.get("tools");
+  const agentMode = Array.isArray(rawTools) && rawTools.length > 0;
+
+  const ctMode = cleanTimeMode(deps.env);
+  const cleanTime = (ctMode === "always" || (ctMode === "agent" && agentMode))
+    ? nowStamp(deps.now) : "";
+  try { gw.setCleanTime(cleanTime); } catch { /* Python: except Exception: pass */ }
+  try { deps.logIncoming(body, agentMode ? 1 : 0); } catch { /* pass */ }
+
+  // ⭐ 入站留证（POLYMAS_TRACE_DIR 才写；默认无副作用）。
+  //    ⚠️ 整块在 try 里：任何一条消息不是 dict ⇒ 整块跳过（Python 同）。
+  try {
+    const roles: string[] = [];
+    const byRole = new PyDict();
+    for (const m of msgs) {
+      const r = roleOf(m);
+      roles.push(r);
+      const prev = byRole.get(r);
+      const n0 = prev instanceof PyNum ? Number(prev.raw) : 0;
+      byRole.set(r, pyInt(n0 + pyLen(textOf(m))));
+    }
+    const sysText = msgs
+      .filter((m) => { const r = roleOf(m); return r === "system" || r === "developer"; })
+      .map((m) => textOf(m)).join("\n");
+    let lastUser = "";
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      if (roleOf(msgs[i]) !== "user") continue;
+      const t = textOf(msgs[i]);
+      if (t) { lastUser = t; break; }
+    }
+    const top = new PyDict();
+    for (const k of ["model", "stream", "max_completion_tokens", "max_tokens"]) {
+      if (body.has(k)) top.set(k, body.get(k));
+    }
+    const extra = new PyDict();
+    extra.set("agent", agentMode);
+    extra.set("top", top);
+    extra.set("top_keys", pySorted(body.keys));
+    extra.set("msgs_count", pyInt(msgs.length));
+    extra.set("roles", roles.slice(0, 40));
+    extra.set("chars_by_role", byRole);
+    extra.set("system_len", pyInt(pyLen(sysText)));
+    extra.set("system", sysText);
+    extra.set("last_user", lastUser);
+    extra.set("tools_names", agentMode ? declaredToolNames(rawTools) : []);
+    extra.set("messages", msgs);
+    extra.set("tools", pyTruthy(rawTools) ? rawTools : []);
+    gw.trace("incoming", lastUser || NO_USER_TEXT, extra);
+  } catch { /* pass */ }
+
+  const compactLite = agentMode && compactLiteMode(deps.env) && isCompactionRequest(msgs);
+  const protoMode = agentMode && !compactLite;
+  const allowed = agentMode ? declaredToolNames(rawTools) : [];
+
+  const userTexts: string[] = [];
+  for (const m of msgs) {
+    if (roleOf(m) !== "user") continue;
+    userTexts.push(textOf(m));
+  }
+  let question = userTexts.filter((t) => t).join("\n");
+
+  if (protoMode) {
+    const quest = pickQuest(msgs, question)[1];
+    let envExtra = "";
+    if (agentInjectEnv(deps.env)) {
+      try {
+        const sysText2 = msgs
+          .filter((m) => { const r = roleOf(m); return r === "system" || r === "developer"; })
+          .map((m) => textOf(m)).join("\n");
+        const facts = deps.extractClientFacts(sysText2);
+        envExtra = deps.renderEnv(facts, deps.detectEnv());
+      } catch {
+        envExtra = "";
+      }
+    }
+    question = buildAgentQuestion(
+      msgs, rawTools, quest, agentForwardSystem(deps.env), envExtra);
+    const ex = new PyDict();
+    ex.set("agent", true);
+    ex.set("tools", pyInt((rawTools as PyVal[]).length));
+    ex.set("messages", pyInt(msgs.length));
+    gw.trace("question", question, ex);
+  } else if (compactLite) {
+    const quest = pickQuest(msgs, question)[1];
+    question = buildPlainQuestion(msgs, quest, agentForwardSystem(deps.env));
+    const ex = new PyDict();
+    ex.set("agent", true);
+    ex.set("compact_lite", true);
+    ex.set("tools", pyInt(0));
+    ex.set("messages", pyInt(msgs.length));
+    gw.trace("question", question, ex);
+  }
+
+  const model = body.has("model") ? pyStr(body.get("model")) : "polymas";
+  let course = "";
+  let upModel = "";
+  [course, upModel] = gw.splitModel(model);
+  let isAuto = false;
+  try { isAuto = gw.isAuto(model); } catch { isAuto = false; }
+
+  let agentLane = false;
+  const laneMode = agentLaneMode(deps.env);
+  if (agentMode && laneMode !== "off") {
+    let ccodes: string[] = [];
+    if (hasToolHistory(msgs)) {
+      try { ccodes = gw.courseModelCodes(course || ""); } catch { ccodes = []; }
+    }
+    if (ccodes.length > 0) {
+      try {
+        const [c, m] = gw.resolveAuto(model, true, pyLen(question), true);
+        if (m) {
+          let realCourse = "";
+          try { realCourse = gw.splitCourseOnly(model); } catch { realCourse = ""; }
+          if (!realCourse) {
+            let known: Set<string> = new Set();
+            try { known = new Set(gw.courses().map((x) => courseNameOf(x))); } catch { known = new Set(); }
+            realCourse = (course && known.has(course)) ? course : "";
+          }
+          course = realCourse || c || course;
+          upModel = m;
+          agentLane = true;
+        }
+      } catch (e) {
+        deps.logRequest({
+          model, agent: 1, auto: 2, status: 200, ok: 1,
+          error: "agent泳道选路失败，用原模型：" + pySlice(errStr(e), 0, 160),
+        });
+      }
+    }
+  }
+
+  const autoFlag = agentLane ? 2 : (isAuto ? 1 : 0);
+  if (isAuto && !agentLane) {
+    try {
+      [course, upModel] = gw.resolveAuto(model, agentMode, pyLen(question));
+    } catch (e) {
+      deps.logRequest({
+        model, agent: agentMode ? 1 : 0, auto: 1, status: 502, ok: 0,
+        error: pySlice(errStr(e), 0, 200),
+      });
+      return jsonResponse(502, errObj("自动选路失败：" + errStr(e), "upstream_error"));
+    }
+  }
+  if (!course) {
+    const c = deps.env["POLYMAS_COURSE"];
+    course = c === undefined || c === null ? "" : String(c);
+  }
+
+  try {
+    gw.resolve(course || "");
+  } catch (e) {
+    deps.logRequest({
+      model, course, agent: agentMode ? 1 : 0, status: 502, ok: 0,
+      error: pySlice(errStr(e), 0, 200),
+    });
+    return jsonResponse(502, errObj(errStr(e), "upstream_error"));
+  }
+
+  const t0 = deps.now();
+  const up = upModel || DEFAULT_MODEL;
+  let answer = "";
+  let reasoning = "";
+  try {
+    [answer, reasoning] = gw.ask(course || "", question, up);
+  } catch (e) {
+    // ⚠️ Python 这里读了**两次**时钟：record 一次、ms 一次
+    deps.speedRecord(up, deps.now() - t0, { ok: false });
+    deps.logRequest({
+      model, course, upstream: up, agent: agentMode ? 1 : 0, stream: 0, auto: autoFlag,
+      ms: Math.trunc((deps.now() - t0) * 1000), status: 502, ok: 0,
+      error: pySlice(errStr(e), 0, 200),
+    });
+    return jsonResponse(502, errObj(errStr(e), "upstream_error"));
+  }
+
+  let msg = new PyDict();
+  msg.set("role", "assistant");
+  msg.set("content", stripProviderDecoration(answer));
+  let finish = "stop";
+  const diag: Record<string, unknown> = {};
+
+  if (protoMode) {
+    const [kind, val] = parseAgentReplySafe(answer, allowed, diag);
+    deps.speedRecord(up, deps.now() - t0, {
+      ok: kind === "calls" || String(val === null || val === undefined ? "" : val).trim() !== "",
+      toolOk: kind === "calls",
+      promptChars: pyLen(question),
+    });
+    if (kind === "calls") {
+      msg = new PyDict();
+      msg.set("role", "assistant");
+      msg.set("content", null);
+      msg.set("tool_calls", toolCallsOf(val as [string, string][], deps.nowNs()));
+      finish = "tool_calls";
+    } else {
+      msg.set("content", stripProviderDecoration(val as string));
+    }
+  } else {
+    const c = msg.get("content");
+    deps.speedRecord(up, deps.now() - t0, {
+      ok: String(c === null || c === undefined ? "" : c).trim() !== "",
+      toolOk: false,
+      promptChars: pyLen(question),
+    });
+  }
+
+  if (reasoning) {
+    msg.set("reasoning_content", sanitizeReasoning(stripProviderDecoration(reasoning)));
+  }
+  if (reasoning) {
+    const ex = new PyDict();
+    ex.set("agent", agentMode);
+    ex.set("model", up);
+    gw.trace("reasoning", reasoning, ex);
+  }
+
+  const contentV = msg.get("content");
+  let comp = String(contentV === null || contentV === undefined ? "" : contentV);
+  const tcs = msg.get("tool_calls");
+  // ⚠️ Python: `if msg.get("tool_calls")` ⇒ **真值**（空数组不追加）
+  if (pyTruthy(tcs)) comp += pyDump(tcs as DumpVal);
+  const usage = usageFor(question, comp);
+
+  const tcsArr = pyTruthy(tcs) ? (tcs as PyVal[]) : [];
+  deps.logRequest({
+    model, course, upstream: up, agent: agentMode ? 1 : 0, stream: 0, auto: autoFlag,
+    ct: cleanTime ? 1 : 0,
+    ms: Math.trunc((deps.now() - t0) * 1000), status: 200, ok: 1,
+    prompt_chars: pyLen(question), answer_chars: pyLen(comp),
+    reasoning_chars: pyLen(reasoning || ""),
+    tokens_in: usage.get("prompt_tokens"),
+    tokens_out: usage.get("completion_tokens"),
+    finish,
+    kind: compactLite ? "summary" : null,
+    tool_calls: tcsArr.length,
+    proto_broken: diag["proto_broken"] ? 1 : 0,
+    truncated: diag["truncated"] ? 1 : 0,
+    stripped: diag["stripped"] ? 1 : 0,
+    proto_shape: diag["proto_shape"] ?? null,
+    tool_names: diag["tool_names"] ?? null,
+    json_keys: diag["json_keys"] ?? null,
+    loose_json: diag["loose_json"] ? 1 : 0,
+  });
+
+  const choice = new PyDict();
+  choice.set("index", 0);
+  choice.set("message", msg);
+  choice.set("finish_reason", finish);
+  const out = new PyDict();
+  out.set("id", "chatcmpl-polymas");
+  out.set("object", "chat.completion");
+  out.set("created", Math.trunc(deps.now()));
+  out.set("model", model);
+  out.set("choices", [choice]);
+  out.set("usage", usage);
+  return jsonResponse(200, out);
+}

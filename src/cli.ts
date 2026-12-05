@@ -55,6 +55,10 @@ import {
   handleGet, handlePostEarly, envInt,
   type Gateway, type Deps, type Request, type Response,
 } from "./server/handler.ts";
+// ── 阶段 4b-3：非流式正文 ──
+import {
+  handleChatNonStream, type ChatGateway, type ChatDeps,
+} from "./server/chat.ts";
 
 /** Python dict[str, str] ⇒ Map（保住插入序；非字符串值按 Python str() 落成字符串） */
 function pyDictToStrMap(d: PyDict): Map<string, string> {
@@ -547,27 +551,173 @@ function runHttpCase(fx: Record<string, unknown>, c: Record<string, unknown>): R
       return mustLoad(JSON.stringify(fx["env_report"] ?? {})) as DumpVal;
     },
   };
+  const bodyHex = c["body_hex"] as string | undefined;
   const req: Request = {
     method: (c["method"] as string) || "GET",
     path: (c["path"] as string) || "/",
     headers: (c["headers"] || {}) as Record<string, string>,
-    body: encodeUtf8Strict((c["body"] as string) ?? ""),
+    body: bodyHex
+      ? new Uint8Array(Buffer.from(bodyHex, "hex"))
+      : encodeUtf8Strict((c["body"] as string) ?? ""),
   };
   let resp: Response | null;
   let logFields: Record<string, unknown> | null = null;
-  if (req.method === "GET") {
-    resp = handleGet(gw, req, deps);
-  } else {
-    const pe = handlePostEarly(gw, req);
-    resp = pe.resp;
-    logFields = pe.logFields;
+  try {
+    if (req.method === "GET") {
+      resp = handleGet(gw, req, deps);
+    } else {
+      const pe = handlePostEarly(gw, req);
+      resp = pe.resp;
+      logFields = pe.logFields;
+    }
+  } catch {
+    // ⚠️ Python 侧冒出去的异常（int(Content-Length) 失败等）⇒ 连接被重置
+    return { raised: true, status: null, headers: [], body_hex: "", log_fields: null };
   }
   return {
+    raised: false,
     status: resp === null ? null : resp.status,
     headers: resp === null ? [] : resp.headers,
     body_hex: resp === null ? "" : Buffer.from(resp.body).toString("hex"),
     log_fields: logFields,
   };
+}
+
+// ── 阶段 4b-3：非流式正文对拍 ────────────────────────────────────────
+function runChatCase(
+  fx: Record<string, unknown>,
+  c: Record<string, unknown>,
+): Record<string, unknown> {
+  const env = (c["env"] || {}) as Record<string, string>;
+  const seq = fx["now_seq"] as number[];
+  let idx = 0;
+  const now = (): number => {
+    const v = seq[Math.min(idx, seq.length - 1)];
+    idx++;
+    return v;
+  };
+  const cap = {
+    api_key: (c["api_key"] as string) ?? "",
+    log_fields: [] as unknown[],
+    incoming: [] as unknown[],
+    speed: [] as unknown[],
+    traces: [] as unknown[],
+    gw_calls: {
+      resolve_auto: [] as unknown[],
+      resolve: [] as unknown[],
+      ask: [] as unknown[],
+      clean_time: [] as unknown[],
+    },
+    env_calls: [] as unknown[],
+  };
+  const spec = c["gw"] as Record<string, unknown>;
+  const must = (name: string): unknown => {
+    const v = spec[name];
+    if (v === undefined || v === null) throw new Error("未配置的 gw 方法: " + name);
+    if (typeof v === "object" && !Array.isArray(v) && "raise" in (v as object)) {
+      throw new Error(String((v as Record<string, unknown>)["raise"]));
+    }
+    return v;
+  };
+  const gw: ChatGateway = {
+    apiKey: () => cap.api_key,
+    upstreamModels: () => [],
+    splitModel: () => must("split_model") as [string, string],
+    isAuto: () => Boolean(must("is_auto")),
+    courseModelCodes: () => (must("course_model_codes") as string[]).slice(),
+    splitCourseOnly: () => must("split_course_only") as string,
+    courses: () => mustLoad(JSON.stringify(must("courses"))) as PyVal[],
+    resolveAuto: (model, agentMode, promptChars, forceLane) => {
+      cap.gw_calls.resolve_auto.push([model, agentMode, promptChars, forceLane === true]);
+      return must(forceLane === true ? "resolve_auto_lane" : "resolve_auto") as [string, string];
+    },
+    resolve: (course) => {
+      cap.gw_calls.resolve.push(course);
+      must("resolve");
+      return new PyDict();
+    },
+    ask: (course, question, model) => {
+      cap.gw_calls.ask.push([course, question, model]);
+      const v = must("ask") as [string, string];
+      return [v[0], v[1]];
+    },
+    setCleanTime: (ct) => {
+      cap.gw_calls.clean_time.push(ct);
+      must("set_clean_time");
+    },
+    trace: (kind, text, extra) => {
+      cap.traces.push({ kind, text, extra: pyDump(extra as DumpVal) });
+    },
+  };
+  const deps: ChatDeps = {
+    env,
+    now,
+    nowNs: () => String(fx["now_ns"]),
+    logRequest: (f) => { cap.log_fields.push(Object.entries(f)); },
+    logIncoming: (req, agent) => {
+      cap.incoming.push([agent, pyDump(req as DumpVal)]);
+    },
+    speedRecord: (model, secs, o) => {
+      cap.speed.push({
+        model,
+        seconds: secs,
+        ok: o.ok,
+        tool_ok: o.toolOk === undefined ? null : o.toolOk,
+        prompt_chars: o.promptChars === undefined ? 0 : o.promptChars,
+      });
+    },
+    extractClientFacts: (sysText) => {
+      cap.env_calls.push({ sys_text: sysText });
+      if (c["facts_raise"]) throw new Error(String(c["facts_raise"]));
+      return mustLoad(JSON.stringify(fx["facts"])) as PyVal;
+    },
+    renderEnv: () => String(fx["rendered"]),
+    detectEnv: () => mustLoad(JSON.stringify(fx["caps"])) as PyVal,
+  };
+  const bodyStr = (c["body"] as string) ?? "";
+  const bodyBytes = encodeUtf8Strict(bodyStr);
+  const req: Request = {
+    method: "POST",
+    path: (c["path"] as string) ?? "/v1/chat/completions",
+    headers: (c["headers"] as Record<string, string>) ??
+      { "Content-Length": String(bodyBytes.length) },
+    body: bodyBytes,
+  };
+  const snap = () => ({
+    log_fields: cap.log_fields,
+    incoming: cap.incoming,
+    speed: cap.speed,
+    traces: cap.traces,
+    gw_calls: cap.gw_calls,
+    env_calls: cap.env_calls,
+  });
+  try {
+    const pe = handlePostEarly(gw, req);
+    if (pe.resp !== null) {
+      return {
+        raised: false,
+        status: pe.resp.status,
+        headers: pe.resp.headers,
+        body_hex: Buffer.from(pe.resp.body).toString("hex"),
+        log_fields: pe.logFields ? [Object.entries(pe.logFields)] : [],
+        incoming: cap.incoming,
+        speed: cap.speed,
+        traces: cap.traces,
+        gw_calls: cap.gw_calls,
+        env_calls: cap.env_calls,
+      };
+    }
+    const resp = handleChatNonStream(gw, pe.req as PyDict, deps);
+    return {
+      raised: false,
+      status: resp.status,
+      headers: resp.headers,
+      body_hex: Buffer.from(resp.body).toString("hex"),
+      ...snap(),
+    };
+  } catch {
+    return { raised: true, status: null, headers: [], body_hex: "", ...snap() };
+  }
 }
 
 function runLogCase(
@@ -843,6 +993,20 @@ async function main(argv: string[]): Promise<number> {
     };
     const out: Record<string, unknown> = {};
     for (const c of fx.cases) out[c["id"] as string] = runHttpCase(fx, c);
+    writeOut(JSON.stringify(out) + String.fromCharCode(10));
+    return 0;
+  }
+  if (mode === "--chat-cases") {
+    const f = argv[1];
+    if (!f) {
+      process.stderr.write("用法: node src/cli.ts --chat-cases <cases.json>\n");
+      return 2;
+    }
+    const fx = JSON.parse(readFileSync(f, "utf8")) as {
+      cases: Record<string, unknown>[];
+    };
+    const out: Record<string, unknown> = {};
+    for (const c of fx.cases) out[c["id"] as string] = runChatCase(fx, c);
     writeOut(JSON.stringify(out) + String.fromCharCode(10));
     return 0;
   }
