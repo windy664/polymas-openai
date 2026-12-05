@@ -49,7 +49,7 @@ jobs:
   smoke:
     name: 上游冒烟 + 能力评分
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       POLYMAS_LIVE: "1"
       POLYMAS_COOKIE: ${{ secrets.POLYMAS_COOKIE }}

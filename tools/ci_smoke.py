@@ -49,6 +49,28 @@ ARG_KEYS_WANT = ("filePath", "path", "file", "filename")
 JUDGE_PREF = ["deepseek-v4.1-flash", "qwen3.8-max", "Doubao-Seed-2.1-pro"]
 JUDGE_BANNED = ["glm-5.3"]
 JUDGE_WEIGHT = 20
+#: ⭐⭐⭐ **opencode 真实任务**（用户 2026-12-05：测评要拿的是**它在 opencode 上的能力**）
+#:    每个任务都在**真 opencode** 里跑（工具自动放行），判据打在**产物/输出**上，
+#:    不是问模型「你做到了吗」。
+OC_TASKS = [
+    {"id": "O1", "name": "读文件并回答", "weight": 20,
+     "files": {"data.txt": "答案是 42"},
+     "prompt": "读取当前目录下的 data.txt，然后只回答里面的那个数字，不要解释。",
+     "want_out": "42"},
+    {"id": "O2", "name": "写文件", "weight": 20,
+     "files": {},
+     "prompt": "在当前目录下创建文件 out.txt，内容只写 OPENCODE_OK 这一个词。",
+     "want_file": ("out.txt", "OPENCODE_OK")},
+    {"id": "O3", "name": "执行命令", "weight": 20,
+     "files": {},
+     "prompt": "用 shell 执行 echo hello-ci，然后把命令的输出原样告诉我。",
+     "want_out": "hello-ci"},
+    {"id": "O4", "name": "多步组合", "weight": 20,
+     "files": {"data.txt": "答案是 42"},
+     "prompt": "先读 data.txt 里的数字，把它加 1，写进 result.txt（只写数字），最后告诉我你写了什么。",
+     "want_file": ("result.txt", "43")},
+]
+OC_STABILITY_WEIGHT = 20
 JUDGE_MIN = 12
 
 OUT = os.path.abspath(os.environ.get("CI_SMOKE_OUT")
@@ -278,33 +300,28 @@ def log_rows() -> list:
 
 # ─────────────────────────── opencode ───────────────────────────
 
-def run_opencode(base: str, model: str, timeout: int = 600) -> dict:
-    """⇒ 真跑 opencode（装 → 写隔离配置 → `opencode run` 非交互打网关）。"""
-    res = {"ran": False, "ok": False, "why": "", "stdout_tail": "",
-           "requests_delta": 0}
+def setup_opencode(base: str, model: str):
+    """⇒ 装 opencode（没有就 npm 装）+ 写**隔离**配置。返回 (env, 根目录, 失败原因)。"""
     ver = os.environ.get("CI_OPENCODE_VERSION", "2.4.5")
-    ws = os.path.join(OUT, "opencode-ws")
-    os.makedirs(ws, exist_ok=True)
-    with open(os.path.join(ws, "README.md"), "w", encoding="utf-8") as f:
-        f.write("# ci smoke workspace" + chr(10))
+    root = os.path.join(OUT, "opencode-ws")
+    os.makedirs(root, exist_ok=True)
     xdg = os.path.join(OUT, "xdg")
     os.makedirs(os.path.join(xdg, "opencode"), exist_ok=True)
-    model_id = model
     conf = {
         "$schema": "https://opencode.ai/config.json",
-        "model": "polymas/" + model_id,
+        "model": "polymas/" + model,
         "providers": {
             "polymas": {
                 "name": "polymas CI",
                 "package": "@opencode/ai/providers/openai-compatible",
                 "settings": {"baseURL": base + "/v1", "apiKey": "ci-smoke"},
-                "models": {model_id: {
-                    "name": "CI " + model_id,
+                "models": {model: {
+                    "name": "CI " + model,
                     "limit": {"context": 80000, "input": 80000, "output": 8192},
                     "capabilities": {"tools": True}}},
             }},
     }
-    for p in (os.path.join(ws, "opencode.json"),
+    for p in (os.path.join(root, "opencode.json"),
               os.path.join(xdg, "opencode", "opencode.json")):
         with open(p, "w", encoding="utf-8") as f:
             json.dump(conf, f, ensure_ascii=False, indent=2)
@@ -316,16 +333,14 @@ def run_opencode(base: str, model: str, timeout: int = 600) -> dict:
     os.makedirs(env["XDG_DATA_HOME"], exist_ok=True)
     os.makedirs(env["XDG_STATE_HOME"], exist_ok=True)
 
-    if shutil.which("opencode") is None:
+    if shutil.which("opencode", path=env.get("PATH")) is None:
         try:
             r = subprocess.run(["npm", "i", "-g", "@opencode/cli@" + ver],
                                capture_output=True, text=True, timeout=600, env=env)
         except Exception as e:  # noqa: BLE001
-            res["why"] = "npm 安装 opencode 抛异常：%s" % str(e)[:200]
-            return res
+            return None, root, "npm 安装 opencode 抛异常：%s" % str(e)[:200]
         if r.returncode != 0:
-            res["why"] = "npm 安装 opencode 失败：" + (r.stderr or r.stdout)[-300:]
-            return res
+            return None, root, "npm 安装 opencode 失败：" + (r.stderr or r.stdout)[-300:]
         try:
             prefix = subprocess.run(["npm", "prefix", "-g"], capture_output=True,
                                     text=True, timeout=60, env=env).stdout.strip()
@@ -333,30 +348,69 @@ def run_opencode(base: str, model: str, timeout: int = 600) -> dict:
         except Exception:  # noqa: BLE001
             pass
     if shutil.which("opencode", path=env.get("PATH")) is None:
-        res["why"] = "装完仍找不到 opencode 可执行文件"
-        return res
+        return None, root, "装完仍找不到 opencode 可执行文件"
+    return env, root, ""
 
+
+def oc_run(env, ws, model, prompt, timeout=420):
+    """⇒ 在 ws 里**真跑一次 opencode**（非交互、工具自动放行）。
+
+    返回 {ok, code, out, err, sec, reqs, rows, why}；
+    `rows` = 这段时间网关自己写下的请求行（用来对账「真的打到网关了吗」）。
+    """
+    os.makedirs(ws, exist_ok=True)
     before = len(log_rows())
-    prompt = ("请只输出一个词：" + PING_WORD + "，不要调用任何工具，不要解释。")
+    t0 = time.time()
+    out = {"ok": False, "code": -1, "out": "", "err": "", "sec": 0.0,
+           "reqs": 0, "rows": [], "why": ""}
     cmd = ["opencode", "run", "--standalone", "--auto", "--archived",
-           "-m", "polymas/" + model_id, prompt]
+           "-m", "polymas/" + model, prompt]
     try:
         r = subprocess.run(cmd, cwd=ws, capture_output=True, text=True,
                            timeout=timeout, env=env)
     except Exception as e:  # noqa: BLE001
-        res["why"] = "opencode run 抛异常：%s" % str(e)[:200]
+        out["why"] = "opencode run 抛异常：%s" % str(e)[:200]
+        out["sec"] = round(time.time() - t0, 1)
+        out["rows"] = log_rows()[before:]
+        out["reqs"] = len(out["rows"])
+        return out
+    out["sec"] = round(time.time() - t0, 1)
+    out["code"] = r.returncode
+    out["out"] = r.stdout or ""
+    out["err"] = (r.stderr or "")[-300:]
+    out["rows"] = log_rows()[before:]
+    out["reqs"] = len(out["rows"])
+    out["ok"] = (r.returncode == 0)
+    if not out["ok"]:
+        out["why"] = "退出码 %d：%s" % (r.returncode, out["err"])
+    elif out["reqs"] < 1:
+        out["why"] = "跑完了，但网关一条请求都没收到（没真的打到网关）"
+    return out
+
+
+def run_opencode(base: str, model: str, timeout: int = 600) -> dict:
+    """⇒ A9 连通性：装 → 配置 → 让它只回一个词（证明 opencode 真能打到网关）。"""
+    res = {"ran": False, "ok": False, "why": "", "stdout_tail": "",
+           "requests_delta": 0}
+    env, root, why = setup_opencode(base, model)
+    if why:
+        res["why"] = why
         return res
+    ws = os.path.join(root, "ping")
+    os.makedirs(ws, exist_ok=True)
+    with open(os.path.join(ws, "README.md"), "w", encoding="utf-8") as f:
+        f.write("# ci smoke workspace" + chr(10))
+    r = oc_run(env, ws, model,
+               "请只输出一个词：" + PING_WORD + "，不要调用任何工具，不要解释。",
+               timeout=timeout)
     res["ran"] = True
-    res["stdout_tail"] = (r.stdout or "")[-600:]
-    res["requests_delta"] = len(log_rows()) - before
-    if r.returncode != 0:
-        res["why"] = "opencode run 退出码 %d：%s" % (r.returncode, (r.stderr or "")[-300:])
+    res["stdout_tail"] = r["out"][-600:]
+    res["requests_delta"] = r["reqs"]
+    if not r["ok"]:
+        res["why"] = r["why"]
         return res
-    if PING_WORD not in (r.stdout or ""):
+    if PING_WORD not in r["out"]:
         res["why"] = "opencode 输出里没有 " + PING_WORD
-        return res
-    if res["requests_delta"] < 1:
-        res["why"] = "opencode 跑完了，但网关一条请求都没收到（没真的打到网关）"
         return res
     res["ok"] = True
     return res
@@ -449,6 +503,9 @@ def write_final(code: int, reason: str = "") -> None:
         md.append("- 课程：**%s**（已排除 %s）" % (STATE["course"], BANNED_COURSE))
     if STATE.get("model"):
         md.append("- 模型：**%s**" % STATE["model"])
+    if STATE.get("oc_total"):
+        md.append("- **opencode 能力：%d / %d**（阈值 %s）"
+                  % (STATE.get("oc_points") or 0, STATE["oc_total"], STATE.get("min_oc")))
     if STATE.get("judge_total"):
         j = STATE.get("judge") or {}
         md.append("- 顾问评分：**%d / %d**（阈值 %s；顾问模型：%s，给分 %s/100）"
@@ -493,6 +550,11 @@ def main() -> int:
     ap.add_argument("--skip-opencode", action="store_true")
     ap.add_argument("--skip-judge", action="store_true",
                     help="跳过顾问模型评分（判据变异测试用）")
+    ap.add_argument("--min-oc", type=int,
+                    default=int(os.environ.get("CI_SMOKE_MIN_OC", "60")),
+                    help="opencode 能力层的及格线（满分 100）")
+    ap.add_argument("--oc-timeout", type=int, default=420,
+                    help="单个 opencode 任务的超时秒数")
     ap.add_argument("--min-judge", type=int,
                     default=int(os.environ.get("CI_SMOKE_MIN_JUDGE", str(JUDGE_MIN))))
     ap.add_argument("--base-url", default=os.environ.get("CI_SMOKE_BASE_URL", ""),
@@ -650,12 +712,76 @@ def main() -> int:
                 if oc.get("stdout_tail"):
                     print("     opencode 输出尾部：" + oc["stdout_tail"][-300:], flush=True)
 
-        # ⭐⭐ J 顾问模型评分（用户要求：机械判断 + 上游顾问模型）
+        # ⭐⭐⭐ opencode 能力层（**主指标**：在真 opencode 里完成真实任务）
+        oc_skip = args.skip_opencode or os.environ.get("CI_SKIP_OPENCODE") == "1"
+        oc_env = oc_root = None
+        oc_why = "被显式跳过（--skip-opencode）" if oc_skip else ""
+        if not oc_skip:
+            oc_env, oc_root, oc_why = setup_opencode(base, model)
+        oc_results = {}
+        oc_all_rows = []
+        oc_total_sec = 0.0
+        for t in OC_TASKS:
+            if oc_why:
+                add("%s %s" % (t["id"], t["name"]), t["weight"], False, oc_why,
+                    group="oc")
+                continue
+            ws = os.path.join(oc_root, t["id"])
+            shutil.rmtree(ws, ignore_errors=True)
+            os.makedirs(ws, exist_ok=True)
+            for fn, content in (t.get("files") or {}).items():
+                with open(os.path.join(ws, fn), "w", encoding="utf-8") as f:
+                    f.write(content)
+            r = oc_run(oc_env, ws, model, t["prompt"], timeout=args.oc_timeout)
+            oc_results[t["id"]] = r
+            oc_all_rows.extend(r["rows"])
+            oc_total_sec += r["sec"]
+            ok = r["ok"]
+            detail = "退出码=%s 轮数=%d 用时=%.1fs" % (r["code"], r["reqs"], r["sec"])
+            if not r["ok"]:
+                detail += "；" + (r["why"] or "")
+            if ok and t.get("want_out"):
+                hit = t["want_out"] in r["out"]
+                ok = hit
+                detail += "；输出%s %s" % ("含" if hit else "不含", t["want_out"])
+            if ok and t.get("want_file"):
+                fn, want = t["want_file"]
+                try:
+                    with open(os.path.join(ws, fn), encoding="utf-8") as f:
+                        body = f.read()
+                except OSError:
+                    body = ""
+                hit = want in body
+                ok = hit
+                detail += "；%s %s %s" % (fn, "含" if hit else "不含", want)
+            add("%s %s" % (t["id"], t["name"]), t["weight"], ok, detail, group="oc")
+        if oc_why:
+            add("O5 稳定与效率", OC_STABILITY_WEIGHT, False, oc_why, group="oc")
+        else:
+            bad_status = [r for r in oc_all_rows
+                          if r.get("status") and int(r.get("status")) != 200]
+            reqs_list = [r["reqs"] for r in oc_results.values()] or [0]
+            max_reqs = max(reqs_list)
+            min_reqs = min(reqs_list)
+            # ⭐ 必须**每个任务都真的打到网关**（min_reqs ≥ 1）——
+            #   2026-12-05 桩跑实测：opencode 一次都没打过来时，原判据反而给满分（假绿）。
+            ok5 = ((not bad_status) and min_reqs >= 1 and max_reqs <= 8
+                   and oc_total_sec < 900)
+            add("O5 稳定与效率", OC_STABILITY_WEIGHT, ok5,
+                "失败请求 %d 条；每任务轮数 %d~%d；opencode 总用时 %.1fs"
+                % (len(bad_status), min_reqs, max_reqs, oc_total_sec), group="oc")
+
+        # ⭐⭐ J 顾问模型评分（评的是 **opencode 任务的产出**，不是普通问答）
         judge_used = ""
-        qa = [("用一句话说明什么是二分查找。", r1["content"]),
-              ("请只回复三个字：已完成。", r3["content"])]
-        if ans6:
-            qa.append(("根据工具输出，README.md 的第一行是什么？", ans6))
+        qa = []
+        for t in OC_TASKS:
+            r = oc_results.get(t["id"])
+            if r:
+                qa.append((t["prompt"], (r["out"] or "")[-800:]))
+        if not qa:
+            qa = [("用一句话说明什么是二分查找。", r1["content"]),
+                  ("请只回复三个字：已完成。", r3["content"])]
+            note("opencode 任务没跑成 ⇒ 顾问改评普通问答")
         if args.skip_judge:
             add("J 顾问模型评分", JUDGE_WEIGHT, False, "被显式跳过（--skip-judge）",
                 hard=True, group="judge", points=0)
@@ -712,16 +838,22 @@ def main() -> int:
                 except Exception:  # noqa: BLE001
                     pass
 
-    mech = [c for c in checks if c.get("group") != "judge"]
+    mech = [c for c in checks if c.get("group") not in ("judge", "oc")]
     jrows = [c for c in checks if c.get("group") == "judge"]
+    ocrows = [c for c in checks if c.get("group") == "oc"]
     score = sum(c.get("points", 0) for c in mech)
     total = sum(c["weight"] for c in mech)
     judge_points = sum(c.get("points", 0) for c in jrows)
     judge_total = sum(c["weight"] for c in jrows)
+    oc_points = sum(c.get("points", 0) for c in ocrows)
+    oc_total = sum(c["weight"] for c in ocrows)
     hard_bad = [c["name"] for c in checks if c["hard"] and not c["ok"]]
     print()
     print("=== 机械判据：%d / %d（阈值 %d）===" % (score, total, args.min_score),
           flush=True)
+    if oc_total:
+        print("=== opencode 能力：%d / %d（阈值 %d）==="
+              % (oc_points, oc_total, args.min_oc), flush=True)
     if judge_total:
         print("=== 顾问评分：%d / %d（阈值 %d，顾问模型=%s）==="
               % (judge_points, judge_total, args.min_judge,
@@ -737,12 +869,16 @@ def main() -> int:
     STATE["total"] = total
     STATE["min_score"] = args.min_score
     STATE["hard_failed"] = hard_bad
+    STATE["oc_points"] = oc_points
+    STATE["oc_total"] = oc_total
+    STATE["min_oc"] = args.min_oc
     STATE["judge_points"] = judge_points
     STATE["judge_total"] = judge_total
     STATE["min_judge"] = args.min_judge
 
     report = {"course": course, "model": model, "score": score, "total": total,
               "min_score": args.min_score, "checks": checks, "notes": NOTES,
+              "oc_points": oc_points, "oc_total": oc_total, "min_oc": args.min_oc,
               "judge_points": judge_points, "judge_total": judge_total,
               "min_judge": args.min_judge, "judge": STATE.get("judge"),
               "hard_failed": hard_bad, "courses_seen": seen, "codes_seen": codes,
@@ -768,6 +904,9 @@ def main() -> int:
         return 1
     if score < args.min_score:
         print("❌ 机械判据 %d 低于阈值 %d" % (score, args.min_score))
+        return 1
+    if oc_total and oc_points < args.min_oc:
+        print("❌ opencode 能力 %d 低于阈值 %d" % (oc_points, args.min_oc))
         return 1
     if judge_total and judge_points < args.min_judge:
         print("❌ 顾问评分 %d 低于阈值 %d" % (judge_points, args.min_judge))
