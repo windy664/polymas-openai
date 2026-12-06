@@ -2,9 +2,10 @@
 import { PyDict, type PyVal, PY_S_CLASS, pyDumps, pyStrip, pyRstrip, pySorted } from "./pyjson.ts";
 import { extractJson, looksLikeProtocolJson } from "./scan.ts";
 import { repairRawNewlines, repairBadEscapes, repairBareQuotes } from "./repair.ts";
-import { toolFenceOn, plainFinalOn } from "./switches.ts";
+import { toolFenceOn, plainFinalOn, protoFenceOn } from "./switches.ts";
 import {
   extractFenceCalls,
+  extractToolJsonFenceCalls,
   extractXmlCalls,
   extractCalls,
   deepestContent,
@@ -18,7 +19,7 @@ import {
   TOOL_FENCE_SEARCH_RE,
 } from "./calls.ts";
 
-export { toolFenceOn, plainFinalOn, bracketCompleteOn } from "./switches.ts";
+export { toolFenceOn, plainFinalOn, bracketCompleteOn, protoFenceOn } from "./switches.ts";
 export * from "./pyjson.ts";
 export * from "./scan.ts";
 export * from "./repair.ts";
@@ -88,6 +89,17 @@ export function parseAgentReply(
     }
     // ⚠️ 用**非全局**副本做 search（全局正则 test 会推进 lastIndex，污染后续 matchAll）
     if (TOOL_FENCE_SEARCH_RE.test(text)) d["fence_rejected"] = true;
+  }
+
+  // ⭐ ```tool_json 围栏（openclaw-zero-token 风格；开关关时整段跳过）
+  if (protoFenceOn()) {
+    const jc = extractToolJsonFenceCalls(text, allowed);
+    if (jc.length) {
+      d["kind"] = "calls";
+      d["proto_fence"] = true;
+      d["proto_fence_count"] = jc.length;
+      return ["calls", jc];
+    }
   }
 
   // 标签式工具调用兜底

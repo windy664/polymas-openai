@@ -51,6 +51,41 @@ export function extractFenceCalls(text: string, allowed: string[]): Call[] {
   return out;
 }
 
+// ── ```tool_json 围栏（openclaw-zero-token 风格；缺省关）───────────────────
+
+/** 内部是**完整协议 JSON**（{"action":"tool_call","tool":...,"arguments":{...}}） */
+export const TOOL_JSON_FENCE_RE = new RegExp(
+  TICK3 + "tool_json[ \\t]*\\r?\\n([\\s\\S]*?)" + TICK3,
+  "gs",
+);
+
+/**
+ * extract_tool_json_fence_calls：从 ```tool_json 围栏里取调用。
+ * ⚠️ SSE 可能把结尾的 `}` 冲掉 ⇒ 补一个再解（openclaw-zero-token 的 fuzzy repair）。
+ */
+export function extractToolJsonFenceCalls(text: string, allowed: string[]): Call[] {
+  const out: Call[] = [];
+  const src = text || "";
+  for (const m of src.matchAll(TOOL_JSON_FENCE_RE)) {
+    const inner = pyStrip(m[1] || "");
+    if (!inner) continue;
+    // ⚠️ 先按原文解；解不出**调用**再试补齐版（extractJson 对不平衡 JSON 会返回内层那个
+    //    平衡对象 ⇒ 认不出工具名 ⇒ 必须靠 extractCalls 的结果判断，而不是靠 v === null）
+    let got: Call[] = [];
+    const v = extractJson(inner, {});
+    if (v !== null) got = extractCalls(v, allowed, 0);
+    if (!got.length) {
+      const closed = closeTruncatedJson(inner);
+      if (closed !== null) {
+        const v2 = extractJson(closed, {});
+        if (v2 !== null) got = extractCalls(v2, allowed, 0);
+      }
+    }
+    out.push(...got);
+  }
+  return out;
+}
+
 // ── 标签式工具调用（2026-12-05 新加）─────────────────────────────────────
 
 const XML_CALL_RE = new RegExp(

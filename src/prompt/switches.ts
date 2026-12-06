@@ -125,6 +125,11 @@ export function toolExampleFakeOn(): boolean {
   return envTruthy("POLYMAS_TOOL_EXAMPLE_FAKE");
 }
 
+/** ⭐ ```tool_json 围栏协议（openclaw-zero-token 风格）；缺省关 */
+export function protoFenceOn(): boolean {
+  return envTruthy("POLYMAS_TOOL_PROTO_FENCE");
+}
+
 export function toolOrderHead(): boolean {
   return pyLower(pyStrip(rawEnv("POLYMAS_TOOL_ORDER"))) === "head";
 }

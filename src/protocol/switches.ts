@@ -24,3 +24,10 @@ export function plainFinalOn(): boolean {
 export function bracketCompleteOn(): boolean {
   return envOn(BRACKET_COMPLETE_ENV);
 }
+
+/** ⭐ ```tool_json 围栏协议（openclaw-zero-token 风格）；缺省关 ⇒ 与 Python 逐字一致 */
+export const PROTO_FENCE_ENV = "POLYMAS_TOOL_PROTO_FENCE";
+
+export function protoFenceOn(): boolean {
+  return envOn(PROTO_FENCE_ENV);
+}

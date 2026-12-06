@@ -20,6 +20,7 @@ import {
   plainFinalOn,
   planAskHintOn,
   softProtocolOn,
+  protoFenceOn,
   toolBlockAtHead,
   toolExampleFakeOn,
   toolFenceOn,
@@ -132,10 +133,25 @@ export function toolInstructions(tools: PyVal): string {
   let skeleton: string;
   if (plainFinalOn()) {
     const noAsk = planAskHintOn() ? "" : "、不要反问";
-    if (toolExampleFakeOn()) {
+    const where = headMode ? "下面" : "上面";
+    if (protoFenceOn()) {
+      // ⭐ ```tool_json 围栏（openclaw-zero-token 风格）：带标签的围栏比裸 JSON 好认、也好正则；
+      //    解析侧 extractToolJsonFenceCalls 认这个标签，并会给被 SSE 冲掉的结尾 `}` 补回来。
+      const exName = toolExampleFakeOn() ? "plus_one" : names[0];
+      const exNote = toolExampleFakeOn()
+        ? "示例（plus_one 只是例子，**不是**真实工具）：要给数字 5 加 1，就只输出下面这个围栏：\n"
+        : "要调工具 ⇒ 只输出下面这个围栏：\n";
+      skeleton =
+        "## 输出格式\n" +
+        exNote +
+        TICK + "tool_json\n" +
+        '{"action": "tool_call", "tool": "' + exName + '", "arguments": {...}}\n' +
+        TICK + "\n" +
+        "要调工具 ⇒ 只输出同样形状的围栏（工具名换成" + where + "清单里的真实工具名）。\n" +
+        "不调工具 ⇒ **直接写回答正文**（不要写围栏）。\n";
+    } else if (toolExampleFakeOn()) {
       // ⭐ 教学示例用**假工具**（arXiv:2407.04997 / openclaw-zero-token）：
       //    拿真实工具名举例，模型会把示例当成「真能调的工具」而混淆。
-      const where = headMode ? "下面" : "上面";
       skeleton =
         "## 输出格式\n" +
         "示例（plus_one 只是例子，**不是**真实工具）：要给数字 5 加 1，就只输出这一条 JSON：\n" +
@@ -225,7 +241,8 @@ export function toolInstructions(tools: PyVal): string {
     hint = hint ? hint + "\n" + extra + "\n" : extra + "\n";
   }
 
-  const fence = toolFenceOn() ? fenceHint(tools) : "";
+  // ⚠️ 开了 ```tool_json 协议就别再教第二套围栏（两种围栏并列只会让模型挑花眼）
+  const fence = toolFenceOn() && !protoFenceOn() ? fenceHint(tools) : "";
   if (headMode) {
     return skeleton + "\n" + noTools + "\n" + hint + fence + "\n可用工具：\n" + listing;
   }

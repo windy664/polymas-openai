@@ -26,6 +26,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = [
     "tools/test_plain_final.py",
     "tools/test_tool_example.py",
+    "tools/test_tool_proto_fence.py",
     "tools/test_plan_ask_hint.py",
     "tools/test_tool_scaffold.py",
     "tools/test_desc_budget.py",
