@@ -138,6 +138,8 @@ REQUIRED_TAGS = [
     "resolve", "empty", "nondict", "noid", "name_none", "name_missing",
     "mapinfo_missing", "mapinfo_nondict", "agent_nondict", "agent_empty", "cached",
     "catalog", "upstream_model_codes", "upstream_models",
+    # 2026-12-06 消逃逸补的地形
+    "name_exact_order", "score_tie", "noid_agent_none", "spoc_agent",
 ]
 
 
@@ -269,6 +271,23 @@ EXPECT_UMC_OUT = [
 EXPECT_UMC_PER_KEYS = ["网络空间安全导论", "思想道德与法治", "国家安全教育"]
 EXPECT_UM_LEN = {"": 17, "网络空间安全导论": 10, "程序设计基础": 7}
 EXPECT_CATALOG_AT = 1700000000.5
+
+#: H1 —— 只靠 courseName 精确命中（先「子串也能命中」的课，后全名相同的课）
+EXPECT_NAME_EXACT_ORDER = {
+    "国家安全教育": ("hikeAiCourse", "9002"),
+    "安全教育": ("hikeAiCourse", "9001"),
+}
+#: H2 —— 字符覆盖率同分 ⇒ 严格大于 ⇒ 第一门胜出
+EXPECT_SCORE_TIE = {"网安": ("hikeAiCourse", "9101")}
+#: H3 —— 课程缺 courseId ⇒ **必须**抛 KeyError（不能因为 "None" 恰好有 agent 而成功）
+EXPECT_NOID_AGENT_NONE = "KeyError"
+#: H4 —— spocCourse 带 agent ⇒ 只跳过 mapCourse（并集 / 每课映射 / 列表长度）
+EXPECT_SPOC_UMC_OUT = [
+    "kg-bot", "kg-damingbai", "kg-deepseek", "kg-doubao", "kg-kimi",
+    "kg-tongyi", "kg-wenxin", "spoc-only-x",
+]
+EXPECT_SPOC_UMC_PER = {"有助教的翻转课": ["spoc-only-x"]}
+EXPECT_SPOC_UM_LEN = 8
 
 
 def main(argv):
@@ -434,6 +453,46 @@ def main(argv):
         indep_bad += 1
         print("✗ 硬编码 catalog at 不符: 期望 %r 实际 %r"
               % (EXPECT_CATALOG_AT, catalog_seen.get("at") if catalog_seen else None))
+
+    # ── H. 消逃逸补的地形（独立硬编码期望）──
+    for cid, table, label in (
+            ("resolve_name_exact_order", EXPECT_NAME_EXACT_ORDER, "name_exact_order"),
+            ("resolve_score_tie", EXPECT_SCORE_TIE, "score_tie")):
+        seen = dict((a, g) for a, g in pairs(cid, "resolve"))
+        if not seen:
+            indep_bad += 1
+            print("✗ %s 用例根本没跑到" % label)
+        for s, want in table.items():
+            got = seen.get(s)
+            if not isinstance(got, dict) or "__err__" in got:
+                indep_bad += 1
+                print("✗ 硬编码 %s resolve(%r) 应成功，实际 %r" % (label, s, got))
+            elif (got.get("kind"), got.get("courseId")) != want:
+                indep_bad += 1
+                print("✗ 硬编码 %s resolve(%r) 不符: 期望 %r 实际 %r"
+                      % (label, s, want, (got.get("kind"), got.get("courseId"))))
+    noid = got_of("resolve_noid_agent_none", 0)
+    if not (isinstance(noid, dict)
+            and noid.get("__err__", {}).get("py") == EXPECT_NOID_AGENT_NONE):
+        indep_bad += 1
+        print("✗ 硬编码 resolve_noid_agent_none 应抛 %s，实际 %r"
+              % (EXPECT_NOID_AGENT_NONE, noid))
+    spoc_umc = got_of("spoc_with_agent", 0)
+    spoc_um = got_of("spoc_with_agent", 1)
+    if not isinstance(spoc_umc, dict) or spoc_umc.get("out") != EXPECT_SPOC_UMC_OUT:
+        indep_bad += 1
+        print("✗ 硬编码 spoc upstream_model_codes 并集不符")
+        print("   期望 %r" % (EXPECT_SPOC_UMC_OUT,))
+        print("   实际 %r" % (spoc_umc.get("out") if isinstance(spoc_umc, dict) else spoc_umc,))
+    elif spoc_umc.get("per") != EXPECT_SPOC_UMC_PER:
+        indep_bad += 1
+        print("✗ 硬编码 spoc upstream_model_codes 每课映射不符: 期望 %r 实际 %r"
+              % (EXPECT_SPOC_UMC_PER, spoc_umc.get("per")))
+    if not isinstance(spoc_um, list) or len(spoc_um) != EXPECT_SPOC_UM_LEN:
+        indep_bad += 1
+        print("✗ 硬编码 spoc upstream_models('') 长度不符: 期望 %d 实际 %r"
+              % (EXPECT_SPOC_UM_LEN,
+                 len(spoc_um) if isinstance(spoc_um, list) else spoc_um))
 
     # ⚠️ 防「断言根本没跑」的假绿：每张期望表都必须真的命中过至少一条
     for label, table, seen in (

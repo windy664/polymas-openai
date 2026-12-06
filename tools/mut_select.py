@@ -30,8 +30,19 @@ def sha(path: str) -> str:
     return hashlib.sha256(io.open(path, "rb").read()).hexdigest()
 
 
-def main() -> int:
+def main(argv) -> int:
     muts = json.load(io.open(SPEC, encoding="utf-8"))
+    # --only=a,b,c ⇒ 只跑指定标签（局部消逃逸时用；**完整套件仍交给 CI**）
+    only = None
+    for a in argv:
+        if a.startswith("--only="):
+            only = set(x for x in a[len("--only="):].split(",") if x)
+    if only is not None:
+        miss = sorted(only - set(m["label"] for m in muts))
+        if miss:
+            print("✗ --only 里的标签不存在: %s" % (miss,))
+            return 2
+        muts = [m for m in muts if m["label"] in only]
     cache: dict = {}
     red, escaped, crashed, bad_restore = 0, 0, 0, 0
     for m in muts:
@@ -88,4 +99,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

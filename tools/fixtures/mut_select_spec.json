@@ -144,9 +144,9 @@
   "file": "src/gateway/select.ts"
  },
  {
-  "label": "sm_single_keep_one",
+  "label": "sm_single_keep_course",
   "old": "      upModel = hit;\n      parts = [];",
-  "new": "      upModel = hit;\n      parts = parts.slice(1);",
+  "new": "      upModel = hit;",
   "file": "src/gateway/select.ts"
  },
  {

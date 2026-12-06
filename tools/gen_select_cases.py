@@ -259,6 +259,71 @@ case("um_models_nondict", [["upstream_models", ""]], ["upstream_models"],
      dict(BASE_WORLD, models={"APP1": ["notadict"]}))
 
 
+
+# ── H. 消逃逸补的地形（2026-12-06 CI 变异报告：63 个里 6 个逃逸）──────────────
+#    每一条都对应一个具体的变异点；期望值**独立硬编码**在 diff_select_ts_py.py 里。
+
+# H1. 只靠 courseName **精确**命中：前面先放一门「子串也能命中」的课
+#     ⇒ 全名精确那一半条件被去掉时，结果会从 9002 变成 9001（专杀 rm_exact_no_name）
+COURSES_NAME_ORDER = [
+    {"courseId": "9001", "courseName": "安全教育", "courseType": "hikeAiCourse",
+     "classId": "N1", "linkUrl": "LN1"},
+    {"courseId": "9002", "courseName": "国家安全教育", "courseType": "hikeAiCourse",
+     "classId": "N2", "linkUrl": "LN2"},
+]
+AGENTS_NAME_ORDER = {
+    "9001": {"appCode": "APP1", "appName": "课代表9001"},
+    "9002": {"appCode": "APP2", "appName": "课代表9002"},
+}
+case("resolve_name_exact_order",
+     [["resolve", "国家安全教育"], ["resolve", "安全教育"]],
+     ["resolve", "name_exact_order"],
+     dict(BASE_WORLD, courses=COURSES_NAME_ORDER, agents=AGENTS_NAME_ORDER))
+
+# H2. 字符覆盖率**同分**（两门课都拿 1.0）⇒ 严格大于 ⇒ **第一门**胜出
+#     ⇒ > 改成 >= 时会变成第二门（专杀 rm_score_ge）
+#     ⚠️ 课程名故意让 "网安" 既不是它们的子串、也不是它们的超串 ⇒ 走不到子串那一档
+COURSES_SCORE_TIE = [
+    {"courseId": "9101", "courseName": "网X安Y", "courseType": "hikeAiCourse",
+     "classId": "T1", "linkUrl": "LT1"},
+    {"courseId": "9102", "courseName": "安Y网X", "courseType": "hikeAiCourse",
+     "classId": "T2", "linkUrl": "LT2"},
+]
+AGENTS_SCORE_TIE = {
+    "9101": {"appCode": "APP1", "appName": "课代表9101"},
+    "9102": {"appCode": "APP2", "appName": "课代表9102"},
+}
+case("resolve_score_tie", [["resolve", "网安"]],
+     ["resolve", "score_tie"],
+     dict(BASE_WORLD, courses=COURSES_SCORE_TIE, agents=AGENTS_SCORE_TIE))
+
+# H3. 课程**缺 courseId**，且桩里恰好有一个键叫 "None" 的 agent
+#     ⇒ Python 在 str(hit["courseId"]) 抛 KeyError；若改成 .get() 则 cid 变成 "None"
+#       ⇒ 反而查到 agent、**成功**返回 target ⇒ 「异常只比类名」也拦得住（专杀 rm_cid_no_keyerror）
+case("resolve_noid_agent_none", [["resolve", "无id课2"]],
+     ["resolve", "noid_agent_none"],
+     dict(BASE_WORLD,
+          courses=[{"courseName": "无id课2", "courseType": "hikeAiCourse",
+                    "classId": "Z1", "linkUrl": "LZ1"}],
+          agents={"None": {"appCode": "APP1", "appName": "None键课代表"}}))
+
+# H4. spocCourse **带 agent** ⇒ upstream_model_codes / upstream_models 只跳过 mapCourse
+#     ⇒ 把跳过条件改成 spocCourse 时，这门课的模型会凭空消失（专杀 umc_skip_spoc / um_skip_spoc）
+COURSES_SPOC_AGENT = [
+    {"courseId": "7001", "courseName": "有助教的翻转课", "courseType": "spocCourse",
+     "classId": "S1", "linkUrl": "LS1"},
+    {"courseId": "7002", "courseName": "图谱课", "courseType": "mapCourse",
+     "classId": "S2", "linkUrl": "LS2"},
+]
+case("spoc_with_agent",
+     [["upstream_model_codes", None], ["upstream_models", ""]],
+     ["upstream_model_codes", "upstream_models", "spoc_agent"],
+     dict(BASE_WORLD,
+          courses=COURSES_SPOC_AGENT,
+          agents={"7001": {"appCode": "APPS", "appName": "翻转课助教"}},
+          models={"APPS": mkmodels([("spoc-only-x", "SPOC 独有模型")])}))
+
+
 def main() -> int:
     n_ops = sum(len(c["ops"]) for c in CASES)
     with io.open(OUT, "w", encoding="utf-8") as f:
