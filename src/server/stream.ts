@@ -300,6 +300,7 @@ export async function handleChatStream(
       model: p.model, course: p.course, upstream: p.up,
       agent: p.agentMode ? 1 : 0, stream: 1, auto: p.autoFlag,
       ct: p.cleanTime ? 1 : 0,
+      oldproto_stripped: p.oldProtoStripped,
       ms: Math.trunc((deps.now() - tS) * 1000),
       // ⭐⭐⭐ 上游异常 ⇒ 502；客户端断开 ⇒ 499（别再记成成功）
       status: upErr ? 502 : (clientGone ? 499 : 200),

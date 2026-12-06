@@ -32,6 +32,8 @@ CORE = [
     "tools/test_tag_proto.py",
     "tools/test_desc_trigger.py",
     "tools/test_hist_tool.py",
+    # ⭐ 入站清洗：旧协议外壳吞掉、绝不误伤普通 JSON（2026-12-06 用户要求）
+    "tools/test_hist_oldproto.py",
     "tools/test_fresh.py",
     "tools/test_courses_endpoint.py",
     # ⭐ 真上游 fast 层的判据自检（本地桩，**不打上游、不碰 8402、不读凭证**）
@@ -68,6 +70,7 @@ ZH = {
     "tools/test_tag_proto.py": "工具协议 v2：<tool> 标签 + 自由文本参数（单参/多参/类型转换/未闭合拦截/不吃正文）",
     "tools/test_desc_trigger.py": "压缩后保底补回「什么时候该用」触发句",
     "tools/test_hist_tool.py": "历史里的工具结果逐条截断",
+    "tools/test_hist_oldproto.py": "入站旧协议外壳被吞掉，且绝不误伤普通 JSON（裸 JSON / ```json 围栏原样）",
     # ── 诊断端点 / 新鲜度 ──
     "tools/test_fresh.py": "/health 的 code_fresh（源码比进程新 = 跑的是旧代码）",
     "tools/test_courses_endpoint.py": "/polymas/courses 诊断端点",

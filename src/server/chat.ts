@@ -14,6 +14,7 @@ import { pyDump, type DumpVal } from "../openai/pydump.ts";
 import { pyLen, pySlice, pyStr, pyLstrip, pyTruthy } from "../prompt/pystr.ts";
 import { textOf, pickQuest } from "../prompt/history.ts";
 import { buildAgentQuestion, buildPlainQuestion } from "../prompt/build.ts";
+import { stripOldProtocolMessages } from "../prompt/oldproto.ts";
 import { declaredToolNames } from "../prompt/schema.ts";
 import { parseAgentReplySafe, stripProviderDecoration, toolSpecs, type ToolSpecs } from "../protocol/index.ts";
 import { sanitizeReasoning, toolCallsOf } from "../reasoning/gate.ts";
@@ -171,6 +172,8 @@ export interface ChatPrep {
   autoFlag: number;
   /** `up_model or DEFAULT_MODEL` */
   up: string;
+  /** ⭐ 入站被吞掉的旧协议外壳块数（纪律③：留痕） */
+  oldProtoStripped: number;
 }
 
 export type ChatPrepResult =
@@ -190,7 +193,13 @@ export function prepareChat(
   deps: ChatDeps,
 ): ChatPrepResult {
   const msgsV = body.get("messages");
-  const msgs = (pyTruthy(msgsV) ? msgsV : []) as PyVal[];
+  const rawMsgs = (pyTruthy(msgsV) ? msgsV : []) as PyVal[];
+  // ⭐ 2026-12-06 用户要求：下游 opencode 传进来的**旧协议外壳**直接吞掉（绝不误伤普通 JSON）。
+  //    ⚠️ 不原地改 ⇒ 下面的入站留证（trace / logIncoming）仍能看原文；
+  //    ⚠️ 吞掉必须留痕（纪律③）⇒ oldProtoStripped 记进请求日志（oldproto_stripped）。
+  const cleaned = stripOldProtocolMessages(rawMsgs);
+  const msgs = cleaned.msgs;
+  const oldProtoStripped = cleaned.n;
   const rawTools = body.get("tools");
   const agentMode = Array.isArray(rawTools) && rawTools.length > 0;
 
@@ -205,20 +214,20 @@ export function prepareChat(
   try {
     const roles: string[] = [];
     const byRole = new PyDict();
-    for (const m of msgs) {
+    for (const m of rawMsgs) {
       const r = roleOf(m);
       roles.push(r);
       const prev = byRole.get(r);
       const n0 = prev instanceof PyNum ? Number(prev.raw) : 0;
       byRole.set(r, pyInt(n0 + pyLen(textOf(m))));
     }
-    const sysText = msgs
+    const sysText = rawMsgs
       .filter((m) => { const r = roleOf(m); return r === "system" || r === "developer"; })
       .map((m) => textOf(m)).join("\n");
     let lastUser = "";
-    for (let i = msgs.length - 1; i >= 0; i--) {
-      if (roleOf(msgs[i]) !== "user") continue;
-      const t = textOf(msgs[i]);
+    for (let i = rawMsgs.length - 1; i >= 0; i--) {
+      if (roleOf(rawMsgs[i]) !== "user") continue;
+      const t = textOf(rawMsgs[i]);
       if (t) { lastUser = t; break; }
     }
     const top = new PyDict();
@@ -229,14 +238,15 @@ export function prepareChat(
     extra.set("agent", agentMode);
     extra.set("top", top);
     extra.set("top_keys", pySorted(body.keys));
-    extra.set("msgs_count", pyInt(msgs.length));
+    extra.set("msgs_count", pyInt(rawMsgs.length));
     extra.set("roles", roles.slice(0, 40));
     extra.set("chars_by_role", byRole);
     extra.set("system_len", pyInt(pyLen(sysText)));
     extra.set("system", sysText);
     extra.set("last_user", lastUser);
     extra.set("tools_names", agentMode ? declaredToolNames(rawTools) : []);
-    extra.set("messages", msgs);
+    extra.set("messages", rawMsgs);
+    extra.set("oldproto_stripped", pyInt(oldProtoStripped));
     extra.set("tools", pyTruthy(rawTools) ? rawTools : []);
     gw.trace("incoming", lastUser || NO_USER_TEXT, extra);
   } catch { /* pass */ }
@@ -357,7 +367,7 @@ export function prepareChat(
     early: null,
     prep: {
       msgs, rawTools, agentMode, cleanTime, compactLite, protoMode, allowed, specs,
-      question, model, course, upModel, autoFlag,
+      question, model, course, upModel, autoFlag, oldProtoStripped,
       up: upModel || DEFAULT_MODEL,
     },
   };
@@ -445,6 +455,7 @@ export async function handleChatNonStream(
     model: p.model, course: p.course, upstream: p.up,
     agent: p.agentMode ? 1 : 0, stream: 0, auto: p.autoFlag,
     ct: p.cleanTime ? 1 : 0,
+    oldproto_stripped: p.oldProtoStripped,
     ms: Math.trunc((deps.now() - t0) * 1000), status: 200, ok: 1,
     prompt_chars: pyLen(p.question), answer_chars: pyLen(comp),
     reasoning_chars: pyLen(reasoning || ""),
