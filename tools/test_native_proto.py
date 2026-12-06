@@ -145,6 +145,31 @@ check("8.1 派发 shell", n == WANT_SHELL, repr(r["arg_drift"]))
 check("8.2 command 逐字等于期望", d.get("command") == WANT_DRIFT_COMMAND, repr(d))
 check("8.3 timeout 按 schema 转成整数", d.get("timeout") == WANT_DRIFT_TIMEOUT, repr(d))
 
+print("[10] 上游把分隔符写坏（kimi-k3.1-pro 2026-12-07 00:48:28 实证）")
+x = r["xtml_badsep"]
+v = x.get("val") or []
+check("10.1 坏分隔符 |sep|> / ||sep|> 照样解出 2 个调用",
+      x.get("kind") == "calls" and len(v) == 2, repr(x))
+if x.get("kind") == "calls" and len(v) == 2:
+    check("10.2 第 1 个 probe_tool 的 message 逐字等于期望",
+          v[0][0] == WANT_PROBE and args_of(v[0][1]).get("message") == WANT_XTML_MSG, repr(v[0]))
+    check("10.3 第 2 个 count_tool 的 n == 42（type=number 仍按 JSON 字面量解）",
+          v[1][0] == WANT_COUNT and args_of(v[1][1]).get("n") == WANT_XTML_N, repr(v[1]))
+check("10.4 解出来了就不许记 proto_broken", not x["diag"].get("proto_broken"), repr(x["diag"]))
+
+print("[11] 参数取不到 / 必填缺失 ⇒ 拒绝派发（不许把空参数丢给客户端）")
+x = r["xtml_arglost"]
+check("11.1 声明了 argument 却一个都没解析出来 ⇒ 不派发", x.get("kind") != "calls", repr(x))
+check("11.2 记 proto_broken + proto_shape=native_bad_args",
+      x["diag"].get("proto_broken") is True
+      and x["diag"].get("proto_shape") == "native_bad_args", repr(x["diag"]))
+x = r["xtml_noargs"]
+check("11.3 必填参数整个缺失 ⇒ 不派发", x.get("kind") != "calls", repr(x))
+check("11.4 记 proto_broken + 形状以 native_missing_required 开头",
+      x["diag"].get("proto_broken") is True
+      and str(x["diag"].get("proto_shape")).startswith("native_missing_required"),
+      repr(x["diag"]))
+
 print("[9] 入站历史清洗（只吞 assistant 残片，正文不动）")
 check("9.1 XTML 残片被吞掉", r["strip_xtml"]["n"] >= 1 and r["strip_xtml"]["out"].strip() == "",
       repr(r["strip_xtml"]))

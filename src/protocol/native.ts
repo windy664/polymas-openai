@@ -160,8 +160,14 @@ function scanDsml(src: string, out: Scan): void {
 //     <|close|>tools<|sep|>
 //   （K3 的 tokenizer 只有 <|open|> <|close|> <|sep|> <|end_of_msg|> 等 8 个 special token，
 //    **没有** K2 那套 <|tool_calls_section_begin|> / <|tool_call_begin|>。）
+// ⭐ 2026-12-07 生产实证（kimi-k3.1-pro 00:48:28；扫 332 条答复，唯一一条）：
+//    上游把 **argument 开标签**的分隔符写坏成 `|sep|>` / `||sep|>`（少一个 `<`、多一根 `|`），
+//    而闭标签的 `<|sep|>` 全对（位置分布太规整 ⇒ 不是我们拼装丢字符）。
+//    只按 `<|sep|>` 精确匹配 ⇒ 整个 argument 开标签认不出 ⇒ 参数表为空
+//    ⇒ 照样派发**空参数**调用 ⇒ 客户端报 `command: Missing key`（用户看到的是「opencode 突然不会工作」）。
+//    ⇒ 这里容忍：`<` 可省、竖线 1~2 根（open/close 同理，防同类漂移）。
 const XTML_TAG_RE =
-  /<\|(open|close)\|>([A-Za-z_][A-Za-z0-9_]*)((?:[ \t]+[A-Za-z_][A-Za-z0-9_.-]*="[^"]*")*)[ \t]*<\|sep\|>/g;
+  /<?\|{1,2}(open|close)\|{1,2}>([A-Za-z_][A-Za-z0-9_]*)((?:[ \t]+[A-Za-z_][A-Za-z0-9_.-]*="[^"]*")*)[ \t]*<?\|{1,2}sep\|{1,2}>/g;
 
 function unescapeAttr(v: string): string {
   return v.replace(/&quot;/g, '"').replace(/&amp;/g, "&");
@@ -219,6 +225,12 @@ function scanKimiXtml(src: string, out: Scan): void {
           const r = pyLoads(pyStrip(cur.json));
           if (r.ok && r.value instanceof PyDict) args = r.value;
           else reason = reason || "native_bad_args";
+        }
+        // ⛔ 安全网（2026-12-07 00:48:28 实证）：段里明明声明了 argument，却一个参数都没解析出来
+        //    ⇒ **拒绝派发**。派发空参数调用只会让客户端报「command: Missing key」。
+        if (!reason && args === null && cur.kv.length === 0
+            && /argument[ \t]+key=/.test(src.slice(cur.start, tagEnd))) {
+          reason = "native_bad_args";
         }
         out.blocks.push({ family: "kimi", name: cur.name || "?", span: [cur.start, tagEnd], args: args, kv: args ? null : cur.kv, reason: reason });
         cur = null;
@@ -342,7 +354,7 @@ function scanAll(src: string): Scan {
   const out = newScan();
   if (!src) return out;
   if (src.includes("DSML")) scanDsml(src, out);
-  if (src.includes("<|open|>")) scanKimiXtml(src, out);
+  if (/<?\|{1,2}open\|{1,2}>/.test(src)) scanKimiXtml(src, out);
   if (src.includes("tool_call")) scanToolCallBlocks(src, out);
   return out;
 }
@@ -381,6 +393,13 @@ export function extractNativeCalls(
           args.set(k, coerce(raw, spec.props.get(k) || "any", d, b.name + "." + k));
         }
       }
+    }
+    // ⛔ 必填参数缺失 ⇒ 同样拒绝派发（客户端只会回一句「xxx: Missing key」，
+    //    用户看到的是「opencode 不会工作」，而我们连日志里都看不出来）。
+    const missing = (spec.required || []).filter((k) => !args.has(k));
+    if (missing.length) {
+      blocked.push({ name: b.name, reason: "native_missing_required:" + missing.join(",") });
+      continue;
     }
     calls.push([b.name, pyDumps(args)]);
   }

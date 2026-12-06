@@ -57,8 +57,17 @@ export function createSseParser(): SseParser {
     } else if (!line && ev) {
       // ⚠️ ev 用**真值**判定（空串不触发），不是 is not None
       const name = ev;
-      const lr = pyLoads(data.join("\n"));
+      const raw = data.join("\n");
+      const lr = pyLoads(raw);
       if (!lr.ok) {
+        // ⛔ 纪律③：这里原来是**静默丢弃**（照搬 Python 语义）—— 上游若按小块推事件，
+        //    丢一个事件就等于丢一段内容，而且**没有任何留痕**（本次 00:48:28 的坏分隔符
+        //    我就无法从日志里排除「事件被丢」这种可能）。
+        //    ⇒ payload 非空就留痕：合成事件名带 error ⇒ gateway 会打进 trace + stderr。
+        //    ⚠️ payload 为空（事件没带 data）仍静默跳过：那是正常空事件，不是丢内容。
+        if (raw.trim() !== "") {
+          pending.push(["__sse_parse_error__", pySlice(raw, 0, 200)]);
+        }
         ev = null;
         data = [];
         return;

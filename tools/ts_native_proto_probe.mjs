@@ -52,6 +52,23 @@ const XTML_TRUNC = O + "tools" + S + O + "call tool=\"probe_tool\" index=\"1\"" 
 const XTML_REJECTED = O + "tools" + S + O + "call tool=\"rm_rf\" index=\"1\"" + S
   + O + "argument key=\"path\" type=\"string\"" + S + "/" + C + "argument" + S
   + C + "call" + S + C + "tools" + S;
+// ⭐ 生产实证（kimi-k3.1-pro 2026-12-07 00:48:28）：argument 开标签的分隔符被写坏成
+//    |sep|> / ||sep|>（闭标签的 <|sep|> 全对）⇒ 必须照样解出参数，不许派发空参数
+const XTML_BADSEP = O + "tools" + S
+  + O + "call tool=\"probe_tool\" index=\"1\"" + S
+  + O + "argument key=\"message\" type=\"string\"|sep|>hello" + C + "argument" + S
+  + C + "call" + S
+  + O + "call tool=\"count_tool\" index=\"2\"" + S
+  + O + "argument key=\"n\" type=\"number\"||sep|>42" + C + "argument" + S
+  + C + "call" + S
+  + C + "tools" + S;
+// 声明了 argument、但坏到连容忍正则都认不出（分隔符整个没了）⇒ 必须**拒绝派发**
+const XTML_ARGLOST = O + "tools" + S + O + "call tool=\"probe_tool\" index=\"1\"" + S
+  + O + "argument key=\"message\" type=\"string\" 坏掉的分隔符 hello" + C + "argument" + S
+  + C + "call" + S + C + "tools" + S;
+// 一个参数都没给，但 schema 要求必填 ⇒ 必须**拒绝派发**（客户端只会报 Missing key）
+const XTML_NOARGS = O + "tools" + S + O + "call tool=\"shell\" index=\"1\"" + S
+  + C + "call" + S + C + "tools" + S;
 // 没有 call 的 XTML（普通回答结构）⇒ 一个字节都不许动
 const XTML_PLAIN = O + "message role=\"assistant\"" + S + O + "response" + S + "你好" + C + "response" + S + "<|end_of_msg|>";
 
@@ -90,6 +107,9 @@ process.stdout.write(JSON.stringify({
   xtml_json: parse(XTML_JSON),
   xtml_trunc: parse(XTML_TRUNC),
   xtml_rejected: parse(XTML_REJECTED),
+  xtml_badsep: parse(XTML_BADSEP),
+  xtml_arglost: parse(XTML_ARGLOST),
+  xtml_noargs: parse(XTML_NOARGS),
   xtml_plain: parse(XTML_PLAIN),
   glm: parse(GLM),
   glm_trunc: parse(GLM_TRUNC),
