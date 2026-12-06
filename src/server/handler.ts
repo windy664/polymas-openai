@@ -128,7 +128,8 @@ export function checkAuth(gw: Gateway, req: Request): Response | null {
 
 // ── 流式空答复保护（纯函数部分）──────────────────────────────────────────
 
-export const STREAM_EMPTY_NOTE = "[网关] 上游这一轮没有返回任何内容，本轮未完成；请重试。";
+// ⛔ 2026-12-06 用户要求：空答复**不许**再往客户端正文写说明（会污染 agent 上下文）
+//    ⇒ 只判定 + 记日志；失败走错误帧（见 stream.ts 收尾的 openaiErrorFrame）。
 
 /** Python /polymas/courses 里 map_info 的取值键（顺序逐字照搬） */
 const MAP_INFO_KEYS = ["mapUid", "scMapUid", "mapName", "mapCredit", "mapClassHour", "mapAttr"];

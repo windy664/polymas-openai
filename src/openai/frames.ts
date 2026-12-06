@@ -127,3 +127,17 @@ export function toOpenaiStream(answer: string, now: Clock = defaultClock): Uint8
   out.push(encodeUtf8Strict("data: [DONE]\n\n"));
   return out;
 }
+
+/**
+ * 流式**失败帧**（OpenAI 风格的 error 对象）。
+ *
+ * ⛔ 2026-12-06 用户要求：失败时**不许**往 content 里写网关说明（会被 agent 存进历史 ⇒ 污染上下文）。
+ *    ⇒ 失败只走这一帧；账目（上游事件 / 异常类名 / 原始报错）只进日志。
+ */
+export function openaiErrorFrame(code: string, message: string): Uint8Array {
+  return encodeUtf8Strict(
+    "data: " + JSON.stringify({
+      error: { message: message, type: "upstream_error", code: code },
+    }) + "\n\n",
+  );
+}

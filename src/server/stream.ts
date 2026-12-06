@@ -19,9 +19,9 @@ import { parseAgentReplySafe, stripProviderDecoration } from "../protocol/index.
 import { ReasoningGate } from "../reasoning/gate.ts";
 import { estimateTokens, usageFor } from "../openai/tokens.ts";
 import {
-  openaiChunk, openaiFinish, openaiUsageChunk, openaiToolCallChunk,
+  openaiChunk, openaiFinish, openaiUsageChunk, openaiToolCallChunk, openaiErrorFrame,
 } from "../openai/frames.ts";
-import { envInt, streamEmptyGuardOn, fmtStreamEvents, STREAM_EMPTY_NOTE, type Response } from "./handler.ts";
+import { envInt, streamEmptyGuardOn, fmtStreamEvents, type Response } from "./handler.ts";
 import {
   prepareChat, errStr, pyInt,
   type ChatGateway, type ChatDeps,
@@ -75,21 +75,20 @@ export function pyErrName(e: unknown): string {
   return "Exception";
 }
 
-/** Python _guard_empty_stream(handler, emitted, events) ⇒ 日志用的 error 串（空串 = 没触发） */
-export function guardEmptyStream(
-  sink: StreamSink,
+/**
+ * 空答复判定 ⇒ 日志用的 error 串（空串 = 没触发）。
+ *
+ * ⛔ 2026-12-06 用户要求：**不许**再往客户端正文写说明（会被 agent 存进历史 ⇒ 污染上下文）。
+ *    ⇒ 这里只判定 + 返回日志串；失败由收尾走 openaiErrorFrame。
+ */
+export function detectEmptyStream(
   emitted: string[],
   events: [string, unknown][] | null,
   deps: StreamDeps,
 ): string {
   if (!streamEmptyGuardOn(deps.env)) return "";
   if (pyStrip(emitted.join("")) !== "") return "";
-  let note = STREAM_EMPTY_NOTE;
   const evTxt = fmtStreamEvents(events);
-  if (evTxt) note = note + "（上游事件：" + evTxt + "）";
-  emitted.push(note);
-  sink.write(openaiChunk(note, false, deps.now));
-  sink.flush();
   return "empty_answer: 上游未返回任何内容"
     + (evTxt ? "（上游事件：" + evTxt + "）" : "");
 }
@@ -202,7 +201,7 @@ export async function handleChatStream(
           sink.write(openaiChunk(txt, false, deps.now));
         }
       }
-      const emptyErr = guardEmptyStream(sink, emitted, upEvents, deps);
+      const emptyErr = detectEmptyStream(emitted, upEvents, deps);
       if (emptyErr) upErr = emptyErr;
     } else {
       // ★ 真流式：上游吐一段就转一段
@@ -259,8 +258,8 @@ export async function handleChatStream(
         toolOk: false,
         promptChars: pyLen(p.question),
       });
-      // ⚠️ 必须放在 SPEED 记录**之后** ⇒ 否则说明串会让 ok 变成 True
-      const emptyErr = guardEmptyStream(sink, emitted, upEvents, deps);
+      // ⚠️ 必须放在 SPEED 记录**之后**（判空不能影响 ok 的判定）
+      const emptyErr = detectEmptyStream(emitted, upEvents, deps);
       if (emptyErr) upErr = emptyErr;
     }
   } catch (e) {
@@ -268,12 +267,8 @@ export async function handleChatStream(
       // ⭐⭐⭐ 客户端提前断开 ⇒ 不许再记成 200/ok=1
       clientGone = "client_gone: " + pyErrName(e) + ": " + pySlice(errStr(e), 0, 80);
     } else {
-      // 上游挂了：把错误也用 SSE 的形式告诉客户端（别让客户端干等）
+      // 上游挂了：只记日志；收尾走**失败帧**（⛔ 不许把网关账目写进 content）
       upErr = pySlice(pyErrName(e) + ": " + errStr(e), 0, 200);
-      try {
-        sink.write(openaiChunk("[上游错误] " + errStr(e), false, deps.now));
-        sink.flush();
-      } catch { /* pass */ }
     }
   }
 
@@ -284,14 +279,23 @@ export async function handleChatStream(
       ex.set("model", p.up);
       gw.trace("reasoning", rawReasoning.join(""), ex);
     }
-    sink.write(openaiFinish(finishReason, deps.now));
-    // ⭐⭐ usage 帧（finish 之后、[DONE] 之前 ⇒ 照 OpenAI 规范）
-    try {
-      sink.write(openaiUsageChunk(usageFor(p.question, emitted.join("")), deps.now));
+    if (upErr) {
+      // ⛔ 失败 ⇒ 不写 finish / usage / [DONE]：客户端按失败处理，
+      //    不会把网关账目当成 assistant 正文存进对话历史（2026-12-06 用户要求）
+      const code = upErr.startsWith("empty_answer") ? "empty_answer" : "upstream_error";
+      const msg = code === "empty_answer" ? "upstream returned no content" : "upstream error";
+      sink.write(openaiErrorFrame(code, msg));
       sink.flush();
-    } catch { /* pass */ }
-    sink.write(encodeUtf8Strict("data: [DONE]\n\n"));
-    sink.flush();
+    } else {
+      sink.write(openaiFinish(finishReason, deps.now()));
+      // ⭐⭐ usage 帧（finish 之后、[DONE] 之前 ⇒ 照 OpenAI 规范）
+      try {
+        sink.write(openaiUsageChunk(usageFor(p.question, emitted.join("")), deps.now));
+        sink.flush();
+      } catch { /* pass */ }
+      sink.write(encodeUtf8Strict("data: [DONE]\n\n"));
+      sink.flush();
+    }
   } catch { /* pass */ }
 
   try {

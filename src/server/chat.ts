@@ -11,7 +11,7 @@
 //   ④ 失败分支里 Python 读了**两次**时钟（record 一次、ms 一次）⇒ 不能合并成一次
 import { PyDict, PyNum, pySorted, type PyVal } from "../protocol/pyjson.ts";
 import { pyDump, type DumpVal } from "../openai/pydump.ts";
-import { pyLen, pySlice, pyStr, pyLstrip, pyTruthy } from "../prompt/pystr.ts";
+import { pyLen, pySlice, pyStrip, pyStr, pyLstrip, pyTruthy } from "../prompt/pystr.ts";
 import { textOf, pickQuest } from "../prompt/history.ts";
 import { buildAgentQuestion, buildPlainQuestion } from "../prompt/build.ts";
 import { stripOldProtocolMessages } from "../prompt/oldproto.ts";
@@ -449,6 +449,9 @@ export async function handleChatNonStream(
   // ⚠️ Python: `if msg.get("tool_calls")` ⇒ **真值**（空数组不追加）
   if (pyTruthy(tcs)) comp += pyDump(tcs as DumpVal);
   const usage = usageFor(p.question, comp);
+  // ⛔ 2026-12-06 用户要求：空答复**不许**编一段网关说明塞进对话流（会污染 agent 上下文）
+  //    ⇒ 非流式同样按失败收口：502 + 日志留痕，正文一个字节都不写。
+  const blank = !pyTruthy(tcs) && pyStrip(comp) === "";
 
   const tcsArr = pyTruthy(tcs) ? (tcs as PyVal[]) : [];
   deps.logRequest({
@@ -456,7 +459,9 @@ export async function handleChatNonStream(
     agent: p.agentMode ? 1 : 0, stream: 0, auto: p.autoFlag,
     ct: p.cleanTime ? 1 : 0,
     oldproto_stripped: p.oldProtoStripped,
-    ms: Math.trunc((deps.now() - t0) * 1000), status: 200, ok: 1,
+    ms: Math.trunc((deps.now() - t0) * 1000),
+    status: blank ? 502 : 200, ok: blank ? 0 : 1,
+    error: blank ? "empty_answer: 上游未返回任何内容" : null,
     prompt_chars: pyLen(p.question), answer_chars: pyLen(comp),
     reasoning_chars: pyLen(reasoning || ""),
     tokens_in: usage.get("prompt_tokens"),
@@ -472,6 +477,8 @@ export async function handleChatNonStream(
     json_keys: diag["json_keys"] ?? null,
     loose_json: diag["loose_json"] ? 1 : 0,
   });
+
+  if (blank) return jsonResponse(502, errObj("上游未返回任何内容", "upstream_error"));
 
   const choice = new PyDict();
   choice.set("index", 0);

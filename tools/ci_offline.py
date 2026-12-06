@@ -30,6 +30,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #: ⭐ **core**：push 必跑（全部是 TS 侧判据：提示词层 / 诊断端点 / 端到端 / 守卫）
 CORE = [
     "tools/test_tag_proto.py",
+    # ⭐ 网关账目不许进客户端对话流（2026-12-06 用户要求：会污染 agent 上下文）
+    "tools/test_no_gateway_prose.py",
     "tools/test_desc_trigger.py",
     "tools/test_hist_tool.py",
     # ⭐ 入站清洗：旧协议外壳吞掉、绝不误伤普通 JSON（2026-12-06 用户要求）
@@ -68,6 +70,7 @@ LOCAL_ONLY: list[str] = []
 ZH = {
     # ── 提示词 / 工具协议层 ──
     "tools/test_tag_proto.py": "工具协议 v2：<tool> 标签 + 自由文本参数（单参/多参/类型转换/未闭合拦截/不吃正文）",
+    "tools/test_no_gateway_prose.py": "网关账目不进对话流：协议失败/空答复/上游异常都不许往正文写说明，失败走错误帧",
     "tools/test_desc_trigger.py": "压缩后保底补回「什么时候该用」触发句",
     "tools/test_hist_tool.py": "历史里的工具结果逐条截断",
     "tools/test_hist_oldproto.py": "入站旧协议外壳被吞掉，且绝不误伤普通 JSON（裸 JSON / ```json 围栏原样）",

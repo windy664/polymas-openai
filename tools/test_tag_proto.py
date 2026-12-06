@@ -105,16 +105,17 @@ print("[5] 多个标签块 ⇒ 多个调用（顺序保持）")
 check("5.1 两个调用", r["two"].get("kind") == "calls" and len(r["two"]["val"]) == 2,
       repr(r["two"]))
 
-print("[6] 派发不了的必须**明说**，不许伪装成功")
+print("[6] 派发不了的**不许伪装成功**，也不许往正文写网关说明（会污染 agent 上下文）")
 u = r["unclosed"]
 check("6.1 未闭合 ⇒ 文本", u.get("kind") == "text", repr(u))
 check("6.2 记 truncated", u["diag"].get("truncated") is True, repr(u["diag"]))
 check("6.3 proto_shape=truncated_tag", u["diag"].get("proto_shape") == "truncated_tag", repr(u["diag"]))
 check("6.4 残片被剥掉", "rm -rf" not in (u.get("val") or ""), repr(u.get("val")))
-check("6.5 给了事实说明", WANT_NOTE_MARK in (u.get("val") or ""), repr(u.get("val")))
-check("6.6 说明里**不教模型怎么写协议**",
-      "拆成" not in (u.get("val") or "") and "重试" not in (u.get("val") or ""),
+check("6.5 ⛔ 正文里不许有网关说明（2026-12-06 用户要求：会污染 agent 上下文）",
+      WANT_NOTE_MARK not in (u.get("val") or "") and "[网关]" not in (u.get("val") or ""),
       repr(u.get("val")))
+check("6.6 剥掉残片后正文为空（一个字节都不许编）",
+      (u.get("val") or "").strip() == "", repr(u.get("val")))
 rj = r["rejected"]
 check("6.7 白名单外不派发", rj.get("kind") == "text" and
       rj["diag"].get("proto_shape") == "name_rejected", repr(rj))

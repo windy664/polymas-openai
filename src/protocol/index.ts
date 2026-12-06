@@ -10,9 +10,9 @@ import { extractTagCalls, stripSpans, type ToolSpecs } from "./tags.ts";
 export * from "./pyjson.ts";
 export * from "./tags.ts";
 
-/** 协议失败时给客户端的说明 —— ⚠️ 只说事实，**不教模型怎么写协议**（教写法 = 注意力税） */
-export const PROTOCOL_ERROR_NOTE =
-  "[网关] 这次的工具调用没有执行（内容在传输中被截断，或格式无法识别）。";
+// ⛔ 2026-12-06 用户要求：协议失败**不许**往客户端正文里写网关说明
+//    （opencode / MCode 会把它当 assistant 正文存进历史 ⇒ 下一轮再喂给模型 ⇒ 污染上下文）。
+//    ⇒ 失败只记 diag（进日志）；正文一个字节都不加。
 
 // ── 平台装饰剥离 ─────────────────────────────────────────────────────────
 
@@ -84,7 +84,7 @@ export function parseAgentReply(
   return ["text", text];
 }
 
-/** parse_agent_reply_safe：兜底不许伪装成功（剥掉残片 + 明说未派发 + 记 diag） */
+/** parse_agent_reply_safe：兜底不许伪装成功（剥掉残片 + 记 diag；⛔ 不再往正文拼网关说明） */
 export function parseAgentReplySafe(
   answer: string,
   allowed: string[],
@@ -97,7 +97,8 @@ export function parseAgentReplySafe(
   const text = typeof val === "string" ? val : "";
   if (d["proto_broken"]) {
     d["stripped"] = true;
-    return ["text", text ? text + "\n\n" + PROTOCOL_ERROR_NOTE : PROTOCOL_ERROR_NOTE];
+    // ⛔ 不拼网关说明：正文只留模型自己写的内容（残片已被剥掉）
+    return ["text", text];
   }
   return [kind, val];
 }
