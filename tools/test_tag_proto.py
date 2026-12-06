@@ -33,6 +33,9 @@ WANT_TYPED_OK = True
 WANT_PROSE = "## 结论" + chr(10) + "已经弄好了。"
 WANT_MENTION = "我打算用 <tool name=" + chr(34) + "shell" + chr(34) + "> 来说明这件事。"
 WANT_NOTE_MARK = "这次的工具调用没有执行"
+#: ⭐ 结束标签变体用例（2026-12-06 full 冒烟抓到：模型把 </arg> 写成 </argument>）
+WANT_VARIANT_PATH = "/tmp/a.txt"
+WANT_VARIANT_CONTENT = "第一行" + chr(10) + "第二行"
 WANT_FORBIDDEN_OLD = ["tool_json", "action=tool_call", '"action"']
 
 FAILED: list[str] = []
@@ -143,6 +146,17 @@ check("8.4 JSON 里有 schema 外的键 ⇒ 不派发、明说",
       uk.get("kind") == "text" and uk["diag"].get("proto_shape") == "arg_unknown_keys", repr(uk))
 check("8.5 多必填 + 没写 <arg> ⇒ 仍然不猜",
       r["ambiguous"]["diag"].get("proto_shape") == "arg_ambiguous", repr(r["ambiguous"]))
+
+print("[9] 结束标签变体（2026-12-06 full 冒烟 run 47653172287 抓到：模型写成 </argument>）")
+n11, a11 = first_call(r["arg_variant"])
+d11 = args_of(a11)
+check("9.1 派发 write（不许整次调用被丢）", n11 == WANT_WRITE, repr(r["arg_variant"]))
+check("9.2 filePath 逐字等于期望", d11.get("filePath") == WANT_VARIANT_PATH, repr(d11))
+check("9.3 content 逐字等于期望（换行保留）",
+      d11.get("content") == WANT_VARIANT_CONTENT, repr(d11))
+check("9.4 诊断里没有 arg_unclosed",
+      "arg_unclosed" not in json.dumps(r["arg_variant"].get("diag") or {}, ensure_ascii=False),
+      repr(r["arg_variant"].get("diag")))
 
 print()
 if FAILED:

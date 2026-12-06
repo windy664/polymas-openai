@@ -37,6 +37,9 @@ const ATTRS = "<tool name=\"read\" path=\"/a.txt\">\n</tool>";
 const JSON_BODY = "<tool name=\"write\">\n{\"filePath\": \"/a\", \"content\": \"c\"}\n</tool>";
 const SINGLE_REQ = "<tool name=\"read\">\n/a.txt\n</tool>";
 const UNKNOWN_KEYS = "<tool name=\"read\">\n{\"nope\": 1}\n</tool>";
+// ⭐ 2026-12-06 full 冒烟（run 47653172287）抓到的**真形状**：结束标签被写成 </argument>
+const ARG_VARIANT = "<tool name=\"write\">\n<arg name=\"filePath\">/tmp/a.txt</argument>\n"
+  + "<arg name=\"content\">第一行\n第二行</argument>\n</tool>";
 
 const parsed = pyLoads(JSON.stringify(TOOLS));
 if (!parsed.ok) { process.stderr.write("tools JSON 解析失败\n"); process.exit(3); }
@@ -63,4 +66,5 @@ process.stdout.write(JSON.stringify({
   json_body: parse(JSON_BODY),
   single_req: parse(SINGLE_REQ),
   unknown_keys: parse(UNKNOWN_KEYS),
+  arg_variant: parse(ARG_VARIANT),
 }));

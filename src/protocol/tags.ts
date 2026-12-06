@@ -7,7 +7,8 @@
 //    标签信封的边界是**局部**的（开/闭标签），参数体是**自由文本**（零转义）。
 //
 // ⚠️ 已知边界（标签协议的固有代价，openclaw-zero-token 同样如此）：
-//    参数值里若出现 </arg> 或 </tool>，会被当成结束标签 ⇒ 那次调用解析不完整。
+//    参数值里若出现 </arg>（含 </argument> 这类变体）或 </tool>，会被当成结束标签
+//    ⇒ 那次调用解析不完整。
 //
 // ⭐ 参数识别的**兜底顺序**（2026-12-06 真上游冒烟 A4 抓到后补）：
 //    ① <tool> 标签上的属性（除 name 外）② <arg name="k">…</arg>（覆盖①）
@@ -78,7 +79,11 @@ const ATTR_RE = new RegExp(
   "g",
 );
 const ARG_OPEN_RE = new RegExp("<arg\\b([^>]*)>", "gi");
-const ARG_CLOSE_RE = new RegExp("</arg\\s*>", "i");
+// ⭐ 结束标签**容忍变体**（2026-12-06 full 冒烟 run 47653172287 抓到）：
+//    真上游把 </arg> 写成了 </argument> ⇒ 严格匹配判 arg_unclosed、整次调用被丢，
+//    客户端只拿到那句 36 字的说明（顾问扣分就来自这一条）。
+//    ⇒ 现在 </arg 后面跟任意小写字母都算结束（</arg> / </args> / </argument>）。
+const ARG_CLOSE_RE = new RegExp("</arg[a-z]*\\s*>", "i");
 const CLOSE_RE = new RegExp("</tool\\s*>", "i");
 
 /** 标签上的全部属性 ⇒ [[名, 值]] */
