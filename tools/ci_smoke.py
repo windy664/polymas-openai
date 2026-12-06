@@ -504,6 +504,35 @@ def run_opencode(base: str, model: str, timeout: int = 600) -> dict:
 
 # ─────────────────────────── 主流程 ───────────────────────────
 
+def trace_records(since_ts: float, kinds=("answer", "reasoning"),
+                  limit_chars: int = 1500) -> list:
+    """⇒ 这段时间里上游原文记录（截断，防 artifact 爆）。
+
+    ⭐ 判据打在「用户可见结果」上，但**为什么没达标**要看模型到底说了/想了什么
+      ⇒ 2026-12-06 O5（todowrite）红的时候，CI 里没有任何证据可看。
+    """
+    path = os.path.join(os.environ.get("POLYMAS_TRACE_DIR", ""), "upstream.jsonl")
+    out = []
+    if not path or not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("kind") not in kinds:
+                continue
+            if float(r.get("ts") or 0) < since_ts:
+                continue
+            out.append({"kind": r.get("kind"), "ts": r.get("ts"),
+                        "text": (r.get("text") or "")[:limit_chars]})
+    return out
+
+
 def trace_tool_calls(since_ts: float) -> list:
     """⇒ 这段时间里**上游真正发出的工具调用** `[(tool, arguments_json)]`。
 
@@ -896,6 +925,14 @@ def main() -> int:
             t_start = time.time() - 1.0
             r = oc_run(oc_env, ws, model, t["prompt"], timeout=args.oc_timeout)
             calls = trace_tool_calls(t_start)
+            # ⭐ 证据落盘：这一轮模型的上游原文（answer/reasoning，截断）
+            ev = trace_records(t_start)
+            if ev:
+                with open(os.path.join(OUT, "oc_evidence.jsonl"), "a",
+                          encoding="utf-8") as f:
+                    for rec in ev:
+                        f.write(json.dumps(dict(rec, task=t["id"]),
+                                           ensure_ascii=False) + "\n")
             tools_used = [c[0] for c in calls]
             oc_tools_all.update(tools_used)
             oc_tools_by_task[t["id"]] = tools_used
@@ -903,9 +940,15 @@ def main() -> int:
             oc_all_rows.extend(r["rows"])
             oc_total_sec += r["sec"]
             ok = r["ok"]
-            detail = "退出码=%s 轮数=%d 用时=%.1fs；工具=%s" % (
+            # ⭐ 网关自己记的 tools_names ⇒ 能区分「模型不会用」和「工具压根没给模型」
+            declared = set()
+            for row in r["rows"]:
+                for n in (row.get("tools_names") or []):
+                    declared.add(str(n))
+            detail = "退出码=%s 轮数=%d 用时=%.1fs；工具=%s；模型拿到的工具=%s" % (
                 r["code"], r["reqs"], r["sec"],
-                ",".join(sorted(set(tools_used))) or "(无)")
+                ",".join(sorted(set(tools_used))) or "(无)",
+                ",".join(sorted(declared)) or "(空)")
             if not r["ok"]:
                 detail += "；" + (r["why"] or "")
             if t.get("want_tool"):
@@ -915,6 +958,14 @@ def main() -> int:
                 hit = t["want_tool"] in tools_used
                 ok = hit
                 detail += "；%s %s调用" % (t["want_tool"], "有" if hit else "没有")
+                if t["want_tool"] not in declared:
+                    # ⭐⭐ 配置问题，不是模型能力问题：模型根本没拿到这个工具
+                    detail += ("；⚠️ 配置问题：网关收到的工具清单里没有 %s"
+                              "（实际：%s）⇒ 模型不可能调它" % (
+                                  t["want_tool"], ",".join(sorted(declared)) or "(空)"))
+                    note("%s 配置问题：opencode 没把 %s 传给网关（实际工具：%s）"
+                         % (t["id"], t["want_tool"],
+                            ",".join(sorted(declared)) or "(空)"))
             else:
                 if ok and t.get("want_out"):
                     hit = t["want_out"] in r["out"]

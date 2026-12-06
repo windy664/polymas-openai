@@ -128,4 +128,8 @@ jobs:
             ci-smoke-out/report.json
             ci-smoke-out/report.md
             ci-smoke-out/gw.log
+            # ⭐ 网关自己写的请求日志（含 tools_names）⇒ 能自证「模型到底拿到了哪些工具」
+            ci-smoke-out/requests.jsonl
+            # ⭐ 每轮模型的上游原文（answer/reasoning，截断）⇒ 判据红的时候能查「为什么」
+            ci-smoke-out/oc_evidence.jsonl
           if-no-files-found: warn
