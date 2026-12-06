@@ -44,6 +44,10 @@ WANT_REFRESH_WARM_ERR = ""
 WANT_NO_REFRESH_CALLS = 0
 WANT_NO_REFRESH_POSTS = 1
 WANT_NO_REFRESH_ERR_MARK = "拒绝访问"
+# 请求摘要行（journal 可见性；切流后曾因没接 log 层而完全看不到请求）
+WANT_REQ_MARK = "[polymas-req]"
+WANT_REQ_OK = "OK "
+WANT_REQ_MODEL = "glm-5.3"
 WANT_NONSTREAM_STATUS = 200
 WANT_CONTENT = "测试答复"
 WANT_REASONING = "想一想"
@@ -171,6 +175,17 @@ def main() -> int:
     check(WANT_NO_REFRESH_ERR_MARK in str(nr.get("warm_err") or ""),
           "warmup 报错含 %r" % WANT_NO_REFRESH_ERR_MARK,
           "实际 %r" % (nr.get("warm_err"),))
+
+    print("[1e] 请求摘要行（journal 可见）", flush=True)
+    check(WANT_REQ_MARK in err,
+          "stderr 有 %r 摘要行" % WANT_REQ_MARK,
+          "实际 %r" % (err[-300:],))
+    check(WANT_REQ_OK in err,
+          "摘要含成功标记 %r" % WANT_REQ_OK,
+          "实际 %r" % (err[-300:],))
+    check(WANT_REQ_MODEL in err,
+          "摘要含上游模型 %r" % WANT_REQ_MODEL,
+          "实际 %r" % (err[-300:],))
 
     print("[2] 鉴权", flush=True)
     check((r.get("noauth") or {}).get("status") == WANT_NOAUTH,

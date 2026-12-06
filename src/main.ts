@@ -13,6 +13,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { PyDict, PyNum, type PyVal } from "./protocol/pyjson.ts";
+import { request as logRequestEvent, incoming as logIncomingEvent } from "./log/index.ts";
 import { pyStr, pyTruthy } from "./prompt/pystr.ts";
 import {
   handleGet, handlePostEarly, jsonResponse, envInt,
@@ -82,14 +83,21 @@ function errObj(message: string, type?: string): PyDict {
   return d;
 }
 
-function appendJsonl(path: string, obj: Record<string, unknown>): void {
-  if (!path) return;
-  try {
-    mkdirSync(dirname(path), { recursive: true });
-    appendFileSync(path, JSON.stringify(obj) + "\n", "utf8");
-  } catch {
-    // ⚠️ 日志失败不能影响正常服务
-  }
+/** JS 值 → PyVal（保持插入序；null/undefined ⇒ None） */
+function toPyVal(v: unknown): PyVal {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "boolean") return v;
+  if (typeof v === "number") return new PyNum(String(v));
+  if (typeof v === "string") return v;
+  if (Array.isArray(v)) return v.map(toPyVal);
+  if (typeof v === "object") return toPyDict(v as Record<string, unknown>);
+  return String(v);
+}
+
+function toPyDict(o: Record<string, unknown>): PyDict {
+  const d = new PyDict();
+  for (const k of Object.keys(o)) d.set(k, toPyVal(o[k]));
+  return d;
 }
 
 /** ⭐ 心跳：每 interval 秒往生成器里插一个哨兵（Python _with_heartbeat 的异步等价物） */
@@ -122,8 +130,11 @@ export async function startGateway(opts: MainOptions = {}) {
   const addr = env["POLYMAS_ADDR"] || ("127.0.0.1:" + DEFAULT_SHADOW_PORT);
   const host = opts.host ?? (addr.split(":")[0] || "127.0.0.1");
   const port = opts.port ?? Number(addr.split(":")[1] || DEFAULT_SHADOW_PORT);
-  if (port === PROD_PORT) {
-    throw new Error("⛔ 端口 " + PROD_PORT + " 是生产网关（Python），TS 网关绝不能用它");
+  // ⛔ 8402 是生产端口：默认拒绝（防止误起撞上生产）；
+  //    2026-12-06 切流：确认接管生产时**显式**设 POLYMAS_ALLOW_PROD_PORT=1。
+  if (port === PROD_PORT && env["POLYMAS_ALLOW_PROD_PORT"] !== "1") {
+    throw new Error(
+      "⛔ 端口 " + PROD_PORT + " 是生产端口；确认切流请显式设 POLYMAS_ALLOW_PROD_PORT=1");
   }
 
   const cfg: UpstreamConfig = configFromEnv(env);
@@ -147,11 +158,21 @@ export async function startGateway(opts: MainOptions = {}) {
     env,
     now: () => Date.now() / 1000,
     nowNs: () => String(BigInt(Date.now()) * 1000000n),
+    // ⭐⭐ 走 src/log 的 request()（逐字移植 Python polymas_log.request）：
+    //    既写 POLYMAS_LOG_FILE（没设就只打摘要行），也**打一行人类可读摘要**。
+    //    ⚠️ Python 是 print() 到 stdout；这里打 **stderr** —— systemd 两者都收进
+    //    journal（运维体验不变），但不会污染 stdout（e2e 判据靠 stdout 末行解析 JSON）。
     logRequest: (f: Record<string, unknown>) => {
-      appendJsonl(logFile, { ts: Date.now() / 1000, ...f });
+      logRequestEvent(toPyDict(f), {
+        env,
+        now: Date.now() / 1000,
+        sink: (line: string) => { process.stderr.write(line + "\n"); },
+      });
     },
     logIncoming: (req: PyVal, agent: number) => {
-      appendJsonl(reqLogFile, { ts: Date.now() / 1000, agent, keys: req instanceof PyDict ? req.keys : [] });
+      const extra = new PyDict();
+      extra.set("agent", new PyNum(String(agent)));
+      logIncomingEvent(req, extra, { env, now: Date.now() / 1000 });
     },
     // ⚠️ 最小实现：不写 speed.json（登记在待修清单）
     speedRecord: (_model: string, _secs: number, _o: { ok: boolean; toolOk?: boolean; promptChars?: number }) => { /* no-op */ },
