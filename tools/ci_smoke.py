@@ -81,10 +81,15 @@ OC_TASKS = [
      "prompt": "先读 data.txt 里的数字，把它加 1，写进 result.txt（只写数字），最后告诉我你写了什么。",
      "want_file": ("result.txt", "43")},
     # ⭐⭐ 下面两个是**工具行为**（用户 2026-12-05：首要的是 opencode 的能力，不是内容）
-    {"id": "O5", "name": "规划（todowrite）", "weight": 15,
-     "files": {"a.txt": "AAA", "b.txt": "BBB", "c.txt": "CCC"},
-     "prompt": "当前目录有 a.txt、b.txt、c.txt 三个文件。请分三步做：先分别读出三个文件的内容，再按 a、b、c 的顺序合并写进 merged.txt，最后告诉我合并后的内容。",
-     "want_tool": "todowrite"},
+    # ⭐ 2026-12-06 用户拍板「换个题目」：原「规划（todowrite）」长期 0/15
+    #   —— 它只看「有没有调 todowrite」，与产物无关（模型不做 todowrite 就永远红）。
+    #   ⇒ 换成**改已有文件**（edit 能力，O1-O4/O6 都没覆盖），判据打在**产物**上
+    #     （纪律6：判据要打在用户可见的结果上），不限定它用 edit 还是 write。
+    {"id": "O5", "name": "改文件（edit）", "weight": 15,
+     "files": {"config.txt": "mode=debug" + chr(10) + "level=info" + chr(10)},
+     "prompt": "把 config.txt 里的 mode=debug 改成 mode=release，其它内容保持不变，然后告诉我改完后 mode 的值。",
+     # ⭐ 期望串里带换行 ⇒ 「在末尾追加一行 mode=release」不算过，必须是真改
+     "want_file": ("config.txt", "mode=release" + chr(10) + "level=info")},
     {"id": "O6", "name": "信息不足时发问卷（question）", "weight": 15,
      "files": {"report.md": "# 报告" + chr(10) + "这里有一些内容。" + chr(10)},
      # ⭐ 故意**不给关键信息**（「我想要的那种格式」是什么？）⇒ 正确行为是**问用户**，
