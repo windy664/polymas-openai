@@ -171,7 +171,7 @@ export async function handleChatStream(
         sink.flush();
       }
       const full = buf.join("");
-      const [akind, aval] = parseAgentReplySafe(full, p.allowed, sDiag);
+      const [akind, aval] = parseAgentReplySafe(full, p.allowed, sDiag, p.specs);
       tAns = deps.now();
       sKind = akind;
       // ⚠️ Python `len(aval or "")`：calls 时数**元素个数**，text 时数码点

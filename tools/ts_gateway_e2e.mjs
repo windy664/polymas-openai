@@ -199,9 +199,10 @@ async function main() {
     hasAnswer: r2.text.indexOf("测试答复") >= 0, hasReasoning: r2.text.indexOf("想一想") >= 0 };
 
   // ── agent 模式（带 tools ⇒ 上游给 tool_call）──
-  state.sseChunks = [sse([["ANSWER", JSON.stringify({
-    action: "tool_call", tool: "read", arguments: { filePath: "a.txt" },
-  })]])];
+  // ⭐ 协议 v2：上游吐 <tool> 标签块（不是 JSON 了）
+  state.sseChunks = [sse([["ANSWER",
+    "<tool name=\"read\">\n<arg name=\"filePath\">a.txt</arg>\n</tool>",
+  ]])];
   const r3 = await call(base, "/v1/chat/completions", {
     method: "POST", headers: AUTH,
     body: {

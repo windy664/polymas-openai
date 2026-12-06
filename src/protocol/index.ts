@@ -1,34 +1,18 @@
-// index.ts —— 协议解析层入口：parse_agent_reply / parse_agent_reply_safe（与 Python 版同 diag 字段）
-import { PyDict, type PyVal, PY_S_CLASS, pyDumps, pyStrip, pyRstrip, pySorted } from "./pyjson.ts";
-import { extractJson, looksLikeProtocolJson } from "./scan.ts";
-import { repairRawNewlines, repairBadEscapes, repairBareQuotes } from "./repair.ts";
-import { toolFenceOn, plainFinalOn, protoFenceOn } from "./switches.ts";
-import {
-  extractFenceCalls,
-  extractToolJsonFenceCalls,
-  extractXmlCalls,
-  extractCalls,
-  deepestContent,
-  peekNames,
-  looksLikeCallAttempt,
-  plainFinalText,
-  repairTruncatedCalls,
-  repairTruncatedFinal,
-  truncatedResult,
-  stripProtocolJson,
-  TOOL_FENCE_SEARCH_RE,
-} from "./calls.ts";
+// index.ts —— 协议 v2 入口：parse_agent_reply / parse_agent_reply_safe
+//
+// ⭐ 2026-12-06 换协议：JSON 协议（裸 JSON / ```tool_json 围栏 / ```tool:<名字> 围栏 /
+//    <function=…> 标签式 / 五级修复 / 候选竞争 / 截断补齐）**整体退役**。
+//    现在只认 <tool name="工具名"> 标签信封 + 自由文本参数（见 tags.ts）。
+//    回滚方式：git revert 换协议那个提交。
+import { PY_S_CLASS, pyStrip, pyRstrip } from "./pyjson.ts";
+import { extractTagCalls, stripSpans, type ToolSpecs } from "./tags.ts";
 
-export { toolFenceOn, plainFinalOn, bracketCompleteOn, protoFenceOn } from "./switches.ts";
 export * from "./pyjson.ts";
-export * from "./scan.ts";
-export * from "./repair.ts";
-export * from "./calls.ts";
+export * from "./tags.ts";
 
-/** PROTOCOL_ERROR_NOTE（逐字取自 Python 版） */
+/** 协议失败时给客户端的说明 —— ⚠️ 只说事实，**不教模型怎么写协议**（教写法 = 注意力税） */
 export const PROTOCOL_ERROR_NOTE =
-  "[网关] 上游返回的工具调用无法解析或未通过工具白名单校验，" +
-  "本次工具调用**未派发**；已剥掉原始 JSON 片段。";
+  "[网关] 这次的工具调用没有执行（内容在传输中被截断，或格式无法识别）。";
 
 // ── 平台装饰剥离 ─────────────────────────────────────────────────────────
 
@@ -41,7 +25,6 @@ const DECOR_BARE_RE = new RegExp(
   "(?:<br" + PY_S_CLASS + "*/?>" + PY_S_CLASS + "*)?（AI生成）",
   "g",
 );
-// ⚠️ Python 的 $ 还匹配「结尾换行之前」⇒ 用 (?=\n?$) 复现
 const DECOR_TAIL_RE = new RegExp(
   "(?:" + PY_S_CLASS + "*<br" + PY_S_CLASS + "*/?>" + PY_S_CLASS + "*)+(?=\\n?$)",
   "g",
@@ -63,13 +46,14 @@ function setDefault(d: Record<string, any>, k: string, v: any): void {
 }
 
 /**
- * parse_agent_reply：解析上游答复 ⇒ ("calls", [(name, args_json)…]) 或 ("text", 文本)
- * diag 是可观测出口（字段名与 Python 版完全一致）。
+ * parseAgentReply：解析上游答复 ⇒ ("calls", [(name, args_json)…]) 或 ("text", 文本)
+ * diag 是可观测出口；specs 是「工具名 → 参数类型」，用于把自由文本参数转成正确类型。
  */
 export function parseAgentReply(
   answer: string,
   allowed: string[],
   diag: Record<string, any> | null = null,
+  specs: ToolSpecs | null = null,
 ): [string, any] {
   const text = pyStrip(stripProviderDecoration(answer || ""));
   const d: Record<string, any> = diag !== null ? diag : {};
@@ -78,165 +62,42 @@ export function parseAgentReply(
   setDefault(d, "truncated", false);
   setDefault(d, "stripped", false);
 
-  // 双轨：围栏优先（开关关时整段跳过）
-  if (toolFenceOn()) {
-    const fc = extractFenceCalls(text, allowed);
-    if (fc.length) {
-      d["kind"] = "calls";
-      d["fence"] = true;
-      d["fence_count"] = fc.length;
-      return ["calls", fc];
-    }
-    // ⚠️ 用**非全局**副本做 search（全局正则 test 会推进 lastIndex，污染后续 matchAll）
-    if (TOOL_FENCE_SEARCH_RE.test(text)) d["fence_rejected"] = true;
-  }
+  const sp: ToolSpecs = specs !== null ? specs : new Map();
+  const r = extractTagCalls(text, allowed || [], sp, d);
 
-  // ⭐ ```tool_json 围栏（openclaw-zero-token 风格；开关关时整段跳过）
-  if (protoFenceOn()) {
-    const jc = extractToolJsonFenceCalls(text, allowed);
-    if (jc.length) {
-      d["kind"] = "calls";
-      d["proto_fence"] = true;
-      d["proto_fence_count"] = jc.length;
-      return ["calls", jc];
-    }
-  }
-
-  // 标签式工具调用兜底
-  const xc = extractXmlCalls(text, allowed);
-  if (xc.length) {
+  if (r.calls.length) {
     d["kind"] = "calls";
-    d["repaired"] = "xml_tags";
+    d["tag_calls"] = r.calls.length;
+    return ["calls", r.calls];
+  }
+
+  if (r.blocked.length || r.truncated) {
+    // ⛔ 兜底不许伪装成功：认出标签块却派发不了 ⇒ 明说 + 剥掉残片
     d["proto_broken"] = true;
-    return ["calls", xc];
+    if (r.truncated) d["truncated"] = true;
+    d["proto_shape"] = r.blocked.length ? r.blocked[0].reason : "truncated_tag";
+    d["tool_names"] = r.blocked.map((b) => b.name).slice(0, 5);
+    return ["text", stripSpans(text, r.spans)];
   }
 
-  const info: { loose?: boolean } = {};
-  const v = extractJson(text, info);
-  if (info.loose) d["loose_json"] = true;
-
-  if (v === null) {
-    if (looksLikeProtocolJson(text)) {
-      d["proto_broken"] = true;
-      const vq = extractJson(repairBareQuotes(text));
-      if (vq !== null) {
-        const callsq = extractCalls(vq, allowed, 0);
-        if (callsq.length) {
-          d["kind"] = "calls";
-          d["repaired"] = "bare_quote";
-          return ["calls", callsq];
-        }
-      }
-      const ftext = repairTruncatedFinal(text);
-      if (ftext) {
-        d["proto_broken"] = true;
-        d["truncated"] = true;
-        d["proto_shape"] = "truncated_final_recovered";
-        d["recovered_final"] = true;
-        d["kind"] = "text";
-        return ["text", ftext];
-      }
-      const fcalls = repairTruncatedCalls(text, allowed);
-      if (fcalls) return truncatedResult(text, fcalls, d);
-    }
-    if (plainFinalOn()) d["plain_final"] = true;
-    return ["text", text];
-  }
-
-  const calls = extractCalls(v, allowed, 0);
-  if (calls.length) {
-    d["kind"] = "calls";
-    return ["calls", calls];
-  }
-
-  if (looksLikeProtocolJson(text)) {
-    const v2 = extractJson(repairRawNewlines(text));
-    if (v2 !== null) {
-      const calls2 = extractCalls(v2, allowed, 0);
-      if (calls2.length) {
-        d["kind"] = "calls";
-        return ["calls", calls2];
-      }
-    }
-    const v3 = extractJson(repairBadEscapes(repairRawNewlines(text)));
-    if (v3 !== null) {
-      const calls3 = extractCalls(v3, allowed, 0);
-      if (calls3.length) {
-        d["kind"] = "calls";
-        return ["calls", calls3];
-      }
-    }
-    const v4 = extractJson(repairBareQuotes(text));
-    if (v4 !== null) {
-      const calls4 = extractCalls(v4, allowed, 0);
-      if (calls4.length) {
-        d["kind"] = "calls";
-        d["repaired"] = "bare_quote";
-        return ["calls", calls4];
-      }
-    }
-    const ftext = repairTruncatedFinal(text);
-    if (ftext) {
-      d["proto_broken"] = true;
-      d["truncated"] = true;
-      d["proto_shape"] = "truncated_final_recovered";
-      d["recovered_final"] = true;
-      d["kind"] = "text";
-      return ["text", ftext];
-    }
-    const fcalls = repairTruncatedCalls(text, allowed);
-    if (fcalls) return truncatedResult(text, fcalls, d);
-    // 诊断：解析成功但没认出调用
-    const names = peekNames(v);
-    d["tool_names"] = names;
-    d["json_keys"] = v instanceof PyDict ? pySorted(v.keys).slice(0, 6) : [];
-    if (names.length && !names.some((n) => allowed.includes(n))) {
-      d["proto_shape"] = "name_rejected";
-    } else if (names.length) {
-      d["proto_shape"] = "no_call";
-    } else {
-      d["proto_shape"] = "no_candidate";
-    }
-  }
-
-  if (plainFinalOn() && !looksLikeCallAttempt(v)) return plainFinalText(text, v, d);
-
-  const t = deepestContent(v, 0);
-  if (t !== null) return ["text", t];
-  if (v instanceof PyDict) {
-    const cv = v.get("content");
-    if (typeof cv === "string") return ["text", pyStrip(cv)];
-    if (cv !== null) {
-      try {
-        return ["text", pyDumps(cv)];
-      } catch (e) {
-        // Python: except Exception: pass ⇒ 继续往下兜底
-      }
-    }
-  }
-  // 兜底：只有真·协议 JSON 才算故障
-  if (looksLikeProtocolJson(text)) d["proto_broken"] = true;
+  // 没有任何 <tool> 标签 ⇒ 整段就是回答正文
   return ["text", text];
 }
 
-/** parse_agent_reply_safe：兜底不许伪装成功（剥掉裸 JSON + 明说未派发 + 记 diag） */
+/** parse_agent_reply_safe：兜底不许伪装成功（剥掉残片 + 明说未派发 + 记 diag） */
 export function parseAgentReplySafe(
   answer: string,
   allowed: string[],
   diag: Record<string, any> | null = null,
+  specs: ToolSpecs | null = null,
 ): [string, any] {
   const d: Record<string, any> = diag !== null ? diag : {};
-  const [kind, val] = parseAgentReply(answer, allowed, d);
+  const [kind, val] = parseAgentReply(answer, allowed, d, specs);
   if (kind === "calls") return [kind, val];
   const text = typeof val === "string" ? val : "";
-  if (d["proto_broken"] && !d["recovered_final"]) {
-    const [stripped0, did] = stripProtocolJson(text);
-    if (did) {
-      d["stripped"] = true;
-      const note = PROTOCOL_ERROR_NOTE;
-      const stripped = stripped0 ? stripped0 + "\n\n" + note : note;
-      return ["text", stripped];
-    }
+  if (d["proto_broken"]) {
+    d["stripped"] = true;
+    return ["text", text ? text + "\n\n" + PROTOCOL_ERROR_NOTE : PROTOCOL_ERROR_NOTE];
   }
   return [kind, val];
 }

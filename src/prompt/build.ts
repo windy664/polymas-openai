@@ -3,7 +3,7 @@
 // ⚠️ 顺序是实测出来的：**任务在前，约束/规格在后** ⇒ 上游才照做。
 // ⚠️ quest（最后一条 user）**不**进对话记录 ⇒ 不会重复出现。
 import { PyDict, type PyVal } from "../protocol/pyjson.ts";
-import { MAX_TOOL_RESULT_CHARS, maxContextChars, plainFinalOn, toolBlockAtHead } from "./switches.ts";
+import { MAX_TOOL_RESULT_CHARS, maxContextChars, toolBlockAtHead } from "./switches.ts";
 import { clipHistory, pickQuest, renderHistoryParts, textOf } from "./history.ts";
 import { toolInstructions } from "./instructions.ts";
 import { pySlice, pyStr, pyTruthy } from "./pystr.ts";
@@ -72,7 +72,8 @@ export function buildAgentQuestion(
   if (envExtra) out.push(envExtra);
   if (toolTail) {
     out.push("\n\n上一步的工具返回：\n" + pySlice(textOf(msgs[msgs.length - 1]), 0, MAX_TOOL_RESULT_CHARS));
-    const tailFinal = plainFinalOn() ? "直接写最终回答" : "输出最终回答（action=final）";
+    // ⭐ 协议 v2：没有 action=final 这回事了，够了就直接写正文
+    const tailFinal = "直接写最终回答";
     out.push(
       "\n\n判断这个结果够不够完成任务：够了就" + tailFinal + "；" +
         "没够就继续调用工具做下一步（换工具、换参数都行，" +

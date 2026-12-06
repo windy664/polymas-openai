@@ -29,8 +29,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 #: ⭐ **core**：push 必跑（全部是 TS 侧判据：提示词层 / 诊断端点 / 端到端 / 守卫）
 CORE = [
-    "tools/test_tool_example.py",
-    "tools/test_tool_proto_fence.py",
+    "tools/test_tag_proto.py",
     "tools/test_desc_trigger.py",
     "tools/test_hist_tool.py",
     "tools/test_fresh.py",
@@ -62,8 +61,7 @@ LOCAL_ONLY: list[str] = []
 #:    （纪律③：不许静默）。
 ZH = {
     # ── 提示词 / 工具协议层 ──
-    "tools/test_tool_example.py": "工具示例用假调用（不诱导模型照抄）",
-    "tools/test_tool_proto_fence.py": "工具协议用代码块围栏包起来",
+    "tools/test_tag_proto.py": "工具协议 v2：<tool> 标签 + 自由文本参数（单参/多参/类型转换/未闭合拦截/不吃正文）",
     "tools/test_desc_trigger.py": "压缩后保底补回「什么时候该用」触发句",
     "tools/test_hist_tool.py": "历史里的工具结果逐条截断",
     # ── 诊断端点 / 新鲜度 ──

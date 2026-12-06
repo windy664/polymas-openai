@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -41,8 +42,14 @@ BANNED_COURSE = "网络空间安全导论"
 DEFAULT_COURSE = "国家安全教育"
 WANT_MODEL = "kimi-k3.1-pro"
 FALLBACK_MODELS = ["qwen3.8-max", "glm-5.3", "deepseek-v4.1-flash"]
-SHELL_MARK = "{" + chr(34) + "action" + chr(34)
-FENCE_MARK = "```"
+# ⭐ 协议 v2（2026-12-06）：协议外壳是 <tool name="…"> 标签块；JSON 外壳与围栏都没有了
+SHELL_MARK = "<tool"
+# ⭐ 协议 v2 的标签识别（与 src/protocol/tags.ts 同口径：开标签必须在行首）
+_TAG_OPEN = re.compile(r"^[ \t]*<tool\b([^>]*)>", re.IGNORECASE | re.MULTILINE)
+_TAG_CLOSE = re.compile(r"</tool\s*>", re.IGNORECASE)
+_TAG_NAME = re.compile(r"\bname\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>]+))", re.IGNORECASE)
+_TAG_ARG = re.compile(r"<arg\b([^>]*)>([\s\S]*?)</arg\s*>", re.IGNORECASE)
+# ⚠️ ``` 不再参与泄漏判定：正文里合法的 markdown 围栏不算协议泄漏（v1 才是）
 PING_WORD = "PING_OK"
 PROD_PORT = 8402
 TOOL_NAME_WANT = "read"
@@ -560,7 +567,8 @@ def trace_tool_calls(since_ts: float) -> list:
 
     ⭐ 判据打在「模型到底调了什么工具」上，而不是问它「你调了吗」。
     数据源 = 网关自己的 trace（`POLYMAS_TRACE_DIR/upstream.jsonl` 的 answer 记录），
-    里面是**上游原文**（`{"action":"tool_call","tool":"read",...}`）⇒ 不需要改网关代码。
+    里面是**上游原文**。协议 v2（2026-12-06）起原文是 `<tool name="…">…</tool>` 标签块，
+    不再是 `{"action":"tool_call",…}`。
     """
     path = os.path.join(os.environ.get("POLYMAS_TRACE_DIR", ""), "upstream.jsonl")
     out = []
@@ -569,7 +577,7 @@ def trace_tool_calls(since_ts: float) -> list:
     with open(path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
-            if not line or "tool_call" not in line:
+            if not line or "<tool" not in line:
                 continue
             try:
                 r = json.loads(line)
@@ -580,17 +588,24 @@ def trace_tool_calls(since_ts: float) -> list:
             if float(r.get("ts") or 0) < since_ts:
                 continue
             txt = r.get("text") or ""
-            i = txt.find("{")
-            j = txt.rfind("}")
-            if i < 0 or j <= i:
-                continue
-            try:
-                d = json.loads(txt[i:j + 1])
-            except ValueError:
-                continue
-            if d.get("action") == "tool_call" and d.get("tool"):
-                out.append((str(d["tool"]),
-                            json.dumps(d.get("arguments") or {}, ensure_ascii=False)))
+            for m in _TAG_OPEN.finditer(txt):
+                nm = _TAG_NAME.search(m.group(1) or "")
+                if not nm:
+                    continue
+                name = (nm.group(1) or nm.group(2) or nm.group(3) or "").strip()
+                rest = txt[m.end():]
+                cm = _TAG_CLOSE.search(rest)
+                if not cm:
+                    continue
+                body = rest[:cm.index()]
+                args = {}
+                for am in _TAG_ARG.finditer(body):
+                    an = _TAG_NAME.search(am.group(1) or "")
+                    if not an:
+                        continue
+                    k = (an.group(1) or an.group(2) or an.group(3) or "").strip()
+                    args[k] = am.group(2)
+                out.append((name, json.dumps(args, ensure_ascii=False)))
     return out
 
 
@@ -965,7 +980,7 @@ def main() -> int:
 
         # A7 无协议泄漏（跨所有答复）
         blobs = [r1["content"], r2["content"], r3["content"]]
-        leak = [b for b in blobs if SHELL_MARK in b or FENCE_MARK in b]
+        leak = [b for b in blobs if SHELL_MARK in b]
         add("A7 无协议外壳泄漏", 5, not leak,
             "泄漏条数=%d" % len(leak))
 

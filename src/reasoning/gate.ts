@@ -6,7 +6,6 @@
 //     （同一子串在两个坐标系里的起点换算后，切到的是同一个字符边界）。
 //   · **长度与截断**（cap / hold=32 / sent）⇒ **码点**（pyLen / pySlice），
 //     必须与 Python 的 len() / s[:n] 逐字一致。
-import { matchSpan } from "../protocol/scan.ts";
 import { PyDict, pyRstrip } from "../protocol/pyjson.ts";
 import { pyLen, pySlice } from "../prompt/pystr.ts";
 
@@ -15,7 +14,9 @@ export const DEFAULT_MAX_REASONING_CHARS = 40000;
 /** 跨块余量：REASONING_JSON_RE 的最短匹配是 16 字节 ⇒ 取 32 */
 export const GATE_HOLD = 32;
 
-const JSON_RE = /\{\s*["']action["']\s*:\s*["'](?:tool_call|final)["']/;
+// ⭐ 协议 v2：思考链里的草稿是 <tool …>…</tool> 标签块（不再挖 JSON 草稿）
+const TAG_OPEN_RE = /<tool\b[^>]*>/i;
+const TAG_CLOSE_RE = /<\/tool\s*>/i;
 
 /** Python strip_reasoning_drafts(text) ⇒ [out, n] */
 export function stripReasoningDrafts(text: string): { out: string; n: number } {
@@ -24,11 +25,12 @@ export function stripReasoningDrafts(text: string): { out: string; n: number } {
   let rest = text;
   let n = 0;
   for (;;) {
-    const m = JSON_RE.exec(rest);
+    const m = TAG_OPEN_RE.exec(rest);
     if (m === null) break;
-    const span = matchSpan(rest, m.index);
-    if (span === null) {
-      // ⚠️ JSON 不配对/被截断 ⇒ 保守：从起点切到文末（宁少给，不漏半个 JSON）
+    const after = rest.slice(m.index + m[0].length);
+    const cm = TAG_CLOSE_RE.exec(after);
+    if (cm === null) {
+      // ⚠️ 标签没闭合/被截断 ⇒ 保守：从起点切到文末（宁少给，不漏半个调用）
       parts.push(rest.slice(0, m.index));
       parts.push(REASONING_DRAFT_MARKER);
       rest = "";
@@ -37,7 +39,7 @@ export function stripReasoningDrafts(text: string): { out: string; n: number } {
     }
     parts.push(rest.slice(0, m.index));
     parts.push(REASONING_DRAFT_MARKER);
-    rest = rest.slice(span);
+    rest = after.slice(cm.index + cm[0].length);
     n += 1;
   }
   parts.push(rest);
@@ -85,11 +87,12 @@ export class ReasoningGate {
     this.buf += text;
     const out: string[] = [];
     for (;;) {
-      const m = JSON_RE.exec(this.buf);
+      const m = TAG_OPEN_RE.exec(this.buf);
       if (m === null) break;
-      const span = matchSpan(this.buf, m.index);
-      if (span === null) {
-        // ⚠️ JSON 还没收齐（跨块）⇒ 先按住，等下一块
+      const after = this.buf.slice(m.index + m[0].length);
+      const cm = TAG_CLOSE_RE.exec(after);
+      if (cm === null) {
+        // ⚠️ 标签块还没收齐（跨块）⇒ 先按住，等下一块
         if (m.index > 0) {
           const head = this.buf.slice(0, m.index);
           out.push(head);
@@ -102,7 +105,7 @@ export class ReasoningGate {
       out.push(this.buf.slice(0, m.index));
       out.push(REASONING_DRAFT_MARKER);
       this.drafts += 1;
-      this.buf = this.buf.slice(span);
+      this.buf = after.slice(cm.index + cm[0].length);
       this.pending = false;
     }
     if (this.cap && this.sent + pyLen(this.buf) > this.cap) {

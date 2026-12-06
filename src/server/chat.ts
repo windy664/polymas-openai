@@ -15,7 +15,7 @@ import { pyLen, pySlice, pyStr, pyLstrip, pyTruthy } from "../prompt/pystr.ts";
 import { textOf, pickQuest } from "../prompt/history.ts";
 import { buildAgentQuestion, buildPlainQuestion } from "../prompt/build.ts";
 import { declaredToolNames } from "../prompt/schema.ts";
-import { parseAgentReplySafe, stripProviderDecoration } from "../protocol/index.ts";
+import { parseAgentReplySafe, stripProviderDecoration, toolSpecs, type ToolSpecs } from "../protocol/index.ts";
 import { sanitizeReasoning, toolCallsOf } from "../reasoning/gate.ts";
 import { usageFor } from "../openai/tokens.ts";
 import {
@@ -161,6 +161,8 @@ export interface ChatPrep {
   compactLite: boolean;
   protoMode: boolean;
   allowed: string[];
+  /** 工具名 → 参数类型（协议 v2 做参数类型转换用） */
+  specs: ToolSpecs;
   question: string;
   model: string;
   course: string;
@@ -242,6 +244,7 @@ export function prepareChat(
   const compactLite = agentMode && compactLiteMode(deps.env) && isCompactionRequest(msgs);
   const protoMode = agentMode && !compactLite;
   const allowed = agentMode ? declaredToolNames(rawTools) : [];
+  const specs = agentMode ? toolSpecs(rawTools) : new Map();
 
   const userTexts: string[] = [];
   for (const m of msgs) {
@@ -353,7 +356,7 @@ export function prepareChat(
   return {
     early: null,
     prep: {
-      msgs, rawTools, agentMode, cleanTime, compactLite, protoMode, allowed,
+      msgs, rawTools, agentMode, cleanTime, compactLite, protoMode, allowed, specs,
       question, model, course, upModel, autoFlag,
       up: upModel || DEFAULT_MODEL,
     },
@@ -396,7 +399,7 @@ export async function handleChatNonStream(
   const diag: Record<string, unknown> = {};
 
   if (p.protoMode) {
-    const [kind, val] = parseAgentReplySafe(answer, p.allowed, diag);
+    const [kind, val] = parseAgentReplySafe(answer, p.allowed, diag, p.specs);
     deps.speedRecord(p.up, deps.now() - t0, {
       ok: kind === "calls" || String(val === null || val === undefined ? "" : val).trim() !== "",
       toolOk: kind === "calls",
