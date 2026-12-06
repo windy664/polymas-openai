@@ -73,3 +73,6 @@ jobs:
       - name: 变异 · catalog（94 条）
         continue-on-error: true
         run: python3 -u tools/mut_catalog.py
+      - name: 变异 · select（63 条）
+        continue-on-error: true
+        run: python3 -u tools/mut_select.py

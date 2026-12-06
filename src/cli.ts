@@ -75,6 +75,12 @@ import {
   type CatalogIo, type TierCache, type SV as CatSV,
 } from "./catalog/catalog.ts";
 import { gbCode, gbScan, gbTableDump } from "./catalog/gb2312.ts";
+// ── 阶段 5c：显式选路（model 字段 → 课程 + 上游模型；课程 → 上游 target）──
+import {
+  buildStaticAliases, kgAssistantModels, aliasTable, matchModelCode, splitModel,
+  resolveTarget, catalogAssemble, upstreamModelCodes, upstreamModels,
+  type SelectIo,
+} from "./gateway/select.ts";
 // ── 阶段 4b-4：流式正文 ──
 import {
   handleChatStream, ClientGoneError, PyNamedError,
@@ -1155,6 +1161,123 @@ function dumpAscii(v: DumpVal | undefined): string {
   if (v === undefined) return '"!TS_UNDEFINED"';
   return '"!TS_UNKNOWN:' + typeof v + '"';
 }
+// ── 阶段 5c：显式选路对拍 ───────────────────────────────────────────
+/** PyVal 深拷贝（Python 侧 mock 用 copy.deepcopy ⇒ 构造 / 缓存不能污染 world） */
+function deepCopy(v: PyVal): PyVal {
+  if (v instanceof PyDict) {
+    const d = new PyDict();
+    for (const k of v.keys) d.set(k, deepCopy(v.get(k)));
+    return d;
+  }
+  if (Array.isArray(v)) return v.map((x) => deepCopy(x));
+  if (v instanceof PyNum) return new PyNum(v.raw);
+  return v;
+}
+
+function runSelectCase(c: PyDict): PyDict {
+  const wV = c.get("world");
+  const world = wV instanceof PyDict ? wV : new PyDict();
+  const courses = world.get("courses");
+  const agentsV = world.get("agents");
+  const mapV = world.get("mapinfo");
+  const modelsV = world.get("models");
+  const catRet = world.get("catalog_ret");
+  const codesV = world.get("codes");
+  const nowV = world.get("now");
+  const now = nowV instanceof PyNum ? Number(nowV.raw) : 0;
+
+  // ⚠️ codes 缺失 / null ⇒ Python 侧 model_codes_cached 抛异常
+  const codes: Set<string> | null = Array.isArray(codesV)
+    ? new Set(codesV.map((x) => pyStr(x as PyVal)))
+    : null;
+
+  const base = buildStaticAliases();
+  // ⚠️ Python: self.catalog().get("aliases", {})；catalog() 不是 dict ⇒ except ⇒ 只剩基线
+  const catAliases: PyVal = catRet instanceof PyDict
+    ? (catRet.has("aliases") ? catRet.get("aliases") : new PyDict())
+    : null;
+  const tbl = aliasTable(base, catAliases);
+
+  let agentCalls = 0;
+  let mapCalls = 0;
+  let modelsCalls = 0;
+  const mkIo = (): SelectIo => ({
+    agentOfCourse: (cid: string): PyVal => {
+      agentCalls++;
+      const a = agentsV instanceof PyDict ? agentsV.get(cid) : null;
+      return a === null || a === undefined ? null : deepCopy(a);
+    },
+    mapInfo: (cid: string): PyVal => {
+      mapCalls++;
+      const m = mapV instanceof PyDict ? mapV.get(cid) : null;
+      return m === null || m === undefined ? new PyDict() : deepCopy(m);
+    },
+    models: (appCode: PyVal): PyVal => {
+      modelsCalls++;
+      const m = modelsV instanceof PyDict ? modelsV.get(pyStr(appCode)) : null;
+      return m === null || m === undefined ? [] : deepCopy(m);
+    },
+  });
+
+  const opsOut: PyVal[] = [];
+  const ops = (c.get("ops") || []) as PyVal[];
+  for (const opV of ops) {
+    if (!Array.isArray(opV)) { opsOut.push(catalogErr(new Error("未知 op"))); continue; }
+    const name = pyStr(opV[0]);
+    const a = opV.slice(1) as PyVal[];
+    try {
+      let v: PyVal;
+      if (name === "static_aliases") {
+        v = base;
+      } else if (name === "kg_models") {
+        v = kgAssistantModels();
+      } else if (name === "alias_table") {
+        v = tbl;
+      } else if (name === "match_model_code") {
+        v = matchModelCode(a[0], codes);
+      } else if (name === "split_model") {
+        const t = splitModel(a[0], tbl, codes);
+        v = [t[0], t[1]];
+      } else if (name === "resolve") {
+        v = resolveTarget(a[0], deepCopy(courses), new Map<string, PyDict>(), mkIo());
+      } else if (name === "resolve_cached") {
+        const agents = new Map<string, PyDict>();
+        const io = mkIo();
+        const cs2 = deepCopy(courses);
+        const r1 = resolveTarget(a[0], cs2, agents, io);
+        const r2 = resolveTarget(a[0], cs2, agents, io);
+        const d = new PyDict();
+        d.set("r1", deepCopy(r1));
+        d.set("r2", deepCopy(r2));
+        d.set("agent_calls", numOut(agentCalls));
+        d.set("map_calls", numOut(mapCalls));
+        d.set("models_calls", numOut(modelsCalls));
+        v = d;
+      } else if (name === "catalog") {
+        v = catalogAssemble(deepCopy(courses), codes, now);
+      } else if (name === "upstream_model_codes") {
+        const r = upstreamModelCodes(deepCopy(courses), mkIo());
+        const d = new PyDict();
+        d.set("out", pySorted(Array.from(r.out)) as unknown as PyVal);
+        const per = new PyDict();
+        for (const [k, arr] of r.per) per.set(k, arr as unknown as PyVal);
+        d.set("per", per);
+        v = d;
+      } else if (name === "upstream_models") {
+        v = upstreamModels(a[0], deepCopy(courses), new Map<string, PyDict>(), mkIo());
+      } else {
+        throw new Error("未知 op: " + name);
+      }
+      opsOut.push(v);
+    } catch (err) {
+      opsOut.push(catalogErr(err));
+    }
+  }
+  const res = new PyDict();
+  res.set("ops", opsOut);
+  return res;
+}
+
 function runCatalogCase(c: PyDict): PyDict {
   const env: Record<string, string | undefined> = {};
   const envV = c.get("env");
@@ -1667,6 +1790,30 @@ async function main(argv: string[]): Promise<number> {
     writeOut(dumpAscii(out as unknown as DumpVal) + String.fromCharCode(10));
     return 0;
   }
+  if (mode === "--select-cases") {
+    const f = argv[1];
+    if (!f) {
+      process.stderr.write("用法: node src/cli.ts --select-cases <cases.json>\n");
+      return 2;
+    }
+    const flr = pyLoads(readText(f));
+    const fx = flr.ok ? flr.value : null;
+    if (fx === null || !(fx instanceof PyDict)) {
+      process.stderr.write("无法解析: " + f + "\n");
+      return 2;
+    }
+    const cases = fx.get("cases");
+    const out = new PyDict();
+    if (Array.isArray(cases)) {
+      for (const c of cases) {
+        if (!(c instanceof PyDict)) continue;
+        out.set(pyStr(c.get("id")), runSelectCase(c));
+      }
+    }
+    // ⚠️ 用 dumpAscii（ensure_ascii=True）：两边无损
+    writeOut(dumpAscii(out as unknown as DumpVal) + String.fromCharCode(10));
+    return 0;
+  }
   if (mode === "--log-cases") {
     const f = argv[1];
     if (!f) {
@@ -1683,7 +1830,7 @@ async function main(argv: string[]): Promise<number> {
     writeOut(JSON.stringify(out) + "\n");
     return 0;
   }
-  process.stderr.write("用法: node src/cli.ts --batch <index.json> | --parse <file> | --prompt-batch <index.json> | --upstream-batch <index.json> | --upstream-cases <cases.json> | --frames-cases <cases.json> | --tokens-cases <cases.json> | --log-cases <cases.json> | --reasoning-cases <cases.json> | --http-cases <cases.json> | --catalog-cases <cases.json>\n");
+  process.stderr.write("用法: node src/cli.ts --batch <index.json> | --parse <file> | --prompt-batch <index.json> | --upstream-batch <index.json> | --upstream-cases <cases.json> | --frames-cases <cases.json> | --tokens-cases <cases.json> | --log-cases <cases.json> | --reasoning-cases <cases.json> | --http-cases <cases.json> | --catalog-cases <cases.json> | --select-cases <cases.json>\n");
   return 2;
 }
 

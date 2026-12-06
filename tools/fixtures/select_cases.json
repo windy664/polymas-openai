@@ -1,0 +1,8723 @@
+{
+ "cases": [
+  {
+   "id": "static_aliases",
+   "tags": [
+    "static_aliases"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "static_aliases",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "kg_models",
+   "tags": [
+    "kg_models"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "kg_models",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "at_baseline",
+   "tags": [
+    "alias_table"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "alias_table",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "at_merge",
+   "tags": [
+    "alias_table",
+    "at_merge"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {
+     "aliases": {
+      "netsec": "被覆盖的课程",
+      "cs-kimi": "被覆盖/kg-kimi",
+      "newalias": "新课程/glm-5.3",
+      "znew": "另一门新课"
+     }
+    },
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "alias_table",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "at_aliases_null",
+   "tags": [
+    "alias_table"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {
+     "aliases": null
+    },
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "alias_table",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "at_aliases_list",
+   "tags": [
+    "alias_table"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {
+     "aliases": [
+      "a",
+      "b"
+     ]
+    },
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "alias_table",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "at_catalog_nondict",
+   "tags": [
+    "alias_table"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": "x",
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "alias_table",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "at_no_aliases_key",
+   "tags": [
+    "alias_table"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {
+     "other": 1
+    },
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "alias_table",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "match_all",
+   "tags": [
+    "match_model_code"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "match_model_code",
+     "glm-5.3"
+    ],
+    [
+     "match_model_code",
+     "GLM-5.3"
+    ],
+    [
+     "match_model_code",
+     "Glm-5.3"
+    ],
+    [
+     "match_model_code",
+     "qwen3.8-max"
+    ],
+    [
+     "match_model_code",
+     "Qwen3.8-Max"
+    ],
+    [
+     "match_model_code",
+     "kg-kimi"
+    ],
+    [
+     "match_model_code",
+     "KG-KIMI"
+    ],
+    [
+     "match_model_code",
+     "kg-damingbai"
+    ],
+    [
+     "match_model_code",
+     "doubao-seed-2.1-pro"
+    ],
+    [
+     "match_model_code",
+     "Doubao-Seed-2.1-Pro"
+    ],
+    [
+     "match_model_code",
+     "DOUBAO-SEED-2.1-PRO"
+    ],
+    [
+     "match_model_code",
+     "not-a-model"
+    ],
+    [
+     "match_model_code",
+     ""
+    ],
+    [
+     "match_model_code",
+     "glm"
+    ],
+    [
+     "match_model_code",
+     "glm-5.3 "
+    ],
+    [
+     "match_model_code",
+     " kg-kimi"
+    ],
+    [
+     "match_model_code",
+     "安全"
+    ],
+    [
+     "match_model_code",
+     "x/y"
+    ],
+    [
+     "match_model_code",
+     "0"
+    ],
+    [
+     "match_model_code",
+     "None"
+    ],
+    [
+     "match_model_code",
+     "kg-bot"
+    ]
+   ]
+  },
+  {
+   "id": "match_nocodes",
+   "tags": [
+    "match_model_code",
+    "nocodes"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": null,
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "match_model_code",
+     "glm-5.3"
+    ],
+    [
+     "match_model_code",
+     "GLM-5.3"
+    ],
+    [
+     "match_model_code",
+     "Glm-5.3"
+    ],
+    [
+     "match_model_code",
+     "qwen3.8-max"
+    ],
+    [
+     "match_model_code",
+     "Qwen3.8-Max"
+    ],
+    [
+     "match_model_code",
+     "kg-kimi"
+    ],
+    [
+     "match_model_code",
+     "KG-KIMI"
+    ],
+    [
+     "match_model_code",
+     "kg-damingbai"
+    ],
+    [
+     "match_model_code",
+     "doubao-seed-2.1-pro"
+    ],
+    [
+     "match_model_code",
+     "Doubao-Seed-2.1-Pro"
+    ],
+    [
+     "match_model_code",
+     "DOUBAO-SEED-2.1-PRO"
+    ],
+    [
+     "match_model_code",
+     "not-a-model"
+    ],
+    [
+     "match_model_code",
+     ""
+    ],
+    [
+     "match_model_code",
+     "glm"
+    ],
+    [
+     "match_model_code",
+     "glm-5.3 "
+    ],
+    [
+     "match_model_code",
+     " kg-kimi"
+    ],
+    [
+     "match_model_code",
+     "安全"
+    ],
+    [
+     "match_model_code",
+     "x/y"
+    ],
+    [
+     "match_model_code",
+     "0"
+    ],
+    [
+     "match_model_code",
+     "None"
+    ],
+    [
+     "match_model_code",
+     "kg-bot"
+    ]
+   ]
+  },
+  {
+   "id": "match_nonstr",
+   "tags": [
+    "match_model_code",
+    "nonstr"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "match_model_code",
+     null
+    ],
+    [
+     "match_model_code",
+     0
+    ],
+    [
+     "match_model_code",
+     5
+    ],
+    [
+     "match_model_code",
+     1.5
+    ],
+    [
+     "match_model_code",
+     true
+    ],
+    [
+     "match_model_code",
+     false
+    ],
+    [
+     "match_model_code",
+     []
+    ],
+    [
+     "match_model_code",
+     {}
+    ],
+    [
+     "match_model_code",
+     [
+      "glm-5.3"
+     ]
+    ],
+    [
+     "match_model_code",
+     {
+      "a": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "split_all",
+   "tags": [
+    "split_model"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "split_model",
+     "polymas"
+    ],
+    [
+     "split_model",
+     "polymas/"
+    ],
+    [
+     "split_model",
+     "/"
+    ],
+    [
+     "split_model",
+     "//"
+    ],
+    [
+     "split_model",
+     ""
+    ],
+    [
+     "split_model",
+     "polymas-openai"
+    ],
+    [
+     "split_model",
+     "polymas/国家安全教育"
+    ],
+    [
+     "split_model",
+     "polymas/国家安全教育/glm-5.3"
+    ],
+    [
+     "split_model",
+     "国家安全教育"
+    ],
+    [
+     "split_model",
+     "国家安全教育/glm-5.3"
+    ],
+    [
+     "split_model",
+     "glm-5.3"
+    ],
+    [
+     "split_model",
+     "GLM-5.3"
+    ],
+    [
+     "split_model",
+     "netsec-glm"
+    ],
+    [
+     "split_model",
+     "NETSEC-GLM"
+    ],
+    [
+     "split_model",
+     "cs-kimi"
+    ],
+    [
+     "split_model",
+     "math-deepseek"
+    ],
+    [
+     "split_model",
+     "career-qwen37"
+    ],
+    [
+     "split_model",
+     "netsec"
+    ],
+    [
+     "split_model",
+     "cs"
+    ],
+    [
+     "split_model",
+     "math"
+    ],
+    [
+     "split_model",
+     "ideology-doubao"
+    ],
+    [
+     "split_model",
+     "polymas/auto"
+    ],
+    [
+     "split_model",
+     "auto"
+    ],
+    [
+     "split_model",
+     "polymas/auto/glm-5.3"
+    ],
+    [
+     "split_model",
+     "polymas/国家安全教育/GLM-5.3"
+    ],
+    [
+     "split_model",
+     "国家安全教育/kg-kimi"
+    ],
+    [
+     "split_model",
+     "课程/带/斜杠/glm-5.3"
+    ],
+    [
+     "split_model",
+     "polymas/polymas/glm-5.3"
+    ],
+    [
+     "split_model",
+     "polymas-openai/国家安全教育/qwen3.8-max"
+    ],
+    [
+     "split_model",
+     "不存在的别名"
+    ],
+    [
+     "split_model",
+     "netsec-glm/extra"
+    ],
+    [
+     "split_model",
+     "netsec-glm/glm-5.3"
+    ],
+    [
+     "split_model",
+     " "
+    ],
+    [
+     "split_model",
+     "  glm-5.3  "
+    ],
+    [
+     "split_model",
+     "glm-5.3/"
+    ],
+    [
+     "split_model",
+     "/glm-5.3"
+    ]
+   ]
+  },
+  {
+   "id": "split_nocodes",
+   "tags": [
+    "split_model",
+    "nocodes"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": null,
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "split_model",
+     "polymas"
+    ],
+    [
+     "split_model",
+     "polymas/"
+    ],
+    [
+     "split_model",
+     "/"
+    ],
+    [
+     "split_model",
+     "//"
+    ],
+    [
+     "split_model",
+     ""
+    ],
+    [
+     "split_model",
+     "polymas-openai"
+    ],
+    [
+     "split_model",
+     "polymas/国家安全教育"
+    ],
+    [
+     "split_model",
+     "polymas/国家安全教育/glm-5.3"
+    ],
+    [
+     "split_model",
+     "国家安全教育"
+    ],
+    [
+     "split_model",
+     "国家安全教育/glm-5.3"
+    ],
+    [
+     "split_model",
+     "glm-5.3"
+    ],
+    [
+     "split_model",
+     "GLM-5.3"
+    ],
+    [
+     "split_model",
+     "netsec-glm"
+    ],
+    [
+     "split_model",
+     "NETSEC-GLM"
+    ],
+    [
+     "split_model",
+     "cs-kimi"
+    ],
+    [
+     "split_model",
+     "math-deepseek"
+    ],
+    [
+     "split_model",
+     "career-qwen37"
+    ],
+    [
+     "split_model",
+     "netsec"
+    ],
+    [
+     "split_model",
+     "cs"
+    ],
+    [
+     "split_model",
+     "math"
+    ],
+    [
+     "split_model",
+     "ideology-doubao"
+    ],
+    [
+     "split_model",
+     "polymas/auto"
+    ],
+    [
+     "split_model",
+     "auto"
+    ],
+    [
+     "split_model",
+     "polymas/auto/glm-5.3"
+    ],
+    [
+     "split_model",
+     "polymas/国家安全教育/GLM-5.3"
+    ],
+    [
+     "split_model",
+     "国家安全教育/kg-kimi"
+    ],
+    [
+     "split_model",
+     "课程/带/斜杠/glm-5.3"
+    ],
+    [
+     "split_model",
+     "polymas/polymas/glm-5.3"
+    ],
+    [
+     "split_model",
+     "polymas-openai/国家安全教育/qwen3.8-max"
+    ],
+    [
+     "split_model",
+     "不存在的别名"
+    ],
+    [
+     "split_model",
+     "netsec-glm/extra"
+    ],
+    [
+     "split_model",
+     "netsec-glm/glm-5.3"
+    ],
+    [
+     "split_model",
+     " "
+    ],
+    [
+     "split_model",
+     "  glm-5.3  "
+    ],
+    [
+     "split_model",
+     "glm-5.3/"
+    ],
+    [
+     "split_model",
+     "/glm-5.3"
+    ]
+   ]
+  },
+  {
+   "id": "split_nonstr",
+   "tags": [
+    "split_model",
+    "nonstr"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "split_model",
+     null
+    ],
+    [
+     "split_model",
+     0
+    ],
+    [
+     "split_model",
+     5
+    ],
+    [
+     "split_model",
+     1.5
+    ],
+    [
+     "split_model",
+     true
+    ],
+    [
+     "split_model",
+     false
+    ],
+    [
+     "split_model",
+     []
+    ],
+    [
+     "split_model",
+     {}
+    ],
+    [
+     "split_model",
+     [
+      "glm-5.3"
+     ]
+    ],
+    [
+     "split_model",
+     {
+      "a": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "split_alias_nonstr_target",
+   "tags": [
+    "split_model",
+    "at_weird"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {
+     "aliases": {
+      "weird": 5
+     }
+    },
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "split_model",
+     "weird"
+    ]
+   ]
+  },
+  {
+   "id": "resolve_all",
+   "tags": [
+    "resolve"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "resolve",
+     ""
+    ],
+    [
+     "resolve",
+     "网络空间安全导论"
+    ],
+    [
+     "resolve",
+     "国家安全教育"
+    ],
+    [
+     "resolve",
+     "国家安全"
+    ],
+    [
+     "resolve",
+     "网络安全"
+    ],
+    [
+     "resolve",
+     "网安"
+    ],
+    [
+     "resolve",
+     "1001"
+    ],
+    [
+     "resolve",
+     "1002"
+    ],
+    [
+     "resolve",
+     "2001"
+    ],
+    [
+     "resolve",
+     "2002"
+    ],
+    [
+     "resolve",
+     "3001"
+    ],
+    [
+     "resolve",
+     "3002"
+    ],
+    [
+     "resolve",
+     "高等数学I"
+    ],
+    [
+     "resolve",
+     "高等数学I(理)"
+    ],
+    [
+     "resolve",
+     "程序设计基础"
+    ],
+    [
+     "resolve",
+     "职业生涯规划"
+    ],
+    [
+     "resolve",
+     "思想道德与法治"
+    ],
+    [
+     "resolve",
+     "形势与政策"
+    ],
+    [
+     "resolve",
+     "军事理论"
+    ],
+    [
+     "resolve",
+     "不存在的课程"
+    ],
+    [
+     "resolve",
+     "xyz"
+    ],
+    [
+     "resolve",
+     "1"
+    ],
+    [
+     "resolve",
+     "1004"
+    ],
+    [
+     "resolve",
+     "网络空间安全导论2026年秋冬学期"
+    ],
+    [
+     "resolve",
+     "  国家安全教育  "
+    ],
+    [
+     "resolve",
+     "国家安全教育 "
+    ],
+    [
+     "resolve",
+     "国"
+    ],
+    [
+     "resolve",
+     "安全教育"
+    ],
+    [
+     "resolve",
+     "网空安xy"
+    ],
+    [
+     "resolve",
+     "网安x"
+    ],
+    [
+     "resolve",
+     "网xyz安"
+    ]
+   ]
+  },
+  {
+   "id": "resolve_empty_courses",
+   "tags": [
+    "resolve",
+    "empty"
+   ],
+   "world": {
+    "courses": [],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "resolve",
+     "x"
+    ],
+    [
+     "resolve",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "resolve_nondict_course",
+   "tags": [
+    "resolve",
+    "nondict"
+   ],
+   "world": {
+    "courses": [
+     "abc"
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "resolve",
+     "x"
+    ]
+   ]
+  },
+  {
+   "id": "resolve_no_courseid",
+   "tags": [
+    "resolve",
+    "noid"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseName": "无id课",
+      "courseType": "hikeAiCourse"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "resolve",
+     "无id课"
+    ]
+   ]
+  },
+  {
+   "id": "resolve_coursename_none",
+   "tags": [
+    "resolve",
+    "name_none"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "9",
+      "courseName": null,
+      "courseType": "hikeAiCourse"
+     }
+    ],
+    "agents": {
+     "9": {
+      "appCode": "APP9",
+      "appName": "无名校课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "resolve",
+     "x"
+    ],
+    [
+     "resolve",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "resolve_coursename_missing",
+   "tags": [
+    "resolve",
+    "name_missing"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "9",
+      "courseType": "hikeAiCourse"
+     }
+    ],
+    "agents": {
+     "9": {
+      "appCode": "APP9"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "resolve",
+     "x"
+    ],
+    [
+     "resolve",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "resolve_nonstr",
+   "tags": [
+    "resolve",
+    "nonstr"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "resolve",
+     5
+    ],
+    [
+     "resolve",
+     1.5
+    ],
+    [
+     "resolve",
+     true
+    ],
+    [
+     "resolve",
+     [
+      "a"
+     ]
+    ],
+    [
+     "resolve",
+     {
+      "a": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "resolve_mapinfo_missing",
+   "tags": [
+    "resolve",
+    "mapinfo_missing"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {},
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "resolve",
+     "程序设计基础"
+    ]
+   ]
+  },
+  {
+   "id": "resolve_mapinfo_nondict",
+   "tags": [
+    "resolve",
+    "mapinfo_nondict"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": "notadict"
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "resolve",
+     "程序设计基础"
+    ]
+   ]
+  },
+  {
+   "id": "resolve_agent_nondict",
+   "tags": [
+    "resolve",
+    "agent_nondict"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": "notadict"
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "resolve",
+     "网络空间安全导论"
+    ]
+   ]
+  },
+  {
+   "id": "resolve_agent_empty",
+   "tags": [
+    "resolve",
+    "agent_empty"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {}
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "resolve",
+     "网络空间安全导论"
+    ]
+   ]
+  },
+  {
+   "id": "resolve_cached",
+   "tags": [
+    "resolve",
+    "cached"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "resolve_cached",
+     "网络空间安全导论"
+    ],
+    [
+     "resolve_cached",
+     "程序设计基础"
+    ],
+    [
+     "resolve_cached",
+     "形势与政策"
+    ]
+   ]
+  },
+  {
+   "id": "catalog_basic",
+   "tags": [
+    "catalog"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "catalog",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "catalog_nocodes",
+   "tags": [
+    "catalog",
+    "nocodes"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": null,
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "catalog",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "catalog_empty_courses",
+   "tags": [
+    "catalog"
+   ],
+   "world": {
+    "courses": [],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "catalog",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "catalog_nondict_courses",
+   "tags": [
+    "catalog"
+   ],
+   "world": {
+    "courses": 5,
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "catalog",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "umc_basic",
+   "tags": [
+    "upstream_model_codes"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "upstream_model_codes",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "umc_nondict_course",
+   "tags": [
+    "upstream_model_codes",
+    "nondict"
+   ],
+   "world": {
+    "courses": [
+     "abc"
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "upstream_model_codes",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "umc_agent_no_appcode",
+   "tags": [
+    "upstream_model_codes",
+    "no_appcode"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appName": "x"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "upstream_model_codes",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "umc_models_nondict",
+   "tags": [
+    "upstream_model_codes"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      "notadict"
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "upstream_model_codes",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "umc_no_courses",
+   "tags": [
+    "upstream_model_codes"
+   ],
+   "world": {
+    "courses": [],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "upstream_model_codes",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "umc_coursename_none",
+   "tags": [
+    "upstream_model_codes",
+    "name_none"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": null,
+      "courseType": "hikeAiCourse"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "upstream_model_codes",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "um_all",
+   "tags": [
+    "upstream_models"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "upstream_models",
+     ""
+    ],
+    [
+     "upstream_models",
+     "网络空间安全导论"
+    ],
+    [
+     "upstream_models",
+     "程序设计基础"
+    ],
+    [
+     "upstream_models",
+     "形势与政策"
+    ],
+    [
+     "upstream_models",
+     "不存在的课"
+    ],
+    [
+     "upstream_models",
+     "1004"
+    ]
+   ]
+  },
+  {
+   "id": "um_nocourses",
+   "tags": [
+    "upstream_models"
+   ],
+   "world": {
+    "courses": [],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-flash",
+       "modelName": "Qwen3.8-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.7-max",
+       "modelName": "Qwen3.7-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "deepseek-v4.1-flash",
+       "modelName": "DeepSeek-V4.1-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-pro",
+       "modelName": "豆包 Seed 2.1 Pro",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.1-turbo",
+       "modelName": "豆包 Seed 2.1 Turbo",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "doubao-seed-evolving",
+       "modelName": "豆包 Seed Evolving",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "Doubao-Seed-2.0-mini",
+       "modelName": "豆包 Seed 2.0 Mini",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP2": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      }
+     ],
+     "APP3": [
+      {
+       "modelCode": "glm-5.3",
+       "modelName": "GLM-5.3",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "glm-5.3-flash",
+       "modelName": "GLM-5.3-Flash",
+       "reasoningEffort": ""
+      },
+      {
+       "modelCode": "qwen3.8-max",
+       "modelName": "Qwen3.8-Max",
+       "reasoningEffort": ""
+      },
+      {
+       "modelName": "无码"
+      },
+      {
+       "modelCode": null,
+       "modelName": "空码"
+      }
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "upstream_models",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "um_models_nondict",
+   "tags": [
+    "upstream_models"
+   ],
+   "world": {
+    "courses": [
+     {
+      "courseId": "1001",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse",
+      "classId": "C1",
+      "linkUrl": "L1"
+     },
+     {
+      "courseId": "1002",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse",
+      "classId": "C2",
+      "linkUrl": "L2"
+     },
+     {
+      "courseId": "1003",
+      "courseName": "国家安全教育",
+      "courseType": "hikeAiCourse",
+      "classId": "C3",
+      "linkUrl": "L3"
+     },
+     {
+      "courseId": "1004",
+      "courseName": "职业生涯规划",
+      "courseType": "hikeAiCourse",
+      "classId": "C4",
+      "linkUrl": "L4"
+     },
+     {
+      "courseId": "2001",
+      "courseName": "程序设计基础",
+      "courseType": "mapCourse",
+      "classId": "C5",
+      "linkUrl": "L5"
+     },
+     {
+      "courseId": "2002",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse",
+      "classId": "C6",
+      "linkUrl": "L6"
+     },
+     {
+      "courseId": "3001",
+      "courseName": "形势与政策",
+      "courseType": "spocCourse",
+      "classId": "C7",
+      "linkUrl": "L7"
+     },
+     {
+      "courseId": "3002",
+      "courseName": "军事理论",
+      "courseType": "spocCourse",
+      "classId": "C8",
+      "linkUrl": "L8"
+     }
+    ],
+    "agents": {
+     "1001": {
+      "appCode": "APP1",
+      "appName": "网安课代表",
+      "appType": 1,
+      "isV5": true,
+      "friendNid": "F1"
+     },
+     "1002": {
+      "appCode": "APP2",
+      "appName": "思政课代表"
+     },
+     "1003": {
+      "appCode": "APP3",
+      "appName": "国安课代表"
+     }
+    },
+    "mapinfo": {
+     "2001": {
+      "mapUid": "MU1",
+      "scMapUid": "SC1",
+      "mapName": "程序设计基础图谱",
+      "mapCredit": 3.5,
+      "mapClassHour": 48,
+      "mapDesc": "D1"
+     },
+     "2002": {
+      "mapUid": "MU2",
+      "scMapUid": "SC2",
+      "mapName": "高等数学图谱",
+      "mapCredit": 4,
+      "mapClassHour": 72,
+      "mapDesc": "D2"
+     }
+    },
+    "models": {
+     "APP1": [
+      "notadict"
+     ]
+    },
+    "codes": [
+     "glm-5.3",
+     "glm-5.3-flash",
+     "qwen3.8-max",
+     "qwen3.8-flash",
+     "qwen3.7-max",
+     "deepseek-v4.1-flash",
+     "Doubao-Seed-2.1-pro",
+     "Doubao-Seed-2.1-turbo",
+     "doubao-seed-evolving",
+     "Doubao-Seed-2.0-mini",
+     "kg-kimi",
+     "kg-doubao",
+     "kg-tongyi",
+     "kg-wenxin",
+     "kg-deepseek",
+     "kg-damingbai",
+     "kg-bot"
+    ],
+    "catalog_ret": {},
+    "now": 1700000000.5
+   },
+   "ops": [
+    [
+     "upstream_models",
+     ""
+    ]
+   ]
+  }
+ ]
+}

@@ -61,7 +61,7 @@ export function truthy(v: SV): boolean {
 }
 
 /** Python str(v) */
-function strOf(v: SV): string {
+export function strOf(v: SV): string {
   if (v === null || v === undefined) return "None";
   let p: PyNum | null = null;
   if (typeof v === "number") {
@@ -87,7 +87,7 @@ function strOf(v: SV): string {
 }
 
 /** Python `str(v or "")` */
-function strOr(v: SV): string {
+export function strOr(v: SV): string {
   return truthy(v) ? strOf(v) : "";
 }
 
@@ -119,7 +119,7 @@ function pyOrEmpty(v: SV): SV {
 }
 
 /** Python `for c in x`（x 已过 `or []`）⇒ 元素列表 */
-function pyIter(v: SV): PyVal[] {
+export function pyIter(v: SV): PyVal[] {
   const x = pyOrEmpty(v);
   if (Array.isArray(x)) return x as PyVal[];
   if (x instanceof PyDict) return x.keys.slice();
@@ -141,7 +141,7 @@ function pyIter(v: SV): PyVal[] {
  * ⚠️ build_model_aliases / pick_model / pick_flagship 都不带兜底 ⇒
  *    None / 数字 / 布尔必须抛 **TypeError**（2026-12-06 对拍抓到的真 bug）。
  */
-function pyIterStrict(v: SV): PyVal[] {
+export function pyIterStrict(v: SV): PyVal[] {
   if (Array.isArray(v)) return v as PyVal[];
   if (v instanceof PyDict) return v.keys.slice();
   if (typeof v === "string") return Array.from(v);
