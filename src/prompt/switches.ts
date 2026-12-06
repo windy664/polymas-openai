@@ -12,7 +12,8 @@ import { pyLower } from "../protocol/pyjson.ts";
 import { pyStrip, pyIntStrict, pyFloatStrict } from "./pystr.ts";
 
 export const MAX_TOOLS = 24;
-export const MAX_TOOL_RESULT_CHARS = 2000;
+// ⚠️ 2026-12-06 用户要求「尊重原生消息」：上一步工具返回**缺省原样**（不再硬砍 2000 字），
+//    要截断用 POLYMAS_TOOL_RESULT_CHARS，且截断必带「已截断」标记。
 export const UNWRAP_DEPTH = 3;
 export const MAX_ENUM_VALUES = 8;
 export const MAX_ENUM_VALUE_CHARS = 40;
@@ -87,6 +88,25 @@ export function descBudget(): number {
  */
 export function histToolChars(): number {
   const v = rawEnv("POLYMAS_HIST_TOOL_CHARS");
+  return v ? pyIntStrict(v) : 0;
+}
+
+/**
+ * ⭐ 历史里 assistant 的 **tool_calls 参数**保留字数；0 = 原样（缺省）。
+ * 2026-12-06 用户要求「尊重原生消息」：原来**无条件**砍到 200 字且不带标记
+ * ⇒ 生产实测 27 条摘要里 22 条是半截 JSON（模型看不到自己上一步 edit 的完整参数）。
+ */
+export function histCallArgsChars(): number {
+  const v = rawEnv("POLYMAS_HIST_CALL_ARGS_CHARS");
+  return v ? pyIntStrict(v) : 0;
+}
+
+/**
+ * ⭐ 上一步工具返回（toolTail）保留字数；0 = 原样（缺省）。
+ * 原来硬编码 2000 且**静默**截断（纪律③：静默失败不许静默），砍掉的正是最新鲜的上下文。
+ */
+export function toolResultChars(): number {
+  const v = rawEnv("POLYMAS_TOOL_RESULT_CHARS");
   return v ? pyIntStrict(v) : 0;
 }
 

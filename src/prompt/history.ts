@@ -8,7 +8,7 @@
 //   ④ `str(args)`：arguments 若不是字符串要按 Python repr
 //   ⑤ 裁剪是**消息边界原子**的（不切碎单条），头尾都留 + 报省略字数
 import { PyDict, type PyVal } from "../protocol/pyjson.ts";
-import { contextHeadRatio, histToolChars, questRealUserOn } from "./switches.ts";
+import { contextHeadRatio, histCallArgsChars, histToolChars, questRealUserOn } from "./switches.ts";
 import { pyLen, pyLstrip, pySlice, pyStr, pyStrip, pyTruthy } from "./pystr.ts";
 
 /** _text_of：content 是字符串或多模态数组 */
@@ -35,7 +35,12 @@ export function toolCallSummary(msg: PyVal): string | null {
   const arr = msg.get("tool_calls");
   if (!Array.isArray(arr)) return null;
   const parts: string[] = [];
-  for (const tc of arr.slice(0, 4)) {
+  // ⭐ 2026-12-06 用户要求「尊重原生消息」：
+  //   · **全部** tool_calls 都渲染（原来只取前 4 个，其余静默丢掉）；
+  //   · 参数**缺省原样**（原来无条件砍到 200 字且不带标记 ⇒ 生产实测 27 条里 22 条是半截 JSON）；
+  //   · 要截断用 POLYMAS_HIST_CALL_ARGS_CHARS，且必带「已截断」标记。
+  const cap = histCallArgsChars();
+  for (const tc of arr) {
     if (!(tc instanceof PyDict)) continue;
     const f = tc.get("function");
     if (!(f instanceof PyDict)) continue;
@@ -43,7 +48,11 @@ export function toolCallSummary(msg: PyVal): string | null {
     const name = pyTruthy(nameV) ? pyStr(nameV as PyVal) : "?";
     const argsV = f.get("arguments");
     const args = pyTruthy(argsV) ? pyStr(argsV as PyVal) : "";
-    parts.push("调用工具 " + name + "，参数 " + pySlice(args, 0, 200));
+    let shown = args;
+    if (cap > 0 && pyLen(args) > cap) {
+      shown = pySlice(args, 0, cap) + "…（已截断，原 " + String(pyLen(args)) + " 字）";
+    }
+    parts.push("调用工具 " + name + "，参数 " + shown);
   }
   return parts.length ? parts.join("；") : null;
 }
@@ -137,10 +146,10 @@ export function renderHistoryParts(
     if (i === lastUser) continue;
     const m = messages[i];
     const t = textOf(m);
+    const callSummary = toolCallSummary(m);
     if (!t) {
       // assistant 的工具调用没有 content，但要带上
-      const s = toolCallSummary(m);
-      if (s) parts.push("[助手] " + s);
+      if (callSummary) parts.push("[助手] " + callSummary);
       continue;
     }
     const roleV = m instanceof PyDict ? m.get("role") : null;
@@ -155,6 +164,9 @@ export function renderHistoryParts(
       body = pySlice(t, 0, cap) + "…（已截断，原 " + String(pyLen(t)) + " 字）";
     }
     parts.push("[" + label + "] " + body);
+    // ⭐ 2026-12-06：assistant **同时**有正文和 tool_calls 时，两样都要给模型
+    //   （原来只渲染正文，工具调用被静默丢掉）。
+    if (callSummary) parts.push("[助手] " + callSummary);
   }
   return parts;
 }

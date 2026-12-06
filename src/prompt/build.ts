@@ -3,10 +3,10 @@
 // ⚠️ 顺序是实测出来的：**任务在前，约束/规格在后** ⇒ 上游才照做。
 // ⚠️ quest（最后一条 user）**不**进对话记录 ⇒ 不会重复出现。
 import { PyDict, type PyVal } from "../protocol/pyjson.ts";
-import { MAX_TOOL_RESULT_CHARS, maxContextChars, toolBlockAtHead } from "./switches.ts";
+import { maxContextChars, toolBlockAtHead, toolResultChars } from "./switches.ts";
 import { clipHistory, pickQuest, renderHistoryParts, textOf } from "./history.ts";
 import { toolInstructions } from "./instructions.ts";
-import { pySlice, pyStr, pyTruthy } from "./pystr.ts";
+import { pyLen, pySlice, pyStr, pyTruthy } from "./pystr.ts";
 
 function asMessages(messages: PyVal): PyVal[] {
   if (!Array.isArray(messages)) {
@@ -71,7 +71,15 @@ export function buildAgentQuestion(
   // ⭐⭐⭐ 环境信息（可选；默认不注入 ⇒ 生产行为不变）
   if (envExtra) out.push(envExtra);
   if (toolTail) {
-    out.push("\n\n上一步的工具返回：\n" + pySlice(textOf(msgs[msgs.length - 1]), 0, MAX_TOOL_RESULT_CHARS));
+    // ⭐ 2026-12-06 用户要求「尊重原生消息」：上一步工具返回**缺省原样**
+    //   （原来硬砍 2000 字且**静默**，砍掉的正是最新鲜的上下文）；
+    //   要截断用 POLYMAS_TOOL_RESULT_CHARS，且必带「已截断」标记。
+    const rawTail = textOf(msgs[msgs.length - 1]);
+    const tailCap = toolResultChars();
+    const shownTail = tailCap > 0 && pyLen(rawTail) > tailCap
+      ? pySlice(rawTail, 0, tailCap) + "…（已截断，原 " + String(pyLen(rawTail)) + " 字）"
+      : rawTail;
+    out.push("\n\n上一步的工具返回：\n" + shownTail);
     // ⭐ 协议 v2：没有 action=final 这回事了，够了就直接写正文
     const tailFinal = "直接写最终回答";
     out.push(
