@@ -126,6 +126,24 @@ check("7.2 正文里**提到**标签 ⇒ 原样返回（行首规则）",
       r["prose_mention"].get("kind") == "text" and r["prose_mention"].get("val") == WANT_MENTION,
       repr(r["prose_mention"]))
 
+print("[8] 参数兜底顺序（2026-12-06 真上游冒烟 A4 抓到后补）")
+n8, a8 = first_call(r["attrs"])
+d8 = args_of(a8)
+check("8.1 标签属性当参数", n8 == "read" and d8.get("path") == "/a.txt", repr(r["attrs"]))
+n9, a9 = first_call(r["json_body"])
+d9 = args_of(a9)
+check("8.2 body 是 JSON 对象 ⇒ 当参数表",
+      n9 == "write" and d9.get("filePath") == "/a" and d9.get("content") == "c", repr(r["json_body"]))
+n10, a10 = first_call(r["single_req"])
+d10 = args_of(a10)
+check("8.3 多参数但只有一个必填 ⇒ body 给那个必填参数",
+      n10 == "read" and d10.get("path") == "/a.txt", repr(r["single_req"]))
+uk = r["unknown_keys"]
+check("8.4 JSON 里有 schema 外的键 ⇒ 不派发、明说",
+      uk.get("kind") == "text" and uk["diag"].get("proto_shape") == "arg_unknown_keys", repr(uk))
+check("8.5 多必填 + 没写 <arg> ⇒ 仍然不猜",
+      r["ambiguous"]["diag"].get("proto_shape") == "arg_ambiguous", repr(r["ambiguous"]))
+
 print()
 if FAILED:
     print("FAILED %d:" % len(FAILED))

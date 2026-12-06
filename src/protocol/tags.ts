@@ -8,12 +8,24 @@
 //
 // ⚠️ 已知边界（标签协议的固有代价，openclaw-zero-token 同样如此）：
 //    参数值里若出现 </arg> 或 </tool>，会被当成结束标签 ⇒ 那次调用解析不完整。
+//
+// ⭐ 参数识别的**兜底顺序**（2026-12-06 真上游冒烟 A4 抓到后补）：
+//    ① <tool> 标签上的属性（除 name 外）② <arg name="k">…</arg>（覆盖①）
+//    ③ body 本身是 JSON 对象 ④ 工具有且仅有一个参数 ⑤ 工具有且仅有一个**必填**参数
+//    实在判不出来才拒绝（arg_ambiguous）—— 宁可明说，也不要静默派发错的参数。
 import { PyDict, PyNum, type PyVal, pyDumps, pyLoads, pyStrip } from "./pyjson.ts";
 
 export type Call = [string, string];
 
-/** 工具名 → (参数名 → JSON Schema 类型) */
-export type ToolSpecs = Map<string, Map<string, string>>;
+export interface ToolSpec {
+  /** 参数名 → JSON Schema 类型 */
+  props: Map<string, string>;
+  /** 必填参数名（只留 schema 里真的声明过的） */
+  required: string[];
+}
+
+/** 工具名 → 参数规格 */
+export type ToolSpecs = Map<string, ToolSpec>;
 
 function fnOf(t: PyVal): PyDict {
   if (!(t instanceof PyDict)) return new PyDict();
@@ -30,7 +42,7 @@ function propTypeOf(prop: PyVal): string {
   return "any";
 }
 
-/** 从客户端下发的 tools 里取「参数名 → 类型」（解析时做类型转换用） */
+/** 从客户端下发的 tools 里取参数规格（类型转换 + 判「唯一必填参数」用） */
 export function toolSpecs(tools: PyVal): ToolSpecs {
   const out: ToolSpecs = new Map();
   if (!Array.isArray(tools)) return out;
@@ -38,15 +50,20 @@ export function toolSpecs(tools: PyVal): ToolSpecs {
     const f = fnOf(t);
     const n = f.get("name");
     if (typeof n !== "string" || !n) continue;
-    const m = new Map<string, string>();
+    const props = new Map<string, string>();
+    let required: string[] = [];
     const params = f.get("parameters");
     if (params instanceof PyDict) {
-      const props = params.get("properties");
-      if (props instanceof PyDict) {
-        for (const k of props.keys) m.set(k, propTypeOf(props.map.get(k) as PyVal));
+      const p = params.get("properties");
+      if (p instanceof PyDict) {
+        for (const k of p.keys) props.set(k, propTypeOf(p.map.get(k) as PyVal));
+      }
+      const rq = params.get("required");
+      if (Array.isArray(rq)) {
+        required = rq.filter((x): x is string => typeof x === "string" && props.has(x));
       }
     }
-    if (!out.has(n)) out.set(n, m);
+    if (!out.has(n)) out.set(n, { props: props, required: required });
   }
   return out;
 }
@@ -56,15 +73,31 @@ export function toolSpecs(tools: PyVal): ToolSpecs {
 // ⚠️ 开标签必须在**行首**（前导只允许空白）⇒ 正文里「提到」标签不会被误判成调用，
 //    也就不会把正常回答整段吃掉（2026-12-06 本地自检抓到的真问题）。
 const OPEN_RE = new RegExp("^[ \\t]*<tool\\b([^>]*)>", "gim");
-const NAME_RE = new RegExp("\\bname\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i");
+const ATTR_RE = new RegExp(
+  "([A-Za-z_][A-Za-z0-9_.-]*)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))",
+  "g",
+);
 const ARG_OPEN_RE = new RegExp("<arg\\b([^>]*)>", "gi");
 const ARG_CLOSE_RE = new RegExp("</arg\\s*>", "i");
 const CLOSE_RE = new RegExp("</tool\\s*>", "i");
 
+/** 标签上的全部属性 ⇒ [[名, 值]] */
+function attrsOf(s: string): [string, string][] {
+  const out: [string, string][] = [];
+  ATTR_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = ATTR_RE.exec(s)) !== null) {
+    const v = m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : (m[4] || ""));
+    out.push([m[1], v]);
+  }
+  return out;
+}
+
 function attrName(attrs: string): string {
-  const m = NAME_RE.exec(attrs);
-  if (!m) return "";
-  return pyStrip(m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : (m[3] || "")));
+  for (const [k, v] of attrsOf(attrs)) {
+    if (k === "name") return pyStrip(v);
+  }
+  return "";
 }
 
 /** 标签单独占一行时，去掉紧邻开/闭标签的那一个换行（保留其余缩进与内容） */
@@ -113,7 +146,7 @@ function coerce(raw: string, type: string, d: Record<string, any>, where: string
 
 export interface TagParse {
   calls: Call[];
-  /** 认出了标签块但**不能派发**（白名单外 / 参数歧义 / 截断） */
+  /** 认出了标签块但**不能派发**（白名单外 / 参数判不出来 / 截断） */
   blocked: { name: string; reason: string }[];
   truncated: boolean;
   /** 需要从正文里剥掉的区间 [start, end) */
@@ -135,7 +168,11 @@ export function extractTagCalls(
   while ((m = OPEN_RE.exec(src)) !== null) {
     const openStart = m.index;
     const openEnd = m.index + m[0].length;
-    const name = attrName(m[1] || "");
+    const tagAttrs = attrsOf(m[1] || "");
+    let name = "";
+    for (const [k, v] of tagAttrs) {
+      if (k === "name") { name = pyStrip(v); break; }
+    }
     const rest = src.slice(openEnd);
     const cm = CLOSE_RE.exec(rest);
     if (!cm) {
@@ -156,40 +193,65 @@ export function extractTagCalls(
       out.blocked.push({ name: name, reason: "name_rejected" });
       continue;
     }
-    const spec = specs.get(name) || new Map<string, string>();
+    const spec = specs.get(name) || { props: new Map<string, string>(), required: [] as string[] };
     const args = new PyDict();
-    let argCount = 0;
+
+    // ① <tool> 标签上的属性（除 name 外）当参数
+    for (const [k, v] of tagAttrs) {
+      if (k === "name") continue;
+      args.set(k, coerce(v, spec.props.get(k) || "any", d, name + "." + k));
+    }
+
+    // ② <arg name="k">…</arg>（覆盖同名属性）
+    let bad = "";
     ARG_OPEN_RE.lastIndex = 0;
     let am: RegExpExecArray | null;
     while ((am = ARG_OPEN_RE.exec(body)) !== null) {
       const k = attrName(am[1] || "");
       const after = body.slice(am.index + am[0].length);
       const ac = ARG_CLOSE_RE.exec(after);
-      if (!ac) {
-        // 参数没闭合 ⇒ 整次调用不派发
-        out.blocked.push({ name: name, reason: "arg_unclosed" });
-        argCount = -1;
-        break;
-      }
-      if (!k) {
-        out.blocked.push({ name: name, reason: "arg_no_name" });
-        argCount = -1;
-        break;
-      }
+      if (!ac) { bad = "arg_unclosed"; break; }
+      if (!k) { bad = "arg_no_name"; break; }
       const raw = trimTagValue(after.slice(0, ac.index));
-      args.set(k, coerce(raw, spec.get(k) || "any", d, name + "." + k));
-      argCount += 1;
+      args.set(k, coerce(raw, spec.props.get(k) || "any", d, name + "." + k));
     }
-    if (argCount < 0) continue;
-    if (argCount === 0) {
-      // ⭐ 没有 <arg> ⇒ 整个 body 就是**唯一参数**的值（零转义，最省事）
-      const keys = Array.from(spec.keys());
-      if (keys.length !== 1) {
-        out.blocked.push({ name: name, reason: "arg_ambiguous" });
-        continue;
+    if (bad) {
+      out.blocked.push({ name: name, reason: bad });
+      continue;
+    }
+
+    if (!args.keys.length) {
+      const raw = pyStrip(body);
+      // ③ body 本身是 JSON 对象 ⇒ 当参数表（键必须在 schema 里，否则明说）
+      let handled = false;
+      if (raw) {
+        const jr = pyLoads(raw);
+        if (jr.ok && jr.value instanceof PyDict) {
+          const keys = jr.value.keys;
+          const unknown = keys.filter((k) => spec.props.size > 0 && !spec.props.has(k));
+          if (unknown.length) {
+            out.blocked.push({ name: name, reason: "arg_unknown_keys" });
+            continue;
+          }
+          for (const k of keys) args.set(k, (jr.value as PyDict).map.get(k) as PyVal);
+          noteList(d, "args_json_body", name);
+          handled = true;
+        }
       }
-      const k = keys[0];
-      args.set(k, coerce(pyStrip(body), spec.get(k) || "any", d, name + "." + k));
+      if (!handled) {
+        // ④ 工具有且仅有一个参数 ⑤ 有且仅有一个必填参数
+        if (spec.props.size === 1) {
+          const k = Array.from(spec.props.keys())[0];
+          args.set(k, coerce(raw, spec.props.get(k) || "any", d, name + "." + k));
+        } else if (spec.required.length === 1) {
+          const k = spec.required[0];
+          args.set(k, coerce(raw, spec.props.get(k) || "any", d, name + "." + k));
+          noteList(d, "args_single_required", name);
+        } else {
+          out.blocked.push({ name: name, reason: "arg_ambiguous" });
+          continue;
+        }
+      }
     }
     out.calls.push([name, pyDumps(args)]);
   }

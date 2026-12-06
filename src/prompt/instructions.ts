@@ -117,7 +117,8 @@ export function toolInstructions(tools: PyVal): string {
     "<tool name=\"" + exName + "\">\n" +
     "<arg name=\"number\">5</arg>\n" +
     "</tool>\n" +
-    "· 工具只有一个参数时，**直接写内容**、不用 <arg>：\n" +
+    "· 工具的参数**不止一个**时，每个参数各写一个 <arg name=\"参数名\">值</arg>；\n" +
+    "· 工具**只有一个参数**时，可以**直接写内容**、不用 <arg>：\n" +
     "<tool name=\"" + exName + "\">\n" +
     "5\n" +
     "</tool>\n" +
