@@ -26,18 +26,18 @@
  },
  {
   "label": "ct 日志字段恒为 0",
-  "old": "ct: cleanTime ? 1 : 0,",
+  "old": "ct: p.cleanTime ? 1 : 0,",
   "new": "ct: 0,"
  },
  {
   "label": "压缩摘要不再记 kind=summary",
-  "old": "kind: compactLite ? \"summary\" : null,",
+  "old": "kind: p.compactLite ? \"summary\" : null,",
   "new": "kind: null,"
  },
  {
   "label": "ask 失败时 speed 记 0 秒（少读一次时钟）",
-  "old": "deps.speedRecord(up, deps.now() - t0, { ok: false });",
-  "new": "deps.speedRecord(up, 0, { ok: false });"
+  "old": "deps.speedRecord(p.up, deps.now() - t0, { ok: false });",
+  "new": "deps.speedRecord(p.up, 0, { ok: false });"
  },
  {
   "label": "hasToolHistory 的 tool_calls 不看真值",
@@ -71,8 +71,8 @@
  },
  {
   "label": "prompt_chars 用码元长度而不是码点",
-  "old": "prompt_chars: pyLen(question), answer_chars: pyLen(comp),",
-  "new": "prompt_chars: question.length, answer_chars: pyLen(comp),"
+  "old": "prompt_chars: pyLen(p.question), answer_chars: pyLen(comp),",
+  "new": "prompt_chars: p.question.length, answer_chars: pyLen(comp),"
  },
  {
   "label": "入站 trace 少写 system_len",
@@ -81,13 +81,13 @@
  },
  {
   "label": "usage 的 completion 少算一段",
-  "old": "const usage = usageFor(question, comp);",
-  "new": "const usage = usageFor(question, comp + \"x\");"
+  "old": "const usage = usageFor(p.question, comp);",
+  "new": "const usage = usageFor(p.question, comp + \"x\");"
  },
  {
   "label": "agent 失败分支不再记 ok=0",
-  "old": "auto: autoFlag,\n      ms: Math.trunc((deps.now() - t0) * 1000), status: 502, ok: 0,",
-  "new": "auto: autoFlag,\n      ms: Math.trunc((deps.now() - t0) * 1000), status: 502, ok: 1,"
+  "old": "auto: p.autoFlag,\n      ms: Math.trunc((deps.now() - t0) * 1000), status: 502, ok: 0,",
+  "new": "auto: p.autoFlag,\n      ms: Math.trunc((deps.now() - t0) * 1000), status: 502, ok: 1,"
  },
  {
   "label": "reasoning_content 只在协议模式才写",
@@ -106,7 +106,7 @@
  },
  {
   "label": "ask 失败不再记 speed",
-  "old": "    deps.speedRecord(up, deps.now() - t0, { ok: false });\n",
+  "old": "    deps.speedRecord(p.up, deps.now() - t0, { ok: false });\n",
   "new": ""
  },
  {

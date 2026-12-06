@@ -1,0 +1,3920 @@
+{
+ "now_seq": [
+  1700000000.5,
+  1700000000.75,
+  1700000001.0,
+  1700000001.25,
+  1700000001.5,
+  1700000001.75,
+  1700000002.0,
+  1700000002.25,
+  1700000002.5,
+  1700000002.75,
+  1700000003.0,
+  1700000003.25,
+  1700000003.5,
+  1700000003.75,
+  1700000004.0,
+  1700000004.25,
+  1700000004.5,
+  1700000004.75,
+  1700000005.0,
+  1700000005.25,
+  1700000005.5,
+  1700000005.75,
+  1700000006.0,
+  1700000006.25,
+  1700000006.5,
+  1700000006.75,
+  1700000007.0,
+  1700000007.25,
+  1700000007.5,
+  1700000007.75,
+  1700000008.0,
+  1700000008.25,
+  1700000008.5,
+  1700000008.75,
+  1700000009.0,
+  1700000009.25,
+  1700000009.5,
+  1700000009.75,
+  1700000010.0,
+  1700000010.25,
+  1700000010.5,
+  1700000010.75,
+  1700000011.0,
+  1700000011.25,
+  1700000011.5,
+  1700000011.75,
+  1700000012.0,
+  1700000012.25,
+  1700000012.5,
+  1700000012.75,
+  1700000013.0,
+  1700000013.25,
+  1700000013.5,
+  1700000013.75,
+  1700000014.0,
+  1700000014.25,
+  1700000014.5,
+  1700000014.75,
+  1700000015.0,
+  1700000015.25,
+  1700000015.5,
+  1700000015.75,
+  1700000016.0,
+  1700000016.25,
+  1700000016.5,
+  1700000016.75,
+  1700000017.0,
+  1700000017.25,
+  1700000017.5,
+  1700000017.75,
+  1700000018.0,
+  1700000018.25,
+  1700000018.5,
+  1700000018.75,
+  1700000019.0,
+  1700000019.25,
+  1700000019.5,
+  1700000019.75,
+  1700000020.0,
+  1700000020.25,
+  1700000020.5,
+  1700000020.75,
+  1700000021.0,
+  1700000021.25,
+  1700000021.5,
+  1700000021.75,
+  1700000022.0,
+  1700000022.25,
+  1700000022.5,
+  1700000022.75,
+  1700000023.0,
+  1700000023.25,
+  1700000023.5,
+  1700000023.75,
+  1700000024.0,
+  1700000024.25,
+  1700000024.5,
+  1700000024.75,
+  1700000025.0,
+  1700000025.25,
+  1700000025.5,
+  1700000025.75,
+  1700000026.0,
+  1700000026.25,
+  1700000026.5,
+  1700000026.75,
+  1700000027.0,
+  1700000027.25,
+  1700000027.5,
+  1700000027.75,
+  1700000028.0,
+  1700000028.25,
+  1700000028.5,
+  1700000028.75,
+  1700000029.0,
+  1700000029.25,
+  1700000029.5,
+  1700000029.75,
+  1700000030.0,
+  1700000030.25,
+  1700000030.5,
+  1700000030.75,
+  1700000031.0,
+  1700000031.25,
+  1700000031.5,
+  1700000031.75,
+  1700000032.0,
+  1700000032.25,
+  1700000032.5,
+  1700000032.75,
+  1700000033.0,
+  1700000033.25,
+  1700000033.5,
+  1700000033.75,
+  1700000034.0,
+  1700000034.25,
+  1700000034.5,
+  1700000034.75,
+  1700000035.0,
+  1700000035.25,
+  1700000035.5,
+  1700000035.75,
+  1700000036.0,
+  1700000036.25,
+  1700000036.5,
+  1700000036.75,
+  1700000037.0,
+  1700000037.25,
+  1700000037.5,
+  1700000037.75,
+  1700000038.0,
+  1700000038.25,
+  1700000038.5,
+  1700000038.75,
+  1700000039.0,
+  1700000039.25,
+  1700000039.5,
+  1700000039.75,
+  1700000040.0,
+  1700000040.25,
+  1700000040.5,
+  1700000040.75,
+  1700000041.0,
+  1700000041.25,
+  1700000041.5,
+  1700000041.75,
+  1700000042.0,
+  1700000042.25,
+  1700000042.5,
+  1700000042.75,
+  1700000043.0,
+  1700000043.25,
+  1700000043.5,
+  1700000043.75,
+  1700000044.0,
+  1700000044.25,
+  1700000044.5,
+  1700000044.75,
+  1700000045.0,
+  1700000045.25,
+  1700000045.5,
+  1700000045.75,
+  1700000046.0,
+  1700000046.25,
+  1700000046.5,
+  1700000046.75,
+  1700000047.0,
+  1700000047.25,
+  1700000047.5,
+  1700000047.75,
+  1700000048.0,
+  1700000048.25,
+  1700000048.5,
+  1700000048.75,
+  1700000049.0,
+  1700000049.25,
+  1700000049.5,
+  1700000049.75,
+  1700000050.0,
+  1700000050.25,
+  1700000050.5,
+  1700000050.75,
+  1700000051.0,
+  1700000051.25,
+  1700000051.5,
+  1700000051.75,
+  1700000052.0,
+  1700000052.25,
+  1700000052.5,
+  1700000052.75,
+  1700000053.0,
+  1700000053.25,
+  1700000053.5,
+  1700000053.75,
+  1700000054.0,
+  1700000054.25,
+  1700000054.5,
+  1700000054.75,
+  1700000055.0,
+  1700000055.25,
+  1700000055.5,
+  1700000055.75,
+  1700000056.0,
+  1700000056.25,
+  1700000056.5,
+  1700000056.75,
+  1700000057.0,
+  1700000057.25,
+  1700000057.5,
+  1700000057.75,
+  1700000058.0,
+  1700000058.25,
+  1700000058.5,
+  1700000058.75,
+  1700000059.0,
+  1700000059.25,
+  1700000059.5,
+  1700000059.75,
+  1700000060.0,
+  1700000060.25,
+  1700000060.5,
+  1700000060.75,
+  1700000061.0,
+  1700000061.25,
+  1700000061.5,
+  1700000061.75,
+  1700000062.0,
+  1700000062.25,
+  1700000062.5,
+  1700000062.75,
+  1700000063.0,
+  1700000063.25,
+  1700000063.5,
+  1700000063.75,
+  1700000064.0,
+  1700000064.25,
+  1700000064.5,
+  1700000064.75,
+  1700000065.0,
+  1700000065.25,
+  1700000065.5,
+  1700000065.75,
+  1700000066.0,
+  1700000066.25,
+  1700000066.5,
+  1700000066.75,
+  1700000067.0,
+  1700000067.25,
+  1700000067.5,
+  1700000067.75,
+  1700000068.0,
+  1700000068.25,
+  1700000068.5,
+  1700000068.75,
+  1700000069.0,
+  1700000069.25,
+  1700000069.5,
+  1700000069.75,
+  1700000070.0,
+  1700000070.25,
+  1700000070.5,
+  1700000070.75,
+  1700000071.0,
+  1700000071.25,
+  1700000071.5,
+  1700000071.75,
+  1700000072.0,
+  1700000072.25,
+  1700000072.5,
+  1700000072.75,
+  1700000073.0,
+  1700000073.25,
+  1700000073.5,
+  1700000073.75,
+  1700000074.0,
+  1700000074.25,
+  1700000074.5,
+  1700000074.75,
+  1700000075.0,
+  1700000075.25,
+  1700000075.5,
+  1700000075.75,
+  1700000076.0,
+  1700000076.25,
+  1700000076.5,
+  1700000076.75,
+  1700000077.0,
+  1700000077.25,
+  1700000077.5,
+  1700000077.75,
+  1700000078.0,
+  1700000078.25,
+  1700000078.5,
+  1700000078.75,
+  1700000079.0,
+  1700000079.25,
+  1700000079.5,
+  1700000079.75,
+  1700000080.0,
+  1700000080.25,
+  1700000080.5,
+  1700000080.75,
+  1700000081.0,
+  1700000081.25,
+  1700000081.5,
+  1700000081.75,
+  1700000082.0,
+  1700000082.25,
+  1700000082.5,
+  1700000082.75,
+  1700000083.0,
+  1700000083.25,
+  1700000083.5,
+  1700000083.75,
+  1700000084.0,
+  1700000084.25,
+  1700000084.5,
+  1700000084.75,
+  1700000085.0,
+  1700000085.25,
+  1700000085.5,
+  1700000085.75,
+  1700000086.0,
+  1700000086.25,
+  1700000086.5,
+  1700000086.75,
+  1700000087.0,
+  1700000087.25,
+  1700000087.5,
+  1700000087.75,
+  1700000088.0,
+  1700000088.25,
+  1700000088.5,
+  1700000088.75,
+  1700000089.0,
+  1700000089.25,
+  1700000089.5,
+  1700000089.75,
+  1700000090.0,
+  1700000090.25,
+  1700000090.5,
+  1700000090.75,
+  1700000091.0,
+  1700000091.25,
+  1700000091.5,
+  1700000091.75,
+  1700000092.0,
+  1700000092.25,
+  1700000092.5,
+  1700000092.75,
+  1700000093.0,
+  1700000093.25,
+  1700000093.5,
+  1700000093.75,
+  1700000094.0,
+  1700000094.25,
+  1700000094.5,
+  1700000094.75,
+  1700000095.0,
+  1700000095.25,
+  1700000095.5,
+  1700000095.75,
+  1700000096.0,
+  1700000096.25,
+  1700000096.5,
+  1700000096.75,
+  1700000097.0,
+  1700000097.25,
+  1700000097.5,
+  1700000097.75,
+  1700000098.0,
+  1700000098.25,
+  1700000098.5,
+  1700000098.75,
+  1700000099.0,
+  1700000099.25,
+  1700000099.5,
+  1700000099.75,
+  1700000100.0,
+  1700000100.25
+ ],
+ "now_ns": "1700000000123456789",
+ "facts": {
+  "Working directory": "/tmp/x",
+  "Platform": "linux"
+ },
+ "caps": {
+  "gh": true,
+  "git": true
+ },
+ "rendered": "\n\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\n- 当前工作目录：/tmp/x\n",
+ "cases": [
+  {
+   "id": "s_plain_basic",
+   "covers": [
+    "plain",
+    "hold",
+    "frames",
+    "log"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "你好呀"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_multi",
+   "covers": [
+    "plain",
+    "hold",
+    "multi_chunk"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "第一段"
+    ],
+    [
+     "answer",
+     "第二段"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_hold_exact64",
+   "covers": [
+    "plain",
+    "hold",
+    "hold_boundary"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_hold_65",
+   "covers": [
+    "plain",
+    "hold",
+    "hold_boundary"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_hold_63",
+   "covers": [
+    "plain",
+    "hold",
+    "hold_boundary"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_hold_200",
+   "covers": [
+    "plain",
+    "hold"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_hold_astral",
+   "covers": [
+    "plain",
+    "hold",
+    "astral",
+    "codepoint"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_hold_split",
+   "covers": [
+    "plain",
+    "hold",
+    "decor_split"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "正文<br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_decor_two_chunks",
+   "covers": [
+    "plain",
+    "hold",
+    "decor_split"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "正文<br/><span style=\"color: #C9CDD4;\">（AI"
+    ],
+    [
+     "answer",
+     "生成）</span>"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_reasoning",
+   "covers": [
+    "plain",
+    "reasoning",
+    "think_ms"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "我想想"
+    ],
+    [
+     "reasoning",
+     "再想想"
+    ],
+    [
+     "answer",
+     "答复"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_reasoning_decor",
+   "covers": [
+    "plain",
+    "reasoning",
+    "decor"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "（AI生成）思考"
+    ],
+    [
+     "answer",
+     "答复"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_reasoning_empty",
+   "covers": [
+    "plain",
+    "reasoning",
+    "empty_text"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     ""
+    ],
+    [
+     "reasoning",
+     "（AI生成）"
+    ],
+    [
+     "answer",
+     "答复"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_no_reasoning",
+   "covers": [
+    "plain",
+    "no_think_ms"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答复"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_events",
+   "covers": [
+    "plain",
+    "up_events"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答复"
+    ],
+    [
+     "__events__",
+     [
+      [
+       "error",
+       "上游报错了"
+      ],
+      [
+       "OUT_COMPLETE",
+       ""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "s_empty_no_events",
+   "covers": [
+    "guard",
+    "empty_stream"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": []
+  },
+  {
+   "id": "s_empty_blank",
+   "covers": [
+    "guard",
+    "empty_stream"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "   \n "
+    ]
+   ]
+  },
+  {
+   "id": "s_empty_guard_off",
+   "covers": [
+    "guard",
+    "guard_off"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [],
+   "env": {
+    "POLYMAS_STREAM_EMPTY_GUARD": "0"
+   }
+  },
+  {
+   "id": "s_empty_with_events",
+   "covers": [
+    "guard",
+    "empty_stream",
+    "up_events"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "__events__",
+     [
+      [
+       "error",
+       "上游炸了"
+      ],
+      [
+       "x",
+       "y"
+      ],
+      [
+       "a",
+       "b"
+      ],
+      [
+       "c",
+       "d"
+      ],
+      [
+       "e",
+       "f"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "s_empty_agent",
+   "covers": [
+    "guard",
+    "empty_stream",
+    "agent"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": []
+  },
+  {
+   "id": "s_empty_agent_events",
+   "covers": [
+    "guard",
+    "empty_stream",
+    "agent",
+    "up_events"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "__events__",
+     [
+      [
+       "error",
+       "上游炸了"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "s_guard_not_triggered",
+   "covers": [
+    "guard",
+    "guard_noop"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "有内容"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_text",
+   "covers": [
+    "agent",
+    "proto",
+    "buffer",
+    "parse_text"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "我先看看"
+    ],
+    [
+     "answer",
+     "{\"action\":\"final\",\"content\":\"我先看看\"}"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_call",
+   "covers": [
+    "agent",
+    "proto",
+    "tool_calls",
+    "finish"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "{\"action\": \"tool_call\", \"tool\": \"read\", \"arguments\": {\"path\": \"a.txt\"}}"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_call_two",
+   "covers": [
+    "agent",
+    "proto",
+    "tool_calls"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "{\"tool_calls\": [{\"tool\": \"read\", \"arguments\": {\"path\": \"a.txt\"}}, {\"tool\": \"write\", \"arguments\": {\"path\": \"b.txt\", \"text\": \"😀\"}}]}"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_call_split",
+   "covers": [
+    "agent",
+    "proto",
+    "buffer",
+    "split_json"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "{\"action\":\"tool_call\",\"tool\":\"read\","
+    ],
+    [
+     "answer",
+     "\"arguments\":{\"path\":\"a\"}}"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_broken",
+   "covers": [
+    "agent",
+    "proto",
+    "diag_proto_broken",
+    "diag_stripped"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "前言 {\"action\": \"tool_call\", \"tool\": \"read\", \"arguments\": {\"path\": \"a"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_truncated",
+   "covers": [
+    "agent",
+    "proto",
+    "diag_truncated"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "{\"action\": \"tool_call\", \"tool\": \"read\", \"arguments\": {\"path\": \"a.txt\"}"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_unknown_tool",
+   "covers": [
+    "agent",
+    "proto",
+    "diag_tool_names"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "{\"action\": \"tool_call\", \"tool\": \"nope\", \"arguments\": {\"x\": 1}}"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_loose",
+   "covers": [
+    "agent",
+    "proto",
+    "diag_loose"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "好的：{\"action\": \"tool_call\", \"tool\": \"read\", \"arguments\": {\"path\": \"a\"}} 完毕"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_gate_draft",
+   "covers": [
+    "agent",
+    "gate",
+    "draft_marker"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "意图分析：我要读文件 {\"action\": \"tool_call\", \"tool\": \"read\", \"arguments\": {\"path\": \"a\"}} 结束"
+    ],
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_gate_split",
+   "covers": [
+    "agent",
+    "gate",
+    "pending"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "意图：{\"action\": \"tool_cal"
+    ],
+    [
+     "reasoning",
+     "l\", \"tool\": \"read\", \"arguments\": {\"path\": \"a\"}} 尾巴"
+    ],
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_gate_cut",
+   "covers": [
+    "agent",
+    "gate",
+    "cap"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ],
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_gate_astral",
+   "covers": [
+    "agent",
+    "gate",
+    "astral"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+    ],
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_reasoning_only",
+   "covers": [
+    "agent",
+    "reasoning",
+    "empty_answer"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "只有思考"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_empty_answer",
+   "covers": [
+    "agent",
+    "proto",
+    "empty_answer",
+    "speed_ok_false"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "s_compact",
+   "covers": [
+    "compact",
+    "kind_summary"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"Update the existing checkpoint in the conversation above into one consolidated summary\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "摘要内容"
+    ]
+   ],
+   "env": {
+    "POLYMAS_COMPACT_LITE": "1"
+   }
+  },
+  {
+   "id": "s_compact_reasoning",
+   "covers": [
+    "compact",
+    "kind_summary",
+    "reasoning"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"Update the existing checkpoint in the conversation above into one consolidated summary\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "想"
+    ],
+    [
+     "answer",
+     "摘要"
+    ]
+   ],
+   "env": {
+    "POLYMAS_COMPACT_LITE": "1"
+   }
+  },
+  {
+   "id": "s_compact_off",
+   "covers": [
+    "compact",
+    "compact_off"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"Update the existing checkpoint in the conversation above into one consolidated summary\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "{\"action\":\"final\",\"content\":\"答\"}"
+    ]
+   ]
+  },
+  {
+   "id": "s_up_raise",
+   "covers": [
+    "err",
+    "up_err",
+    "err_frame",
+    "status_502"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": {
+    "raise": {
+     "py": "RuntimeError",
+     "msg": "上游 500"
+    }
+   }
+  },
+  {
+   "id": "s_up_raise_long",
+   "covers": [
+    "err",
+    "up_err",
+    "err_trunc"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": {
+    "raise": {
+     "py": "RuntimeError",
+     "msg": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长"
+    }
+   }
+  },
+  {
+   "id": "s_up_raise_mid",
+   "covers": [
+    "err",
+    "up_err",
+    "mid_stream"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "想"
+    ],
+    [
+     "answer",
+     "半截"
+    ]
+   ],
+   "ask_stream_raise_at": 2,
+   "ask_stream_raise": {
+    "py": "ValueError",
+    "msg": "中途炸"
+   }
+  },
+  {
+   "id": "s_up_raise_agent",
+   "covers": [
+    "err",
+    "up_err",
+    "agent"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": {
+    "raise": {
+     "py": "RuntimeError",
+     "msg": "上游 500"
+    }
+   }
+  },
+  {
+   "id": "s_gone_early",
+   "covers": [
+    "err",
+    "client_gone",
+    "status_499"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ]
+   ],
+   "break_at_write": 1
+  },
+  {
+   "id": "s_gone_mid",
+   "covers": [
+    "err",
+    "client_gone",
+    "status_499"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "想"
+    ],
+    [
+     "answer",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ]
+   ],
+   "break_at_write": 2
+  },
+  {
+   "id": "s_gone_final",
+   "covers": [
+    "err",
+    "client_gone",
+    "swallowed"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ],
+   "break_at_write": 2
+  },
+  {
+   "id": "s_gone_reset",
+   "covers": [
+    "err",
+    "client_gone",
+    "py_name"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ]
+   ],
+   "break_at_write": 1,
+   "break_py": "ConnectionResetError"
+  },
+  {
+   "id": "s_gone_long_msg",
+   "covers": [
+    "err",
+    "client_gone",
+    "err_trunc"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ]
+   ],
+   "break_at_write": 1,
+   "break_msg": "断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断断"
+  },
+  {
+   "id": "s_gone_agent",
+   "covers": [
+    "err",
+    "client_gone",
+    "agent"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "{\"action\": \"tool_call\", \"tool\": \"read\", \"arguments\": {\"path\": \"a\"}}"
+    ]
+   ],
+   "break_at_write": 1
+  },
+  {
+   "id": "s_hb_off",
+   "covers": [
+    "heartbeat",
+    "hb_off"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_hb_on_plain",
+   "covers": [
+    "heartbeat",
+    "hb_on"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ]
+   ],
+   "heartbeats_after": [
+    1
+   ],
+   "env": {
+    "POLYMAS_HEARTBEAT": "5"
+   }
+  },
+  {
+   "id": "s_hb_on_agent",
+   "covers": [
+    "heartbeat",
+    "hb_on",
+    "agent"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "想"
+    ],
+    [
+     "answer",
+     "{\"action\":\"final\",\"content\":\"答\"}"
+    ]
+   ],
+   "heartbeats_after": [
+    1,
+    2
+   ],
+   "env": {
+    "POLYMAS_HEARTBEAT": "3"
+   }
+  },
+  {
+   "id": "s_hb_zero",
+   "covers": [
+    "heartbeat",
+    "hb_zero"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ],
+   "heartbeats_after": [
+    1
+   ],
+   "env": {
+    "POLYMAS_HEARTBEAT": "0"
+   }
+  },
+  {
+   "id": "s_hb_bad_env",
+   "covers": [
+    "heartbeat",
+    "hb_bad_env"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ],
+   "heartbeats_after": [
+    1
+   ],
+   "env": {
+    "POLYMAS_HEARTBEAT": "abc"
+   }
+  },
+  {
+   "id": "s_auto_throw",
+   "covers": [
+    "early",
+    "auto_throw"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": true,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": {
+     "raise": "选路炸了"
+    },
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "s_resolve_throw",
+   "covers": [
+    "early",
+    "resolve_throw"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": {
+     "raise": "课程不存在"
+    },
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "s_seam_bad_json",
+   "covers": [
+    "seam",
+    "post_bad_json"
+   ],
+   "body": "{ x",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "s_seam_tools_str",
+   "covers": [
+    "seam",
+    "post_tools_bad"
+   ],
+   "body": "{\"tools\": \"nope\", \"stream\": true, \"messages\": [{\"role\": \"user\", \"content\": \"q\"}]}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "s_seam_401",
+   "covers": [
+    "seam",
+    "auth_401"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "api_key": "KEY123"
+  },
+  {
+   "id": "s_seam_404",
+   "covers": [
+    "seam",
+    "post_not_found"
+   ],
+   "body": "{}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "path": "/v1/other"
+  },
+  {
+   "id": "s_seam_nonobj",
+   "covers": [
+    "seam",
+    "post_non_object"
+   ],
+   "body": "[1,2]",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   }
+  },
+  {
+   "id": "s_ct_agent",
+   "covers": [
+    "clean_time",
+    "ct_agent"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ],
+   "env": {
+    "POLYMAS_CLEAN_TIME": "agent"
+   }
+  },
+  {
+   "id": "s_ct_always",
+   "covers": [
+    "clean_time",
+    "ct_always"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ],
+   "env": {
+    "POLYMAS_CLEAN_TIME": "always"
+   }
+  },
+  {
+   "id": "s_auto_ok",
+   "covers": [
+    "auto",
+    "auto_ok"
+   ],
+   "body": "{\"model\": \"polymas-auto\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": true,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "自动课",
+     "qwen3.7-max"
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_lane_takeover",
+   "covers": [
+    "lane",
+    "lane_takeover",
+    "auto_flag_2"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": [
+     "泳道课",
+     "lane-model"
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ],
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "s_lane_resolve_throw",
+   "covers": [
+    "lane",
+    "lane_log"
+   ],
+   "body": "{\"model\": \"polymas/课A/gpt\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"content\": \"内容\", \"tool_call_id\": \"c0\"}, {\"role\": \"user\", \"content\": \"继续\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "课A",
+     "gpt"
+    ],
+    "is_auto": false,
+    "course_model_codes": [
+     "m1"
+    ],
+    "resolve_auto_lane": {
+     "raise": "泳道炸了"
+    },
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ],
+   "env": {
+    "POLYMAS_AGENT_LANE_MODEL": "1"
+   }
+  },
+  {
+   "id": "s_msg_nondict",
+   "covers": [
+    "raise",
+    "msg_nondict"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [\"不是字典\"], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_msg_string",
+   "covers": [
+    "raise",
+    "msg_not_list"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": \"abc\", \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_trace_reasoning",
+   "covers": [
+    "trace",
+    "trace_reasoning"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "想一"
+    ],
+    [
+     "reasoning",
+     "想二"
+    ],
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_trace_none",
+   "covers": [
+    "trace",
+    "trace_none"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_upstream_default",
+   "covers": [
+    "upstream",
+    "default_model"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "课",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_model_null",
+   "covers": [
+    "model",
+    "model_null"
+   ],
+   "body": "{\"model\": null, \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_fwd_on",
+   "covers": [
+    "forward_system",
+    "fwd_on"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"system\", \"content\": \"你是助手\"}, {\"role\": \"user\", \"content\": \"q\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "{\"action\":\"final\",\"content\":\"答\"}"
+    ]
+   ],
+   "env": {
+    "POLYMAS_FORWARD_SYSTEM": "1"
+   }
+  },
+  {
+   "id": "s_inject_on",
+   "covers": [
+    "inject_env",
+    "env_calls"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"system\", \"content\": \"<env>\\nWorking directory: /tmp\\n</env>\"}, {\"role\": \"user\", \"content\": \"q\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "{\"action\":\"final\",\"content\":\"答\"}"
+    ]
+   ],
+   "env": {
+    "POLYMAS_INJECT_ENV": "1"
+   }
+  },
+  {
+   "id": "s_plain_hold_astral_100",
+   "covers": [
+    "plain",
+    "hold",
+    "astral",
+    "codepoint",
+    "hold_astral_split"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+    ]
+   ]
+  },
+  {
+   "id": "s_plain_hold_decor_head",
+   "covers": [
+    "plain",
+    "hold",
+    "decor_head"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "（AI生成）字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ]
+   ]
+  },
+  {
+   "id": "s_astral_question",
+   "covers": [
+    "plain",
+    "astral",
+    "prompt_chars_codepoint"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"问题😀😀😀😀😀\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_astral_question_agent",
+   "covers": [
+    "agent",
+    "astral",
+    "prompt_chars_codepoint"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 😀😀😀😀😀\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "{\"action\":\"final\",\"content\":\"答\"}"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_reasoning_decor",
+   "covers": [
+    "agent",
+    "reasoning",
+    "decor"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "（AI生成）思考"
+    ],
+    [
+     "answer",
+     "{\"action\":\"final\",\"content\":\"答\"}"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_reasoning_two",
+   "covers": [
+    "agent",
+    "reasoning",
+    "think_ms",
+    "gate_hold"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ],
+    [
+     "reasoning",
+     "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+    ],
+    [
+     "answer",
+     "{\"action\":\"final\",\"content\":\"答\"}"
+    ]
+   ]
+  },
+  {
+   "id": "s_zero_clock",
+   "covers": [
+    "zero_clock",
+    "falsy_zero",
+    "think_ms",
+    "gap_ms",
+    "first_r_ms"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "想"
+    ],
+    [
+     "answer",
+     "答"
+    ]
+   ],
+   "now_seq": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "s_zero_clock_agent",
+   "covers": [
+    "zero_clock",
+    "falsy_zero",
+    "agent"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     "想"
+    ],
+    [
+     "answer",
+     "{\"action\":\"final\",\"content\":\"答\"}"
+    ]
+   ],
+   "now_seq": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "s_reasoning_empty_list",
+   "covers": [
+    "reasoning",
+    "falsy_list",
+    "py_truthy"
+   ],
+   "body": "{\"model\": \"polymas\", \"messages\": [{\"role\": \"user\", \"content\": \"你好\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     []
+    ],
+    [
+     "answer",
+     "答"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_reasoning_empty_list",
+   "covers": [
+    "agent",
+    "reasoning",
+    "falsy_list",
+    "py_truthy"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "reasoning",
+     []
+    ],
+    [
+     "answer",
+     "{\"action\":\"final\",\"content\":\"答\"}"
+    ]
+   ]
+  },
+  {
+   "id": "s_agent_loose_trailing",
+   "covers": [
+    "agent",
+    "proto",
+    "diag_loose"
+   ],
+   "body": "{\"model\": \"polymas\", \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"读文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"write\", \"description\": \"写文件\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}}}}}], \"messages\": [{\"role\": \"user\", \"content\": \"读 a.txt\"}], \"stream\": true}",
+   "gw": {
+    "split_model": [
+     "",
+     ""
+    ],
+    "is_auto": false,
+    "course_model_codes": [],
+    "resolve_auto_lane": [
+     "",
+     ""
+    ],
+    "resolve_auto": [
+     "",
+     ""
+    ],
+    "split_course_only": "",
+    "courses": [],
+    "resolve": "ok",
+    "ask": [
+     "",
+     ""
+    ],
+    "set_clean_time": "ok"
+   },
+   "ask_stream": [
+    [
+     "answer",
+     "{\"action\":\"tool_call\",\"tool\":\"read\",\"arguments\":{\"path\":\"a\",}}"
+    ]
+   ]
+  }
+ ]
+}

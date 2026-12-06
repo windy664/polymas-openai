@@ -1,7 +1,7 @@
-// chat.ts —— POST /v1/chat/completions 的**非流式**正文流程（4b-3）
+// chat.ts —— POST /v1/chat/completions 的**共用前置段** + **非流式**正文（4b-3）
 //
-// ⚠️ 逐字照搬 Python do_POST 的非流式分支（含**每一个**日志字段与早退形状）。
-// ⚠️ 流式分支在 4b-4；本文件遇到 stream=true 时**不处理**（判据也不覆盖）。
+// ⚠️ 逐字照搬 Python do_POST 的前置段与非流式分支（含**每一个**日志字段与早退形状）。
+// ⚠️ 流式分支在 src/server/stream.ts（4b-4），它复用本文件的 prepareChat()。
 //
 // ⭐ 四个必须记住的语义（都是判据抓出来的）：
 //   ① `body` 必须是 **PyDict**（pyLoads 解出来的）⇒ textOf / roleOf 靠 instanceof PyDict
@@ -135,7 +135,7 @@ export function hasToolHistory(msgs: PyVal[]): boolean {
   return false;
 }
 
-function errObj(message: string, type?: string): PyDict {
+export function errObj(message: string, type?: string): PyDict {
   const inner = new PyDict();
   inner.set("message", message);
   if (type !== undefined) inner.set("type", type);
@@ -144,16 +144,47 @@ function errObj(message: string, type?: string): PyDict {
   return d;
 }
 
-function pyInt(n: number): PyNum {
+export function pyInt(n: number): PyNum {
   return new PyNum(String(n));
 }
 
-/** 非流式正文（stream=false） */
-export function handleChatNonStream(
+// ── 共用前置段（Python do_POST 3151-3389）──────────────────────────────────
+
+/** 前置段算出来、两条分支（流式 / 非流式）都要用的东西 */
+export interface ChatPrep {
+  msgs: PyVal[];
+  rawTools: PyVal;
+  agentMode: boolean;
+  cleanTime: string;
+  compactLite: boolean;
+  protoMode: boolean;
+  allowed: string[];
+  question: string;
+  model: string;
+  course: string;
+  upModel: string;
+  /** 0=客户端指定 / 1=auto 选路 / 2=泳道接管 */
+  autoFlag: number;
+  /** `up_model or DEFAULT_MODEL` */
+  up: string;
+}
+
+export type ChatPrepResult =
+  | { early: Response; prep: null }
+  | { early: null; prep: ChatPrep };
+
+/**
+ * ⭐ 前置段：解析 body / 判 agent / cleanTime / 压缩轻量 / 拼 question /
+ *   选路（split_model → is_auto → agent 泳道 → resolve_auto → 课程兜底）/ resolve。
+ *
+ * ⚠️ **不读 t0**：两条分支各自读（Python 非流式在 resolve 之后读 _t0，
+ *    流式读 t_s）⇒ 时钟消耗顺序必须由调用方决定。
+ */
+export function prepareChat(
   gw: ChatGateway,
   body: PyDict,
   deps: ChatDeps,
-): Response {
+): ChatPrepResult {
   const msgsV = body.get("messages");
   const msgs = (pyTruthy(msgsV) ? msgsV : []) as PyVal[];
   const rawTools = body.get("tools");
@@ -296,7 +327,10 @@ export function handleChatNonStream(
         model, agent: agentMode ? 1 : 0, auto: 1, status: 502, ok: 0,
         error: pySlice(errStr(e), 0, 200),
       });
-      return jsonResponse(502, errObj("自动选路失败：" + errStr(e), "upstream_error"));
+      return {
+        early: jsonResponse(502, errObj("自动选路失败：" + errStr(e), "upstream_error")),
+        prep: null,
+      };
     }
   }
   if (!course) {
@@ -311,20 +345,42 @@ export function handleChatNonStream(
       model, course, agent: agentMode ? 1 : 0, status: 502, ok: 0,
       error: pySlice(errStr(e), 0, 200),
     });
-    return jsonResponse(502, errObj(errStr(e), "upstream_error"));
+    return { early: jsonResponse(502, errObj(errStr(e), "upstream_error")), prep: null };
   }
 
+  return {
+    early: null,
+    prep: {
+      msgs, rawTools, agentMode, cleanTime, compactLite, protoMode, allowed,
+      question, model, course, upModel, autoFlag,
+      up: upModel || DEFAULT_MODEL,
+    },
+  };
+}
+
+// ── 非流式正文（Python do_POST 3391-3503）─────────────────────────────────
+
+/** 非流式正文（stream=false） */
+export function handleChatNonStream(
+  gw: ChatGateway,
+  body: PyDict,
+  deps: ChatDeps,
+): Response {
+  const r = prepareChat(gw, body, deps);
+  if (r.early !== null) return r.early;
+  const p = r.prep;
+
   const t0 = deps.now();
-  const up = upModel || DEFAULT_MODEL;
   let answer = "";
   let reasoning = "";
   try {
-    [answer, reasoning] = gw.ask(course || "", question, up);
+    [answer, reasoning] = gw.ask(p.course || "", p.question, p.up);
   } catch (e) {
     // ⚠️ Python 这里读了**两次**时钟：record 一次、ms 一次
-    deps.speedRecord(up, deps.now() - t0, { ok: false });
+    deps.speedRecord(p.up, deps.now() - t0, { ok: false });
     deps.logRequest({
-      model, course, upstream: up, agent: agentMode ? 1 : 0, stream: 0, auto: autoFlag,
+      model: p.model, course: p.course, upstream: p.up,
+      agent: p.agentMode ? 1 : 0, stream: 0, auto: p.autoFlag,
       ms: Math.trunc((deps.now() - t0) * 1000), status: 502, ok: 0,
       error: pySlice(errStr(e), 0, 200),
     });
@@ -337,12 +393,12 @@ export function handleChatNonStream(
   let finish = "stop";
   const diag: Record<string, unknown> = {};
 
-  if (protoMode) {
-    const [kind, val] = parseAgentReplySafe(answer, allowed, diag);
-    deps.speedRecord(up, deps.now() - t0, {
+  if (p.protoMode) {
+    const [kind, val] = parseAgentReplySafe(answer, p.allowed, diag);
+    deps.speedRecord(p.up, deps.now() - t0, {
       ok: kind === "calls" || String(val === null || val === undefined ? "" : val).trim() !== "",
       toolOk: kind === "calls",
-      promptChars: pyLen(question),
+      promptChars: pyLen(p.question),
     });
     if (kind === "calls") {
       msg = new PyDict();
@@ -355,10 +411,10 @@ export function handleChatNonStream(
     }
   } else {
     const c = msg.get("content");
-    deps.speedRecord(up, deps.now() - t0, {
+    deps.speedRecord(p.up, deps.now() - t0, {
       ok: String(c === null || c === undefined ? "" : c).trim() !== "",
       toolOk: false,
-      promptChars: pyLen(question),
+      promptChars: pyLen(p.question),
     });
   }
 
@@ -367,8 +423,8 @@ export function handleChatNonStream(
   }
   if (reasoning) {
     const ex = new PyDict();
-    ex.set("agent", agentMode);
-    ex.set("model", up);
+    ex.set("agent", p.agentMode);
+    ex.set("model", p.up);
     gw.trace("reasoning", reasoning, ex);
   }
 
@@ -377,19 +433,20 @@ export function handleChatNonStream(
   const tcs = msg.get("tool_calls");
   // ⚠️ Python: `if msg.get("tool_calls")` ⇒ **真值**（空数组不追加）
   if (pyTruthy(tcs)) comp += pyDump(tcs as DumpVal);
-  const usage = usageFor(question, comp);
+  const usage = usageFor(p.question, comp);
 
   const tcsArr = pyTruthy(tcs) ? (tcs as PyVal[]) : [];
   deps.logRequest({
-    model, course, upstream: up, agent: agentMode ? 1 : 0, stream: 0, auto: autoFlag,
-    ct: cleanTime ? 1 : 0,
+    model: p.model, course: p.course, upstream: p.up,
+    agent: p.agentMode ? 1 : 0, stream: 0, auto: p.autoFlag,
+    ct: p.cleanTime ? 1 : 0,
     ms: Math.trunc((deps.now() - t0) * 1000), status: 200, ok: 1,
-    prompt_chars: pyLen(question), answer_chars: pyLen(comp),
+    prompt_chars: pyLen(p.question), answer_chars: pyLen(comp),
     reasoning_chars: pyLen(reasoning || ""),
     tokens_in: usage.get("prompt_tokens"),
     tokens_out: usage.get("completion_tokens"),
     finish,
-    kind: compactLite ? "summary" : null,
+    kind: p.compactLite ? "summary" : null,
     tool_calls: tcsArr.length,
     proto_broken: diag["proto_broken"] ? 1 : 0,
     truncated: diag["truncated"] ? 1 : 0,
@@ -408,7 +465,7 @@ export function handleChatNonStream(
   out.set("id", "chatcmpl-polymas");
   out.set("object", "chat.completion");
   out.set("created", Math.trunc(deps.now()));
-  out.set("model", model);
+  out.set("model", p.model);
   out.set("choices", [choice]);
   out.set("usage", usage);
   return jsonResponse(200, out);

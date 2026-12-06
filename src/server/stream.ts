@@ -1,0 +1,332 @@
+// stream.ts —— POST /v1/chat/completions 的**流式**正文流程（4b-4）
+//
+// ⚠️ 逐字照搬 Python do_POST 的流式分支（3505-3762），含**每一次** wfile.write / flush
+//   与**每一次**时钟读取（帧的 created 也读时钟 ⇒ 顺序必须与 Python 完全一致）。
+//
+// ⭐ 五个必须记住的语义：
+//   ① **时钟消耗顺序**：每个帧函数（chunk / finish / usage / tool_call）各读一次 now()，
+//      与 t_s / _t0s / t_first_r / t_last_r / t_ans / LOG.ms 交织 ⇒ 判据冻结时钟后
+//      两边必须消耗完全相同的序列。**不要用 frames.ts 的 defaultClock**。
+//   ② **异常类型名**：`up_err = f"{type(e).__name__}: {e}"[:200]` 要 Python 异常类名
+//      ⇒ 用 PyNamedError.pyName（判据桩抛 RuntimeError / BrokenPipeError）。
+//   ③ **客户端断开**（BrokenPipe / ConnectionReset）⇒ 记 499 + ok=0，**不写错误帧**。
+//   ④ `think_ms` / `gap_ms` / `first_r_ms` 用 Python 真值判定（0.0 也算 falsy）。
+//   ⑤ 非协议路径的 `HOLD = 64` 与 `pending[:-HOLD]` / `pending[-HOLD:]` 全是**码点**。
+import { PyDict, type PyVal } from "../protocol/pyjson.ts";
+import { pyDump, encodeUtf8Strict, type DumpVal } from "../openai/pydump.ts";
+import { pyLen, pySlice, pyStrip, pyTruthy } from "../prompt/pystr.ts";
+import { parseAgentReplySafe, stripProviderDecoration } from "../protocol/index.ts";
+import { ReasoningGate } from "../reasoning/gate.ts";
+import { estimateTokens, usageFor } from "../openai/tokens.ts";
+import {
+  openaiChunk, openaiFinish, openaiUsageChunk, openaiToolCallChunk,
+} from "../openai/frames.ts";
+import { envInt, streamEmptyGuardOn, fmtStreamEvents, STREAM_EMPTY_NOTE, type Response } from "./handler.ts";
+import {
+  prepareChat, errStr, pyInt,
+  type ChatGateway, type ChatDeps,
+} from "./chat.ts";
+
+/** 上游流式事件：(kind, text)；kind 为 "reasoning" / "answer" / "__events__" */
+export type StreamEvent = [string, unknown];
+
+export interface StreamGateway extends ChatGateway {
+  askStream(course: string, question: string, model: string): AsyncIterable<StreamEvent>;
+}
+
+/** 往客户端写字节的出口（判据注入假实现 ⇒ 零网络、不占端口） */
+export interface StreamSink {
+  sendHead(status: number, headers: [string, string][]): void;
+  write(chunk: Uint8Array): void;
+  flush(): void;
+  closeConnection(): void;
+}
+
+export interface StreamDeps extends ChatDeps {
+  /** Python _env_int("POLYMAS_HEARTBEAT", 0) */
+  heartbeatInterval(): number;
+  /** Python Handler._send_keepalive()：写一个 SSE 注释帧（异常吞掉） */
+  sendKeepalive(): void;
+  /** Python _with_heartbeat(gen, on_hb, interval)；真实实现是异步的 */
+  withHeartbeat<T>(gen: AsyncIterable<T>, onHb: () => void, interval: number): AsyncIterable<T>;
+}
+
+/** 带 Python 异常类名的错误（判据桩与真实实现都用它） */
+export class PyNamedError extends Error {
+  readonly pyName: string;
+  constructor(pyName: string, message: string) {
+    super(message);
+    this.pyName = pyName;
+  }
+}
+
+/** 客户端中途断开（Python 的 BrokenPipeError / ConnectionResetError） */
+export class ClientGoneError extends PyNamedError {}
+
+export function isClientGone(e: unknown): boolean {
+  return e instanceof ClientGoneError &&
+    (e.pyName === "BrokenPipeError" || e.pyName === "ConnectionResetError");
+}
+
+/** Python `type(e).__name__` */
+export function pyErrName(e: unknown): string {
+  if (e instanceof PyNamedError) return e.pyName;
+  if (e instanceof Error) return e.constructor.name;
+  return "Exception";
+}
+
+/** Python _guard_empty_stream(handler, emitted, events) ⇒ 日志用的 error 串（空串 = 没触发） */
+export function guardEmptyStream(
+  sink: StreamSink,
+  emitted: string[],
+  events: [string, unknown][] | null,
+  deps: StreamDeps,
+): string {
+  if (!streamEmptyGuardOn(deps.env)) return "";
+  if (pyStrip(emitted.join("")) !== "") return "";
+  let note = STREAM_EMPTY_NOTE;
+  const evTxt = fmtStreamEvents(events);
+  if (evTxt) note = note + "（上游事件：" + evTxt + "）";
+  emitted.push(note);
+  sink.write(openaiChunk(note, false, deps.now));
+  sink.flush();
+  return "empty_answer: 上游未返回任何内容"
+    + (evTxt ? "（上游事件：" + evTxt + "）" : "");
+}
+
+/**
+ * 流式正文（stream=true）。
+ *
+ * @returns 非 null ⇒ **早退**（前置段的 502 等），响应由调用方按普通 JSON 写出；
+ *          null ⇒ 已全部写进 sink（含 `data: [DONE]` 与 closeConnection）。
+ */
+export async function handleChatStream(
+  gw: StreamGateway,
+  body: PyDict,
+  deps: StreamDeps,
+  sink: StreamSink,
+): Promise<Response | null> {
+  const r = prepareChat(gw, body, deps);
+  if (r.early !== null) return r.early;
+  const p = r.prep;
+
+  sink.sendHead(200, [
+    ["Content-Type", "text/event-stream; charset=utf-8"],
+    ["Cache-Control", "no-cache"],
+    // ⚠️ 必须 close：HTTP/1.1 keep-alive 下不关，客户端会一直等连接结束
+    ["Connection", "close"],
+  ]);
+
+  // ⭐ 记录**真正发给客户端**的正文 ⇒ 收尾时报准确的 completion token
+  const emitted: string[] = [];
+  const rawReasoning: string[] = [];
+  let sKind = p.compactLite ? "summary" : "";
+  let sAnsChars = 0;
+  let sToolCalls = 0;
+  const sDiag: Record<string, unknown> = {};
+  const tS = deps.now();
+  let tFirstR: number | null = null;
+  let tLastR: number | null = null;
+  let tAns: number | null = null;
+  let upErr = "";
+  let clientGone = "";
+  let finishReason = "stop";
+
+  try {
+    if (p.protoMode) {
+      // ⭐⭐ agent 流式：上游内容**必须缓冲**（JSON 只有末尾才完整）
+      //    ⇒ 但思考过程照样实时推（对客户端有用）
+      const buf: string[] = [];
+      const gate = new ReasoningGate();
+      const t0s = deps.now();
+      let gen = gw.askStream(p.course || "", p.question, p.up);
+      const hb = deps.heartbeatInterval();
+      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);
+      let upEvents: [string, unknown][] | null = null;
+      for await (const [kind, text] of gen) {
+        if (kind === "__events__") {
+          upEvents = text as [string, unknown][];
+          continue;
+        }
+        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !
+        if (!pyTruthy(text as PyVal)) continue;
+        if (kind === "reasoning") {
+          rawReasoning.push(text as string);
+          // ⚠️ 平台装饰（思考开头就挂着「（AI生成）」）先去掉
+          const keep = gate.feed(stripProviderDecoration(text as string));
+          if (keep) {
+            sink.write(openaiChunk(keep, true, deps.now));
+            sink.flush();
+            const now = deps.now();
+            tFirstR = tFirstR !== null ? tFirstR : now;
+            tLastR = now;
+          }
+        } else {
+          buf.push(text as string);
+        }
+      }
+      const tail = gate.flush();
+      if (tail) {
+        sink.write(openaiChunk(tail, true, deps.now));
+        sink.flush();
+      }
+      const full = buf.join("");
+      const [akind, aval] = parseAgentReplySafe(full, p.allowed, sDiag);
+      tAns = deps.now();
+      sKind = akind;
+      // ⚠️ Python `len(aval or "")`：calls 时数**元素个数**，text 时数码点
+      sAnsChars = Array.isArray(aval)
+        ? aval.length
+        : pyLen(String(aval === null || aval === undefined ? "" : aval));
+      sToolCalls = akind === "calls" ? (aval as unknown[]).length : 0;
+      deps.speedRecord(p.up, deps.now() - t0s, {
+        ok: akind === "calls" || pyStrip(String(aval === null || aval === undefined ? "" : aval)) !== "",
+        toolOk: akind === "calls",
+        promptChars: pyLen(p.question),
+      });
+      if (akind === "calls") {
+        const stamp = deps.nowNs();
+        emitted.push(pyDump(aval as DumpVal));
+        const calls = aval as [string, string][];
+        for (let i = 0; i < calls.length; i++) {
+          const [name, args] = calls[i];
+          sink.write(openaiToolCallChunk(i, "call_" + i + "_" + stamp, name, "", deps.now));
+          sink.write(openaiToolCallChunk(i, "", "", args, deps.now));
+        }
+        finishReason = "tool_calls";
+      } else {
+        // ⚠️⚠️ 必须写解析后的文本（aval），**不能**写原始 full！
+        if (pyTruthy(aval as PyVal)) {
+          const txt = stripProviderDecoration(aval as string);
+          emitted.push(txt);
+          sink.write(openaiChunk(txt, false, deps.now));
+        }
+      }
+      const emptyErr = guardEmptyStream(sink, emitted, upEvents, deps);
+      if (emptyErr) upErr = emptyErr;
+    } else {
+      // ★ 真流式：上游吐一段就转一段
+      // ⚠️ 尾巴留 64 码点再发（平台装饰可能被切成两块）
+      const HOLD = 64;
+      let pending = "";
+      let gen = gw.askStream(p.course || "", p.question, p.up);
+      const hb = deps.heartbeatInterval();
+      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);
+      let upEvents: [string, unknown][] | null = null;
+      for await (const [kind, text] of gen) {
+        if (kind === "__events__") {
+          upEvents = text as [string, unknown][];
+          continue;
+        }
+        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !
+        if (!pyTruthy(text as PyVal)) continue;
+        if (kind === "reasoning") {
+          rawReasoning.push(text as string);
+          const out = stripProviderDecoration(text as string);
+          if (out) {
+            sink.write(openaiChunk(out, true, deps.now));
+            sink.flush();
+            const now = deps.now();
+            tFirstR = tFirstR !== null ? tFirstR : now;
+            tLastR = now;
+          }
+          continue;
+        }
+        pending += text as string;
+        const n = pyLen(pending);
+        if (n > HOLD) {
+          const head = pySlice(pending, 0, n - HOLD);
+          pending = pySlice(pending, n - HOLD);
+          const h2 = stripProviderDecoration(head);
+          if (h2) {
+            emitted.push(h2);
+            sink.write(openaiChunk(h2, false, deps.now));
+            sink.flush();
+          }
+        }
+      }
+      const tail2 = stripProviderDecoration(pending);
+      if (tail2) {
+        emitted.push(tail2);
+        sink.write(openaiChunk(tail2, false, deps.now));
+        sink.flush();
+      }
+      tAns = deps.now();
+      // ⭐ 非协议路径（含压缩轻量）也要记 answer_chars（否则看着像「上游一个字节都没给」）
+      sAnsChars = pyLen(emitted.join(""));
+      deps.speedRecord(p.up, tAns - tS, {
+        ok: pyStrip(emitted.join("")) !== "",
+        toolOk: false,
+        promptChars: pyLen(p.question),
+      });
+      // ⚠️ 必须放在 SPEED 记录**之后** ⇒ 否则说明串会让 ok 变成 True
+      const emptyErr = guardEmptyStream(sink, emitted, upEvents, deps);
+      if (emptyErr) upErr = emptyErr;
+    }
+  } catch (e) {
+    if (isClientGone(e)) {
+      // ⭐⭐⭐ 客户端提前断开 ⇒ 不许再记成 200/ok=1
+      clientGone = "client_gone: " + pyErrName(e) + ": " + pySlice(errStr(e), 0, 80);
+    } else {
+      // 上游挂了：把错误也用 SSE 的形式告诉客户端（别让客户端干等）
+      upErr = pySlice(pyErrName(e) + ": " + errStr(e), 0, 200);
+      try {
+        sink.write(openaiChunk("[上游错误] " + errStr(e), false, deps.now));
+        sink.flush();
+      } catch { /* pass */ }
+    }
+  }
+
+  try {
+    if (rawReasoning.length) {
+      const ex = new PyDict();
+      ex.set("agent", p.agentMode);
+      ex.set("model", p.up);
+      gw.trace("reasoning", rawReasoning.join(""), ex);
+    }
+    sink.write(openaiFinish(finishReason, deps.now));
+    // ⭐⭐ usage 帧（finish 之后、[DONE] 之前 ⇒ 照 OpenAI 规范）
+    try {
+      sink.write(openaiUsageChunk(usageFor(p.question, emitted.join("")), deps.now));
+      sink.flush();
+    } catch { /* pass */ }
+    sink.write(encodeUtf8Strict("data: [DONE]\n\n"));
+    sink.flush();
+  } catch { /* pass */ }
+
+  try {
+    const vis = emitted.join("");
+    deps.logRequest({
+      model: p.model, course: p.course, upstream: p.up,
+      agent: p.agentMode ? 1 : 0, stream: 1, auto: p.autoFlag,
+      ct: p.cleanTime ? 1 : 0,
+      ms: Math.trunc((deps.now() - tS) * 1000),
+      // ⭐⭐⭐ 上游异常 ⇒ 502；客户端断开 ⇒ 499（别再记成成功）
+      status: upErr ? 502 : (clientGone ? 499 : 200),
+      ok: (upErr || clientGone) ? 0 : 1,
+      error: (upErr || clientGone || null),
+      prompt_chars: pyLen(p.question), answer_chars: sAnsChars,
+      reasoning_chars: pyLen(rawReasoning.join("")),
+      tokens_in: estimateTokens(p.question),
+      tokens_out: estimateTokens(vis),
+      finish: finishReason, kind: sKind,
+      tool_calls: sToolCalls,
+      proto_broken: sDiag["proto_broken"] ? 1 : 0,
+      truncated: sDiag["truncated"] ? 1 : 0,
+      stripped: sDiag["stripped"] ? 1 : 0,
+      proto_shape: sDiag["proto_shape"] ?? null,
+      tool_names: sDiag["tool_names"] ?? null,
+      json_keys: sDiag["json_keys"] ?? null,
+      loose_json: sDiag["loose_json"] ? 1 : 0,
+      // ⭐ 阶段计时（Python 用真值判定：0.0 也算 falsy）
+      think_ms: (tFirstR && tLastR) ? Math.trunc((tLastR - tFirstR) * 1000) : null,
+      gap_ms: (tAns && tLastR) ? Math.trunc((tAns - tLastR) * 1000) : null,
+      first_r_ms: tFirstR ? Math.trunc((tFirstR - tS) * 1000) : null,
+    });
+  } catch { /* pass */ }
+  sink.closeConnection();
+  return null;
+}
+
+// 让未使用的导入不触发 lint（pyInt / PyVal 在类型位置用得到）
+export const _streamUnused = pyInt;

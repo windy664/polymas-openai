@@ -53,6 +53,8 @@ CORE = [
     "tools/diff_http_ts_py.py",
     # ── 阶段 4b-3：非流式正文（控制流 + 游池选路 + 日志字段 + trace）──
     "tools/diff_chat_ts_py.py",
+    # ── 阶段 4b-4：流式正文（SSE 字节 + flush 次数 + 时钟消耗顺序 + 499/502）──
+    "tools/diff_stream_ts_py.py",
     # ⛔ 变异测试（tools/mut_*.py）**故意不进 CI**：
     #    它们会临时改坏 src/*.ts 再还原，CI 中断会留残留；
     #    且价值是「开发时确认判据能红」，不是每次提交都要重跑。

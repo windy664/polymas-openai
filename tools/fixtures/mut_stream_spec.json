@@ -1,0 +1,402 @@
+[
+ {
+  "label": "SSE 头把 Connection 改成 keep-alive",
+  "old": "    [\"Connection\", \"close\"],",
+  "new": "    [\"Connection\", \"keep-alive\"],"
+ },
+ {
+  "label": "SSE Content-Type 少了 charset",
+  "old": "[\"Content-Type\", \"text/event-stream; charset=utf-8\"],",
+  "new": "[\"Content-Type\", \"text/event-stream\"],"
+ },
+ {
+  "label": "SSE Cache-Control 改成 max-age=0",
+  "old": "[\"Cache-Control\", \"no-cache\"],",
+  "new": "[\"Cache-Control\", \"max-age=0\"],"
+ },
+ {
+  "label": "压缩轻量不再记 kind=summary",
+  "old": "  let sKind = p.compactLite ? \"summary\" : \"\";",
+  "new": "  let sKind = \"\";"
+ },
+ {
+  "label": "t_s 不读时钟（写死 0）",
+  "old": "  const tS = deps.now();",
+  "new": "  const tS = 0;"
+ },
+ {
+  "label": "协议分支的 _t0s 用 t_s 顶替（少读一次时钟）",
+  "old": "      const t0s = deps.now();",
+  "new": "      const t0s = tS;"
+ },
+ {
+  "label": "协议分支的思考块不剥平台装饰",
+  "old": "          const keep = gate.feed(stripProviderDecoration(text as string));",
+  "new": "          const keep = gate.feed(text as string);"
+ },
+ {
+  "label": "非协议分支的思考块不剥平台装饰",
+  "old": "          const out = stripProviderDecoration(text as string);",
+  "new": "          const out = text as string;"
+ },
+ {
+  "label": "协议分支的思考帧写完不 flush",
+  "old": "            sink.write(openaiChunk(keep, true, deps.now));\n            sink.flush();",
+  "new": "            sink.write(openaiChunk(keep, true, deps.now));"
+ },
+ {
+  "label": "协议分支的思考帧干脆不写",
+  "old": "            sink.write(openaiChunk(keep, true, deps.now));\n            sink.flush();",
+  "new": ""
+ },
+ {
+  "label": "非协议分支的思考帧写完不 flush",
+  "old": "            sink.write(openaiChunk(out, true, deps.now));\n            sink.flush();",
+  "new": "            sink.write(openaiChunk(out, true, deps.now));"
+ },
+ {
+  "label": "HOLD 的 head 用码元切（不是码点）",
+  "old": "          const head = pySlice(pending, 0, n - HOLD);",
+  "new": "          const head = pending.slice(0, pending.length - HOLD);"
+ },
+ {
+  "label": "HOLD 的 pending 用码元切（不是码点）",
+  "old": "          pending = pySlice(pending, n - HOLD);",
+  "new": "          pending = pending.slice(pending.length - HOLD);"
+ },
+ {
+  "label": "HOLD 的长度判定用码元",
+  "old": "        const n = pyLen(pending);",
+  "new": "        const n = pending.length;"
+ },
+ {
+  "label": "HOLD 尾巴不剥平台装饰",
+  "old": "      const tail2 = stripProviderDecoration(pending);",
+  "new": "      const tail2 = pending;"
+ },
+ {
+  "label": "HOLD 的 head 不剥平台装饰",
+  "old": "          const h2 = stripProviderDecoration(head);",
+  "new": "          const h2 = head;"
+ },
+ {
+  "label": "HOLD 从 64 改成 32",
+  "old": "      const HOLD = 64;",
+  "new": "      const HOLD = 32;"
+ },
+ {
+  "label": "协议分支的 tool_calls 数恒为 1",
+  "old": "      sToolCalls = akind === \"calls\" ? (aval as unknown[]).length : 0;",
+  "new": "      sToolCalls = akind === \"calls\" ? 1 : 0;"
+ },
+ {
+  "label": "calls 时 s_ans_chars 数码点而不是元素个数",
+  "old": "      sAnsChars = Array.isArray(aval)\n        ? aval.length\n        : pyLen(String(aval === null || aval === undefined ? \"\" : aval));",
+  "new": "      sAnsChars = pyLen(String(aval === null || aval === undefined ? \"\" : aval));"
+ },
+ {
+  "label": "tool_call 的 stamp 不走 nowNs",
+  "old": "        const stamp = deps.nowNs();",
+  "new": "        const stamp = \"0\";"
+ },
+ {
+  "label": "calls 分支不把 dump 记进 emitted",
+  "old": "        emitted.push(pyDump(aval as DumpVal));\n",
+  "new": ""
+ },
+ {
+  "label": "tool_call 第一帧不传 name",
+  "old": "          sink.write(openaiToolCallChunk(i, \"call_\" + i + \"_\" + stamp, name, \"\", deps.now));",
+  "new": "          sink.write(openaiToolCallChunk(i, \"call_\" + i + \"_\" + stamp, \"\", \"\", deps.now));"
+ },
+ {
+  "label": "tool_call 第二帧（arguments）不写",
+  "old": "          sink.write(openaiToolCallChunk(i, \"\", \"\", args, deps.now));\n",
+  "new": ""
+ },
+ {
+  "label": "finish_reason 恒为 stop",
+  "old": "        finishReason = \"tool_calls\";",
+  "new": "        finishReason = \"stop\";"
+ },
+ {
+  "label": "协议模式写原始 full 而不是解析后的 aval",
+  "old": "          const txt = stripProviderDecoration(aval as string);",
+  "new": "          const txt = stripProviderDecoration(full);"
+ },
+ {
+  "label": "协议模式的正文帧多 flush 一次",
+  "old": "          sink.write(openaiChunk(txt, false, deps.now));",
+  "new": "          sink.write(openaiChunk(txt, false, deps.now));\n          sink.flush();"
+ },
+ {
+  "label": "协议模式不再缓冲（直接当流式发）",
+  "old": "          buf.push(text as string);",
+  "new": "          buf.push(text as string);\n          sink.write(openaiChunk(text as string, false, deps.now));"
+ },
+ {
+  "label": "闸门 flush 的尾巴不写",
+  "old": "      const tail = gate.flush();\n      if (tail) {",
+  "new": "      const tail = gate.flush();\n      if (false) {"
+ },
+ {
+  "label": "空答复保护开关判断反了",
+  "old": "  if (!streamEmptyGuardOn(deps.env)) return \"\";",
+  "new": "  if (streamEmptyGuardOn(deps.env)) return \"\";"
+ },
+ {
+  "label": "空答复说明里事件与文案的顺序反了",
+  "old": "  if (evTxt) note = note + \"（上游事件：\" + evTxt + \"）\";",
+  "new": "  if (evTxt) note = evTxt + \"（上游事件：\" + note + \"）\";"
+ },
+ {
+  "label": "空答复说明不记进 emitted",
+  "old": "  emitted.push(note);\n",
+  "new": ""
+ },
+ {
+  "label": "空答复说明写完不 flush",
+  "old": "  sink.write(openaiChunk(note, false, deps.now));\n  sink.flush();",
+  "new": "  sink.write(openaiChunk(note, false, deps.now));"
+ },
+ {
+  "label": "空答复说明不带上游事件",
+  "old": "  const evTxt = fmtStreamEvents(events);",
+  "new": "  const evTxt = \"\";"
+ },
+ {
+  "label": "空答复的 error 串少了后半句",
+  "old": "  return \"empty_answer: 上游未返回任何内容\"",
+  "new": "  return \"empty_answer\""
+ },
+ {
+  "label": "协议分支的心跳不发",
+  "old": "      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);\n      let upEvents: [string, unknown][] | null = null;\n      for await (const [kind, text] of gen) {\n        if (kind === \"__events__\") {\n          upEvents = text as [string, unknown][];\n          continue;\n        }\n        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !\n        if (!pyTruthy(text as PyVal)) continue;\n        if (kind === \"reasoning\") {\n          rawReasoning.push(text as string);\n          // ⚠️ 平台装饰（思考开头就挂着「（AI生成）」）先去掉",
+  "new": "      if (hb > 0) gen = deps.withHeartbeat(gen, () => {}, hb);\n      let upEvents: [string, unknown][] | null = null;\n      for await (const [kind, text] of gen) {\n        if (kind === \"__events__\") {\n          upEvents = text as [string, unknown][];\n          continue;\n        }\n        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !\n        if (!pyTruthy(text as PyVal)) continue;\n        if (kind === \"reasoning\") {\n          rawReasoning.push(text as string);\n          // ⚠️ 平台装饰（思考开头就挂着「（AI生成）」）先去掉"
+ },
+ {
+  "label": "非协议分支的心跳不发",
+  "old": "      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);\n      let upEvents: [string, unknown][] | null = null;\n      for await (const [kind, text] of gen) {\n        if (kind === \"__events__\") {\n          upEvents = text as [string, unknown][];\n          continue;\n        }\n        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !\n        if (!pyTruthy(text as PyVal)) continue;\n        if (kind === \"reasoning\") {\n          rawReasoning.push(text as string);\n          const out = stripProviderDecoration(text as string);",
+  "new": "      if (hb > 0) gen = deps.withHeartbeat(gen, () => {}, hb);\n      let upEvents: [string, unknown][] | null = null;\n      for await (const [kind, text] of gen) {\n        if (kind === \"__events__\") {\n          upEvents = text as [string, unknown][];\n          continue;\n        }\n        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !\n        if (!pyTruthy(text as PyVal)) continue;\n        if (kind === \"reasoning\") {\n          rawReasoning.push(text as string);\n          const out = stripProviderDecoration(text as string);"
+ },
+ {
+  "label": "协议分支丢掉 __events__",
+  "old": "      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);\n      let upEvents: [string, unknown][] | null = null;\n      for await (const [kind, text] of gen) {\n        if (kind === \"__events__\") {\n          upEvents = text as [string, unknown][];\n          continue;\n        }\n        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !\n        if (!pyTruthy(text as PyVal)) continue;\n        if (kind === \"reasoning\") {\n          rawReasoning.push(text as string);\n          // ⚠️ 平台装饰（思考开头就挂着「（AI生成）」）先去掉",
+  "new": "      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);\n      let upEvents: [string, unknown][] | null = null;\n      for await (const [kind, text] of gen) {\n        if (kind === \"__events__\") {\n          continue;\n        }\n        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !\n        if (!pyTruthy(text as PyVal)) continue;\n        if (kind === \"reasoning\") {\n          rawReasoning.push(text as string);\n          // ⚠️ 平台装饰（思考开头就挂着「（AI生成）」）先去掉"
+ },
+ {
+  "label": "非协议分支丢掉 __events__",
+  "old": "      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);\n      let upEvents: [string, unknown][] | null = null;\n      for await (const [kind, text] of gen) {\n        if (kind === \"__events__\") {\n          upEvents = text as [string, unknown][];\n          continue;\n        }\n        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !\n        if (!pyTruthy(text as PyVal)) continue;\n        if (kind === \"reasoning\") {\n          rawReasoning.push(text as string);\n          const out = stripProviderDecoration(text as string);",
+  "new": "      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);\n      let upEvents: [string, unknown][] | null = null;\n      for await (const [kind, text] of gen) {\n        if (kind === \"__events__\") {\n          continue;\n        }\n        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !\n        if (!pyTruthy(text as PyVal)) continue;\n        if (kind === \"reasoning\") {\n          rawReasoning.push(text as string);\n          const out = stripProviderDecoration(text as string);"
+ },
+ {
+  "label": "协议分支用 !text 而不是 pyTruthy",
+  "old": "      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);\n      let upEvents: [string, unknown][] | null = null;\n      for await (const [kind, text] of gen) {\n        if (kind === \"__events__\") {\n          upEvents = text as [string, unknown][];\n          continue;\n        }\n        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !\n        if (!pyTruthy(text as PyVal)) continue;\n        if (kind === \"reasoning\") {\n          rawReasoning.push(text as string);\n          // ⚠️ 平台装饰（思考开头就挂着「（AI生成）」）先去掉",
+  "new": "      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);\n      let upEvents: [string, unknown][] | null = null;\n      for await (const [kind, text] of gen) {\n        if (kind === \"__events__\") {\n          upEvents = text as [string, unknown][];\n          continue;\n        }\n        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !\n        if (!text) continue;\n        if (kind === \"reasoning\") {\n          rawReasoning.push(text as string);\n          // ⚠️ 平台装饰（思考开头就挂着「（AI生成）」）先去掉"
+ },
+ {
+  "label": "非协议分支用 !text 而不是 pyTruthy",
+  "old": "      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);\n      let upEvents: [string, unknown][] | null = null;\n      for await (const [kind, text] of gen) {\n        if (kind === \"__events__\") {\n          upEvents = text as [string, unknown][];\n          continue;\n        }\n        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !\n        if (!pyTruthy(text as PyVal)) continue;\n        if (kind === \"reasoning\") {\n          rawReasoning.push(text as string);\n          const out = stripProviderDecoration(text as string);",
+  "new": "      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);\n      let upEvents: [string, unknown][] | null = null;\n      for await (const [kind, text] of gen) {\n        if (kind === \"__events__\") {\n          upEvents = text as [string, unknown][];\n          continue;\n        }\n        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !\n        if (!text) continue;\n        if (kind === \"reasoning\") {\n          rawReasoning.push(text as string);\n          const out = stripProviderDecoration(text as string);"
+ },
+ {
+  "label": "协议分支的 t_first_r 每次覆盖",
+  "old": "            tFirstR = tFirstR !== null ? tFirstR : now;\n            tLastR = now;\n          }\n        } else {\n          buf.push(text as string);",
+  "new": "            tFirstR = now;\n            tLastR = now;\n          }\n        } else {\n          buf.push(text as string);"
+ },
+ {
+  "label": "非协议分支的 t_first_r 每次覆盖",
+  "old": "            tFirstR = tFirstR !== null ? tFirstR : now;\n            tLastR = now;\n          }\n          continue;\n        }\n        pending += text as string;",
+  "new": "            tFirstR = now;\n            tLastR = now;\n          }\n          continue;\n        }\n        pending += text as string;"
+ },
+ {
+  "label": "client_gone 的说明截断 80 改 40",
+  "old": "      clientGone = \"client_gone: \" + pyErrName(e) + \": \" + pySlice(errStr(e), 0, 80);",
+  "new": "      clientGone = \"client_gone: \" + pyErrName(e) + \": \" + pySlice(errStr(e), 0, 40);"
+ },
+ {
+  "label": "client_gone 不带异常类名",
+  "old": "      clientGone = \"client_gone: \" + pyErrName(e) + \": \" + pySlice(errStr(e), 0, 80);",
+  "new": "      clientGone = \"client_gone: \" + pySlice(errStr(e), 0, 80);"
+ },
+ {
+  "label": "up_err 截断 200 改 100",
+  "old": "      upErr = pySlice(pyErrName(e) + \": \" + errStr(e), 0, 200);",
+  "new": "      upErr = pySlice(pyErrName(e) + \": \" + errStr(e), 0, 100);"
+ },
+ {
+  "label": "错误帧少了 [上游错误] 前缀",
+  "old": "        sink.write(openaiChunk(\"[上游错误] \" + errStr(e), false, deps.now));",
+  "new": "        sink.write(openaiChunk(errStr(e), false, deps.now));"
+ },
+ {
+  "label": "客户端断开不再记 499",
+  "old": "      status: upErr ? 502 : (clientGone ? 499 : 200),",
+  "new": "      status: upErr ? 502 : 200,"
+ },
+ {
+  "label": "客户端断开不再记 ok=0",
+  "old": "      ok: (upErr || clientGone) ? 0 : 1,",
+  "new": "      ok: upErr ? 0 : 1,"
+ },
+ {
+  "label": "客户端断开不再写 error",
+  "old": "      error: (upErr || clientGone || null),",
+  "new": "      error: (upErr || null),"
+ },
+ {
+  "label": "think_ms 把 0.0 也当真值",
+  "old": "      think_ms: (tFirstR && tLastR) ? Math.trunc((tLastR - tFirstR) * 1000) : null,",
+  "new": "      think_ms: (tFirstR !== null && tLastR !== null) ? Math.trunc((tLastR - tFirstR) * 1000) : null,"
+ },
+ {
+  "label": "gap_ms 把 0.0 也当真值",
+  "old": "      gap_ms: (tAns && tLastR) ? Math.trunc((tAns - tLastR) * 1000) : null,",
+  "new": "      gap_ms: (tAns !== null && tLastR !== null) ? Math.trunc((tAns - tLastR) * 1000) : null,"
+ },
+ {
+  "label": "first_r_ms 把 0.0 也当真值",
+  "old": "      first_r_ms: tFirstR ? Math.trunc((tFirstR - tS) * 1000) : null,",
+  "new": "      first_r_ms: tFirstR !== null ? Math.trunc((tFirstR - tS) * 1000) : null,"
+ },
+ {
+  "label": "reasoning_chars 用码元长度",
+  "old": "      reasoning_chars: pyLen(rawReasoning.join(\"\")),",
+  "new": "      reasoning_chars: rawReasoning.join(\"\").length,"
+ },
+ {
+  "label": "非协议 answer_chars 用码元长度",
+  "old": "      sAnsChars = pyLen(emitted.join(\"\"));",
+  "new": "      sAnsChars = emitted.join(\"\").length;"
+ },
+ {
+  "label": "日志 prompt_chars 用码元长度",
+  "old": "      prompt_chars: pyLen(p.question), answer_chars: sAnsChars,",
+  "new": "      prompt_chars: p.question.length, answer_chars: sAnsChars,"
+ },
+ {
+  "label": "协议分支 speed 的 prompt_chars 用码元",
+  "old": "        toolOk: akind === \"calls\",\n        promptChars: pyLen(p.question),",
+  "new": "        toolOk: akind === \"calls\",\n        promptChars: p.question.length,"
+ },
+ {
+  "label": "非协议分支 speed 的 prompt_chars 用码元",
+  "old": "        toolOk: false,\n        promptChars: pyLen(p.question),",
+  "new": "        toolOk: false,\n        promptChars: p.question.length,"
+ },
+ {
+  "label": "非协议 speed 的秒数写死 0",
+  "old": "      deps.speedRecord(p.up, tAns - tS, {",
+  "new": "      deps.speedRecord(p.up, 0, {"
+ },
+ {
+  "label": "协议 speed 的秒数写死 0（少读一次时钟）",
+  "old": "      deps.speedRecord(p.up, deps.now() - t0s, {",
+  "new": "      deps.speedRecord(p.up, 0, {"
+ },
+ {
+  "label": "协议分支的 speed.ok 恒 true",
+  "old": "        ok: akind === \"calls\" || pyStrip(String(aval === null || aval === undefined ? \"\" : aval)) !== \"\",",
+  "new": "        ok: true,"
+ },
+ {
+  "label": "非协议分支的 speed.ok 恒 true",
+  "old": "        ok: pyStrip(emitted.join(\"\")) !== \"\",",
+  "new": "        ok: true,"
+ },
+ {
+  "label": "ct 日志字段恒为 0",
+  "old": "      ct: p.cleanTime ? 1 : 0,",
+  "new": "      ct: 0,"
+ },
+ {
+  "label": "日志 kind 恒为空串",
+  "old": "      finish: finishReason, kind: sKind,",
+  "new": "      finish: finishReason, kind: \"\","
+ },
+ {
+  "label": "loose_json 恒为 0",
+  "old": "      loose_json: sDiag[\"loose_json\"] ? 1 : 0,",
+  "new": "      loose_json: 0,"
+ },
+ {
+  "label": "truncated 恒为 0",
+  "old": "      truncated: sDiag[\"truncated\"] ? 1 : 0,",
+  "new": "      truncated: 0,"
+ },
+ {
+  "label": "stripped 恒为 0",
+  "old": "      stripped: sDiag[\"stripped\"] ? 1 : 0,",
+  "new": "      stripped: 0,"
+ },
+ {
+  "label": "tool_names 恒为 null",
+  "old": "      tool_names: sDiag[\"tool_names\"] ?? null,",
+  "new": "      tool_names: null,"
+ },
+ {
+  "label": "proto_shape 恒为 null",
+  "old": "      proto_shape: sDiag[\"proto_shape\"] ?? null,",
+  "new": "      proto_shape: null,"
+ },
+ {
+  "label": "json_keys 恒为 null",
+  "old": "      json_keys: sDiag[\"json_keys\"] ?? null,",
+  "new": "      json_keys: null,"
+ },
+ {
+  "label": "收尾帧的 finish_reason 写死 stop",
+  "old": "    sink.write(openaiFinish(finishReason, deps.now));",
+  "new": "    sink.write(openaiFinish(\"stop\", deps.now));"
+ },
+ {
+  "label": "usage 帧的 completion 不算 emitted",
+  "old": "      sink.write(openaiUsageChunk(usageFor(p.question, emitted.join(\"\")), deps.now));",
+  "new": "      sink.write(openaiUsageChunk(usageFor(p.question, \"\"), deps.now));"
+ },
+ {
+  "label": "usage 帧不 flush",
+  "old": "      sink.write(openaiUsageChunk(usageFor(p.question, emitted.join(\"\")), deps.now));\n      sink.flush();",
+  "new": "      sink.write(openaiUsageChunk(usageFor(p.question, emitted.join(\"\")), deps.now));"
+ },
+ {
+  "label": "[DONE] 帧不写",
+  "old": "    sink.write(encodeUtf8Strict(\"data: [DONE]\\n\\n\"));\n",
+  "new": ""
+ },
+ {
+  "label": "不关连接",
+  "old": "  sink.closeConnection();\n",
+  "new": ""
+ },
+ {
+  "label": "tokens_out 不看 emitted",
+  "old": "    const vis = emitted.join(\"\");",
+  "new": "      const vis = \"\";"
+ },
+ {
+  "label": "ms 不读时钟",
+  "old": "      ms: Math.trunc((deps.now() - tS) * 1000),",
+  "new": "      ms: 0,"
+ },
+ {
+  "label": "日志的 stream 恒为 0",
+  "old": "      agent: p.agentMode ? 1 : 0, stream: 1, auto: p.autoFlag,",
+  "new": "      agent: p.agentMode ? 1 : 0, stream: 0, auto: p.autoFlag,"
+ },
+ {
+  "label": "reasoning trace 的 agent 恒 true",
+  "old": "      ex.set(\"agent\", p.agentMode);",
+  "new": "      ex.set(\"agent\", true);"
+ },
+ {
+  "label": "reasoning trace 的 model 写成客户端 model",
+  "old": "      ex.set(\"model\", p.up);",
+  "new": "      ex.set(\"model\", p.model);"
+ },
+ {
+  "label": "只有一块思考时不落 trace",
+  "old": "    if (rawReasoning.length) {",
+  "new": "    if (rawReasoning.length > 1) {"
+ }
+]

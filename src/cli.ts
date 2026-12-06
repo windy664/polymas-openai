@@ -59,6 +59,11 @@ import {
 import {
   handleChatNonStream, type ChatGateway, type ChatDeps,
 } from "./server/chat.ts";
+// ── 阶段 4b-4：流式正文 ──
+import {
+  handleChatStream, ClientGoneError, PyNamedError,
+  type StreamDeps, type StreamEvent, type StreamGateway, type StreamSink,
+} from "./server/stream.ts";
 
 /** Python dict[str, str] ⇒ Map（保住插入序；非字符串值按 Python str() 落成字符串） */
 function pyDictToStrMap(d: PyDict): Map<string, string> {
@@ -720,6 +725,232 @@ function runChatCase(
   }
 }
 
+// ── 阶段 4b-4：流式正文对拍（假 wfile / 桩 ask_stream / 脚本化心跳）──────
+async function runStreamCase(
+  fx: Record<string, unknown>,
+  c: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const env = (c["env"] || {}) as Record<string, string>;
+  // ⚠️ per-case 时钟覆盖（判 0.0 的 falsy 语义用）
+  const seq = ((c["now_seq"] as number[]) ?? (fx["now_seq"] as number[]));
+  let idx = 0;
+  const now = (): number => {
+    const v = seq[Math.min(idx, seq.length - 1)];
+    idx++;
+    return v;
+  };
+  const breakAt = (c["break_at_write"] as number) || 0;
+  const breakPy = (c["break_py"] as string) || "BrokenPipeError";
+  const breakMsg = (c["break_msg"] as string) || "Broken pipe";
+
+  const cap = {
+    api_key: (c["api_key"] as string) ?? "",
+    log_fields: [] as unknown[],
+    incoming: [] as unknown[],
+    speed: [] as unknown[],
+    traces: [] as unknown[],
+    gw_calls: {
+      resolve_auto: [] as unknown[],
+      resolve: [] as unknown[],
+      ask: [] as unknown[],
+      ask_stream: [] as unknown[],
+      clean_time: [] as unknown[],
+    },
+    env_calls: [] as unknown[],
+    hb_calls: [] as unknown[],
+  };
+  const spec = c["gw"] as Record<string, unknown>;
+  const must = (name: string): unknown => {
+    const v = spec[name];
+    if (v === undefined || v === null) throw new Error("未配置的 gw 方法: " + name);
+    if (typeof v === "object" && !Array.isArray(v) && "raise" in (v as object)) {
+      throw new Error(String((v as Record<string, unknown>)["raise"]));
+    }
+    return v;
+  };
+
+  // 假 wfile：记**每一次** write / flush，可按序号抛 BrokenPipe / ConnectionReset
+  const chunks: Uint8Array[] = [];
+  let flushes = 0;
+  let wn = 0;
+  let closed = false;
+  let headStatus: number | null = null;
+  let headHeaders: [string, string][] = [];
+  const sink: StreamSink = {
+    sendHead: (status, headers) => { headStatus = status; headHeaders = headers; },
+    write: (chunk) => {
+      wn += 1;
+      if (breakAt && wn === breakAt) throw new ClientGoneError(breakPy, breakMsg);
+      chunks.push(chunk);
+    },
+    flush: () => { flushes += 1; },
+    closeConnection: () => { closed = true; },
+  };
+
+  const gw: StreamGateway = {
+    apiKey: () => cap.api_key,
+    upstreamModels: () => [],
+    splitModel: () => must("split_model") as [string, string],
+    isAuto: () => Boolean(must("is_auto")),
+    courseModelCodes: () => (must("course_model_codes") as string[]).slice(),
+    splitCourseOnly: () => must("split_course_only") as string,
+    courses: () => mustLoad(JSON.stringify(must("courses"))) as PyVal[],
+    resolveAuto: (model, agentMode, promptChars, forceLane) => {
+      cap.gw_calls.resolve_auto.push([model, agentMode, promptChars, forceLane === true]);
+      return must(forceLane === true ? "resolve_auto_lane" : "resolve_auto") as [string, string];
+    },
+    resolve: (course) => {
+      cap.gw_calls.resolve.push(course);
+      must("resolve");
+      return new PyDict();
+    },
+    ask: (course, question, model) => {
+      cap.gw_calls.ask.push([course, question, model]);
+      const v = must("ask") as [string, string];
+      return [v[0], v[1]];
+    },
+    // ⚠️ 必须是**生成器**：Python 侧函数体第一次 next() 才跑（记录调用也在里面）
+    async *askStream(course: string, question: string, model: string): AsyncGenerator<StreamEvent> {
+      cap.gw_calls.ask_stream.push([course, question, model]);
+      const evs = c["ask_stream"] as unknown;
+      if (evs !== undefined && evs !== null && !Array.isArray(evs) &&
+          typeof evs === "object" && "raise" in (evs as object)) {
+        const r = (evs as { raise: { py: string; msg: string } }).raise;
+        throw new PyNamedError(r.py, r.msg);
+      }
+      const list = (evs || []) as [string, unknown][];
+      const raiseAt = c["ask_stream_raise_at"] as number | undefined;
+      for (let i = 0; i < list.length; i++) {
+        if (raiseAt !== undefined && raiseAt !== null && i === raiseAt) {
+          const r = c["ask_stream_raise"] as { py: string; msg: string };
+          throw new PyNamedError(r.py, r.msg);
+        }
+        yield [list[i][0], list[i][1]] as StreamEvent;
+      }
+      if (raiseAt !== undefined && raiseAt !== null && raiseAt >= list.length) {
+        const r = c["ask_stream_raise"] as { py: string; msg: string };
+        throw new PyNamedError(r.py, r.msg);
+      }
+    },
+    setCleanTime: (ct) => {
+      cap.gw_calls.clean_time.push(ct);
+      must("set_clean_time");
+    },
+    trace: (kind, text, extra) => {
+      cap.traces.push({ kind, text, extra: pyDump(extra as DumpVal) });
+    },
+  };
+
+  const deps: StreamDeps = {
+    env,
+    now,
+    nowNs: () => String(fx["now_ns"]),
+    logRequest: (f) => { cap.log_fields.push(Object.entries(f)); },
+    logIncoming: (req, agent) => {
+      cap.incoming.push([agent, pyDump(req as DumpVal)]);
+    },
+    speedRecord: (model, secs, o) => {
+      cap.speed.push({
+        model,
+        seconds: secs,
+        ok: o.ok,
+        tool_ok: o.toolOk === undefined ? null : o.toolOk,
+        prompt_chars: o.promptChars === undefined ? 0 : o.promptChars,
+      });
+    },
+    extractClientFacts: (sysText) => {
+      cap.env_calls.push({ sys_text: sysText });
+      if (c["facts_raise"]) throw new Error(String(c["facts_raise"]));
+      return mustLoad(JSON.stringify(fx["facts"])) as PyVal;
+    },
+    renderEnv: () => String(fx["rendered"]),
+    detectEnv: () => mustLoad(JSON.stringify(fx["caps"])) as PyVal,
+    heartbeatInterval: () => envInt(env, "POLYMAS_HEARTBEAT", 0),
+    // Python Handler._send_keepalive()：写 SSE 注释帧，异常**全吞**
+    sendKeepalive: () => {
+      try {
+        sink.write(encodeUtf8Strict(": keep-alive\n\n"));
+        sink.flush();
+      } catch { /* pass */ }
+    },
+    // ⚠️ 脚本化心跳（不靠真 sleep）；hb_calls 的追加也必须**惰性**
+    async *withHeartbeat<T>(
+      gen: AsyncIterable<T>, onHb: () => void, interval: number,
+    ): AsyncGenerator<T> {
+      cap.hb_calls.push(interval);
+      const after = (c["heartbeats_after"] || []) as number[];
+      let i = 0;
+      for await (const item of gen) {
+        yield item;
+        i += 1;
+        if (onHb && after.indexOf(i) >= 0) onHb();
+      }
+    },
+  };
+
+  const bodyStr = (c["body"] as string) ?? "";
+  const bodyBytes = encodeUtf8Strict(bodyStr);
+  const req: Request = {
+    method: "POST",
+    path: (c["path"] as string) ?? "/v1/chat/completions",
+    headers: (c["headers"] as Record<string, string>) ??
+      { "Content-Length": String(bodyBytes.length) },
+    body: bodyBytes,
+  };
+  const snap = () => ({
+    log_fields: cap.log_fields,
+    incoming: cap.incoming,
+    speed: cap.speed,
+    traces: cap.traces,
+    gw_calls: cap.gw_calls,
+    env_calls: cap.env_calls,
+    hb_calls: cap.hb_calls,
+  });
+  try {
+    const pe = handlePostEarly(gw, req);
+    if (pe.resp !== null) {
+      return {
+        raised: false,
+        status: pe.resp.status,
+        headers: pe.resp.headers,
+        body_hex: Buffer.from(pe.resp.body).toString("hex"),
+        flushes,
+        closed,
+        log_fields: pe.logFields ? [Object.entries(pe.logFields)] : [],
+        incoming: cap.incoming,
+        speed: cap.speed,
+        traces: cap.traces,
+        gw_calls: cap.gw_calls,
+        env_calls: cap.env_calls,
+        hb_calls: cap.hb_calls,
+      };
+    }
+    const resp = await handleChatStream(gw, pe.req as PyDict, deps, sink);
+    if (resp !== null) {
+      return {
+        raised: false,
+        status: resp.status,
+        headers: resp.headers,
+        body_hex: Buffer.from(resp.body).toString("hex"),
+        flushes,
+        closed,
+        ...snap(),
+      };
+    }
+    return {
+      raised: false,
+      status: headStatus,
+      headers: headHeaders,
+      body_hex: Buffer.concat(chunks).toString("hex"),
+      flushes,
+      closed,
+      ...snap(),
+    };
+  } catch {
+    return { raised: true, status: null, headers: [], body_hex: "", flushes, closed, ...snap() };
+  }
+}
+
 function runLogCase(
   fx: Record<string, unknown>, c: Record<string, unknown>, tmp: string,
 ): Record<string, unknown> {
@@ -1007,6 +1238,20 @@ async function main(argv: string[]): Promise<number> {
     };
     const out: Record<string, unknown> = {};
     for (const c of fx.cases) out[c["id"] as string] = runChatCase(fx, c);
+    writeOut(JSON.stringify(out) + String.fromCharCode(10));
+    return 0;
+  }
+  if (mode === "--stream-cases") {
+    const f = argv[1];
+    if (!f) {
+      process.stderr.write("用法: node src/cli.ts --stream-cases <cases.json>\n");
+      return 2;
+    }
+    const fx = JSON.parse(readFileSync(f, "utf8")) as {
+      cases: Record<string, unknown>[];
+    };
+    const out: Record<string, unknown> = {};
+    for (const c of fx.cases) out[c["id"] as string] = await runStreamCase(fx, c);
     writeOut(JSON.stringify(out) + String.fromCharCode(10));
     return 0;
   }
