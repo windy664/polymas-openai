@@ -2,6 +2,7 @@
 //
 // ⭐ 依据必须来自官方源，不许拿别的版本猜、也不许问模型（它会照着你的说法编）：
 //   · kimi  = K3 XTML   ← moonshotai/Kimi-K3.1-Pro 的 encoding_k3.py
+//     ⚠️ 2026-12-07：**教学已回滚**（见下方 KIMI_XTML_ENABLED）；映射与解析侧不变。
 //   · glm   = arg_key   ← zai-org/GLM-5.3 / GLM-5.2 / GLM-5.3-Flash 的 chat_template.jinja
 //   · qwen  = function  ← Qwen/Qwen3.8-2.4T-A95B / Qwen3.8-Flash-Next / Qwen3.8-27B 的 chat_template.jinja
 //   · deepseek = DSML   ← 生产实测字节（trace 2026-12-06 23:34:03，deepseek-v4.1-flash 自发吐的形状）
@@ -14,6 +15,18 @@
 //    所以就算模型没照教的写、或者家族判错了，也不会因此丢调用。
 
 export type ProtoFamily = "" | "deepseek" | "kimi" | "glm" | "qwen";
+
+// ⛔ 2026-12-07 用户拍板：**kimi 暂不教原生 XTML**（回滚 955e114 的 kimi 教学分支）。
+//    依据全部来自生产实测，不是猜：
+//    · 教学前 21 小时 / 1129 条 kimi agent 请求里，XTML 出现 **0 次** ⇒ 上游模型不会自发吐信封；
+//      「原生信封会触发上游底层代码」**无证据**（SSE 事件只有 REASONING / out_complete / ERROR，
+//      平台对答复只在**信封外**末尾追加 <br/><span …>（AI生成）</span>）。
+//    · 教学后 45 分钟（15 条）：写残几乎每条一次（少 `<` 19 次 / 多 `|` 2 次 / 属性收尾引号被吞 5 次），
+//      另有 1 条信封**没写完**（截断）⇒ 只能靠安全网拒派；同期旧 `<tool>` 协议 82% 出调用（n=1129）。
+//    ⇒ 没测出收益、多了两类失败模式 ⇒ 回滚**教学**；**解析侧一律保留**（native.ts 四家全认，
+//      模型万一还是吐 XTML 也不会丢调用）。映射 familyOf 不变（只影响日志/解析标记）。
+//    恢复：把 KIMI_XTML_ENABLED 改成 true。
+const KIMI_XTML_ENABLED = false;
 
 /** 上游型号码 ⇒ 家族（只认有官方依据的） */
 export function familyOf(modelCode: string): ProtoFamily {
@@ -48,7 +61,7 @@ export function familySkeleton(family: ProtoFamily, exName: string, where: strin
       "· 工具名换成" + where + "清单里的真实工具名。\n" +
       COMMON_TAIL;
   }
-  if (family === "kimi") {
+  if (family === "kimi" && KIMI_XTML_ENABLED) {
     return head +
       "<|open|>tools<|sep|><|open|>call tool=\"" + exName + "\" index=\"1\"<|sep|>" +
       "<|open|>argument key=\"number\" type=\"string\"<|sep|>5<|close|>argument<|sep|>" +

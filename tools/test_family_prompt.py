@@ -6,6 +6,8 @@
    · 家族映射**只认有官方依据的型号**（qwen3.7 / Doubao / glm-4.5 / kimi-k2 必须落回 <tool>）；
    · 每个家族教的骨架必须是**它自己的原生信封**，且不许混进 <tool name=…>；
    · 没依据的家族必须逐字退回 <tool> 骨架。
+⭐ 2026-12-07 用户拍板回滚：**kimi 不再教 XTML**（见 [5]）—— 教学侧退回 <tool>；
+   映射 familyOf 仍是 "kimi"（解析侧四家全认，不受影响）。
 ⚠️ 期望值全部硬编码在本文件（纪律①）；形状依据写在 src/prompt/family.ts 头部。
 
 跑法：python3 tools/test_family_prompt.py
@@ -37,15 +39,18 @@ WANT_MAPPING = {
     "doubao-seed-evolving": "",
     "": "",
 }
-#: 每个家族骨架里**必须**出现的标记
+#: 每个家族骨架里**必须**出现的标记（kimi 已回滚教学 ⇒ 不在这里，见 [5]）
 WANT_MARK = {
     "deepseek": ["DSML", "invoke name=", "parameter name=", 'string="true"'],
-    "kimi": ["<|open|>tools", "<|open|>call tool=", "<|open|>argument key=", "<|close|>tools"],
     "glm": ["<" + "tool_call>", "<arg_key>", "<arg_value>", "</" + "tool_call>"],
     "qwen": ["<" + "tool_call>", "<function=", "<parameter=", "</function>"],
 }
+#: [4] 公共约束要覆盖的全部家族（含已回滚的 kimi 与默认）
+ALL_FAMS = list(WANT_MARK) + ["kimi", ""]
 WANT_TOOL_TAG = '<tool name='
 WANT_COMMON = ["不用转义", "直接写回答正文"]
+#: ⛔ kimi 回滚后，提示词里**绝不许**再出现的原生标记
+KIMI_FORBIDDEN = ["<|open|>", "<|sep|>", "<|close|>"]
 
 FAILED: list[str] = []
 
@@ -81,7 +86,7 @@ for fam, marks in WANT_MARK.items():
           repr(sk[:160]))
 
 print("[3] 没依据的家族逐字退回 <tool> 骨架")
-check("3.1 familySkeleton("") 返回 null", r["skeletons"].get("") is None,
+check("3.1 familySkeleton(\"\") 返回 null", r["skeletons"].get("") is None,
       repr(r["skeletons"].get("")))
 check("3.2 默认提示词含 <tool name=", WANT_TOOL_TAG in (r["instructions"].get("") or ""),
       repr((r["instructions"].get("") or "")[:160]))
@@ -91,11 +96,21 @@ for fam in WANT_MARK:
           repr(ins[:160]))
 
 print("[4] 公共约束不许丢")
-for fam in list(WANT_MARK) + [""]:
+for fam in ALL_FAMS:
     ins = r["instructions"].get(fam) or ""
     for common in WANT_COMMON:
         check("4.1 %s 提示词含 %r" % (fam or "(默认)", common), common in ins,
               repr(ins[:160]))
+
+print("[5] kimi 教学已回滚（2026-12-07 用户拍板）：必须退回 <tool>，且不许带原生标记")
+check("5.1 familySkeleton(\"kimi\") 返回 null", r["skeletons"].get("kimi") is None,
+      repr(r["skeletons"].get("kimi")))
+kimi_ins = r["instructions"].get("kimi") or ""
+check("5.2 kimi 的完整提示词含 <tool name=", WANT_TOOL_TAG in kimi_ins,
+      repr(kimi_ins[:200]))
+for bad in KIMI_FORBIDDEN:
+    check("5.3 kimi 的完整提示词里没有 %r" % bad, bad not in kimi_ins,
+          repr(kimi_ins[:200]))
 
 print()
 if FAILED:
