@@ -53,6 +53,13 @@ WANT_CONTENT = "测试答复"
 WANT_REASONING = "想一想"
 WANT_FINISH = "stop"
 WANT_STREAM_STATUS = 200
+# ⭐⭐ 流式请求**必须留痕**（2026-12-07 真事故：stream.ts 里 tailErr 从没声明
+#    ⇒ 记日志那行抛 ReferenceError ⇒ 被 `catch { /* pass */ }` 吞掉
+#    ⇒ 流式请求「答复照给、日志全丢」；当时的 e2e 只验帧内容 ⇒ 全绿，判据是假绿）
+WANT_STREAM_LOG_RECORDS = 1
+WANT_STREAM_LOG_STATUS = 200
+WANT_STREAM_LOG_OK = 1
+WANT_STREAM_HUMAN_LINES = 1
 WANT_AGENT_STATUS = 200
 WANT_AGENT_FINISH = "tool_calls"
 WANT_AGENT_TOOL = "read"
@@ -270,6 +277,37 @@ def main() -> int:
     check(st.get("hasDone") is True, "收到 data: [DONE]")
     check(st.get("hasAnswer") is True, "SSE 里有正文 %r" % WANT_CONTENT)
     check(st.get("hasReasoning") is True, "SSE 里有思考 %r" % WANT_REASONING)
+
+    print("[4b] 流式请求留痕（答复给了，日志也必须在 —— 纪律③/⑧）", flush=True)
+    logp = r.get("log_req_path") or ""
+    srecs: list[dict] = []
+    try:
+        with open(logp, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                if d.get("event") == "request" and d.get("stream") == 1:
+                    srecs.append(d)
+    except OSError as exc:
+        check(False, "读得到机读日志 %r" % logp, "实际报错 %r" % (exc,))
+    check(len(srecs) == WANT_STREAM_LOG_RECORDS,
+          "requests.jsonl 里 stream=1 的记录 == %d 条" % WANT_STREAM_LOG_RECORDS,
+          "实际 %d 条" % len(srecs))
+    if srecs:
+        check(srecs[0].get("status") == WANT_STREAM_LOG_STATUS,
+              "该记录 status == %d" % WANT_STREAM_LOG_STATUS,
+              "实际 %r" % (srecs[0].get("status"),))
+        check(srecs[0].get("ok") == WANT_STREAM_LOG_OK,
+              "该记录 ok == %d" % WANT_STREAM_LOG_OK,
+              "实际 %r" % (srecs[0].get("ok"),))
+    check(err.count("stream=1") == WANT_STREAM_HUMAN_LINES,
+          "stderr 里 stream=1 的摘要行 == %d 行" % WANT_STREAM_HUMAN_LINES,
+          "实际 %d 行" % err.count("stream=1"))
 
     print("[5] agent 模式（工具调用）", flush=True)
     ag = r.get("agent") or {}

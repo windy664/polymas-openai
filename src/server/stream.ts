@@ -130,6 +130,10 @@ export async function handleChatStream(
   let upErr = "";
   let clientGone = "";
   let finishReason = "stop";
+  // ⛔ 2026-12-07 真事故：这个变量**曾经没声明**（43a6875 引入）⇒ 下面记日志那行读它就抛
+  //    ReferenceError ⇒ 被 `catch { /* pass */ }` 吞掉 ⇒ 每个流式请求都「不记日志 + 不关连接」
+  //    ⇒ opencode 一直挂着（00:24:49 上生产后所有 stream=1 请求全中）。
+  let tailErr = "";
 
   try {
     if (p.protoMode) {
@@ -342,7 +346,16 @@ export async function handleChatStream(
       gap_ms: (tAns && tLastR) ? Math.trunc((tAns - tLastR) * 1000) : null,
       first_r_ms: tFirstR ? Math.trunc((tFirstR - tS) * 1000) : null,
     });
-  } catch { /* pass */ }
+  } catch (e) {
+    // ⛔ 纪律③：这里原来是 `catch { /* pass */ }` —— 正是它把上面那个 ReferenceError 藏了 20 分钟。
+    //    记日志失败**必须喊**，否则又是「看起来有、实际没有」。
+    try {
+      process.stderr.write(
+        "[polymas-ts] ❌ 请求日志写入失败（该请求未留痕）："
+        + pyErrName(e) + ": " + pySlice(errStr(e), 0, 200) + "\n",
+      );
+    } catch { /* 连喊都失败就算了，但不能影响关连接 */ }
+  }
   sink.closeConnection();
   return null;
 }

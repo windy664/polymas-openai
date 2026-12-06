@@ -242,6 +242,9 @@ async function main() {
   out.breaker = { codes, lastText };
 
   // ⭐ 纪律② 自证：日志落在隔离目录里，且仓库里不许出现字面 `~` 目录
+  // ⭐ 把机读日志的路径交给判据（判据自己读、自己数，不引用被测模块的任何常量）
+  out.log_req_path = env.POLYMAS_LOG_FILE;
+
   out.log_isolation = {
     in_tmp: logDir.startsWith(tmpdir()),
     req_written: existsSync(env.POLYMAS_LOG_FILE),
