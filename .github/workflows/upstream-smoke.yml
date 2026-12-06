@@ -57,6 +57,10 @@ on:
         description: "POLYMAS_TOOL_SCAFFOLD：on = 现状；off = 不写「你没有工具」那段"
         required: false
         default: "on"
+      block_at:
+        description: "协议块位置 A/B：head = 工具协议块放提问最前面（openclaw-zero-token 的做法）；留空 = 放尾部（现状）"
+        required: false
+        default: ""
       skip_opencode:
         description: "跳过真跑 opencode（1 = 跳过）"
         required: false
@@ -89,6 +93,7 @@ jobs:
       CI_SKIP_OPENCODE: ${{ github.event.inputs.skip_opencode }}
       POLYMAS_PLAIN_FINAL: ${{ github.event.inputs.arm == 'default' && '0' || '1' }}
       POLYMAS_TOOL_SCAFFOLD: ${{ github.event.inputs.scaffold == 'off' && '0' || '1' }}
+      POLYMAS_TOOL_BLOCK_AT: ${{ github.event.inputs.block_at }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
