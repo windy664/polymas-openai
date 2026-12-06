@@ -166,15 +166,32 @@ function scanDsml(src: string, out: Scan): void {
 //    只按 `<|sep|>` 精确匹配 ⇒ 整个 argument 开标签认不出 ⇒ 参数表为空
 //    ⇒ 照样派发**空参数**调用 ⇒ 客户端报 `command: Missing key`（用户看到的是「opencode 突然不会工作」）。
 //    ⇒ 这里容忍：`<` 可省、竖线 1~2 根（open/close 同理，防同类漂移）。
-const XTML_TAG_RE =
-  /<?\|{1,2}(open|close)\|{1,2}>([A-Za-z_][A-Za-z0-9_]*)((?:[ \t]+[A-Za-z_][A-Za-z0-9_.-]*="[^"]*")*)[ \t]*<?\|{1,2}sep\|{1,2}>/g;
+// ⭐⭐ 2026-12-07 实证的**两种**坏法（kimi-k3.1-pro，trace 00:48:28 / 00:49:53 / 00:52:22）：
+//    ① 分隔符写成 `|sep|>` / `||sep|>`（少一个 `<`、多一根 `|`）
+//    ② **属性值的收尾引号被吞**：`type="string<|sep|>`（少一个 `"`）
+//    用一个大正则「标签名 + 完整属性组 + 分隔符」是救不了 ② 的（属性组要求引号闭合）
+//    ⇒ 改成「**标记 + 下一个分隔符**」扫描：标记与分隔符各自容忍，属性用宽松正则（引号可缺）。
+const XTML_MARK_RE = /<?\|{1,2}(open|close)\|{1,2}>/g;
+const XTML_SEP_RE = /<?\|{1,2}sep\|{1,2}>/g;
+const ATTR_LENIENT_RE =
+  /([A-Za-z_][A-Za-z0-9_.-]*)[ \t]*=[ \t]*(?:"([^"]*)"?|'([^']*)'?|([^\s>]+))/g;
+
+/** 宽松取属性：引号没闭合也认（实证 ②） */
+function attrOfLenient(s: string, key: string): string {
+  ATTR_LENIENT_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = ATTR_LENIENT_RE.exec(s)) !== null) {
+    if (m[1] === key) return m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : (m[4] || ""));
+  }
+  return "";
+}
 
 function unescapeAttr(v: string): string {
   return v.replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 }
 
 function scanKimiXtml(src: string, out: Scan): void {
-  XTML_TAG_RE.lastIndex = 0;
+  XTML_MARK_RE.lastIndex = 0;
   let m: RegExpExecArray | null;
   let outerStart = -1;
   let outerEnd = -1;
@@ -182,11 +199,24 @@ function scanKimiXtml(src: string, out: Scan): void {
   let cur: { name: string; start: number; kv: [string, string, string][]; json: string | null } | null = null;
   let argOpen: { key: string; type: string; start: number } | null = null;
   let jsonStart = -1;
-  while ((m = XTML_TAG_RE.exec(src)) !== null) {
+  while ((m = XTML_MARK_RE.exec(src)) !== null) {
     const kind = m[1];
-    const tag = m[2];
-    const attrs = m[3] || "";
-    const tagEnd = m.index + m[0].length;
+    const headStart = m.index + m[0].length;
+    XTML_SEP_RE.lastIndex = headStart;
+    const sm = XTML_SEP_RE.exec(src);
+    if (!sm) {
+      // 标记后面没有分隔符 ⇒ 这个标签认不出；正在调用里 ⇒ 判截断（半截命令不许执行）
+      if (seenCall || cur || argOpen) out.truncated = true;
+      break;
+    }
+    const head = src.slice(headStart, sm.index);
+    const tagEnd = sm.index + sm[0].length;
+    const nm = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(head);
+    if (!nm) { XTML_MARK_RE.lastIndex = tagEnd; continue; }
+    const tag = nm[1];
+    const attrs = head.slice(nm[0].length);
+    // 跳过整个标签（属性值里可能出现标记样文本，别在里面再匹配一次）
+    XTML_MARK_RE.lastIndex = tagEnd;
     if (kind === "open") {
       if (tag === "tools") {
         if (outerStart < 0) outerStart = m.index;
@@ -196,11 +226,11 @@ function scanKimiXtml(src: string, out: Scan): void {
           out.truncated = true;
           out.blocks.push({ family: "kimi", name: cur.name || "?", span: [cur.start, src.length], args: null, kv: null, reason: "native_truncated" });
         }
-        cur = { name: unescapeAttr(attrOf(attrs, "tool")), start: m.index, kv: [], json: null };
+        cur = { name: unescapeAttr(attrOfLenient(attrs, "tool")), start: m.index, kv: [], json: null };
         argOpen = null;
         jsonStart = -1;
       } else if (tag === "argument") {
-        argOpen = { key: unescapeAttr(attrOf(attrs, "key")), type: attrOf(attrs, "type"), start: tagEnd };
+        argOpen = { key: unescapeAttr(attrOfLenient(attrs, "key")), type: attrOfLenient(attrs, "type"), start: tagEnd };
       } else if (tag === "json") {
         jsonStart = tagEnd;
       }

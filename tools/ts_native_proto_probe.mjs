@@ -62,6 +62,15 @@ const XTML_BADSEP = O + "tools" + S
   + O + "argument key=\"n\" type=\"number\"||sep|>42" + C + "argument" + S
   + C + "call" + S
   + C + "tools" + S;
+// ⭐ 生产实证（kimi 2026-12-07 00:49:53 / 00:52:22）：属性值的**收尾引号被吞**
+//    （type="string<|sep|> —— 少一个 "）⇒ 必须照样解出参数
+const XTML_BADQUOTE = O + "tools" + S + O + "call tool=\"probe_tool\" index=\"1\"" + S
+  + O + "argument key=\"message\" type=\"string" + S + "hello" + C + "argument" + S
+  + C + "call" + S + C + "tools" + S;
+// 两种坏法同时出现（引号被吞 + 分隔符写成 ||sep|>）⇒ 照样要解出来
+const XTML_BADBOTH = O + "tools" + S + O + "call tool=\"count_tool\" index=\"1\"" + S
+  + O + "argument key=\"n\" type=\"number\"||sep|>42" + C + "argument" + S
+  + C + "call" + S + C + "tools" + S;
 // 声明了 argument、但坏到连容忍正则都认不出（分隔符整个没了）⇒ 必须**拒绝派发**
 const XTML_ARGLOST = O + "tools" + S + O + "call tool=\"probe_tool\" index=\"1\"" + S
   + O + "argument key=\"message\" type=\"string\" 坏掉的分隔符 hello" + C + "argument" + S
@@ -108,6 +117,8 @@ process.stdout.write(JSON.stringify({
   xtml_trunc: parse(XTML_TRUNC),
   xtml_rejected: parse(XTML_REJECTED),
   xtml_badsep: parse(XTML_BADSEP),
+  xtml_badquote: parse(XTML_BADQUOTE),
+  xtml_badboth: parse(XTML_BADBOTH),
   xtml_arglost: parse(XTML_ARGLOST),
   xtml_noargs: parse(XTML_NOARGS),
   xtml_plain: parse(XTML_PLAIN),

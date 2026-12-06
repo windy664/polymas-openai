@@ -157,6 +157,16 @@ if x.get("kind") == "calls" and len(v) == 2:
           v[1][0] == WANT_COUNT and args_of(v[1][1]).get("n") == WANT_XTML_N, repr(v[1]))
 check("10.4 解出来了就不许记 proto_broken", not x["diag"].get("proto_broken"), repr(x["diag"]))
 
+print("[12] 属性值收尾引号被吞（kimi 2026-12-07 00:49:53 / 00:52:22 实证）")
+n, a = first_call(r["xtml_badquote"])
+check("12.1 照样派发 probe_tool", n == WANT_PROBE, repr(r["xtml_badquote"]))
+check("12.2 message 逐字等于期望", args_of(a).get("message") == WANT_XTML_MSG, repr(a))
+check("12.3 不许记 proto_broken", not r["xtml_badquote"]["diag"].get("proto_broken"),
+      repr(r["xtml_badquote"]["diag"]))
+n2, a2 = first_call(r["xtml_badboth"])
+check("12.4 引号被吞 + ||sep|> 同时出现 ⇒ 照样解出 n == 42",
+      n2 == WANT_COUNT and args_of(a2).get("n") == WANT_XTML_N, repr(r["xtml_badboth"]))
+
 print("[11] 参数取不到 / 必填缺失 ⇒ 拒绝派发（不许把空参数丢给客户端）")
 x = r["xtml_arglost"]
 check("11.1 声明了 argument 却一个都没解析出来 ⇒ 不派发", x.get("kind") != "calls", repr(x))
