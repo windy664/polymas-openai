@@ -315,8 +315,10 @@ function scanToolCallBlocks(src: string, out: Scan): void {
     while ((pm2 = GLM_PAIR_RE.exec(body)) !== null) {
       pairs.push([pyStrip(pm2[1]), trimTagValue(pm2[2]), "true"]);
     }
-    // ⛔ 没有一对 <arg_key>/<arg_value> 就不认（正文里提到 <tool_call> 不许误伤）
-    if (!pairs.length) continue;
+    // ⛔ 完全没有 <arg_key 就不认（正文里提到 <tool_call> 不许误伤）；
+    //    有 <arg_key 就算一对都没闭合也**要认** —— 否则截断的残片会被当正文漏给客户端
+    //    （2026-12-07 判据 test_native_proto 5.1-5.3 抓到的真缺口）。
+    if (!pairs.length && !body.includes("<arg_key")) continue;
     const nm = /^([A-Za-z0-9_.\-:]+)/.exec(pyStrip(body));
     const name = nm ? nm[1] : "";
     noteFamily(out, "glm");
@@ -325,7 +327,14 @@ function scanToolCallBlocks(src: string, out: Scan): void {
       out.blocks.push({ family: "glm", name: name || "?", span: [openStart, src.length], args: null, kv: null, reason: "native_truncated" });
       break;
     }
-    out.blocks.push({ family: "glm", name: name || "?", span: [openStart, blockEnd], args: null, kv: pairs, reason: name ? "" : "native_no_name" });
+    out.blocks.push({
+      family: "glm",
+      name: name || "?",
+      span: [openStart, blockEnd],
+      args: null,
+      kv: pairs,
+      reason: !name ? "native_no_name" : (pairs.length ? "" : "native_bad_args"),
+    });
   }
 }
 

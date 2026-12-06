@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""tools/test_native_proto.py —— 各家**原生工具调用信封**的离线判据。
+
+⭐ 覆盖 2026-12-07 上线的解析侧兜底：
+   DeepSeek DSML / Kimi K3 XTML / GLM-5.x arg_key / Qwen3.8 function-parameter。
+⚠️ 期望值全部硬编码在本文件（纪律①）；判据必须能做变异测试（纪律⑧）。
+⚠️ 每条形状的依据写在 tools/ts_native_proto_probe.mjs 头部（官方源 / 生产实测），
+   不许凭印象改形状。
+
+跑法：python3 tools/test_native_proto.py
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROBE = os.path.join(REPO, "tools", "ts_native_proto_probe.mjs")
+
+# ── 硬编码期望（纪律①）──
+WANT_RUN_CODE = "run_code"
+WANT_PROBE = "probe_tool"
+WANT_COUNT = "count_tool"
+WANT_SHELL = "shell"
+WANT_DSML_CODE = "const r = 1;" + chr(10) + "return r;"
+WANT_DSML_DESC = "读取"
+#: XTML <|open|>json 块用例里的 code（与 DSML 用例**不是**同一个值，别复用）
+WANT_XTML_JSON_CODE = "const r = 1;"
+WANT_XTML_MSG = "hello"
+WANT_XTML_N = 42
+WANT_GLM_MSG = "hello"
+WANT_QWEN_MSG = "hello"
+WANT_DRIFT_COMMAND = "date" + chr(10) + "set -u"
+WANT_DRIFT_TIMEOUT = 600000
+WANT_PROSE = "你可以写 <" + "tool_call> 这个标签，或者直接写 <" + "tool_call>run_code 也行。这里只是说明格式。"
+WANT_XTML_PLAIN = "<|open|>message role=" + chr(34) + "assistant" + chr(34) + "<|sep|><|open|>response<|sep|>你好<|close|>response<|sep|><|end_of_msg|>"
+
+FAILED: list[str] = []
+
+
+def check(name: str, cond: bool, detail: str = "") -> None:
+    print(("  OK   " if cond else "  FAIL ") + name)
+    if detail:
+        print("         " + detail[:220])
+    if not cond:
+        FAILED.append(name)
+
+
+p = subprocess.run(["node", PROBE], capture_output=True, cwd=REPO, timeout=120)
+if p.returncode != 0:
+    print("探针崩了：", p.stderr.decode("utf-8", "replace")[-800:])
+    sys.exit(3)
+r = json.loads(p.stdout.decode("utf-8", "replace"))
+
+
+def first_call(x):
+    v = x.get("val")
+    if x.get("kind") != "calls" or not v:
+        return "", ""
+    return v[0][0], v[0][1]
+
+
+def args_of(s: str) -> dict:
+    try:
+        d = json.loads(s)
+    except ValueError:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+print("[1] DeepSeek DSML（生产实测形状）")
+n, a = first_call(r["dsml"])
+d = args_of(a)
+check("1.1 派发 run_code", n == WANT_RUN_CODE, repr(r["dsml"]))
+check("1.2 code 逐字等于期望（换行零转义）", d.get("code") == WANT_DSML_CODE, repr(d))
+check("1.3 description 逐字等于期望", d.get("description") == WANT_DSML_DESC, repr(d))
+check("1.4 记 native_family=dsml", r["dsml"]["diag"].get("native_family") == ["dsml"],
+      repr(r["dsml"]["diag"]))
+
+print("[2] Kimi K3 XTML（官方 encoding_k3.py）")
+n, a = first_call(r["xtml_str"])
+check("2.1 字符串参数：派发 probe_tool", n == WANT_PROBE and args_of(a).get("message") == WANT_XTML_MSG,
+      repr(r["xtml_str"]))
+n, a = first_call(r["xtml_num"])
+check("2.2 type=number 的参数按 JSON 字面量解成数字", n == WANT_COUNT and args_of(a).get("n") == WANT_XTML_N,
+      repr(r["xtml_num"]))
+n, a = first_call(r["xtml_json"])
+d = args_of(a)
+check("2.3 <|open|>json 块当参数表", n == WANT_RUN_CODE and d.get("code") == WANT_XTML_JSON_CODE
+      and d.get("description") == WANT_DSML_DESC, repr(r["xtml_json"]))
+check("2.4 记 native_family=kimi", r["xtml_str"]["diag"].get("native_family") == ["kimi"],
+      repr(r["xtml_str"]["diag"]))
+
+print("[3] GLM-5.x（官方 chat_template.jinja）")
+n, a = first_call(r["glm"])
+check("3.1 arg_key/arg_value 派发 probe_tool", n == WANT_PROBE and args_of(a).get("message") == WANT_GLM_MSG,
+      repr(r["glm"]))
+check("3.2 记 native_family=glm", r["glm"]["diag"].get("native_family") == ["glm"], repr(r["glm"]["diag"]))
+
+print("[4] Qwen3.8（官方 chat_template.jinja）")
+n, a = first_call(r["qwen"])
+check("4.1 <function=…>/<parameter=…> 派发 probe_tool",
+      n == WANT_PROBE and args_of(a).get("message") == WANT_QWEN_MSG, repr(r["qwen"]))
+check("4.2 记 native_family=qwen", r["qwen"]["diag"].get("native_family") == ["qwen"], repr(r["qwen"]["diag"]))
+
+print("[5] 认出来却派发不了 ⇒ 不许静默当正文")
+for key, label in (("dsml_trunc", "DSML 截断"), ("xtml_trunc", "XTML 截断"),
+                   ("glm_trunc", "GLM 截断"), ("qwen_trunc", "Qwen 截断")):
+    x = r[key]
+    check("5.1 %s ⇒ proto_broken" % label, x["diag"].get("proto_broken") is True, repr(x["diag"]))
+    check("5.2 %s ⇒ proto_shape=native_truncated" % label,
+          x["diag"].get("proto_shape") == "native_truncated", repr(x["diag"]))
+    check("5.3 %s ⇒ 残片被剥掉、正文为空" % label, (x.get("val") or "").strip() == "", repr(x.get("val")))
+for key, label in (("dsml_rejected", "DSML"), ("xtml_rejected", "XTML")):
+    x = r[key]
+    check("5.4 %s 白名单外 ⇒ name_rejected" % label,
+          x["diag"].get("proto_shape") == "name_rejected" and x.get("kind") == "text", repr(x))
+
+print("[6] 不许误伤正文")
+check("6.1 正文里提到 <" + "tool_call> ⇒ 原样返回",
+      r["prose_toolcall"].get("kind") == "text" and r["prose_toolcall"].get("val") == WANT_PROSE,
+      repr(r["prose_toolcall"]))
+check("6.2 没有 call 的 XTML（普通回答结构）⇒ 原样返回",
+      r["xtml_plain"].get("kind") == "text" and r["xtml_plain"].get("val") == WANT_XTML_PLAIN,
+      repr(r["xtml_plain"]))
+check("6.3 上面两条都不许记 proto_broken",
+      not r["prose_toolcall"]["diag"].get("proto_broken")
+      and not r["xtml_plain"]["diag"].get("proto_broken"),
+      repr([r["prose_toolcall"]["diag"], r["xtml_plain"]["diag"]]))
+
+print("[7] <tool> 主路径零变化（回归）")
+n, a = first_call(r["tool_normal"])
+check("7.1 <tool name=…> 照旧派发", n == WANT_PROBE and args_of(a).get("message") == WANT_XTML_MSG,
+      repr(r["tool_normal"]))
+check("7.2 <tool> 路径不许记 native_family",
+      "native_family" not in (r["tool_normal"]["diag"] or {}), repr(r["tool_normal"]["diag"]))
+
+print("[8] 参数标签漂移（kimi-k3.1-pro 生产实证：<argument key=…>）")
+n, a = first_call(r["arg_drift"])
+d = args_of(a)
+check("8.1 派发 shell", n == WANT_SHELL, repr(r["arg_drift"]))
+check("8.2 command 逐字等于期望", d.get("command") == WANT_DRIFT_COMMAND, repr(d))
+check("8.3 timeout 按 schema 转成整数", d.get("timeout") == WANT_DRIFT_TIMEOUT, repr(d))
+
+print("[9] 入站历史清洗（只吞 assistant 残片，正文不动）")
+check("9.1 XTML 残片被吞掉", r["strip_xtml"]["n"] >= 1 and r["strip_xtml"]["out"].strip() == "",
+      repr(r["strip_xtml"]))
+check("9.2 普通 XTML 回答原样", r["strip_plain"]["n"] == 0 and r["strip_plain"]["same"] is True,
+      repr(r["strip_plain"]))
+check("9.3 正文提到标签原样", r["strip_prose"]["n"] == 0 and r["strip_prose"]["same"] is True,
+      repr(r["strip_prose"]))
+
+print()
+if FAILED:
+    print("FAILED %d:" % len(FAILED))
+    for f in FAILED:
+        print("  - " + f)
+    sys.exit(1)
+print("ALL OK")

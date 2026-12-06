@@ -59,6 +59,10 @@ on:
         description: "能力分阈值（留空 = 按 tier 自动：fast 70 / full 60）"
         required: false
         default: ""
+      proto_models:
+        description: "协议转换冒烟跑哪些模型（逗号分隔；留空 = 该课全部模型）"
+        required: false
+        default: ""
 
       # ③ A/B 对照开关（留空 = 生产现状）
       arm:
@@ -267,3 +271,52 @@ jobs:
             ci-smoke-out/oc_evidence.jsonl
             ci-smoke-out/matrix.json
             ci-smoke-out/matrix.md
+
+  # ─────────────────────────────────────────────────────────────────────
+  # ⑤ 各模型协议转换冒烟（2026-12-07 用户拍板单独立项）
+  #    离线判据只能验「解析器认不认得各家原生信封」，验不了「这家模型听不听话」
+  #    ⇒ 这道真上游闸门逐个模型确认：教的信封 → 模型照做 → 网关派发成 tool_calls。
+  #    ⚠️ 每个模型一条**删不掉**的会话 ⇒ push 只跑 5 个家族代表；cron / 手动跑全部。
+  # ─────────────────────────────────────────────────────────────────────
+  proto_matrix:
+    name: 各模型协议转换冒烟（真上游 · 每模型一条会话）
+    needs: changes
+    if: github.event_name != 'pull_request' && (github.event_name != 'push' || needs.changes.outputs.smoke == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: proto-matrix
+      cancel-in-progress: false
+    env:
+      POLYMAS_LIVE: "1"
+      POLYMAS_COOKIE: ${{ secrets.POLYMAS_COOKIE }}
+      POLYMAS_TOKEN: ${{ secrets.POLYMAS_TOKEN }}
+      POLYMAS_ZHSUID: ${{ secrets.POLYMAS_ZHSUID }}
+      # ⭐ 隔离：speed / requests / reqlog / trace 全写进这个目录，绝不碰生产文件
+      CI_SMOKE_OUT: ${{ github.workspace }}/ci-proto-out
+      CI_PROTO_PORT: "8404"
+      CI_PROTO_COURSE: ${{ github.event.inputs.course || '国家安全教育' }}
+      CI_PROTO_MODELS: ${{ github.event.inputs.proto_models || (github.event_name == 'push' && 'deepseek-v4.1-flash,kimi-k3.1-pro,glm-5.3,qwen3.8-max,Doubao-Seed-2.1-pro' || '') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: secret 自检（缺了就早失败）
+        run: |
+          if [ -z "${POLYMAS_COOKIE:-}" ] || [ -z "${POLYMAS_TOKEN:-}" ] || [ -z "${POLYMAS_ZHSUID:-}" ]; then
+            echo "::error title=缺 secret（不是代码坏了）::缺 POLYMAS_COOKIE / POLYMAS_TOKEN / POLYMAS_ZHSUID"
+            exit 1
+          fi
+          echo "三个 secret 都在（值不打印）"
+      - name: 跑协议转换冒烟
+        run: python3 -u tools/ci_proto_matrix.py
+      - name: 归档报告（判据红的时候靠它查「为什么」）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-proto-matrix
+          if-no-files-found: warn
+          path: |
+            ci-proto-out/proto_matrix.json
+            ci-proto-out/proto_matrix.md
+            ci-proto-out/gw.log
+            ci-proto-out/requests.jsonl
