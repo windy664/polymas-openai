@@ -1,0 +1,105 @@
+三条 `SESSION_GONE` 已经是第二次连续失联，按队长的「只再给这一次机会」我先不写放弃标记——因为 02:44 之后**没有任何进程还活着**（`sessions` 全零、我的循环也全停了），这次重开就是队长允许的那一次。防断设计这次做成两层：远端 sidecar 把 `model_best.pt` + 日志 + 产物**每 ~4 分钟推到 Kaggle 数据集版本**（持久盘），本机 watch 只用 `colab download`（**不再 exec ⇒ 不会再出现 exec 抢锁造成的假 `REMOTE_NO_REPLY`**）。先把这五个脚本落盘，同时只读确认 `train.py` 有没有 `--resume`。
+
+<tool name="write">
+<arg name="path">/tmp/colab_art2/sync_ckpt.py</arg>
+<arg name="content">"""v32b 防断镜像 sidecar（在 Colab VM 内脱会话运行）。
+
+每 ~180s 把「变了的文件」同步进 /content/kpush，然后 kaggle datasets version 推到持久盘。
+纪律③：推送失败必须留可见记录（PUSH rc=…），绝不静默。
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import time
+
+SRC = '/kaggle/working/runs/v32b_448'
+RES = '/kaggle/working/results'
+RING = '/content/ckpt_ring'
+PUSH = '/content/kpush'
+OWN = 'shaiufghiafsuihyfvi'
+NAME = 'cxr-v32b-ckpt'
+INTERVAL = 180
+MAX_H = 5.5
+KEEP = ('model_best.pt', 'train_v32b.log', 'train_args_v32b.json', 'v32b_448.ts',
+        'new_859_fullres.npz', 'cost_matrix.json', 'fusion_report.json')
+
+
+def log(m):
+    print('SYNC %s %s' % (time.strftime('%m-%d %H:%M:%S'), m), flush=True)
+
+
+def sha16(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for c in iter(lambda: f.read(1 << 20), b''):
+            h.update(c)
+    return h.hexdigest()[:16]
+
+
+def sh(cmd, to=500):
+    try:
+        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=to)
+        return (r.returncode or 0), ((r.stdout or '') + (r.stderr or ''))
+    except Exception as e:
+        return 90, 'EXC %r' % (e,)
+
+
+os.makedirs(RING, exist_ok=True)
+os.makedirs(PUSH, exist_ok=True)
+json.dump({'owner': OWN, 'datasetName': NAME,
+           'title': 'cxr v32b checkpoint mirror (12-07 Colab rerun)',
+           'isPrivate': True, 'labels': []},
+          open(os.path.join(PUSH, 'dataset-metadata.json'), 'w'), ensure_ascii=False)
+toksh = ("export KAGGLE_API_TOKEN=$(cat /root/.kaggle/access_token); "
+         if os.path.isfile('/root/.kaggle/access_token') else '')
+rc, o = sh(toksh + 'kaggle --version 2>&1 | tail -1', 90)
+log('KAGGLE rc=%s %s' % (rc, o.strip()[:80]))
+
+last, pushed, made = {}, None, False
+t0 = time.time()
+while time.time() - t0 < MAX_H * 3600:
+    if os.path.isfile('/content/RACE_STOP'):
+        log('RACE_STOP => exit'); break
+    ch = []
+    for d in (SRC, RES):
+        for f in KEEP:
+            p = os.path.join(d, f)
+            if not os.path.isfile(p):
+                continue
+            try:
+                sig = (os.path.getsize(p), sha16(p))
+            except OSError:
+                continue
+            if last.get(p) != sig:
+                dst = os.path.join(PUSH, f)
+                tmp = os.path.join(PUSH, '.' + f + '.tmp')
+                shutil.copy(p, tmp)
+                os.replace(tmp, dst)
+                last[p] = sig
+                ch.append('%s:%dB' % (f, sig[0]))
+                if f == 'model_best.pt':
+                    try:
+                        shutil.copy(p, os.path.join(RING, 'model_best_ep%s_%s.pt'
+                                                    % (int(time.time() // 1000), sig[0][:6])))
+                    except OSError:
+                        pass
+    now = time.time()
+    if ch and (pushed is None or now - pushed >= INTERVAL):
+        if not made:
+            rc, o = sh(toksh + 'kaggle datasets create -p %s -q 2>&1 | tail -2' % PUSH, 500)
+            log('CREATE rc=%s %s' % (rc, (o or '').replace('\n', ' | ')[:160]))
+            made = True
+        if made:
+            rc, o = sh(toksh + 'kaggle datasets version -p %s -m "sync %s" -q 2>&1 | tail -2'
+                       % (PUSH, time.strftime('%H:%M:%S')), 500)
+            log('PUSH rc=%s ch=%s %s' % (rc, ','.join(ch)[:180],
+                                         (o or '').replace('\n', ' | ')[:160]))
+            pushed = now
+    time.sleep(45)
+log('SYNC_EXIT')
+
+</parameter>
+</function>
+</tool_call><br/><span style="color: #C9CDD4;">（AI生成）</span>

@@ -1,0 +1,42 @@
+<tool name="shell">
+<arg name="background">true</arg>
+<arg name="command">date '+now: %F %T'
+set -u
+D=/tmp/colab_art2
+COLAB=/home/user/.local/bin/colab
+M=/home/user/Projects/v32b_mirror
+mkdir -p "$M"
+
+# 阻塞等"起跑"证据（最长 25 分钟）：拿到就一次打全，不做二次轮询
+for i in $(seq 1 50); do
+  grep -aqE 'ENTRY_LAUNCHED|RACE4_EXIT' "$D/race4.log" 2>/dev/null && break
+  sleep 30
+done
+
+echo '=== 1) RACE4 现场（拿卡→上传→起跑→防断）==='
+grep -aE '^\[|GOT_GPU|UPLOADS \+|ENTRY_LAUNCHED|SYNC_LAUNCHED|NEW_FAIL|NO_T4|RACE4_EXIT|Service Unavailable|UPLOAD_FAIL' "$D/race4.log" 2>/dev/null | timeout 15 tail -22 | timeout 10 cut -c1-175
+
+echo '=== 2) session 是否真在（T4）==='
+timeout 120 "$COLAB" sessions 2>&1 | grep -avE 'silence this check|new version|Run .colab' | timeout 110 head -3
+
+echo '=== 3) 训练命令全行 + 无 --grad-ckpt 证据（队长点名项）==='
+timeout 400 "$COLAB" download /content/colab_out/entry.log "$M/entry.log" -s main >/dev/null 2>&1 \
+  && echo "ENTRY_DL_OK $(timeout 15 stat -c%s "$M/entry.log" 2>/dev/null)B" || echo 'ENTRY_DL_FAIL'
+timeout 30 grep -aE 'train\.py|grad.ckpt|KEEP700_OUT|COLAB_SOFT|NEED_CODE|compile|!!' "$M/entry.log" 2>/dev/null | timeout 25 head -12 | timeout 15 cut -c1-235
+printf 'GRAD_CKPT_HITS_IN_ENTRY_LOG='; timeout 30 grep -ac 'grad-ckpt' "$M/entry.log" 2>/dev/null || echo 0
+
+echo '=== 4) 防断 sidecar 是否在推持久盘 ==='
+timeout 300 "$COLAB" download /content/sync_ckpt.log "$M/sync_ckpt.log" -s main >/dev/null 2>&1 \
+  && timeout 20 grep -aE 'KAGGLE|CREATE|PUSH|COPY_FAIL|STAT_FAIL' "$M/sync_ckpt.log" 2>/dev/null | timeout 15 head -8 | timeout 10 cut -c1-200 \
+  || echo 'NO_SYNC_LOG_YET'
+
+echo '=== 5) 持久数据集（只读确认通道已建）==='
+timeout 160 kaggle datasets files -d shaiufghiafsuihyfvi/cxr-v32b-ckpt 2>&1 | grep -av 'A new version' | timeout 150 head -6
+
+echo '=== 6) 守候日志尾部 + Kaggle 轨只读 ==='
+timeout 20 tail -4 "$D/train_watch.log" 2>/dev/null | timeout 10 cut -c1-170
+timeout 140 kaggle kernels status shaiufghiafsuihyfvi/cxr-adv-train-v32b 2>&1 | grep -av 'A new version' | timeout 130 head -1
+printf 'PROC '; echo "race4=$(cat "$D/race4.pid" 2>/dev/null) alive=$([ -d /proc/$(cat "$D/race4.pid" 2>/dev/null) ] && echo YES || echo NO) superv4=$(cat "$D/watch_loop3.pid" 2>/dev/null)"
+df -h /tmp | timeout 6 tail -1
+date '+end: %F %T'</arg>
+</tool><br/><span style="color: #C9CDD4;">（AI生成）</span>

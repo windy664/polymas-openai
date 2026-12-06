@@ -1,0 +1,101 @@
+<tool name="write">
+<argument key="path">/tmp/colab_art2/sync_ckpt.py</argument>
+<argument key="content">"""v32b 防断镜像 sidecar（在 Colab VM 内脱会话跑）。
+
+上次死因：checkpoint 只在 Colab 本地盘 ⇒ 随 session 蒸发，1h22m 白费。
+本 sidecar 把「变了的文件」推到 Kaggle 数据集（持久盘），之后本机可以完全脱离 session 取件：
+  kaggle datasets download -d shaiufghiafsuihyfvi/cxr-v32b-ckpt -f model_best.pt
+
+分两条通道，避免 325MB 的 checkpoint_last 每次搭车重传拖慢训练：
+  通道1 cxr-v32b-ckpt   : model_best.pt + 训练日志 + post_train 产物（变更即推，>=240s 间隔）
+  通道2 cxr-v32b-lastpt : checkpoint_last.pt（>=1800s 间隔，只给断点续训兜底）
+纪律③：任何 COPY/PUSH 失败都必须留下可见记录（rc 非 0 也记），绝不静默。
+"""
+import json
+import os
+import shutil
+import subprocess
+import time
+
+SRC = '/kaggle/working/runs/v32b_448'
+RES = '/kaggle/working/results'
+OWN = 'shaiufghiafsuihyfvi'
+MAX_H = 6.5
+FAST = ('model_best.pt', 'train_v32b.log', 'args.json', 'train_args_v32b.json',
+        'v32b_448.ts', 'new_859_fullres.npz', 'cost_matrix.json',
+        'fusion_report.json', 'post_train.log')
+CH = [{'name': 'cxr-v32b-ckpt', 'gap': 240, 'files': FAST},
+      {'name': 'cxr-v32b-lastpt', 'gap': 1800, 'files': ('checkpoint_last.pt',)}]
+
+
+def log(m):
+    print('SYNC %s %s' % (time.strftime('%H:%M:%S'), m), flush=True)
+
+
+def sh(cmd, to=600):
+    try:
+        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=to)
+        return r.returncode, ((r.stdout or '') + (r.stderr or ''))
+    except Exception as e:
+        return 90, 'EXC %r' % (e,)
+
+
+TOKP = '/root/.kaggle/access_token'
+TOK = 'export KAGGLE_API_TOKEN=$(cat %s); ' % TOKP if os.path.isfile(TOKP) else ''
+rc, o = sh(TOK + 'kaggle --version 2>&1 | tail -1', 90)
+log('KAGGLE rc=%s %s' % (rc, (o or '').strip()[:70]))
+
+st = []
+for c in CH:
+    d = '/content/kpush/' + c['name']
+    os.makedirs(d, exist_ok=True)
+    json.dump({'owner': OWN, 'datasetName': c['name'], 'title': 'cxr v32b mirror ' + c['name'],
+               'isPrivate': True, 'labels': []},
+              open(os.path.join(d, 'dataset-metadata.json'), 'w'), ensure_ascii=False)
+    st.append({'dir': d, 'gap': c['gap'], 'files': c['files'], 'made': False,
+               'last': {}, 'pushed': None})
+
+t0 = time.time()
+while time.time() - t0 < MAX_H * 3600:
+    if os.path.isfile('/content/RACE_STOP'):
+        log('RACE_STOP => exit')
+        break
+    for s in st:
+        ch = []
+        for dd in (SRC, RES):
+            for f in s['files']:
+                p = os.path.join(dd, f)
+                if not os.path.isfile(p):
+                    continue
+                try:
+                    sz = os.path.getsize(p)
+                except OSError as e:
+                    log('STAT_FAIL %s %r' % (p, e))
+                    continue
+                if sz < 8 or s['last'].get(p) == sz:
+                    continue
+                tmp = os.path.join(s['dir'], '.' + f + '.tmp')
+                try:
+                    shutil.copy(p, tmp)
+                    os.replace(tmp, os.path.join(s['dir'], f))
+                except OSError as e:
+                    log('COPY_FAIL %s %r' % (f, e))
+                    continue
+                s['last'][p] = sz
+                ch.append('%s:%dB' % (f, sz))
+        now = time.time()
+        if not ch or (s['pushed'] is not None and now - s['pushed'] < s['gap']):
+            continue
+        tag = s['dir'].rsplit('/', 1)[-1]
+        if not s['made']:
+            rc, o = sh(TOK + 'kaggle datasets create -p %s -q 2>&1 | tail -2' % s['dir'], 600)
+            log('CREATE %s rc=%s %s' % (tag, rc, (o or '').replace('\n', ' | ')[:140]))
+            s['made'] = True
+        rc, o = sh(TOK + 'kaggle datasets version -p %s -m "sync %s" -q 2>&1 | tail -2'
+                   % (s['dir'], time.strftime('%H%M%S')), 600)
+        log('PUSH %s rc=%s ch=%s %s' % (tag, rc, ','.join(ch)[:150],
+                                        (o or '').replace('\n', ' | ')[:140]))
+        s['pushed'] = now
+    time.sleep(50)
+log('SYNC_EXIT')
+<br/><span style="color: #C9CDD4;">（AI生成）</span>

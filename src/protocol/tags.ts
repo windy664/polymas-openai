@@ -73,7 +73,8 @@ export function toolSpecs(tools: PyVal): ToolSpecs {
 
 // ⚠️ 开标签必须在**行首**（前导只允许空白）⇒ 正文里「提到」标签不会被误判成调用，
 //    也就不会把正常回答整段吃掉（2026-12-06 本地自检抓到的真问题）。
-const OPEN_RE = new RegExp("^[ \\t]*<tool\\b([^>]*)>", "gim");
+const OPEN_SRC = "^[ \\t]*<tool\\b([^>]*)>";
+const OPEN_RE = new RegExp(OPEN_SRC, "gim");
 const ATTR_RE = new RegExp(
   "([A-Za-z_][A-Za-z0-9_.-]*)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))",
   "g",
@@ -88,6 +89,28 @@ const ARG_OPEN_RE = new RegExp("<arg[a-z]*\\b([^>]*)>", "gi");
 //    ⇒ 现在 </arg 后面跟任意小写字母都算结束（</arg> / </args> / </argument>）。
 const ARG_CLOSE_RE = new RegExp("</arg[a-z]*\\s*>", "i");
 const CLOSE_RE = new RegExp("</tool\\s*>", "i");
+
+// ⭐⭐ 2026-12-07 生产实证（kimi-k3.1-pro 长会话，11 条 truncated_tag）：
+//    模型把四家协议**混着写** —— 开 <tool name="…">（我们教的）+ 参数用 <argument key="…">
+//    （XTML 味）+ 收尾却是 </parameter> / </invoke> / </function> / </tool_call>
+//    （标签名里还夹零宽字符 U+200B）。
+//    旧解析器只认 </tool> 与 </arg…> ⇒ 整块判 truncated_tag 剥掉 ⇒ 客户端拿不到调用
+//    ⇒ 用户看到「写着写着不执行了，但它明明有行动趋势」。
+//
+// ⇒ 容忍范围**只按实证来**（不许瞎加）：
+//    · 块收尾：</tool> 找不到时，认 </invoke> / </function> / </tool_call>（零宽容忍）；
+//      且**只在下一个 <tool 开标签之前**找（不许跨块吞）。
+//    · 参数收尾：</arg…> 找不到时，认 </parameter>。
+//    ⛔ 仍然拒派：一个参数都收不了尾（真截断）/ 块完全没有收尾 / 参数开标签写坏
+//       （半截命令不许执行）。
+const ZW = "[\\u200b-\\u200d\\ufeff]*";
+const FOREIGN_BLOCK_CLOSE_RE = new RegExp(
+  "</" + ZW + "(?:invoke|function|tool_call)" + ZW + "\\s*>", "i");
+const FOREIGN_ARG_CLOSE_RE = new RegExp("</" + ZW + "parameter" + ZW + "\\s*>", "i");
+//: 块收尾之后紧跟的外来标签残片（</function> / </tool_call> / <tool_call> …）⇒ 一并剥掉
+const JUNK_RE = new RegExp(
+  "(?:\\s*</?" + ZW + "(?:tool_call|function_call|function|invoke|calls|parameter|argument|arg)\\b[^>\\n]*>"
+  + "|\\s*</" + ZW + "tool\\s*>)+", "g");
 
 /** 标签上的全部属性 ⇒ [[名, 值]] */
 function attrsOf(s: string): [string, string][] {
@@ -182,7 +205,14 @@ export function extractTagCalls(
       if (k === "name") { name = pyStrip(v); break; }
     }
     const rest = src.slice(openEnd);
-    const cm = CLOSE_RE.exec(rest);
+    let cm = CLOSE_RE.exec(rest);
+    if (!cm) {
+      // ⭐ 2026-12-07：</tool> 缺失时认外来收尾（</invoke> / </function> / </tool_call>），
+      //    且只在**下一个 <tool 开标签之前**找（不许跨块吞）
+      const nx = new RegExp(OPEN_SRC, "gim").exec(rest);
+      const scoped = nx ? rest.slice(0, nx.index) : rest;
+      cm = FOREIGN_BLOCK_CLOSE_RE.exec(scoped);
+    }
     if (!cm) {
       // ⚠️ 没闭合 ⇒ 上游输出被截断：整块**不派发**（半截命令不许执行）
       out.truncated = true;
@@ -191,7 +221,11 @@ export function extractTagCalls(
       break;
     }
     const body = rest.slice(0, cm.index);
-    const blockEnd = openEnd + cm.index + cm[0].length;
+    let blockEnd = openEnd + cm.index + cm[0].length;
+    // ⭐ 收尾之后紧跟的外来标签残片一并剥掉（不许漏进正文）
+    JUNK_RE.lastIndex = blockEnd;
+    const jm = JUNK_RE.exec(src);
+    if (jm !== null && jm.index === blockEnd) blockEnd += jm[0].length;
     out.spans.push([openStart, blockEnd]);
     if (!name) {
       out.blocked.push({ name: "?", reason: "no_name" });
@@ -217,7 +251,9 @@ export function extractTagCalls(
     while ((am = ARG_OPEN_RE.exec(body)) !== null) {
       const k = attrName(am[1] || "");
       const after = body.slice(am.index + am[0].length);
-      const ac = ARG_CLOSE_RE.exec(after);
+      let ac = ARG_CLOSE_RE.exec(after);
+      // ⭐ 2026-12-07：参数用 </parameter> 收尾（模型混写）也认
+      if (!ac) ac = FOREIGN_ARG_CLOSE_RE.exec(after);
       if (!ac) { bad = "arg_unclosed"; break; }
       if (!k) { bad = "arg_no_name"; break; }
       const raw = trimTagValue(after.slice(0, ac.index));

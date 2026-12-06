@@ -1,0 +1,7 @@
+现在把半截内容写出去（这条是负向用例：块有收尾标签，但最后一个参数没收尾）。
+
+<tool name="write">
+<arg name="path">/tmp/colab_art2/half.py</arg>
+<arg name="content">"""写到一半就断了
+print("half")
+</tool>

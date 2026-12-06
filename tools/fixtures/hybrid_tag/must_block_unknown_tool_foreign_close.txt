@@ -1,0 +1,8 @@
+这个工具不在白名单里（负向：必须拒派，且正文里不许漏出信封残片）。
+
+<tool name="not_a_real_tool">
+<argument key="x">1</parameter>
+</invoke>
+</function>
+</tool_call>
+<tool_call>

@@ -1,0 +1,7 @@
+块用外来收尾标签收尾，但参数没收尾（负向：半截命令不许执行）。
+
+<tool name="shell">
+<argument key="command">date '+now: %F %T'
+set -u
+COLAB=/home/user/.local/bin/colab
+</invoke>

@@ -1,0 +1,29 @@
+race2 死了，日志尾部是 `POST …/tun/m/assign?…variant=GPU&accelerator=T4: Service Unavailable`——Colab 后端临时 503。先读完整 race2.log 看清它到底试了几次、怎么退出的，再确认 session 真零、监督者状态，然后用更耐心的退避重开抢卡链。
+
+<tool name="shell">
+<argument key="command">date '+now: %F %T'
+set -u
+COLAB=/home/user/.local/bin/colab
+D=/tmp/colab_art2
+
+echo '--- 1) race2.log 全文（看清每次 TRY 的 rc 与退出路径）---'
+timeout 20 wc -l < "$D/race2.log" 2>/dev/null
+timeout 20 grep -aE '^\[|^TRY|^NEW_FAIL|^GOT_GPU|^UPLOADS|^STAGE|^LAUNCH|^RACE2_LOOP_EXIT' "$D/race2.log" 2>/dev/null | timeout 15 tail -30 | timeout 12 cut -c1-175
+
+echo '--- 2) session 现状（应仍是 0）---'
+timeout 150 "$COLAB" sessions 2>&1 | grep -av 'silence this check' | timeout 140 head -6
+
+echo '--- 3) 监督者/守候 v2 状态 ---'
+printf 'SUPERV '; timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /after_race\.sh$/ {print "PID="$1; f=1} END{if(!f) print "GONE"}'
+printf 'WATCH2 '; timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /watch_loop2\.sh$/ {print "PID="$1; f=1} END{if(!f) print "GONE"}'
+printf 'WATCH2_PIDFILE='; cat "$D/watch_loop2.pid" 2>/dev/null || echo NONE
+timeout 15 tail -3 "$D/train_watch.log" 2>/dev/null | timeout 10 cut -c1-160
+
+echo '--- 4) 重跑素材完整性（一个都不能少）---'
+printf 'NEED '; for f in entry_colab.py launch_entry.py gpu_probe.py stage.py epochline.py rows.py fetch_products.sh export_v32b_local.py; do
+  [ -s "$D/$f" ] && printf '%s:OK ' "$f" || printf '%s:MISSING ' "$f"
+done; printf '\n'
+printf 'TOKEN '; timeout 15 ls -l /home/user/.kaggle/access_token 2>/dev/null | timeout 10 awk '{print $5, $9}'
+printf 'DISK '; df -h /tmp | timeout 6 tail -1
+date '+end: %F %T'</parameter>
+</invoke><br/><span style="color: #C9CDD4;">（AI生成）</span>

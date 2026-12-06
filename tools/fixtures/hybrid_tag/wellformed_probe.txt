@@ -1,0 +1,3 @@
+<tool name="probe_tool">
+<arg name="message">hello</arg>
+</tool><br/><span style="color: #C9CDD4;">（AI生成）</span>

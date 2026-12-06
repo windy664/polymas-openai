@@ -1,0 +1,88 @@
+Kaggle `logs` 非 follow 模式对这个内核只回 1 字节，而 CLI 确实有 `-f, --follow`（流式）——所以三行证据必须走 `-f`。我现在把盯梢器改成常驻 follow 流 + 3 分钟一行结论，并顺手用落盘的 python 脚本算 loss 单调性（抬头即报）。
+
+<tool name="write">
+<arg name="path">/tmp/colab_art2/riserow.py</arg>
+<arg name="content">"""从 stdin 读 Kaggle follow 日志里的 epoch 行，算 loss 单调性与最优 auc（按 epoch 号去重）。
+纪律①：期望值不引用任何被测常量；纪律③：读不到行也要显式输出 NA，绝不静默。
+"""
+import re
+import sys
+
+rows = {}
+for L in sys.stdin:
+    m = re.search(r'epoch (\d+): loss=([0-9.]+) valid_macro_auc=([0-9.]+)', L)
+    if m:
+        rows[int(m.group(1))] = (float(m.group(2)), float(m.group(3)))
+ks = sorted(rows)
+if not ks:
+    print('EPOCHS=[] LOSS_MONO=NA RISES=[] BESTAUC=NA')
+    sys.exit(0)
+lv = [rows[k][0] for k in ks]
+au = [rows[k][1] for k in ks]
+mono = all(lv[i] > lv[i + 1] for i in range(len(lv) - 1)) if len(lv) > 1 else 'NA'
+rises = [(ks[i], ks[i + 1], lv[i], lv[i + 1]) for i in range(len(lv) - 1) if lv[i + 1] >= lv[i]]
+best = max(au)
+print('EPOCHS=%s LOSS=%s LOSS_MONO=%s RISES=%s BESTAUC=%.4f@ep%s' % (
+    ks, lv, mono, rises, best, ks[au.index(best)]))
+
+</parameter>
+</function>
+</tool_call>
+<tool_call>
+<tool name="write">
+<arg name="path">
+/tmp/colab_art2/kwatch2.sh</arg>
+<arg name="content">#!/bin/bash
+# Kaggle v32b 唯一活路盯梢器（06:10 队长令：Colab 作废，只盯这个内核）。
+# 只读三命令：kernels status / kernels logs -f / kernels output。零 push/submit/delete。
+# 关键修正：kernels logs 不加 -f 对这个内核只回 1 字节 ⇒ 证据必须走 -f 常驻流。
+set -u
+S=shaiufghiafsuihyfvi/cxr-adv-train-v32b
+D=/tmp/colab_art2
+K=/tmp/opencode
+A=/home/user/cxr_experiment_archive/national_final
+W="$D/train_watch.log"
+L="$D/kwatch.log"
+FL="$K/v32b_follow.log"
+OUTD="$A/adv_out/cxr-adv-train-v32b"
+mkdir -p "$K" "$OUTD"
+P() { echo "[$(date '+%F %T')] $*" >> "$L"; }
+P "KW2_START pid=$$ out_dir=$OUTD"
+
+timeout 16000 kaggle kernels logs "$S" -f 2>&1 | tr '\r' '\n' > "$FL" &
+FP=$!
+P "FOLLOW_STREAM_PID=$FP"
+
+for i in $(seq 1 200); do
+  [ -f "$D/KWATCH_STOP" ] && { P 'KWATCH_STOP => exit'; break; }
+  ST=$(timeout 150 kaggle kernels status "$S" 2>&1 | grep -av 'A new version' | head -1)
+  BY=$(wc -c < "$FL" 2>/dev/null || echo 0)
+  GC=$(grep -ac 'grad-ckpt' "$FL" 2>/dev/null || true)
+  K7=$(grep -ac 'KEEP700_OUT' "$FL" 2>/dev/null || true)
+  ROWS=$(grep -aE 'epoch [0-9]+: loss=' "$FL" 2>/dev/null)
+  ST2=$(printf '%s\n' "$ROWS" | timeout 120 /usr/bin/python3 "$D/riserow.py" 2>/dev/null)
+  LAST=$(printf '%s\n' "$ROWS" | timeout 20 tail -1 | timeout 15 cut -c1-150)
+  BAD=$(grep -aE 'Traceback|CUDA out of memory|Killed|NaN loss' "$FL" 2>/dev/null | timeout 20 tail -2 | timeout 15 tr '\n' '|' | timeout 10 cut -c1-160)
+  echo "LINE $(date '+%F %T') ${LAST:-NO_EPOCH_ROW} ${ST2:-EPOCHS=[]} grad_ckpt=$GC keep700=$K7 bad=${BAD:-none}" >> "$W"
+  P "POLL_$i $ST bytes=$BY grad_ckpt_hits=$GC keep700_lines=$K7 $ST2 bad=${BAD:-none}"
+  case "$ST" in
+    *COMPLETE*)
+      P 'KERNEL_COMPLETE => 拉产物到独立目录（不覆盖 adv_out5）'
+      timeout 2400 kaggle kernels output "$S" -p "$OUTD" >> "$L" 2>&1
+      P "PULL_RC=$? n=$(ls -1 "$OUTD" 2>/dev/null | wc -l)"
+      timeout 30 ls -l "$OUTD" 2>/dev/null | timeout 20 tail -20 >> "$L"
+      kill "$FP" 2>/dev/null
+      break
+      ;;
+    *ERROR*|*CANCELLED*|*FAILED*)
+      P "KERNEL_FAILED $ST => 保留 follow 日志现场，停止盯梢"
+      break
+      ;;
+  esac
+  sleep 180
+done
+P 'KW2_EXIT'
+
+</parameter>
+</function>
+</tool_call><br/><span style="color: #C9CDD4;">（AI生成）</span>

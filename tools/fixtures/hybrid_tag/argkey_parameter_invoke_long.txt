@@ -1,0 +1,136 @@
+<tool name="shell">
+<argument key="command">date '+now: %F %T'
+set -u
+COLAB=/home/user/.local/bin/colab
+A=/home/user/cxr_experiment_archive/national_final
+D=/tmp/colab_art2
+P=/home/user/Projects   # 持久镜像落真实盘（tmpfs 会随 /tmp 清空）
+
+# ---------- 0) 清场：确保零 session、零我方循环（绝不 pkill -f）----------
+for n in watch_loop watch_loop2 race_loop race2 after_race; do
+  p=$(cat "$D/${n}.pid" 2>/dev/null)
+  if [ -n "$p" ] && [ -d "/proc/$p" ]; then kill "$p" 2>/dev/null && echo "STOPPED $n pid=$p"; fi
+done
+ps -eo pid,args 2>/dev/null | grep -aE 'colab_art2/(watch_loop|race2?|after_race)' | grep -av grep | while read -r pid rest; do
+  kill "$pid" 2>/dev/null && echo "STOPPED_stray $pid"
+done
+rm -f "$D"/RACE_STOP
+sleep 1
+timeout 120 "$COLAB" sessions 2>&1 | grep -av 'silence this check' | head -4
+
+# ---------- 1) 防断镜像目录（真实盘）+ 本机 ckpt 目录 ----------
+mkdir -p "$P/v32b_ckpt_mirror" "$D/ckpt_snap"
+echo "MIRROR_DIR $P/v32b_ckpt_mirror"
+df -h "$P" | tail -1
+
+# ---------- 2) 远端守护脚本：每 120s 把 runs/v32b_448 的 ckpt 推到持久镜像目录（entry 脱会话跑，session 掉线前权重已落持久盘）----------
+cat > "$D/guard_ckpt.py" <<'PY'
+import os, shutil, time, glob
+SRC = '/kaggle/working/runs/v32b_448'
+DST = '/home/user/Projects/v32b_ckpt_mirror'
+os.makedirs(DST, exist_ok=True)
+t0 = time.time()
+last = {}
+while time.time() - t0 < 4 * 3600:
+    for pat in ('model_best.pt', 'checkpoint_last.pt', 'args.json'):
+        for p in glob.glob(os.path.join(SRC, pat)):
+            try:
+                sz = os.path.getsize(p)
+            except OSError:
+                continue
+            if last.get(p) != sz:
+                tmp = os.path.join(DST, '.' + pat + '.tmp')
+                shutil.copy(p, tmp)
+                os.replace(tmp, os.path.join(DST, pat))
+                last[p] = sz
+                print('MIR %-18s %dB @%s' % (pat, sz, time.strftime('%H:%M:%S')), flush=True)
+    time.sleep(120)
+print('GUARD_EXIT', flush=True)
+PY
+timeout 15 /usr/bin/python3 -c "import ast;ast.parse(open('/tmp/colab_art2/guard_ckpt.py').read());print('GUARD_AST_OK')"
+
+# ---------- 3) 抢卡→校验 GPU→上传素材→起守护→stage→起训练（硬规则：拿卡后 ≤300s 起跑）----------
+cat > "$D/race3.sh" <<'EOS'
+#!/bin/bash
+set -u
+COLAB=/home/user/.local/bin/colab
+D=/tmp/colab_art2
+L="$D/race3.log"
+P() { echo "[$(date '+%F %T')] $*" >> "$L"; }
+rc_file="$D/race3.rc"; : > "$rc_file"
+for try in $(seq 1 20); do
+  P "TRY $try colab new --gpu T4 -s main"
+  if ! timeout 360 "$COLAB" new --gpu T4 -s main >> "$L" 2>&1; then
+    P "NEW_FAIL rc=$? (后端 503/排队) sleep 75 后重试"; sleep 75; continue
+  fi
+  sleep 3
+  G=$(timeout 120 "$COLAB" exec -s main --timeout 90 -f "$D/gpu_probe.py" 2>&1 | grep -a 'T4' | head -1)
+  if [ -z "$G" ]; then
+    P "NO_T4 => 释放 session 重试"; timeout 90 "$COLAB" stop -s main >> "$L" 2>&1; sleep 20; continue
+  fi
+  P "GOT_GPU $G"
+  T0=$(date +%s)
+  for f in access_token:/home/user/.kaggle/access_token entry.py:"$D/entry_colab.py" launch_entry.py:"$D/launch_entry.py" stage.py:"$D/stage.py" guard_ckpt.py:"$D/guard_ckpt.py"; do
+    r="${f%%:*}"; l="${f#*:}"
+    timeout 200 "$COLAB" upload "$l" "/content/$r" -s main >> "$L" 2>&1 || P "UPLOAD_FAIL $r"
+  done
+  P "UPLOADS_DONE +$(( $(date +%s) - T0 ))s"
+  timeout 120 "$COLAB" exec -s main --timeout 100 -f "$D/launch_guard.py" 2>&1 | grep -aE 'GUARD_LAUNCHED|ALIVE' | tail -2 >> "$L"
+  P "GUARD_UP +$(( $(date +%s) - T0 ))s"
+  timeout 1500 "$COLAB" exec -s main --timeout 1450 -f "$D/stage.py" 2>&1 | grep -aE 'DL |NEED_CODE|KAGGLE_VER' | tail -8 >> "$L"
+  P "STAGE_DONE +$(( $(date +%s) - T0 ))s"
+  timeout 300 "$COLAB" exec -s main --timeout 260 -f "$D/launch_entry.py" 2>&1 | grep -aE 'LAUNCHED|ALIVE_AFTER_70S|TOK|ENTRY|GPU |CPU ' | tail -6 >> "$L"
+  EL=$(( $(date +%s) - T0 ))
+  P "LAUNCH_ATTEMPTED +${EL}s (硬规则:拿卡后 <=300s)"
+  echo "$EL" > "$rc_file"
+  break
+done
+P "RACE3_LOOP_EXIT"
+EOS
+
+cat > "$D/launch_guard.py" <<'PY'
+import os, subprocess, sys, time
+env = dict(os.environ); env['PYTHONUNBUFFERED'] = '1'
+f = open('/content/guard_ckpt.log', 'ab')
+p = subprocess.Popen([sys.executable, '/content/guard_ckpt.py'],
+                     stdout=f, stderr=subprocess.STDOUT,
+                     cwd='/content', start_new_session=True, env=env)
+open('/content/guard_ckpt.pid', 'w').write('%d\n' % p.pid)
+print('GUARD_LAUNCHED pid=%s' % p.pid)
+time.sleep(3)
+print('ALIVE', os.path.isdir('/proc/%d' % p.pid))
+PY
+
+for s in race3.sh launch_guard.py; do timeout 15 bash -n "$D/$s" >/dev/null 2>&1 || /usr/bin/python3 -c "import ast;ast.parse(open('$D/$s').read())"; done
+echo "RACE3_WRITECMD=$(timeout 15 grep -cE 'kernels push|competitions submit|colab delete' "$D/race3.sh")"
+
+timeout 25 setsid nohup bash "$D/race3.sh" >/dev/null 2>&1 &
+sleep 3
+printf 'RACE3_PID=%s\n' "$(timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /\/tmp\/colab_art2\/race3\.sh$/ {print $1; exit}')"
+
+# ---------- 4) 训练起来后再由监督者起守候 v2（沿用 after_race 模式，避开 exec 竞争）----------
+cat > "$D/after_race3.sh" <<'EOS'
+#!/bin/bash
+set -u
+D=/tmp/colab_art2
+R=$(cat "$D/race3.pid" 2>/dev/null)
+[ -z "$R" ] && R=$(timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /\/tmp\/colab_art2\/race3\.sh$/ {print $1; exit}')
+while [ -n "$R" ] && [ -d "/proc/$R" ]; do sleep 20; done
+echo "SUPERV $(date '+%F %T') race3 已退出 => 起 watch_loop2" >> "$D/train_watch.log"
+timeout 25 setsid nohup bash "$D/watch_loop2.sh" >/dev/null 2>&1 &
+sleep 2
+P2=$(timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /\/tmp\/colab_art2\/watch_loop2\.sh$/ {print $1; exit}')
+[ -n "$P2" ] && echo "$P2" > "$D/watch_loop2.pid"
+echo "SUPERV $(date '+%F %T') WATCH2_PID=$P2" >> "$D/train_watch.log"
+EOS
+timeout 15 bash -n "$D/after_race3.sh" && echo SUPERV3_SYNTAX_OK
+timeout 25 setsid nohup bash "$D/after_race3.sh" >/dev/null 2>&1 &
+sleep 2
+printf 'SUPERV3_PID=%s\n' "$(timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /\/tmp\/colab_art2\/after_race3\.sh$/ {print $1; exit}')"
+
+{
+  echo "RERUN_ATTEMPT2 $(date '+%F %T') 队长令: 重申请 T4 从头重训 12ep, 只此一次; 防断=guard_ckpt 每120s镜像 model_best/checkpoint_last 到 ~/Projects/v32b_ckpt_mirror(真实盘)"
+} >> "$D/INCIDENTS.log"
+timeout 12 tail -4 "$D/race3.log" 2>/dev/null | cut -c1-160
+date '+end: %F %T'</parameter>
+</invoke><br/><span style="color: #C9CDD4;">（AI生成）</span>

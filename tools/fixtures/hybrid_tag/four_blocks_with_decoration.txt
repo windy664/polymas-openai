@@ -1,0 +1,80 @@
+race5 在跑但第一次又吃 503（`tun/m/assign?...accelerator=T4: Service Unavailable`），而本机备降链已被 rehearsal 证明可用（ep2 件 → `.ts` 导出 `AB max|d|=0.000000` → `dump859/dump700 --member v32b --ts` 双 rc=0，四个基准件 sha 前后一字未变、`local859/` 未被写入 v32b 件）。现在趁抢卡退避的窗口把「拿到产物后零延迟」的收口链和「放弃 Colab 轨」的收口链先钉死，同时确认变卡fallback 是否可选。
+
+<tool name="shell">
+<argument key="command">date '+now: %F %T'
+set -u
+D=/tmp/colab_art2
+A=/home/user/cxr_experiment_archive/national_final
+COLAB=/home/user/.local/bin/colab
+
+printf 'RACE5 '
+timeout 15 grep -acE 'TRY ' "$D/race5.log" 2>/dev/null
+timeout 15 grep -aE 'GOT_GPU|ENTRY_LAUNCHED|SYNC_LAUNCHED|RACE5_EXIT|Service Unavailable|NO_T4' "$D/race5.log" 2>/dev/null | timeout 10 tail -6 | timeout 8 cut -c1-150
+printf 'LOOP_ALIVE race5=%s superv5=%s ' "$(cat "$D/race5.pid" 2>/dev/null)" "$(timeout 15 ps -eo pid,args 2>/dev/null | timeout 10 awk '$0 ~ /after_race5\.sh$/ {print $1; exit}')"
+printf '\n'
+
+printf 'GPU_VARIANTS '
+timeout 40 "$COLAB" new --help 2>&1 | timeout 30 grep -aA3 'GPU accelerator' | timeout 20 tr '\n' ' ' | timeout 10 cut -c1-200
+printf '\n'
+printf 'LOCAL_GPU '
+timeout 30 nvidia-smi -L 2>&1 | timeout 20 head -1
+
+printf 'SWAP_CHAIN '
+timeout 60 find "$A" -maxdepth 3 \( -name '*swap*' -o -name 'precheck_zip.py' -o -name 'build_pkg*' \) 2>/dev/null | timeout 40 head -8 | timeout 20 tr '\n' ' '
+printf '\n'
+timeout 15 ls -l /tmp/cdp_upload.js 2>/dev/null | timeout 10 awk '{print "UPLOAD_LOCK", $5, $9}'
+
+printf 'FALLBACK_READY '
+timeout 200 /usr/bin/python3 "$A/decide_1206/precheck_zip.py" "$A/submit_1207_1559d/<NAME>_提交材料.zip" 2>&1 | timeout 180 tail -3 | timeout 150 tr '\n' '|'
+printf '\n'
+
+printf 'REH_KEEP '
+timeout 30 ls -1 /tmp/opencode/reh 2>/dev/null | timeout 20 tr '\n' ' '
+printf '\n'
+printf 'INCIDENT_TAIL '
+timeout 15 tail -3 "$D/INCIDENTS.log" 2>/dev/null | timeout 10 cut -c1-140 | timeout 8 tr '\n' '|'
+printf '\n'
+df -h /tmp | timeout 6 tail -1
+date '+end: %F %T'</parameter>
+</invoke><br/><span style="color: #C9CDD4;">（AI生成）</span>
+<tool name="shell">
+<argument key="command">date '+now: %F %T'
+set -u
+A=/home/user/cxr_experiment_archive/national_final
+ZIP="$A/submit_1207_1559d/<NAME>_提交材料.zip"
+
+printf 'GATE_PATH_IN_UPLOAD_LOCK '; timeout 20 grep -aoE "[^\"']*precheck[^\"']*" /tmp/cdp_upload.js 2>/dev/null | timeout 15 head -3 | timeout 10 tr '\n' '|'; printf '\n'
+printf 'PRECHECK_FIND '; timeout 120 find "$A" /tmp/opencode /home/user/Projects -maxdepth 4 -name 'precheck*.py' 2>/dev/null | timeout 100 head -6 | timeout 90 tr '\n' '|'; printf '\n'
+
+PC=$(timeout 120 find "$A" -maxdepth 4 -name 'precheck*.py' 2>/dev/null | timeout 100 head -1)
+printf 'PRECHECK_RUN %s\n' "${PC:-NOT_FOUND}"
+if [ -n "$PC" ]; then
+  printf 'GATE_RC='
+  timeout 400 /usr/bin/python3 "$PC" "$ZIP" 2>&1 | timeout 380 tail -3 | timeout 360 tr '\n' '|'; printf '\n'
+fi
+
+printf 'BUILD_PKG_IFACE '; timeout 30 grep -anE 'add_argument|MEMBER|\.ts|out|zip' "$A/pkg_1207/build_pkg.py" 2>/dev/null | timeout 25 head -10 | timeout 20 cut -c1-120 | timeout 15 tr '\n' '|'; printf '\n'
+printf 'SWAPTEST_DIR '; timeout 20 ls -1 "$A/submit_1207_swaptest" 2>/dev/null | timeout 15 head -8 | timeout 10 tr '\n' ' '; printf '\n'
+date '+end: %F %T'</parameter>
+</invoke><br/><span style="color: #C9CDD4;">（AI生成）</span>
+<tool name="shell">
+<argument key="command">date '+now: %F %T'
+set -u
+D=/tmp/colab_art2
+A=/home/user/cxr_experiment_archive/national_final
+
+printf 'RACE5_TRY_COUNT='; timeout 15 grep -acE 'TRY ' "$D/race5.log" 2>/dev/null
+timeout 15 grep -aE '^\[' "$D/race5.log" 2>/dev/null | timeout 10 tail -6 | timeout 8 cut -c1-160
+printf 'ERR_KIND '; timeout 15 grep -acE 'Service Unavailable' "$D/race5.log" 2>/dev/null
+timeout 120 /home/user/.local/bin/colab sessions 2>&1 | timeout 110 grep -aiE 'gpu-t4|No active' | timeout 100 head -2
+
+printf 'KAGGLE_WATCH_ALIVE '; timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /adv_watch5\.sh$/ {print $1; f=1} END{if(!f) print "GONE"}'
+timeout 15 tail -3 "$A/adv_out5/watch5.log" 2>/dev/null | timeout 10 cut -c1-150
+timeout 140 kaggle kernels status shaiufghiafsuihyfvi/cxr-adv-train-v32b 2>&1 | timeout 130 grep -av 'A new version' | timeout 120 head -1
+printf 'MEM_AVAIL '; timeout 15 free -m 2>/dev/null | timeout 10 awk 'NR==2{print $7"MB"}'
+date '+end: %F %T'</parameter>
+</invoke><br/><span style="color: #C9CDD4;">（AI生成）</span>
+<tool name="execute">
+<argument key="code">const r = await search({ query: "automation schedule job cron reminder", limit: 12 });
+return r.items.map(i => ({ path: i.path, description: (i.description||'').slice(0,140), signature: (i.signature||'').slice(0,400) }));</parameter>
+</invoke><br/><span style="color: #C9CDD4;">（AI生成）</span>

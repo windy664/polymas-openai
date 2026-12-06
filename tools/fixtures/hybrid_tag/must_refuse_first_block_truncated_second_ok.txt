@@ -1,0 +1,9 @@
+第一个块写到一半断了（负向：不许拿第二个块的收尾标签去救第一个块）。
+
+<tool name="shell">
+<argument key="command">date '+now: %F %T'
+set -u
+<tool name="write">
+<argument key="path">/tmp/ok.py</argument>
+<argument key="content">print(1)</parameter>
+</invoke>

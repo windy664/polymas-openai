@@ -1,0 +1,96 @@
+三行证据的来源确认了：`kaggle kernels logs -f` 会**回填历史**（07:12 那条流一起来就吐出了 `KEEP700_OUT …26513 study/43445 img`、`+ /usr/bin/python3 train.py …`、epoch1–3 行）。上一拍我只 `cut -c1-200` 把命令全行截断了，所以现在必须把**不截断的完整命令行**取出来逐项核（含 `--grad-ckpt` 是否为 0），同时把常驻盯梢器落盘。
+
+<tool name="write">
+<arg name="path">/tmp/colab_art2/riserow.py</arg>
+<arg name="content">"""从 stdin 读 epoch 行，按 epoch 号去重后算 loss 单调性与最优 auc。
+纪律①：期望值不引用被测常量；纪律③：读不到行必须显式输出 NA，绝不静默。
+"""
+import re
+import sys
+
+rows = {}
+for L in sys.stdin:
+    m = re.search(r'epoch (\d+): loss=([0-9.]+) valid_macro_auc=([0-9.]+)', L)
+    if m:
+        rows[int(m.group(1))] = (float(m.group(2)), float(m.group(3)))
+ks = sorted(rows)
+if not ks:
+    print('EPOCHS=[] LOSS_MONO=NA RISES=[] BESTAUC=NA')
+    sys.exit(0)
+lv = [rows[k][0] for k in ks]
+au = [rows[k][1] for k in ks]
+mono = all(lv[i] > lv[i + 1] for i in range(len(lv) - 1)) if len(lv) > 1 else 'NA'
+rises = [(ks[i], ks[i + 1], lv[i], lv[i + 1]) for i in range(len(lv) - 1) if lv[i + 1] >= lv[i]]
+best = max(au)
+print('EPOCHS=%s LOSS=%s AUC=%s LOSS_MONO=%s RISES=%s BESTAUC=%.4f@ep%s' % (
+    ks, lv, au, mono, rises, best, ks[au.index(best)]))
+
+</parameter>
+</function>
+</tool_call>
+<tool_call>
+<tool name="write">
+<arg name="path">/tmp/colab_art2/kwatch2.sh</arg>
+<arg name="content">#!/bin/bash
+# Kaggle v32b 唯一活路盯梢器（队长 07:10 令）。Kaggle 侧只用只读三命令：status / logs -f / output。
+# 事实：`kernels logs` 不加 -f 对这个内核只回 1 字节；加 -f 会回填历史 ⇒ 三行证据来自这条流。
+# 本脚本复用已在跑的 follow 流文件；它死了才重启，绝不并发第二条往同一文件追加。
+set -u
+S=shaiufghiafsuihyfvi/cxr-adv-train-v32b
+D=/tmp/colab_art2
+K=/tmp/opencode
+A=/home/user/cxr_experiment_archive/national_final
+W="$D/train_watch.log"
+L="$D/kwatch.log"
+FL="$K/v32b_follow.log"
+OUTD="$A/adv_out/cxr-adv-train-v32b"
+mkdir -p "$K" "$OUTD"
+P() { echo "[$(date '+%F %T')] $*" >> "$L"; }
+
+ensure_stream() {
+  fp=$(cat "$D/kfollow.pid" 2>/dev/null)
+  if [ -n "$fp" ] && [ -d "/proc/$fp" ]; then return; fi
+  setsid nohup bash -c "kaggle kernels logs $S -f 2>&1 | tr '\r' '\n' >> $FL" >/dev/null 2>&1 </dev/null &
+  sleep 4
+  fp=$(timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 grep -a "kernels logs" | timeout 12 grep -a "$S" | timeout 10 grep -av grep | awk '{print $1; exit}')
+  [ -n "$fp" ] && echo "$fp" > "$D/kfollow.pid"
+  P "STREAM_RESTARTED pid=${fp:-NONE}"
+}
+
+P "KW2_START pid=$$ out_dir=$OUTD"
+DONE=0
+for i in $(seq 1 200); do
+  [ -f "$D/KWATCH_STOP" ] && { P 'KWATCH_STOP => exit'; break; }
+  ensure_stream
+  ST=$(timeout 150 kaggle kernels status "$S" 2>&1 | timeout 140 grep -av 'A new version' | timeout 130 head -1)
+  BY=$(timeout 20 wc -c < "$FL" 2>/dev/null || echo 0)
+  GC=$(timeout 30 grep -ac 'grad-ckpt' "$FL" 2>/dev/null)
+  ROWS=$(timeout 40 grep -aE 'epoch [0-9]+: loss=' "$FL" 2>/dev/null)
+  MONO=$(printf '%s\n' "$ROWS" | timeout 90 /usr/bin/python3 "$D/riserow.py" 2>/dev/null)
+  LAST=$(printf '%s\n' "$ROWS" | timeout 20 tail -1 | timeout 15 cut -c1-140)
+  BAD=$(timeout 30 grep -aE 'Traceback|out of memory|Killed' "$FL" 2>/dev/null | timeout 20 tail -2 | timeout 15 tr '\n' '|' | timeout 10 cut -c1-140)
+  echo "LINE $(date '+%F %T') ${LAST:-NO_EPOCH_ROW} ${MONO:-MONO_FAIL} grad_ckpt=$GC bad=${BAD:-none}" >> "$W"
+  P "POLL_$i $ST bytes=$BY ${MONO:-MONO_FAIL} bad=${BAD:-none}"
+  case "$ST" in
+    *COMPLETE*)
+      P 'KERNEL_COMPLETE => 拉产物到独立目录（不覆盖 adv_out5）'
+      timeout 2400 kaggle kernels output "$S" -p "$OUTD" >> "$L" 2>&1
+      P "PULL_RC=$? n=$(ls -1 "$OUTD" 2>/dev/null | wc -l)"
+      timeout 40 ls -l "$OUTD" 2>/dev/null | timeout 30 tail -22 >> "$L"
+      echo "PRODUCTS $(date '+%F %T') $(ls -1 "$OUTD" 2>/dev/null | tr '\n' ' ')" >> "$W"
+      DONE=1
+      break
+      ;;
+    *ERROR*|*CANCELLED*|*FAILED*)
+      P "KERNEL_FAILED $ST => 保留 follow 日志现场，停止盯梢"
+      echo "KAGGLE_FAILED $(date '+%F %T') $ST" >> "$W"
+      break
+      ;;
+  esac
+  sleep 180
+done
+P "KW2_EXIT done=$DONE"
+
+</parameter>
+</function>
+</tool_call><br/><span style="color: #C9CDD4;">（AI生成）</span>
