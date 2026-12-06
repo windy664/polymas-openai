@@ -1,5 +1,5 @@
 name: 全部测试
-run-name: 全部测试（${{ github.event_name }}）
+run-name: 全部测试（${ github.event_name }}）
 
 # ⭐⭐⭐ 2026-12-06 重整（用户要求）：
 #   以前是两个 workflow（ci / upstream-smoke）—— 名字是英文，侧栏看不出跑什么；
@@ -13,6 +13,9 @@ run-name: 全部测试（${{ github.event_name }}）
 #    · push 只跑 **fast**（约 5 条会话、只验机械判据）；
 #    · **full**（opencode 6 个真任务 + 顾问评分，几十条会话）只在每晚 cron 与手动跑；
 #    · 只改文档之类的 push 不跑冒烟（changes job 判断）。
+#
+# ⛔⛔ 2026-12-06 踩过的坑：**GitHub 表达式里的字符串必须用单引号**
+#    （写成双引号 ⇒ 整份 workflow 被判无效 ⇒ 一个 job 都不建、名字显示成文件路径）。
 on:
   push:
     branches: [master, refactor/ts]
@@ -136,7 +139,7 @@ jobs:
   #    且 REPO 写死开发机绝对路径 ⇒ runner 上跑不了。
   mutation:
     name: 变异测试（把实现改坏，看判据会不会红 · 不阻塞合并）
-    if: github.event_name != "pull_request"
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -251,29 +254,29 @@ jobs:
 
   # ─────────────────────────────────────────────────────────────────────
   smoke:
-    name: 真上游冒烟 + opencode 能力评分（${{ github.event.inputs.tier || (github.event_name == "push" && "fast" || "full") }}）
+    name: 真上游冒烟 + opencode 能力评分（${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}）
     needs: changes
-    if: github.event_name != "pull_request" && (github.event_name != "push" || needs.changes.outputs.smoke == "true")
+    if: github.event_name != 'pull_request' && (github.event_name != 'push' || needs.changes.outputs.smoke == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:
       # ⭐ fast / full 分开排队；fast 层允许被新 push 顶掉（它只是冒烟），full 不取消
-      group: smoke-${{ github.event.inputs.tier || (github.event_name == "push" && "fast" || "full") }}-${{ github.event.inputs.gateway || "ts" }}
-      cancel-in-progress: ${{ github.event_name == "push" }}
+      group: smoke-${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}-${{ github.event.inputs.gateway || 'ts' }}
+      cancel-in-progress: ${{ github.event_name == 'push' }}
     env:
       POLYMAS_LIVE: "1"
       POLYMAS_COOKIE: ${{ secrets.POLYMAS_COOKIE }}
       POLYMAS_TOKEN: ${{ secrets.POLYMAS_TOKEN }}
       POLYMAS_ZHSUID: ${{ secrets.POLYMAS_ZHSUID }}
       CI_SMOKE_OUT: ${{ github.workspace }}/ci-smoke-out
-      CI_SMOKE_TIER: ${{ github.event.inputs.tier || (github.event_name == "push" && "fast" || "full") }}
-      CI_SMOKE_GATEWAY: ${{ github.event.inputs.gateway || "ts" }}
-      CI_SMOKE_COURSE: ${{ github.event.inputs.course || "国家安全教育" }}
-      CI_SMOKE_MODEL: ${{ github.event.inputs.model || "kimi-k3.1-pro" }}
+      CI_SMOKE_TIER: ${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}
+      CI_SMOKE_GATEWAY: ${{ github.event.inputs.gateway || 'ts' }}
+      CI_SMOKE_COURSE: ${{ github.event.inputs.course || '国家安全教育' }}
+      CI_SMOKE_MODEL: ${{ github.event.inputs.model || 'kimi-k3.1-pro' }}
       CI_SMOKE_MIN_SCORE: ${{ github.event.inputs.min_score }}
       CI_SKIP_OPENCODE: ${{ github.event.inputs.skip_opencode }}
-      POLYMAS_PLAIN_FINAL: ${{ github.event.inputs.arm == "default" && "0" || "1" }}
-      POLYMAS_TOOL_SCAFFOLD: ${{ github.event.inputs.scaffold == "off" && "0" || "1" }}
+      POLYMAS_PLAIN_FINAL: ${{ github.event.inputs.arm == 'default' && '0' || '1' }}
+      POLYMAS_TOOL_SCAFFOLD: ${{ github.event.inputs.scaffold == 'off' && '0' || '1' }}
       POLYMAS_TOOL_BLOCK_AT: ${{ github.event.inputs.block_at }}
       POLYMAS_HIST_TOOL_CHARS: ${{ github.event.inputs.hist_tool_chars }}
     steps:
@@ -310,7 +313,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ci-smoke-report-${{ github.event.inputs.tier || (github.event_name == "push" && "fast" || "full") }}
+          name: ci-smoke-report-${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}
           path: |
             ci-smoke-out/report.json
             ci-smoke-out/report.md
