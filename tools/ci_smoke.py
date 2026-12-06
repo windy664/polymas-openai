@@ -365,10 +365,9 @@ def start_gateway(port: int, course: str, gateway: str = "python"):
     return p, base, ""
 
 
-def log_rows() -> list:
-    path = os.environ["POLYMAS_LOG_FILE"]
+def _jsonl_rows(path: str) -> list:
     rows = []
-    if not os.path.exists(path):
+    if not path or not os.path.exists(path):
         return rows
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -380,6 +379,21 @@ def log_rows() -> list:
             except ValueError:
                 pass
     return rows
+
+
+def log_rows() -> list:
+    return _jsonl_rows(os.environ["POLYMAS_LOG_FILE"])
+
+
+def incoming_rows() -> list:
+    """⇒ 网关写的**入站**日志行（含 `tools_names`）。
+
+    ⭐⭐ 2026-12-06 修：工具清单在**入站**日志（requests_in.jsonl）里，
+    **不在** requests.jsonl（那条只有 tool_calls 计数）。
+    第一版读错文件 ⇒ 每轮都报「⚠️ 配置问题：网关没收到 todowrite」，
+    而同一轮 O6 的 question 明明调通了 ⇒ **假警报**（判据自己说错了话）。
+    """
+    return _jsonl_rows(os.environ.get("POLYMAS_REQLOG_FILE", ""))
 
 
 # ─────────────────────────── opencode ───────────────────────────
@@ -446,9 +460,10 @@ def oc_run(env, ws, model, prompt, timeout=420):
     """
     os.makedirs(ws, exist_ok=True)
     before = len(log_rows())
+    before_in = len(incoming_rows())
     t0 = time.time()
     out = {"ok": False, "code": -1, "out": "", "err": "", "sec": 0.0,
-           "reqs": 0, "rows": [], "why": ""}
+           "reqs": 0, "rows": [], "in_rows": [], "why": ""}
     cmd = ["opencode", "run", "--standalone", "--auto", "--archived",
            "-m", "polymas/" + model, prompt]
     try:
@@ -458,6 +473,7 @@ def oc_run(env, ws, model, prompt, timeout=420):
         out["why"] = "opencode run 抛异常：%s" % str(e)[:200]
         out["sec"] = round(time.time() - t0, 1)
         out["rows"] = log_rows()[before:]
+        out["in_rows"] = incoming_rows()[before_in:]
         out["reqs"] = len(out["rows"])
         return out
     out["sec"] = round(time.time() - t0, 1)
@@ -465,6 +481,7 @@ def oc_run(env, ws, model, prompt, timeout=420):
     out["out"] = r.stdout or ""
     out["err"] = (r.stderr or "")[-300:]
     out["rows"] = log_rows()[before:]
+    out["in_rows"] = incoming_rows()[before_in:]
     out["reqs"] = len(out["rows"])
     out["ok"] = (r.returncode == 0)
     if not out["ok"]:
@@ -1012,9 +1029,11 @@ def main() -> int:
             oc_all_rows.extend(r["rows"])
             oc_total_sec += r["sec"]
             ok = r["ok"]
-            # ⭐ 网关自己记的 tools_names ⇒ 能区分「模型不会用」和「工具压根没给模型」
+            # ⭐ 网关自己记的 tools_names（**入站**日志 requests_in.jsonl）
+            #   ⇒ 能区分「模型不会用」和「工具压根没给模型」
+            in_rows = r.get("in_rows") or []
             declared = set()
-            for row in r["rows"]:
+            for row in in_rows:
                 for n in (row.get("tools_names") or []):
                     declared.add(str(n))
             detail = "退出码=%s 轮数=%d 用时=%.1fs；工具=%s；模型拿到的工具=%s" % (
@@ -1030,7 +1049,11 @@ def main() -> int:
                 hit = t["want_tool"] in tools_used
                 ok = hit
                 detail += "；%s %s调用" % (t["want_tool"], "有" if hit else "没有")
-                if t["want_tool"] not in declared:
+                if not in_rows:
+                    # ⭐ 入站日志一条都没有 ⇒ **判定不了**（不许说成「配置问题」）
+                    detail += "；⚠️ 入站日志没有记录 ⇒ 无法自证模型拿到了哪些工具"
+                    note("%s 入站日志缺记录：判不出「工具没给」还是「模型没调」" % t["id"])
+                elif t["want_tool"] not in declared:
                     # ⭐⭐ 配置问题，不是模型能力问题：模型根本没拿到这个工具
                     detail += ("；⚠️ 配置问题：网关收到的工具清单里没有 %s"
                               "（实际：%s）⇒ 模型不可能调它" % (

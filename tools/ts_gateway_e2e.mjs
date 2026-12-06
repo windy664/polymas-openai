@@ -8,7 +8,7 @@
 import { TsGateway } from "../src/gateway/gateway.ts";
 import { startGateway } from "../src/main.ts";
 import { configFromEnv } from "../src/upstream/config.ts";
-import { existsSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -104,6 +104,9 @@ async function main() {
     POLYMAS_ADDR: "127.0.0.1:0",
     POLYMAS_LOG_FILE: join(logDir, "requests.jsonl"),
     POLYMAS_REQLOG_FILE: join(logDir, "requests_in.jsonl"),
+    // ⭐⭐ 纪律②：speed.json 也必须隔离（2026-12-06 接上真 SpeedRegistry 之后，
+    //    不隔离就会把桩的假延迟写进生产统计 —— 2026-12-02 真踩过这个坑）
+    POLYMAS_SPEED_FILE: join(logDir, "speed.json"),
     POLYMAS_COOKIE: "stub-cookie",
     POLYMAS_TOKEN: "stub-token",
     POLYMAS_ZHSUID: "stub-zhsuid",
@@ -139,6 +142,9 @@ async function main() {
   out.v1models = { status: v1m.status, json: safeJson(v1m.text) };
   const v1n = await call(base, "/v1/models");
   out.v1models_noauth = { status: v1n.status };
+  // ⭐ /polymas/courses（2026-12-06 补的端点；纪律⑤：端到端验一次，不只测函数）
+  const cs = await call(base, "/polymas/courses");
+  out.courses = { status: cs.status, json: safeJson(cs.text) };
 
   // ── 凭证续期链路（401 → refresh → 重试）──
   // ⭐ 纪律⑤：设备级开关必须端到端验一次，不能只测「函数被调用」。
@@ -240,6 +246,18 @@ async function main() {
     req_written: existsSync(env.POLYMAS_LOG_FILE),
     in_written: existsSync(env.POLYMAS_REQLOG_FILE),
     literal_tilde_dir: existsSync(join(process.cwd(), "~")),
+  };
+
+  // ⭐ speed.json：真跑过请求之后必须有内容（否则又是 no-op「看起来有、实际没有」）
+  let speedStats = null;
+  try {
+    const raw = readFileSync(env.POLYMAS_SPEED_FILE, "utf8");
+    speedStats = (JSON.parse(raw) || {}).stats || null;
+  } catch { speedStats = null; }
+  out.speed = {
+    in_tmp: env.POLYMAS_SPEED_FILE.startsWith(tmpdir()),
+    written: existsSync(env.POLYMAS_SPEED_FILE),
+    stats: speedStats,
   };
 
   started.server.close();

@@ -67,6 +67,22 @@ WANT_LOG_IN_TMP = True
 WANT_LOG_REQ_WRITTEN = True
 WANT_LOG_IN_WRITTEN = True
 WANT_LITERAL_TILDE_DIR = False
+# /health 新鲜度（2026-12-06 补：之前 code_fresh 恒 null = 「看起来有、实际没有」）
+WANT_CODE_FRESH = True
+WANT_STALE_FILES = []
+# /polymas/courses（2026-12-06 补的端点；之前 TS 侧 404）
+WANT_COURSES_STATUS = 200
+WANT_COURSES_LEN = 1
+WANT_COURSE_ID = "C1"
+WANT_COURSE_NAME = "测试课"
+WANT_COURSE_KIND = "hikeAiCourse"
+WANT_COURSE_AGENT_APP = "APP1"
+WANT_COURSE_TERM = None
+# speed.json（2026-12-06 接上真 SpeedRegistry；之前 speedRecord 是 no-op）
+WANT_SPEED_IN_TMP = True
+WANT_SPEED_WRITTEN = True
+WANT_SPEED_MODEL = "glm-5.3"
+WANT_SPEED_MIN_N = 1
 
 fails: list[str] = []
 
@@ -102,6 +118,19 @@ def main() -> int:
     check((h.get("json") or {}).get("status") == WANT_HEALTH_FIELD,
           "/health 的 status 字段 == %r" % WANT_HEALTH_FIELD,
           "实际 %r" % ((h.get("json") or {}).get("status"),))
+    hj = h.get("json") or {}
+    check(hj.get("code_fresh") is WANT_CODE_FRESH,
+          "/health 的 code_fresh == %r（不许是 null）" % WANT_CODE_FRESH,
+          "实际 %r" % (hj.get("code_fresh"),))
+    check(hj.get("stale_files") == WANT_STALE_FILES,
+          "/health 的 stale_files == %r" % (WANT_STALE_FILES,),
+          "实际 %r" % (hj.get("stale_files"),))
+    check(bool(hj.get("source_newest")),
+          "/health 的 source_newest 非空（真比过源码 mtime）",
+          "实际 %r" % (hj.get("source_newest"),))
+    check(bool(hj.get("started_at")),
+          "/health 的 started_at 非空",
+          "实际 %r" % (hj.get("started_at"),))
     e = r.get("env") or {}
     check(e.get("status") == WANT_ENV_STATUS, "/polymas/env → %d" % WANT_ENV_STATUS,
           "实际 %r" % (e.get("status"),))
@@ -154,6 +183,29 @@ def main() -> int:
     check((r.get("v1models_noauth") or {}).get("status") == WANT_NOAUTH,
           "/v1/models 没带 key → %d" % WANT_NOAUTH,
           "实际 %r" % ((r.get("v1models_noauth") or {}).get("status"),))
+
+    print("[1b2] /polymas/courses（诊断端点，不校验 auth）", flush=True)
+    cs = r.get("courses") or {}
+    check(cs.get("status") == WANT_COURSES_STATUS,
+          "/polymas/courses → %d" % WANT_COURSES_STATUS,
+          "实际 %r" % (cs.get("status"),))
+    crows = (cs.get("json") or {}).get("courses")
+    check(isinstance(crows, list) and len(crows) == WANT_COURSES_LEN,
+          "courses 恰好 %d 门" % WANT_COURSES_LEN,
+          "实际 %r" % (crows,))
+    c0 = crows[0] if isinstance(crows, list) and crows else {}
+    check(c0.get("courseId") == WANT_COURSE_ID and c0.get("courseName") == WANT_COURSE_NAME,
+          "第 1 门课 == {id:%r, name:%r}" % (WANT_COURSE_ID, WANT_COURSE_NAME),
+          "实际 %r" % (c0,))
+    check(c0.get("kind") == WANT_COURSE_KIND,
+          "kind == %r" % WANT_COURSE_KIND,
+          "实际 %r" % (c0.get("kind"),))
+    check(((c0.get("agent") or {}).get("appCode")) == WANT_COURSE_AGENT_APP,
+          "agent.appCode == %r（真走 TsGateway 的预热缓存）" % WANT_COURSE_AGENT_APP,
+          "实际 %r" % (c0.get("agent"),))
+    check(c0.get("termName") == WANT_COURSE_TERM,
+          "termName == %r（上游没给 ⇒ null，不许编）" % WANT_COURSE_TERM,
+          "实际 %r" % (c0.get("termName"),))
 
     print("[1c] 凭证续期链路（401 → refresh → 重试）", flush=True)
     rf = r.get("refresh") or {}
@@ -266,6 +318,20 @@ def main() -> int:
           "requests_in.jsonl 写在隔离目录", "实际 %r" % (li.get("in_written"),))
     check(li.get("literal_tilde_dir") is WANT_LITERAL_TILDE_DIR,
           "仓库里没有字面 `~` 目录", "实际 %r" % (li.get("literal_tilde_dir"),))
+
+    print("[9] speed.json（纪律②：隔离 + 真写）", flush=True)
+    sp = r.get("speed") or {}
+    check(sp.get("in_tmp") is WANT_SPEED_IN_TMP,
+          "speed.json 路径在临时目录里（不许碰生产统计）",
+          "实际 %r" % (sp.get("in_tmp"),))
+    check(sp.get("written") is WANT_SPEED_WRITTEN,
+          "speed.json 真被写出来了（speedRecord 不再是 no-op）",
+          "实际 %r" % (sp.get("written"),))
+    stats = sp.get("stats") or {}
+    row = stats.get(WANT_SPEED_MODEL) or {}
+    check(isinstance(row, dict) and int(row.get("n") or 0) >= WANT_SPEED_MIN_N,
+          "stats[%r].n >= %d" % (WANT_SPEED_MODEL, WANT_SPEED_MIN_N),
+          "实际 stats 键=%r 该行=%r" % (sorted(stats)[:6], row))
 
     print()
     if fails:

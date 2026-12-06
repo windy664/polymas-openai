@@ -7,11 +7,16 @@
 // ⛔ 红线（2026-12-06）：**绝不用 8402**（生产网关）⇒ 启动时显式拒绝，默认端口 8403
 //
 // ⚠️ 显式不做（登记在 docs/TS侧待修清单）：
-//    · speed.json / requests_in.jsonl / 客户端能力探测（extractClientFacts 等）只做最小实现
-//    · freshness() 不做源码 mtime 比对（返回 fresh=null = 未知，不假装新鲜）
+//    · 客户端能力探测（extractClientFacts 等）只做最小实现
+// ✅ 2026-12-06 补齐：
+//    · freshness() 真做源码 mtime 比对（src/fresh.ts）⇒ /health 的 code_fresh 有真值
+//    · speedRecord 真写 speed.json（src/catalog/speed.ts 的 SpeedRegistry）
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { freshness as freshReport, realFreshIo } from "./fresh.ts";
+import { SpeedRegistry } from "./catalog/speed.ts";
 import { PyDict, PyNum, type PyVal } from "./protocol/pyjson.ts";
 import { request as logRequestEvent, incoming as logIncomingEvent } from "./log/index.ts";
 import { pyStr, pyTruthy } from "./prompt/pystr.ts";
@@ -154,6 +159,16 @@ export async function startGateway(opts: MainOptions = {}) {
   const logFile = env["POLYMAS_LOG_FILE"] || "";
   const reqLogFile = env["POLYMAS_REQLOG_FILE"] || "";
 
+  // ⭐⭐ 速度统计（Python polymas_speed.REGISTRY 的等价物）：**真写 speed.json**
+  //   ⛔ 2026-12-06 之前是 no-op ⇒ speed.json 永远不更新（「看起来有、实际没有」）
+  //   ⚠️ 装置必须隔离 POLYMAS_SPEED_FILE（纪律②）⇒ 否则自检会把假延迟写进生产统计
+  const speedReg = new SpeedRegistry({
+    now: () => Date.now() / 1000,
+    random: () => Math.random(),
+    randint: (lo: number, hi: number) => lo + Math.floor(Math.random() * (hi - lo + 1)),
+    env,
+  });
+
   const baseDeps = {
     env,
     now: () => Date.now() / 1000,
@@ -174,8 +189,25 @@ export async function startGateway(opts: MainOptions = {}) {
       extra.set("agent", new PyNum(String(agent)));
       logIncomingEvent(req, extra, { env, now: Date.now() / 1000 });
     },
-    // ⚠️ 最小实现：不写 speed.json（登记在待修清单）
-    speedRecord: (_model: string, _secs: number, _o: { ok: boolean; toolOk?: boolean; promptChars?: number }) => { /* no-op */ },
+    // ⭐ 真写 speed.json（Python SPEED.REGISTRY.record 的等价物）
+    //   ⚠️ 与 Python 的唯一差异：Python 不 catch（异常会冒到请求里）；
+    //      这里 catch + **记一行 stderr**（纪律③：静默失败不许静默 ⇒ 否则又变成「看起来有、实际没有」）
+    speedRecord: (model: string, secs: number, o: { ok: boolean; toolOk?: boolean; promptChars?: number }) => {
+      try {
+        speedReg.record(
+          model,
+          secs,
+          o.ok,
+          o.toolOk === undefined ? null : o.toolOk,
+          o.promptChars === undefined ? 0 : o.promptChars,
+        );
+      } catch (e) {
+        process.stderr.write(
+          "[polymas-ts] speed 记录失败（model=" + String(model) + "）："
+          + String((e as Error).message || e) + "\n",
+        );
+      }
+    },
     // ⚠️ 只在 POLYMAS_INJECT_ENV 开启时才会被调用（默认关）
     extractClientFacts: (_sysText: string): PyVal => new PyDict(),
     renderEnv: (_facts: PyVal, _caps: PyVal): string => "",
@@ -183,15 +215,22 @@ export async function startGateway(opts: MainOptions = {}) {
   };
   const chatDeps: ChatDeps = baseDeps;
 
+  // ⭐ 运行时源码根 = 本文件所在目录（生产是 node 直跑 src/main.ts ⇒ src/ 下全部 .ts 都要重启才生效）
+  const freshIo = realFreshIo(dirname(fileURLToPath(import.meta.url)));
+
   const getDeps: Deps = {
     env,
-    freshness: () => ({
-      // ⚠️ 不做源码 mtime 比对 ⇒ null = 未知（不假装新鲜）
-      fresh: null,
-      started_at_iso: startedAt,
-      source_newest_iso: "",
-      stale_files: [],
-    }),
+    freshness: () => {
+      // ⭐ 真做源码 mtime 比对：源码比进程新 ⇒ 跑的是旧代码（stale）
+      //   拿不到启动时刻 ⇒ fresh=null（= 不知道，**不假装新鲜**）
+      const f = freshReport(freshIo);
+      return {
+        fresh: f.fresh,
+        started_at_iso: f.started_at_iso,
+        source_newest_iso: f.source_newest_iso,
+        stale_files: f.stale_files,
+      };
+    },
     envReport: () => {
       const d = new PyDict();
       d.set("runtime", "node-ts");

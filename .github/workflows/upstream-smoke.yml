@@ -142,8 +142,11 @@ jobs:
             ci-smoke-out/report.json
             ci-smoke-out/report.md
             ci-smoke-out/gw.log
-            # ⭐ 网关自己写的请求日志（含 tools_names）⇒ 能自证「模型到底拿到了哪些工具」
+            # ⭐ 网关自己写的请求日志（tool_calls 计数 / 状态 / 耗时）
             ci-smoke-out/requests.jsonl
+            # ⭐⭐ **入站**日志（含 tools_names）⇒ 能自证「模型到底拿到了哪些工具」
+            #    （2026-12-06 修：tools_names 在这条里，不在 requests.jsonl）
+            ci-smoke-out/requests_in.jsonl
             # ⭐ 每轮模型的上游原文（answer/reasoning，截断）⇒ 判据红的时候能查「为什么」
             ci-smoke-out/oc_evidence.jsonl
             ci-smoke-out/matrix.json

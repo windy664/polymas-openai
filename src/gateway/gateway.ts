@@ -205,6 +205,16 @@ export class TsGateway implements StreamGateway {
     return this.courseList;
   }
 
+  /** /polymas/courses：Python gw.up.agent_of_course(cid)（TS 读预热缓存，同步） */
+  agentOfCourse(cid: string): PyVal {
+    return this.agentRaw.get(cid) ?? null;
+  }
+
+  /** /polymas/courses：Python gw.mapc.map_info(cid) —— 图谱课客户端未搬 ⇒ 响亮失败 */
+  mapInfo(_cid: string): PyVal {
+    throw new NotImplementedUpstreamError("图谱课 MapCourse 客户端");
+  }
+
   /** /v1/models：静态别名基线（Python MODEL_ALIASES） */
   staticAliases(): PyVal {
     return buildStaticAliases();

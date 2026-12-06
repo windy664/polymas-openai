@@ -31,6 +31,13 @@ export interface Gateway {
   probedAliases?(): { aliases: PyVal; codes: Iterable<string> };
   /** Python gw.courses() */
   courses?(): PyVal[];
+  /**
+   * Python gw.up.agent_of_course(cid) —— /polymas/courses 用。
+   * ⚠️ TS 侧读**预热缓存**（同步），Python 是现打上游；warmup 已把所有非图谱课拉过一遍。
+   */
+  agentOfCourse?(cid: string): PyVal;
+  /** Python gw.mapc.map_info(cid) —— TS 侧图谱课客户端未搬 ⇒ 抛 NotImplementedUpstreamError */
+  mapInfo?(cid: string): PyVal;
 }
 
 export interface Request {
@@ -122,6 +129,9 @@ export function checkAuth(gw: Gateway, req: Request): Response | null {
 // ── 流式空答复保护（纯函数部分）──────────────────────────────────────────
 
 export const STREAM_EMPTY_NOTE = "[网关] 上游这一轮没有返回任何内容，本轮未完成；请重试。";
+
+/** Python /polymas/courses 里 map_info 的取值键（顺序逐字照搬） */
+const MAP_INFO_KEYS = ["mapUid", "scMapUid", "mapName", "mapCredit", "mapClassHour", "mapAttr"];
 
 /** 缺省开；POLYMAS_STREAM_EMPTY_GUARD=0 回退 */
 export function streamEmptyGuardOn(env: Record<string, string | undefined>): boolean {
@@ -306,6 +316,55 @@ export function handleGet(gw: Gateway, req: Request, deps: Deps): Response {
     } catch (e) {
       return jsonResponse(500, errObj(String((e as Error).message)));
     }
+  }
+  if (path === "/polymas/courses") {
+    // ⭐ 诊断用：课程清单 + 每门课走哪条路（Python do_GET 的逐条移植）
+    //   ⚠️ 诊断端点**不校验 auth**（Python 现状，见 tools/gen_http_cases.py 注释）
+    //   ⛔ 2026-12-06 之前 TS 侧**没有这个端点** ⇒ 404（对外看起来有、实际没有）
+    const out: PyVal[] = [];
+    const cs = gw.courses ? gw.courses() : [];
+    for (const c of cs) {
+      // ⚠️ Python 直接 c.get(...) ⇒ 非 dict 会抛（连接被重置）；这里同样**不静默跳过**
+      //    （静默跳过 = 课程凭空消失，比报错更难查）
+      const d = c as PyDict;
+      const cid = pyStr(d.get("courseId"));
+      const row = new PyDict();
+      row.set("courseId", d.get("courseId"));
+      row.set("courseName", d.get("courseName"));
+      row.set("courseType", d.get("courseType"));
+      row.set("termName", d.get("termName"));
+      row.set("classId", d.get("classId"));
+      const ctype = pyStr(d.get("courseType"));
+      if (ctype === "mapCourse") {
+        try {
+          const m = gw.mapInfo ? gw.mapInfo(cid) : null;
+          // ⚠️ Python 在这里 m.get(k) ⇒ 非 dict 会抛 ⇒ 落进下面的 except（响亮失败）
+          if (!(m instanceof PyDict)) throw new Error("map_info 没有返回 dict");
+          row.set("kind", "mapCourse");
+          const map = new PyDict();
+          for (const k of MAP_INFO_KEYS) map.set(k, m.get(k));
+          row.set("map", map);
+        } catch (e) {
+          row.set("kind", "mapCourse");
+          row.set("error", String((e as Error).message !== undefined ? (e as Error).message : e));
+        }
+      } else if (ctype === "spocCourse") {
+        row.set("kind", "spocCourse");
+        row.set("linkUrl", d.get("linkUrl"));
+        row.set("note", "翻转课：AI 在上游平台主站那侧，本账号未配置 AI 助教 ⇒ 暂不可用");
+      } else {
+        row.set("kind", "hikeAiCourse");
+        try {
+          row.set("agent", gw.agentOfCourse ? gw.agentOfCourse(cid) : null);
+        } catch (e) {
+          row.set("error", String((e as Error).message !== undefined ? (e as Error).message : e));
+        }
+      }
+      out.push(row);
+    }
+    const o = new PyDict();
+    o.set("courses", out);
+    return jsonResponse(200, o);
   }
   if (path === "/polymas/env") {
     try {
