@@ -199,20 +199,20 @@
  },
  {
   "label": "bf_and_to_or",
-  "old": "  if (pyTruthy(timeout) && pyTruthy(soft)) s.upTimeouts += 1;",
-  "new": "  if (pyTruthy(timeout) || pyTruthy(soft)) s.upTimeouts += 1;",
+  "old": "  if (truthy(timeout) && truthy(soft)) s.upTimeouts += 1;",
+  "new": "  if (truthy(timeout) || truthy(soft)) s.upTimeouts += 1;",
   "file": "src/gateway/runtime.ts"
  },
  {
   "label": "bf_timeout_only",
-  "old": "  if (pyTruthy(timeout) && pyTruthy(soft)) s.upTimeouts += 1;",
-  "new": "  if (pyTruthy(timeout)) s.upTimeouts += 1;",
+  "old": "  if (truthy(timeout) && truthy(soft)) s.upTimeouts += 1;",
+  "new": "  if (truthy(timeout)) s.upTimeouts += 1;",
   "file": "src/gateway/runtime.ts"
  },
  {
   "label": "bf_soft_only",
-  "old": "  if (pyTruthy(timeout) && pyTruthy(soft)) s.upTimeouts += 1;",
-  "new": "  if (pyTruthy(soft)) s.upTimeouts += 1;",
+  "old": "  if (truthy(timeout) && truthy(soft)) s.upTimeouts += 1;",
+  "new": "  if (truthy(soft)) s.upTimeouts += 1;",
   "file": "src/gateway/runtime.ts"
  },
  {
@@ -271,8 +271,8 @@
  },
  {
   "label": "sct_falsy_x",
-  "old": "  box.tls.cleanTime = pyTruthy(cleanTime) ? cleanTime : \"\";",
-  "new": "  box.tls.cleanTime = pyTruthy(cleanTime) ? cleanTime : \"X\";",
+  "old": "  box.tls.cleanTime = truthy(cleanTime) ? cleanTime : \"\";",
+  "new": "  box.tls.cleanTime = truthy(cleanTime) ? cleanTime : \"X\";",
   "file": "src/gateway/runtime.ts"
  },
  {
@@ -301,26 +301,26 @@
  },
  {
   "label": "tct_or_x",
-  "old": "  return pyTruthy(ct) ? ct : \"\";",
-  "new": "  return pyTruthy(ct) ? ct : \"X\";",
+  "old": "  return truthy(ct) ? ct : \"\";",
+  "new": "  return truthy(ct) ? ct : \"X\";",
   "file": "src/gateway/runtime.ts"
  },
  {
   "label": "fct_no_or",
-  "old": "    (setter as (v: PyVal) => void)(pyTruthy(cleanTime) ? cleanTime : \"\");",
+  "old": "    (setter as (v: PyVal) => void)(truthy(cleanTime) ? cleanTime : \"\");",
   "new": "    (setter as (v: PyVal) => void)(cleanTime);",
   "file": "src/gateway/runtime.ts"
  },
  {
   "label": "fct_skip_falsy",
-  "old": "  try {\n    (setter as (v: PyVal) => void)(pyTruthy(cleanTime) ? cleanTime : \"\");",
-  "new": "  if (!pyTruthy(cleanTime)) return;\n  try {\n    (setter as (v: PyVal) => void)(pyTruthy(cleanTime) ? cleanTime : \"\");",
+  "old": "  try {\n    (setter as (v: PyVal) => void)(truthy(cleanTime) ? cleanTime : \"\");",
+  "new": "  if (!truthy(cleanTime)) return;\n  try {\n    (setter as (v: PyVal) => void)(truthy(cleanTime) ? cleanTime : \"\");",
   "file": "src/gateway/runtime.ts"
  },
  {
   "label": "fct_no_catch",
-  "old": "  try {\n    (setter as (v: PyVal) => void)(pyTruthy(cleanTime) ? cleanTime : \"\");\n  } catch {\n    // Python: except Exception: pass\n  }",
-  "new": "  (setter as (v: PyVal) => void)(pyTruthy(cleanTime) ? cleanTime : \"\");",
+  "old": "  try {\n    (setter as (v: PyVal) => void)(truthy(cleanTime) ? cleanTime : \"\");\n  } catch {\n    // Python: except Exception: pass\n  }",
+  "new": "  (setter as (v: PyVal) => void)(truthy(cleanTime) ? cleanTime : \"\");",
   "file": "src/gateway/runtime.ts"
  },
  {
@@ -373,7 +373,7 @@
  },
  {
   "label": "nse_text_no_or",
-  "old": "  const t = pyTruthy(text) ? text : \"\";",
+  "old": "  const t = truthy(text) ? text : \"\";",
   "new": "  const t = text as PyVal;",
   "file": "src/gateway/runtime.ts"
  },
@@ -421,7 +421,7 @@
  },
  {
   "label": "tw_extra_always",
-  "old": "    if (pyTruthy(o.extra)) {",
+  "old": "    if (truthy(o.extra)) {",
   "new": "    if (true) {",
   "file": "src/gateway/runtime.ts"
  },

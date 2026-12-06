@@ -1,0 +1,50 @@
+[
+ {
+  "label": "tier_env_ignored",
+  "old": "default=os.environ.get(\"CI_SMOKE_TIER\", \"full\")",
+  "new": "default=\"full\"",
+  "file": "tools/ci_smoke.py"
+ },
+ {
+  "label": "tier_oc_always",
+  "old": "do_oc = (tier == \"full\" and not args.skip_opencode",
+  "new": "do_oc = (True and not args.skip_opencode",
+  "file": "tools/ci_smoke.py"
+ },
+ {
+  "label": "tier_oc_tasks_all",
+  "old": "oc_tasks = OC_TASKS if do_oc else []",
+  "new": "oc_tasks = OC_TASKS",
+  "file": "tools/ci_smoke.py"
+ },
+ {
+  "label": "tier_judge_always",
+  "old": "        if tier != \"full\":\n            pass\n        elif args.skip_judge:",
+  "new": "        if args.skip_judge:",
+  "file": "tools/ci_smoke.py"
+ },
+ {
+  "label": "tier_oc78_always",
+  "old": "        if not do_oc:\n            pass\n        elif oc_why:",
+  "new": "        if oc_why:",
+  "file": "tools/ci_smoke.py"
+ },
+ {
+  "label": "hard_a1_off",
+  "old": "% (r1[\"status\"], len(r1[\"content\"]), r1[\"finish\"], r1[\"error\"][:80]),\n            hard=True)",
+  "new": "% (r1[\"status\"], len(r1[\"content\"]), r1[\"finish\"], r1[\"error\"][:80]),\n            hard=False)",
+  "file": "tools/ci_smoke.py"
+ },
+ {
+  "label": "hard_a2_off",
+  "old": "               r2[\"first_byte_sec\"]), hard=True)",
+  "new": "               r2[\"first_byte_sec\"]), hard=False)",
+  "file": "tools/ci_smoke.py"
+ },
+ {
+  "label": "hard_h_off",
+  "old": "% (len(rows), len(bad_course), len(bad_model), \",\".join(seen_models)),\n            hard=True)",
+  "new": "% (len(rows), len(bad_course), len(bad_model), \",\".join(seen_models)),\n            hard=False)",
+  "file": "tools/ci_smoke.py"
+ }
+]

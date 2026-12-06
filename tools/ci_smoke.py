@@ -102,6 +102,14 @@ sys.path.insert(0, os.path.join(REPO, "tools"))
 
 from live_guard import require_live  # noqa: E402
 
+class AuthExpired(Exception):
+    """⇒ 上游回 401：CI secret 里的凭证过期了。
+
+    ⭐⭐ **这不是「代码坏了」** ⇒ 单独一个退出码（2）+ 专门的 ::error:: 标题，
+       免得每次 push 都被人当成「测试挂了」去查代码。
+    """
+
+
 NOTES: list[str] = []
 
 #: ⭐ 给「最终评测结果（中文）」汇总用 —— 成功 / 失败 / **早退**都要有结论
@@ -226,10 +234,10 @@ def discover(want_course: str, want_model: str):
     cfg.validate()
     print("  凭证来源：%s" % src, flush=True)
     if not P.credentials_valid(cfg):
-        raise SystemExit(
-            "❌ 凭证已作废（上游回 401）：CI secret 里的 cookie 过期了。\n"
-            "   ⇒ 在开发机上跑 tools/ci_set_secrets.sh 重新推一次 secret。\n"
-            "   ⚠️ polymas 会话的服务端过期比 JWT 的 exp 早得多（实测 11:46 能用、19:23 就 401）。")
+        raise AuthExpired(
+            "凭证已作废（上游回 401）：CI secret 里的 cookie 过期了，**不是代码坏了**。"
+            "⇒ 在开发机上跑 tools/ci_set_secrets.sh 重新推一次 secret。"
+            "⚠️ polymas 会话的服务端过期比 JWT 的 exp 早得多（实测 11:46 能用、19:23 就 401）。")
     print("  ✅ 凭证有效", flush=True)
     gw = P.Gateway(cfg)
     courses = gw.courses()
@@ -544,6 +552,7 @@ def write_final(code: int, reason: str = "") -> None:
     why = reason or STATE.get("reason") or ""
     if code == 3 and not why:
         why = "被 live_guard 拦下（没放行 POLYMAS_LIVE=1）"
+    auth_dead = (code == 2)
     checks = STATE.get("checks") or []
     score = STATE.get("score")
     total = STATE.get("total")
@@ -551,8 +560,13 @@ def write_final(code: int, reason: str = "") -> None:
     hard = STATE.get("hard_failed") or []
 
     md = ["## 最终评测结果（中文）", ""]
-    md.append("**结论：%s**" % ("✅ 通过" if ok else "❌ 未通过"))
+    if auth_dead:
+        md.append("**结论：🔑 凭证已过期 —— 不是代码坏了**")
+    else:
+        md.append("**结论：%s**" % ("✅ 通过" if ok else "❌ 未通过"))
     md.append("")
+    md.append("- 层：**%s**（fast = 每次 push 的机械判据；full = opencode + 顾问）"
+              % STATE.get("tier", "?"))
     if score is not None:
         md.append("- 能力分：**%d / %d**（阈值 %d）" % (score, total, min_score))
     if STATE.get("course"):
@@ -592,8 +606,13 @@ def write_final(code: int, reason: str = "") -> None:
     print()
     print(text, flush=True)
     if not ok and os.environ.get("GITHUB_ACTIONS") == "true":
-        print("::error title=上游冒烟未通过::%s" % (why or "详见 Summary 的中文评测结果"),
-              flush=True)
+        if auth_dead:
+            print("::error title=🔑 凭证已过期（不是代码坏了）::%s"
+                  % (why or "在开发机上跑 tools/ci_set_secrets.sh 重新推 secret"),
+                  flush=True)
+        else:
+            print("::error title=上游冒烟未通过::%s"
+                  % (why or "详见 Summary 的中文评测结果"), flush=True)
 
 
 def main() -> int:
@@ -601,8 +620,13 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=int(os.environ.get("CI_SMOKE_PORT", "8403")))
     ap.add_argument("--course", default=os.environ.get("CI_SMOKE_COURSE", ""))
     ap.add_argument("--model", default=os.environ.get("CI_SMOKE_MODEL", WANT_MODEL))
+    # ⭐⭐ tier：fast = 每次 push 都跑的**真上游**冒烟（只验机械判据，5 条会话，~5 分钟）；
+    #          full = opencode 6 个真任务 + 顾问评分（几十条会话，~40 分钟）⇒ cron / 手动。
+    ap.add_argument("--tier", choices=["fast", "full"],
+                    default=os.environ.get("CI_SMOKE_TIER", "full"))
     ap.add_argument("--min-score", type=int,
-                    default=int(os.environ.get("CI_SMOKE_MIN_SCORE", "60")))
+                    default=(int(os.environ["CI_SMOKE_MIN_SCORE"])
+                             if os.environ.get("CI_SMOKE_MIN_SCORE") else None))
     ap.add_argument("--skip-opencode", action="store_true")
     ap.add_argument("--skip-judge", action="store_true",
                     help="跳过顾问模型评分（判据变异测试用）")
@@ -617,7 +641,13 @@ def main() -> int:
                     help="判据变异测试用：直接打一个已有的 OpenAI 兼容端点，不起网关")
     args = ap.parse_args()
 
-    require_live("http://127.0.0.1:%d" % args.port, "CI 上游冒烟 + 能力评分")
+    tier = args.tier
+    if args.min_score is None:
+        # ⭐ 期望值硬编码：fast 层满分 90（A1 15+A2 15+A3 10+A4 20+A5 5+A6 15+A7 5+A8 5）
+        args.min_score = 70 if tier == "fast" else 60
+    STATE["tier"] = tier
+
+    require_live("http://127.0.0.1:%d" % args.port, "CI 上游冒烟 + 能力评分（tier=%s）" % tier)
 
     if args.base_url:
         base = args.base_url.rstrip("/")
@@ -754,8 +784,12 @@ def main() -> int:
         ok8 = (fb is not None and fb < 60)
         add("A8 首字 < 60s", 5, ok8, "首字=%s 总时长=%ss" % (fb, r2["sec"]))
 
-        # A9 真跑 opencode
-        if args.skip_opencode or os.environ.get("CI_SKIP_OPENCODE") == "1":
+        # ⭐ do_oc：只有 full 层才真跑 opencode（fast 层只验机械判据）
+        do_oc = (tier == "full" and not args.skip_opencode
+                 and os.environ.get("CI_SKIP_OPENCODE") != "1")
+        if tier != "full":
+            note("tier=fast ⇒ 不跑 opencode（A9 / O1-O8）与顾问评分；只验机械判据")
+        elif not do_oc:
             add("A9 真跑 opencode", 10, False, "被显式跳过（--skip-opencode）")
             note("opencode 被显式跳过")
         else:
@@ -769,17 +803,19 @@ def main() -> int:
                     print("     opencode 输出尾部：" + oc["stdout_tail"][-300:], flush=True)
 
         # ⭐⭐⭐ opencode 能力层（**主指标**：在真 opencode 里完成真实任务）
-        oc_skip = args.skip_opencode or os.environ.get("CI_SKIP_OPENCODE") == "1"
+        oc_skip = not do_oc
         oc_env = oc_root = None
-        oc_why = "被显式跳过（--skip-opencode）" if oc_skip else ""
+        oc_why = "被显式跳过（--skip-opencode）" if (oc_skip and tier == "full") else ""
         if not oc_skip:
             oc_env, oc_root, oc_why = setup_opencode(base, model)
+        # ⭐ fast 层直接不给任务（不是记 0 分）⇒ oc_total=0 ⇒ 不会被 oc 阈值误判成红
+        oc_tasks = OC_TASKS if do_oc else []
         oc_results = {}
         oc_all_rows = []
         oc_total_sec = 0.0
         oc_tools_all = set()
         oc_tools_by_task = {}
-        for t in OC_TASKS:
+        for t in oc_tasks:
             if oc_why:
                 add("%s %s" % (t["id"], t["name"]), t["weight"], False, oc_why,
                     group="oc")
@@ -828,7 +864,9 @@ def main() -> int:
                     ok = hit
                     detail += "；%s %s %s" % (fn, "含" if hit else "不含", want)
             add("%s %s" % (t["id"], t["name"]), t["weight"], ok, detail, group="oc")
-        if oc_why:
+        if not do_oc:
+            pass
+        elif oc_why:
             add("O7 工具谱覆盖", OC_TOOLSET_WEIGHT, False, oc_why, group="oc")
             add("O8 稳定与效率", OC_STABILITY_WEIGHT, False, oc_why, group="oc")
         else:
@@ -865,7 +903,9 @@ def main() -> int:
             qa = [("用一句话说明什么是二分查找。", r1["content"]),
                   ("请只回复三个字：已完成。", r3["content"])]
             note("opencode 任务没跑成 ⇒ 顾问改评普通问答")
-        if args.skip_judge:
+        if tier != "full":
+            pass
+        elif args.skip_judge:
             add("J 顾问模型评分", JUDGE_WEIGHT, False, "被显式跳过（--skip-judge）",
                 hard=True, group="judge", points=0)
             note("顾问模型评分被显式跳过")
@@ -959,7 +999,8 @@ def main() -> int:
     STATE["judge_total"] = judge_total
     STATE["min_judge"] = args.min_judge
 
-    report = {"course": course, "model": model, "score": score, "total": total,
+    report = {"tier": tier, "auth_ok": True,
+              "course": course, "model": model, "score": score, "total": total,
               "min_score": args.min_score, "checks": checks, "notes": NOTES,
               "oc_points": oc_points, "oc_total": oc_total, "min_oc": args.min_oc,
               "judge_points": judge_points, "judge_total": judge_total,
@@ -1003,6 +1044,11 @@ if __name__ == "__main__":
     _reason = ""
     try:
         _code = main()
+    except AuthExpired as _e:
+        # ⭐ 退出码 2 = 凭证过期（**不是代码坏了**）⇒ Summary / annotation 都单独标注
+        _reason = str(_e)
+        _code = 2
+        print("🔑 " + _reason, flush=True)
     except SystemExit as _e:
         if isinstance(_e.code, int):
             _code = _e.code

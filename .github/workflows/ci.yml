@@ -76,6 +76,9 @@ jobs:
       - name: 变异 · select（63 条）
         continue-on-error: true
         run: python3 -u tools/mut_select.py
-      - name: 变异 · runtime（80 条）
+      - name: 变异 · runtime（81 条）
         continue-on-error: true
         run: python3 -u tools/mut_runtime.py
+      - name: 变异 · smoke-tier（8 条）
+        continue-on-error: true
+        run: python3 -u tools/mut_smoke_tier.py

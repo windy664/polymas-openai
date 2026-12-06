@@ -1,18 +1,32 @@
 name: upstream-smoke
-run-name: 上游冒烟 + 能力评分（${{ github.event_name }}）
+run-name: 上游冒烟 + 能力评分（${{ github.event_name }} · tier=${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}）
 
-# ⭐ 真打上游平台上游的冒烟 + 能力评分。
-# ⚠️ 每次跑都会在课代表账号里留下**删不掉**的会话 ⇒ 只在代码改动时跑，
-#    纯文档 push 不触发（paths 过滤）。要全量跑就用 workflow_dispatch。
+# ⭐⭐⭐ **真打上游平台上游**的冒烟 + 能力评分 —— 这是唯一能验「真上游行为」的闸门
+#    （凭证装载 / 真协议 / 真 SSE / 真网络下的超时熔断，离线对拍一个都验不到）。
+#
+# ⚠️ 每次跑都会在课代表账号里留下**删不掉**的会话 ⇒
+#    · **每次 push** 只跑 **fast** 层：5 条会话、只验机械判据、约 5 分钟；
+#    · **full** 层（opencode 6 个真任务 + 顾问评分，几十条会话、约 40 分钟）
+#      只在每晚 cron 与手动 workflow_dispatch 跑。
+#    · 纯文档 push 不触发（paths 过滤）。
+#
+# ⭐ 2026-12-06 修的洞：原来 push 只挂 master、且 paths 里**没有 src/**
+#    ⇒ TS 重构分支（refactor/ts）每次 push 根本没有真上游测试。
 on:
   push:
-    branches: [master]
+    branches: [master, refactor/ts]
     paths:
       - "polymas_*.py"
+      - "src/**"
       - "tools/**"
+      - "requirements.txt"
       - ".github/workflows/upstream-smoke.yml"
   workflow_dispatch:
     inputs:
+      tier:
+        description: "fast = 只验机械判据（5 条会话）；full = 加 opencode 6 任务 + 顾问评分"
+        required: false
+        default: "full"
       course:
         description: "指定课程（留空 = 自动挑一门非「网络空间安全导论」的课）"
         required: false
@@ -22,9 +36,9 @@ on:
         required: false
         default: "kimi-k3.1-pro"
       min_score:
-        description: "能力分阈值（低于它就红）"
+        description: "能力分阈值（留空 = 按 tier 自动：fast 70 / full 60）"
         required: false
-        default: "60"
+        default: ""
       arm:
         description: "跑哪一臂：prod = 生产在用的开关；default = 代码缺省"
         required: false
@@ -38,16 +52,17 @@ on:
         required: false
         default: "0"
   schedule:
-    # 每晚 03:30（北京时间）跑一次
+    # 每晚 03:30（北京时间）跑一次 full
     - cron: "30 19 * * *"
 
 concurrency:
-  group: upstream-smoke
-  cancel-in-progress: false
+  # ⭐ fast / full 分开排队；fast 层允许被新 push 顶掉（它只是冒烟），full 不取消
+  group: upstream-smoke-${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   smoke:
-    name: 上游冒烟 + 能力评分
+    name: 上游冒烟 + 能力评分（${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}）
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -56,9 +71,10 @@ jobs:
       POLYMAS_TOKEN: ${{ secrets.POLYMAS_TOKEN }}
       POLYMAS_ZHSUID: ${{ secrets.POLYMAS_ZHSUID }}
       CI_SMOKE_OUT: ${{ github.workspace }}/ci-smoke-out
+      CI_SMOKE_TIER: ${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}
       CI_SMOKE_COURSE: ${{ github.event.inputs.course }}
       CI_SMOKE_MODEL: ${{ github.event.inputs.model || 'kimi-k3.1-pro' }}
-      CI_SMOKE_MIN_SCORE: ${{ github.event.inputs.min_score || '60' }}
+      CI_SMOKE_MIN_SCORE: ${{ github.event.inputs.min_score }}
       CI_SKIP_OPENCODE: ${{ github.event.inputs.skip_opencode }}
       POLYMAS_PLAIN_FINAL: ${{ github.event.inputs.arm == 'default' && '0' || '1' }}
       POLYMAS_TOOL_SCAFFOLD: ${{ github.event.inputs.scaffold == 'off' && '0' || '1' }}
@@ -75,7 +91,7 @@ jobs:
       - name: secret 自检（缺了就早失败，别把时间烧在起网关上）
         run: |
           if [ -z "${POLYMAS_COOKIE:-}" ] || [ -z "${POLYMAS_TOKEN:-}" ] || [ -z "${POLYMAS_ZHSUID:-}" ]; then
-            echo "::error::缺 POLYMAS_COOKIE / POLYMAS_TOKEN / POLYMAS_ZHSUID secret ⇒ 在开发机上跑 tools/ci_set_secrets.sh"
+            echo "::error title=缺 secret（不是代码坏了）::缺 POLYMAS_COOKIE / POLYMAS_TOKEN / POLYMAS_ZHSUID ⇒ 在开发机上跑 tools/ci_set_secrets.sh"
             exit 1
           fi
           echo "三个 secret 都在（值不打印）"
@@ -85,7 +101,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ci-smoke-report
+          name: ci-smoke-report-${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}
           path: |
             ci-smoke-out/report.json
             ci-smoke-out/report.md

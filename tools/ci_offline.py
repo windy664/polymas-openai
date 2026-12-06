@@ -63,6 +63,8 @@ CORE = [
     "tools/diff_select_ts_py.py",
     # ── 阶段 5d-1：Gateway 运行时层（熔断 / 超时分档 / cleanTime / 流事件 / trace）──
     "tools/diff_runtime_ts_py.py",
+    # ⭐ 真上游 fast 层的判据自检（本地桩，**不打上游、不碰 8402、不读凭证**）
+    "tools/test_smoke_tier.py",
     # ℹ️ 变异测试（tools/mut_*.py）**不在本清单里**，它们在 ci.yml 的独立
     #    `mutation` job 里跑（每个套件 continue-on-error ⇒ 当前不阻塞合并）。
     #    理由：runner 是一次性的，「临时改坏 src/*.ts 再还原」不会留残留；
