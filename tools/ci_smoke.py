@@ -706,6 +706,50 @@ def write_final(code: int, reason: str = "") -> None:
                   % (why or "详见 Summary 的中文评测结果"), flush=True)
 
 
+def run_matrix(base: str, course: str, codes: list, only: list) -> list:
+    """⇒ 模型支持矩阵：每个模型跑 A1（非流式正文）+ A4（工具调用）。
+
+    ⭐ **只报告、不设门槛、不分支**（我们没有 per-model 开关，模型由用户显式指定）——
+      这张表的用途是「哪些模型别拿去做 agent 轮」。
+      2026-12-06 动机：CI 只测 kimi-k3.1-pro，而课程池里有 6 个 Doubao 变体
+      （openclaw-zero-token 实测 doubao-web ❌ 不理解工具提示词）。
+    """
+    tools = load_tools()
+    todo = [c for c in codes if c] if not only else [c for c in only if c in codes]
+    rows = []
+    for m in todo:
+        mf = "polymas/%s/%s" % (course, m)
+        r1 = chat(base, mf,
+                  [{"role": "user", "content": "用一句话说明什么是二分查找。"}],
+                  stream=False, timeout=300)
+        a1 = (r1["ok"] and r1["status"] == 200
+              and len(r1["content"].strip()) >= 20 and r1["finish"] == "stop")
+        r4 = chat(base, mf,
+                  [{"role": "user",
+                    "content": "请用 read 工具读取当前目录下的 README.md，然后告诉我它的第一行是什么。"}],
+                  tools=tools, stream=True, timeout=300)
+        a4 = TOOL_NAME_WANT in r4["tool_names"]
+        rows.append({"model": m, "a1_ok": bool(a1), "a1_len": len(r1["content"]),
+                     "a1_finish": r1["finish"], "a1_err": r1["error"][:80],
+                     "a4_ok": bool(a4), "a4_tools": r4["tool_names"],
+                     "a4_finish": r4["finish"], "sec": round(r1["sec"] + r4["sec"], 1)})
+        print("  %s %-26s A1=%s(%d字/%s) A4=%s(tools=%r) %.1fs"
+              % ("✅" if (a1 and a4) else "⚠️ ", m, "OK" if a1 else "FAIL",
+                 len(r1["content"]), r1["finish"], "OK" if a4 else "FAIL",
+                 r4["tool_names"], r1["sec"] + r4["sec"]), flush=True)
+    with open(os.path.join(OUT, "matrix.json"), "w", encoding="utf-8") as f:
+        json.dump({"course": course, "rows": rows}, f, ensure_ascii=False, indent=2)
+    md = ["### 模型支持矩阵（%s）" % course, "",
+          "| 模型 | A1 非流式 | A4 工具调用 | 用时 |", "|---|---|---|---|"]
+    for r in rows:
+        md.append("| %s | %s（%d 字 / %s） | %s（%s） | %.1fs |" % (
+            r["model"], "✅" if r["a1_ok"] else "❌", r["a1_len"], r["a1_finish"],
+            "✅" if r["a4_ok"] else "❌", ",".join(r["a4_tools"]) or "(无)", r["sec"]))
+    with open(os.path.join(OUT, "matrix.md"), "w", encoding="utf-8") as f:
+        f.write(chr(10).join(md) + chr(10))
+    return rows
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=int(os.environ.get("CI_SMOKE_PORT", "8403")))
@@ -731,6 +775,10 @@ def main() -> int:
     # ⭐ 被测对象：python = 生产在跑的那份；ts = TS 最小可起网关（src/main.ts）
     ap.add_argument("--gateway", choices=["python", "ts"],
                     default=os.environ.get("CI_SMOKE_GATEWAY", "python"))
+    ap.add_argument("--matrix", action="store_true",
+                    help="模型支持矩阵：每个模型跑 A1 + A4，只报告不设门槛")
+    ap.add_argument("--matrix-models", default="",
+                    help="只跑这些模型（逗号分隔）；留空 = 该课全部模型")
     ap.add_argument("--base-url", default=os.environ.get("CI_SMOKE_BASE_URL", ""),
                     help="判据变异测试用：直接打一个已有的 OpenAI 兼容端点，不起网关")
     args = ap.parse_args()
@@ -776,6 +824,30 @@ def main() -> int:
 
     STATE["course"] = course
     STATE["model"] = model
+
+    if args.matrix:
+        if not codes:
+            STATE["reason"] = "模型矩阵需要课程模型清单（--base-url 模式下拿不到）"
+            return 1
+        print("[3] 模型支持矩阵（只报告，不设门槛）", flush=True)
+        try:
+            rows = run_matrix(base, course, codes,
+                              [x for x in args.matrix_models.split(",") if x])
+        finally:
+            if proc is not None:
+                try:
+                    proc.terminate()
+                    proc.wait(timeout=15)
+                except Exception:  # noqa: BLE001
+                    try:
+                        proc.kill()
+                    except Exception:  # noqa: BLE001
+                        pass
+        bad = [r["model"] for r in rows if not (r["a1_ok"] and r["a4_ok"])]
+        if bad:
+            note("以下模型不支持（别拿去做 agent 轮）：%s" % ",".join(bad))
+        STATE["reason"] = "模型支持矩阵已出报告（%d 个模型，%d 个不支持）" % (len(rows), len(bad))
+        return 0
 
     checks = []
 

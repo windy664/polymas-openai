@@ -57,6 +57,10 @@ on:
         description: "POLYMAS_TOOL_SCAFFOLD：on = 现状；off = 不写「你没有工具」那段"
         required: false
         default: "on"
+      matrix:
+        description: "1 = 跑模型支持矩阵（每个模型 A1+A4，只报告不设门槛；约 2 条会话/模型）"
+        required: false
+        default: "0"
       hist_tool_chars:
         description: "历史里每条工具结果的截断字数（A/B 用；留空 = 不截断 = 现状）"
         required: false
@@ -123,7 +127,12 @@ jobs:
           echo "模型：${CI_SMOKE_MODEL}"
           echo "层：${CI_SMOKE_TIER}；PLAIN_FINAL=${POLYMAS_PLAIN_FINAL} TOOL_SCAFFOLD=${POLYMAS_TOOL_SCAFFOLD}"
       - name: 跑冒烟 + 能力评分
-        run: python3 -u tools/ci_smoke.py
+        run: |
+          if [ "${{ github.event.inputs.matrix }}" = "1" ]; then
+            python3 -u tools/ci_smoke.py --matrix
+          else
+            python3 -u tools/ci_smoke.py
+          fi
       - name: 归档报告
         if: always()
         uses: actions/upload-artifact@v4
@@ -137,4 +146,6 @@ jobs:
             ci-smoke-out/requests.jsonl
             # ⭐ 每轮模型的上游原文（answer/reasoning，截断）⇒ 判据红的时候能查「为什么」
             ci-smoke-out/oc_evidence.jsonl
+            ci-smoke-out/matrix.json
+            ci-smoke-out/matrix.md
           if-no-files-found: warn
