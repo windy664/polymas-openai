@@ -4,7 +4,9 @@
 //
 // 形状依据（不许凭印象改）：
 //   · DSML      ← 生产实测字节（trace 2026-12-06 23:34:03，deepseek-v4.1-flash 自发吐的）
-//   · Kimi XTML ← moonshotai/Kimi-K3.1-Pro 的 encoding_k3.py
+//   · Kimi XTML ← moonshotai/Kimi-K3.1-Pro 的 encoding_k3.py（渲染规则）+ tokenizer_config.json
+//                 （<|open|>/<|close|>/<|sep|> 的 special 都是 **false** ⇒ 生成侧是普通文本，
+//                  模型可能写残 ⇒ 解析必须容忍；官方仓库**没有**解析器，规则得我们自己按文法写）
 //   · GLM       ← zai-org/GLM-5.3 / 5.2 / 5.3-Flash 的 chat_template.jinja
 //   · Qwen      ← Qwen/Qwen3.8-2.4T-A95B / Flash-Next / 27B 的 chat_template.jinja
 import { parseAgentReplySafe, toolSpecs } from "../src/protocol/index.ts";
@@ -22,8 +24,13 @@ const TOOLS = [
   { type: "function", function: { name: "shell", description: "跑命令",
     parameters: { type: "object", properties: { command: { type: "string" }, timeout: { type: "integer" } },
       required: ["command"] } } },
+  // ⭐ 官方文法正向样本用：故意不声明 properties/required（走 coerce 的 "any" 分支）
+  { type: "function", function: { name: "types_tool", description: "类型覆盖",
+    parameters: { type: "object", properties: {}, required: [] } } },
+  { type: "function", function: { name: "a&b", description: "工具名带 &（测属性转义还原）",
+    parameters: { type: "object", properties: {}, required: [] } } },
 ];
-const ALLOWED = ["run_code", "probe_tool", "count_tool", "shell"];
+const ALLOWED = ["run_code", "probe_tool", "count_tool", "shell", "types_tool", "a&b"];
 
 const B = "\uFF5C\uFF5C";
 const DSML = "<" + B + "DSML" + B + " calls>\n"
@@ -52,8 +59,9 @@ const XTML_TRUNC = O + "tools" + S + O + "call tool=\"probe_tool\" index=\"1\"" 
 const XTML_REJECTED = O + "tools" + S + O + "call tool=\"rm_rf\" index=\"1\"" + S
   + O + "argument key=\"path\" type=\"string\"" + S + "/" + C + "argument" + S
   + C + "call" + S + C + "tools" + S;
-// ⭐ 生产实证（kimi-k3.1-pro 2026-12-07 00:48:28）：argument 开标签的分隔符被写坏成
-//    |sep|> / ||sep|>（闭标签的 <|sep|> 全对）⇒ 必须照样解出参数，不许派发空参数
+// ⭐ 生产实证（kimi-k3.1-pro 2026-12-07 00:48:28）：模型把 argument 开标签的分隔符写坏成
+//    |sep|> / ||sep|>（闭标签的 <|sep|> 全对；这三个标记在 tokenizer 里 special=false，
+//    生成侧就是普通文本，所以模型会写残）⇒ 必须照样解出参数，不许派发空参数
 const XTML_BADSEP = O + "tools" + S
   + O + "call tool=\"probe_tool\" index=\"1\"" + S
   + O + "argument key=\"message\" type=\"string\"|sep|>hello" + C + "argument" + S
@@ -92,6 +100,70 @@ const TOOL_NORMAL = "<tool name=\"probe_tool\">\n<arg name=\"message\">hello</ar
 // 生产实证（kimi-k3.1-pro 00:16:39）：参数标签漂移成 <argument key=…>
 const ARG_DRIFT = "<tool name=\"shell\">\n<argument key=\"command\">date\nset -u</argument>\n<argument key=\"timeout\">600000</argument>\n</tool>";
 
+// ── ⭐⭐ 官方文法**正向生成**（判据基准）──────────────────────────────
+// 逐条照 moonshotai/Kimi-K3.1-Pro 的 encoding_k3.py（2026-12-07 读全 742 行）：
+//   _open_tag  = <|open|> + 标签名 + 每个属性 ` key="转义后的值"` + <|sep|>
+//   _close_tag = <|close|> + 标签名 + <|sep|>
+//   _escape_attr_value：& → &amp;，" → &quot;
+//   _xtml_type：bool→boolean / None→null / int|float→number / str→string / dict→object / 其它→array
+//   _xtml_value：str 原样；其它 json.dumps(ensure_ascii=False)
+//   工具调用：<|open|>tools … 每个 call（index 从 1 枚举）… <|close|>tools
+// ⛔ 判据纪律①：这里只**生成输入**；期望值全部硬编码在 tools/test_native_proto.py。
+function escAttr(v) { return String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;"); }
+function openTag(tag, attrs) {
+  let s = O + tag;
+  for (const [k, v] of attrs || []) s += " " + k + '="' + escAttr(v) + '"';
+  return s + S;
+}
+function closeTag(tag) { return C + tag + S; }
+function xtmlType(v) {
+  if (typeof v === "boolean") return "boolean";
+  if (v === null) return "null";
+  if (typeof v === "number") return "number";
+  if (typeof v === "string") return "string";
+  if (v && typeof v === "object" && !Array.isArray(v)) return "object";
+  return "array";
+}
+function xtmlValue(v) { return typeof v === "string" ? v : JSON.stringify(v); }
+function renderTools(calls) {
+  let s = openTag("tools");
+  calls.forEach((c, i) => {
+    s += openTag("call", [["tool", c.name], ["index", i + 1]]);
+    if (c.jsonBlock !== undefined) {
+      s += openTag("json", [["type", "object"]]) + c.jsonBlock + closeTag("json");
+    } else {
+      for (const [k, v] of c.args) {
+        s += openTag("argument", [["key", k], ["type", xtmlType(v)]]) + xtmlValue(v) + closeTag("argument");
+      }
+    }
+    s += closeTag("call");
+  });
+  return s + closeTag("tools");
+}
+
+// [13] 六种 type 全覆盖（string 的值是**原样文本**，官方不转义）
+const OFFICIAL_TYPES = renderTools([{ name: "types_tool", args: [
+  ["s", 'hello <world> & "quoted"'],
+  ["n", 42],
+  ["b", true],
+  ["nil", null],
+  ["o", { a: 1 }],
+  ["arr", [1, 2]],
+] }]);
+// [14] 属性值转义（& → &amp;，" → &quot;）：工具名与参数名都必须还原
+const OFFICIAL_ESCAPE = renderTools([{ name: "a&b", args: [['k&1"x', "v"]] }]);
+// [14.3] 同上但**工具名正常**（否则工具名没还原时整条调用被拒，参数名那条永远跑不到）
+const OFFICIAL_ESCAPE_KEY = renderTools([{ name: "types_tool", args: [['k&1"x', "v"]] }]);
+// [15] 整块 <json type="object">（官方：参数不是合法 JSON 对象时走 raw json 块）
+const OFFICIAL_JSON = renderTools([
+  { name: "run_code", jsonBlock: '{"code": "const r = 1;", "description": "读取"}' },
+]);
+// [16] 多个调用：index 从 1 枚举，顺序必须保持
+const OFFICIAL_MULTI = renderTools([
+  { name: "probe_tool", args: [["message", "first"]] },
+  { name: "count_tool", args: [["n", 7]] },
+]);
+
 const parsed = pyLoads(JSON.stringify(TOOLS));
 if (!parsed.ok) { process.stderr.write("tools JSON 解析失败\n"); process.exit(3); }
 const specs = toolSpecs(parsed.value);
@@ -121,6 +193,11 @@ process.stdout.write(JSON.stringify({
   xtml_badboth: parse(XTML_BADBOTH),
   xtml_arglost: parse(XTML_ARGLOST),
   xtml_noargs: parse(XTML_NOARGS),
+  official_types: parse(OFFICIAL_TYPES),
+  official_escape: parse(OFFICIAL_ESCAPE),
+  official_escape_key: parse(OFFICIAL_ESCAPE_KEY),
+  official_json: parse(OFFICIAL_JSON),
+  official_multi: parse(OFFICIAL_MULTI),
   xtml_plain: parse(XTML_PLAIN),
   glm: parse(GLM),
   glm_trunc: parse(GLM_TRUNC),

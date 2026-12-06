@@ -35,6 +35,17 @@ WANT_GLM_MSG = "hello"
 WANT_QWEN_MSG = "hello"
 WANT_DRIFT_COMMAND = "date" + chr(10) + "set -u"
 WANT_DRIFT_TIMEOUT = 600000
+# ⭐ 官方文法正向样本（[13]~[16]）的硬编码期望
+WANT_OFFICIAL_STR = 'hello <world> & "quoted"'
+WANT_OFFICIAL_N = 42
+WANT_OFFICIAL_B = True
+WANT_OFFICIAL_NIL = None
+WANT_OFFICIAL_OBJ = {"a": 1}
+WANT_OFFICIAL_ARR = [1, 2]
+WANT_ESCAPE_TOOL = "a&b"
+WANT_ESCAPE_KEY = 'k&1"x'
+WANT_MULTI_FIRST = "first"
+WANT_MULTI_N = 7
 WANT_PROSE = "你可以写 <" + "tool_call> 这个标签，或者直接写 <" + "tool_call>run_code 也行。这里只是说明格式。"
 WANT_XTML_PLAIN = "<|open|>message role=" + chr(34) + "assistant" + chr(34) + "<|sep|><|open|>response<|sep|>你好<|close|>response<|sep|><|end_of_msg|>"
 
@@ -179,6 +190,54 @@ check("11.4 记 proto_broken + 形状以 native_missing_required 开头",
       x["diag"].get("proto_broken") is True
       and str(x["diag"].get("proto_shape")).startswith("native_missing_required"),
       repr(x["diag"]))
+
+print("[13] 官方文法正向生成：六种 type（依据 encoding_k3.py 的 _xtml_type / _xtml_value）")
+x = r["official_types"]
+v = x.get("val") or []
+check("13.1 派发 types_tool（1 个调用）", x.get("kind") == "calls" and len(v) == 1, repr(x))
+if x.get("kind") == "calls" and len(v) == 1:
+    d = args_of(v[0][1])
+    check("13.2 string 值原样（官方不转义，含 < 与引号）", d.get("s") == WANT_OFFICIAL_STR, repr(d.get("s")))
+    check("13.3 number → 整数 42", d.get("n") == WANT_OFFICIAL_N and isinstance(d.get("n"), int),
+          repr(d.get("n")))
+    check("13.4 boolean → True", d.get("b") is WANT_OFFICIAL_B, repr(d.get("b")))
+    check("13.5 null → None", d.get("nil") is WANT_OFFICIAL_NIL, repr(d.get("nil")))
+    check("13.6 object → dict", d.get("o") == WANT_OFFICIAL_OBJ, repr(d.get("o")))
+    check("13.7 array → list", d.get("arr") == WANT_OFFICIAL_ARR, repr(d.get("arr")))
+check("13.8 不许记 proto_broken", not x["diag"].get("proto_broken"), repr(x["diag"]))
+
+print("[14] 属性值转义（& → &amp;，\" → &quot;）必须还原")
+x = r["official_escape"]
+v = x.get("val") or []
+check("14.1 工具名里的 & 还原", x.get("kind") == "calls" and len(v) == 1 and v[0][0] == WANT_ESCAPE_TOOL,
+      repr(x))
+if x.get("kind") == "calls" and len(v) == 1:
+    d = args_of(v[0][1])
+    check("14.2 参数名里的 & 与 \" 还原", list(d.keys()) == [WANT_ESCAPE_KEY], repr(d))
+# ⭐ 独立用例：工具名正常 ⇒ 只验参数名的转义还原（不被 14.1 的拒派遮住）
+xk = r["official_escape_key"]
+vk = xk.get("val") or []
+check("14.3 工具名正常时，参数名里的 & 与 \" 照样还原",
+      xk.get("kind") == "calls" and len(vk) == 1 and vk[0][0] == "types_tool"
+      and list(args_of(vk[0][1]).keys()) == [WANT_ESCAPE_KEY], repr(xk))
+
+print("[15] 整块 <json type=\"object\"> 当参数表（官方：参数不是合法 JSON 对象时走 raw 块）")
+n, a = first_call(r["official_json"])
+d = args_of(a)
+check("15.1 派发 run_code 且 code/description 逐字等于期望",
+      n == WANT_RUN_CODE and d.get("code") == WANT_XTML_JSON_CODE
+      and d.get("description") == WANT_DSML_DESC, repr(r["official_json"]))
+
+print("[16] 多个调用：index 从 1 枚举，顺序保持")
+x = r["official_multi"]
+v = x.get("val") or []
+check("16.1 两个调用按顺序派发",
+      x.get("kind") == "calls" and len(v) == 2
+      and v[0][0] == WANT_PROBE and v[1][0] == WANT_COUNT, repr(x))
+if len(v) == 2:
+    check("16.2 各自参数正确",
+          args_of(v[0][1]).get("message") == WANT_MULTI_FIRST
+          and args_of(v[1][1]).get("n") == WANT_MULTI_N, repr(v))
 
 print("[9] 入站历史清洗（只吞 assistant 残片，正文不动）")
 check("9.1 XTML 残片被吞掉", r["strip_xtml"]["n"] >= 1 and r["strip_xtml"]["out"].strip() == "",

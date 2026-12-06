@@ -147,30 +147,44 @@ function scanDsml(src: string, out: Scan): void {
 
 // ── ② Kimi K3：XTML 段 ─────────────────────────────────────────────────
 //
-// 依据：moonshotai/Kimi-K3.1-Pro 的 encoding_k3.py（2026-12-07 实抓）
-//   open  标签 = <|open|> + 标签名 + 每个属性 ` key="值"` + <|sep|>
-//   close 标签 = <|close|> + 标签名 + <|sep|>
-//   属性值转义：& → &amp;，" → &quot;
-//   assistant 的工具调用：
-//     <|open|>tools<|sep|>
-//       <|open|>call tool="名字" index="N"<|sep|>
-//         <|open|>argument key="k" type="string|number|boolean|null|object|array"<|sep|>值<|close|>argument<|sep|>
-//         … 或整块 JSON：<|open|>json type="object"<|sep|>{…}<|close|>json<|sep|>
-//       <|close|>call<|sep|>
-//     <|close|>tools<|sep|>
-//   （K3 的 tokenizer 只有 <|open|> <|close|> <|sep|> <|end_of_msg|> 等 8 个 special token，
-//    **没有** K2 那套 <|tool_calls_section_begin|> / <|tool_call_begin|>。）
-// ⭐ 2026-12-07 生产实证（kimi-k3.1-pro 00:48:28；扫 332 条答复，唯一一条）：
-//    上游把 **argument 开标签**的分隔符写坏成 `|sep|>` / `||sep|>`（少一个 `<`、多一根 `|`），
-//    而闭标签的 `<|sep|>` 全对（位置分布太规整 ⇒ 不是我们拼装丢字符）。
-//    只按 `<|sep|>` 精确匹配 ⇒ 整个 argument 开标签认不出 ⇒ 参数表为空
+// ⭐⭐ 依据（2026-12-07 把 moonshotai/Kimi-K3.1-Pro 整个仓库读完了，**不是**只看了文件头）：
+//
+// ① 渲染规则 —— encoding_k3.py（742 行，逐行核过）：
+//    open  标签 = <|open|> + 标签名 + 每个属性 ` key="值"` + <|sep|>
+//    close 标签 = <|close|> + 标签名 + <|sep|>
+//    属性值转义只有两处：& → &amp;，" → &quot;
+//    assistant 段顺序：think → response →（有 tool_calls 才）tools：
+//      <|open|>tools<|sep|>
+//        <|open|>call tool="名字" index="N"<|sep|>          （index 从 1 枚举）
+//          每个参数：<|open|>argument key="k" type="t"<|sep|>值<|close|>argument<|sep|>
+//            type ∈ boolean|null|number|string|object|array；string 的值是原样文本，
+//            其它类型是 JSON 字面量（_xtml_value）
+//          或（参数不是合法 JSON 对象时）整块：<|open|>json type="object"<|sep|>原文<|close|>json<|sep|>
+//        <|close|>call<|sep|>
+//      <|close|>tools<|sep|>
+//
+// ② ⭐⭐ 为什么解析必须**容忍残缺标记** —— tokenizer_config.json 的 added_tokens_decoder：
+//      163586 <|end_of_msg|>  special = true
+//      163587 <|open|>        special = **false**
+//      163588 <|close|>       special = **false**
+//      163589 <|sep|>         special = **false**
+//    三个结构标记**都不是 special token** ⇒ 生成侧它们就是普通文本，模型完全可能吐成
+//    少一个 `<`、多一根 `|`、或把属性收尾引号吞掉。encoding_k3.py 里的 `_control()`
+//    只说明**渲染提示词**时可以把它们编成 token id，**不能**用来推断生成侧不会写坏
+//    （我 2026-12-07 曾据此错判成「是平台把 token 转文本时弄坏」，无任何证据，已作废）。
+//
+// ③ 官方**没有解析器**：encoding_k3.py 只做渲染；kimi_k3_processor.py 的 decode/batch_decode
+//    直接转发给 tokenizer；tokenizer_config.json 里没有 chat_template ⇒ 解析规则只能我们自己
+//    按 ① 的文法写，并按 ② 对残缺标记做容忍。
+//
+// ④ 生产实证的两种坏法（kimi-k3.1-pro，trace 00:48:28 / 00:49:53 / 00:52:22）：
+//    ① 分隔符写成 `|sep|>` / `||sep|>`（少 `<` / 多 `|`）
+//    ② 属性值收尾引号被吞：`type="string<|sep|>`
+//    只按 `<|sep|>` 精确匹配（或要求属性引号闭合）⇒ 整个 argument 开标签认不出 ⇒ 参数表为空
 //    ⇒ 照样派发**空参数**调用 ⇒ 客户端报 `command: Missing key`（用户看到的是「opencode 突然不会工作」）。
-//    ⇒ 这里容忍：`<` 可省、竖线 1~2 根（open/close 同理，防同类漂移）。
-// ⭐⭐ 2026-12-07 实证的**两种**坏法（kimi-k3.1-pro，trace 00:48:28 / 00:49:53 / 00:52:22）：
-//    ① 分隔符写成 `|sep|>` / `||sep|>`（少一个 `<`、多一根 `|`）
-//    ② **属性值的收尾引号被吞**：`type="string<|sep|>`（少一个 `"`）
-//    用一个大正则「标签名 + 完整属性组 + 分隔符」是救不了 ② 的（属性组要求引号闭合）
-//    ⇒ 改成「**标记 + 下一个分隔符**」扫描：标记与分隔符各自容忍，属性用宽松正则（引号可缺）。
+//
+// ⇒ 解析策略：「**标记 + 下一个分隔符**」扫描 —— 标记与分隔符各自容忍（`<` 可省、竖线 1~2 根），
+//    属性用宽松正则（引号可缺）。另见 extractNativeCalls 里的两条安全网（参数取不到 / 必填缺失 ⇒ 拒绝派发）。
 const XTML_MARK_RE = /<?\|{1,2}(open|close)\|{1,2}>/g;
 const XTML_SEP_RE = /<?\|{1,2}sep\|{1,2}>/g;
 const ATTR_LENIENT_RE =
