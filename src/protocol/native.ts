@@ -10,13 +10,15 @@
 // ⭐ 只做**解析侧兜底**：<tool> 标签协议一个字节不改（2026-12-07 五家真实探针：
 //    deepseek / kimi / glm / qwen / doubao 全部 finish=tool_calls、tool_calls=1）。
 //    只有在**没解析出任何 <tool> 调用**时才认原生信封。
-//    ⛔ 不在提示词里教模型吐原生信封：JSON 类信封（Qwen / GLM）要求把长内容转义，
-//    正是协议 v2 换掉 JSON 的原因（实测 4.8% 非法转义、最长一条工具调用 2 万字）。
 //
-// ⚠️ 误伤防线：只有「结构完整且认得出工具名」才当信封；正文里提到 <tool_call> 这类字样
-//    不会命中（要求 JSON 分支同时有 name + arguments/parameters；arg_key 分支要求有
-//    至少一对 <arg_key>/<arg_value> 或工具名在白名单里；Kimi/DSML 用的是专用 token）。
-//    认出来却派发不了（白名单外 / 参数坏了 / 截断）⇒ 记 blocked，绝不静默当正文。
+// ⛔⛔ 2026-12-07 用户纠正：**不许拿别的版本的模型当依据**。
+//    本文件第一版给 Kimi 写的是 K2 的 <|tool_calls_section_begin|> 那套 —— 那是开源 K2 权重的格式，
+//    而生产只有 kimi-k3.1-pro（HF: moonshotai/Kimi-K3.1-Pro，tokenizer 里**根本没有**工具专用 token）。
+//    同理 GLM-4.5 / Qwen3 的模板也不能拿来套生产的 glm-5.2/5.3、qwen3.7/3.8 ⇒ 那两个分支已删。
+//    现在只留两条**有依据**的：
+//      ① DeepSeek DSML —— 生产真吐过（trace 实证，形状按实测字节）
+//      ② Kimi K3 XTML  —— 官方 encoding_k3.py 的渲染规则（见下方注释）
+//    要加别的家族，先去官方源把形状查实，别问模型（它只会照着你给的说法编）。
 import { PyDict, pyDumps, pyLoads, pyStrip, type PyVal } from "./pyjson.ts";
 import { coerce, type Call, type ToolSpecs } from "./tags.ts";
 
@@ -25,9 +27,9 @@ interface RawBlock {
   family: string;
   name: string;
   span: [number, number];
-  /** JSON 形态的参数表（Qwen / Kimi / GLM-JSON） */
+  /** JSON 形态的参数表（Kimi XTML 的 <|open|>json 块） */
   args: PyDict | null;
-  /** 文本形态的键值（DSML parameter / GLM arg_key-arg_value）：[键, 原文, 是否字符串] */
+  /** 文本形态的键值：[键, 原文, 是否字符串]（DSML parameter / XTML argument） */
   kv: [string, string, string][] | null;
   /** 认出来了但不能用（截断 / 参数坏） */
   reason: string;
@@ -108,7 +110,6 @@ function scanDsml(src: string, out: Scan): void {
     if (tag === "invoke" || tag === "function_call") {
       if (!closing) {
         if (inv) {
-          // 上一个 invoke 没闭合 ⇒ 截断
           out.truncated = true;
           out.blocks.push({ family: "dsml", name: inv.name || "?", span: [inv.start, src.length], args: null, kv: null, reason: "native_truncated" });
           inv = null;
@@ -144,146 +145,107 @@ function scanDsml(src: string, out: Scan): void {
   }
 }
 
-// ── ② Qwen / GLM：<tool_call> 块 ────────────────────────────────────────
+// ── ② Kimi K3：XTML 段 ─────────────────────────────────────────────────
 //
-// Qwen3：<tool_call>{"name": "x", "arguments": {…}}</tool_call>
-// GLM-4.5：<tool_call>x <arg_key>k</arg_key> <arg_value>v</arg_value> </tool_call>
-const TC_OPEN_RE = /<tool_call\s*>/gi;
-const TC_CLOSE_RE = /<\/tool_call\s*>/i;
-const ARG_PAIR_RE = /<arg_key\s*>([\s\S]*?)<\/arg_key\s*>\s*<arg_value\s*>([\s\S]*?)<\/arg_value\s*>/g;
+// 依据：moonshotai/Kimi-K3.1-Pro 的 encoding_k3.py（2026-12-07 实抓）
+//   open  标签 = <|open|> + 标签名 + 每个属性 ` key="值"` + <|sep|>
+//   close 标签 = <|close|> + 标签名 + <|sep|>
+//   属性值转义：& → &amp;，" → &quot;
+//   assistant 的工具调用：
+//     <|open|>tools<|sep|>
+//       <|open|>call tool="名字" index="N"<|sep|>
+//         <|open|>argument key="k" type="string|number|boolean|null|object|array"<|sep|>值<|close|>argument<|sep|>
+//         … 或整块 JSON：<|open|>json type="object"<|sep|>{…}<|close|>json<|sep|>
+//       <|close|>call<|sep|>
+//     <|close|>tools<|sep|>
+//   （K3 的 tokenizer 只有 <|open|> <|close|> <|sep|> <|end_of_msg|> 等 8 个 special token，
+//    **没有** K2 那套 <|tool_calls_section_begin|> / <|tool_call_begin|>。）
+const XTML_TAG_RE =
+  /<\|(open|close)\|>([A-Za-z_][A-Za-z0-9_]*)((?:[ \t]+[A-Za-z_][A-Za-z0-9_.-]*="[^"]*")*)[ \t]*<\|sep\|>/g;
 
-function scanToolCallBlocks(src: string, out: Scan): void {
-  TC_OPEN_RE.lastIndex = 0;
+function unescapeAttr(v: string): string {
+  return v.replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+}
+
+function scanKimiXtml(src: string, out: Scan): void {
+  XTML_TAG_RE.lastIndex = 0;
   let m: RegExpExecArray | null;
-  while ((m = TC_OPEN_RE.exec(src)) !== null) {
-    const openStart = m.index;
-    const openEnd = openStart + m[0].length;
-    const rest = src.slice(openEnd);
-    const cm = TC_CLOSE_RE.exec(rest);
-    const body = cm ? rest.slice(0, cm.index) : rest;
-    const blockEnd = cm ? openEnd + cm.index + cm[0].length : src.length;
-    const raw = pyStrip(body);
-
-    let name = "";
-    let args: PyDict | null = null;
-    let kv: [string, string, string][] | null = null;
-    let reason = "";
-    let recognized = false;
-    let family = "";
-
-    if (raw.startsWith("{")) {
-      const jr = pyLoads(raw);
-      if (jr.ok && jr.value instanceof PyDict) {
-        const n = jr.value.get("name");
-        const hasArgs = jr.value.has("arguments") || jr.value.has("parameters");
-        if (typeof n === "string" && n && hasArgs) {
-          recognized = true;
-          family = "qwen";
-          name = n;
-          const a = jr.value.has("arguments") ? jr.value.get("arguments") : jr.value.get("parameters");
-          if (a instanceof PyDict) args = a;
-          else if (typeof a === "string") {
-            const r2 = pyLoads(pyStrip(a));
-            if (r2.ok && r2.value instanceof PyDict) args = r2.value;
-            else reason = "native_bad_args";
-          } else if (a === null) args = new PyDict();
-          else reason = "native_bad_args";
+  let outerStart = -1;
+  let outerEnd = -1;
+  let seenCall = false;
+  let cur: { name: string; start: number; kv: [string, string, string][]; json: string | null } | null = null;
+  let argOpen: { key: string; type: string; start: number } | null = null;
+  let jsonStart = -1;
+  while ((m = XTML_TAG_RE.exec(src)) !== null) {
+    const kind = m[1];
+    const tag = m[2];
+    const attrs = m[3] || "";
+    const tagEnd = m.index + m[0].length;
+    if (kind === "open") {
+      if (tag === "tools") {
+        if (outerStart < 0) outerStart = m.index;
+      } else if (tag === "call") {
+        seenCall = true;
+        if (cur) {
+          out.truncated = true;
+          out.blocks.push({ family: "kimi", name: cur.name || "?", span: [cur.start, src.length], args: null, kv: null, reason: "native_truncated" });
         }
+        cur = { name: unescapeAttr(attrOf(attrs, "tool")), start: m.index, kv: [], json: null };
+        argOpen = null;
+        jsonStart = -1;
+      } else if (tag === "argument") {
+        argOpen = { key: unescapeAttr(attrOf(attrs, "key")), type: attrOf(attrs, "type"), start: tagEnd };
+      } else if (tag === "json") {
+        jsonStart = tagEnd;
       }
-    } else {
-      const nm = /^([A-Za-z0-9_.\-:]+)/.exec(raw);
-      const pairs: [string, string, string][] = [];
-      ARG_PAIR_RE.lastIndex = 0;
-      let pm: RegExpExecArray | null;
-      while ((pm = ARG_PAIR_RE.exec(raw)) !== null) {
-        pairs.push([pyStrip(pm[1]), trimTagValue(pm[2]), "true"]);
-      }
-      const nmName = nm ? nm[1] : "";
-      // ⛔ 必须有至少一对 <arg_key>/<arg_value>：只凭「工具名在白名单」认信封，
-      //    正文里写一句「用 <tool_call>run_code 调用」就会把后文整段吃掉（误伤）。
-      if (pairs.length) {
-        recognized = true;
-        family = "glm";
-        name = nmName;
-        kv = pairs;
-        if (!name) reason = "native_no_name";
-      }
+      continue;
     }
-
-    if (!recognized) continue; // 正文里只是提到 <tool_call> ⇒ 不当信封，一个字节都不动
-    noteFamily(out, family);
-    if (!cm) {
-      out.truncated = true;
-      out.blocks.push({ family: family, name: name || "?", span: [openStart, src.length], args: null, kv: null, reason: "native_truncated" });
-      break;
+    // close
+    if (tag === "argument") {
+      if (argOpen && cur) {
+        cur.kv.push([argOpen.key, src.slice(argOpen.start, m.index), argOpen.type === "string" ? "true" : "false"]);
+        argOpen = null;
+      }
+    } else if (tag === "json") {
+      if (jsonStart >= 0 && cur) {
+        cur.json = src.slice(jsonStart, m.index);
+        jsonStart = -1;
+      }
+    } else if (tag === "call") {
+      if (cur) {
+        let args: PyDict | null = null;
+        let reason = cur.name ? "" : "native_no_name";
+        if (cur.json !== null) {
+          const r = pyLoads(pyStrip(cur.json));
+          if (r.ok && r.value instanceof PyDict) args = r.value;
+          else reason = reason || "native_bad_args";
+        }
+        out.blocks.push({ family: "kimi", name: cur.name || "?", span: [cur.start, tagEnd], args: args, kv: args ? null : cur.kv, reason: reason });
+        cur = null;
+        argOpen = null;
+        jsonStart = -1;
+      }
+    } else if (tag === "tools") {
+      outerEnd = tagEnd;
     }
-    out.blocks.push({ family: family, name: name || "?", span: [openStart, blockEnd], args: args, kv: kv, reason: reason });
   }
-}
-
-// ── ③ Kimi：special token 段 ────────────────────────────────────────────
-//
-// Kimi K2：<|tool_calls_section_begin|>
-//          <|tool_call_begin|>functions.name:0<|tool_call_argument_begin|>{json}<|tool_call_end|>
-//          <|tool_calls_section_end|>
-const KIMI_CALL_RE =
-  /<\|tool_call_begin\|>\s*([\s\S]*?)<\|tool_call_argument_begin\|>\s*([\s\S]*?)<\|tool_call_end\|>/g;
-const KIMI_BEGIN_RE = /<\|tool_call_begin\|>/g;
-const KIMI_SECTION_RE = /<\|tool_calls_section_(?:begin|end)\|>/g;
-
-function kimiName(id: string): string {
-  let s = pyStrip(id);
-  if (s.startsWith("functions.")) s = s.slice("functions.".length);
-  const i = s.lastIndexOf(":");
-  if (i > 0 && /^\d+$/.test(s.slice(i + 1))) s = s.slice(0, i);
-  return pyStrip(s);
-}
-
-function scanKimi(src: string, out: Scan): void {
-  let seen = false;
-  KIMI_CALL_RE.lastIndex = 0;
-  let m: RegExpExecArray | null;
-  while ((m = KIMI_CALL_RE.exec(src)) !== null) {
-    seen = true;
-    const name = kimiName(m[1]);
-    const span: [number, number] = [m.index, m.index + m[0].length];
-    let args: PyDict | null = null;
-    let reason = "";
-    if (!name) reason = "native_no_name";
-    else {
-      const r = pyLoads(pyStrip(m[2]));
-      if (r.ok && r.value instanceof PyDict) args = r.value;
-      else reason = "native_bad_args";
-    }
-    out.blocks.push({ family: "kimi", name: name || "?", span: span, args: args, kv: null, reason: reason });
-  }
-  // 段标记 / 半截的 begin ⇒ 也要从正文里剥掉（不然残片会进客户端历史）
-  KIMI_BEGIN_RE.lastIndex = 0;
-  let b: RegExpExecArray | null;
-  while ((b = KIMI_BEGIN_RE.exec(src)) !== null) {
-    seen = true;
-    // 已被完整块覆盖的 begin 不重复处理
-    if (out.blocks.some((x) => b !== null && x.span[0] <= (b as RegExpExecArray).index && (b as RegExpExecArray).index < x.span[1])) continue;
+  if (!seenCall) return;
+  noteFamily(out, "kimi");
+  if (cur) {
     out.truncated = true;
-    out.spans.push([b.index, src.length]);
-    out.blocks.push({ family: "kimi", name: "?", span: [b.index, src.length], args: null, kv: null, reason: "native_truncated" });
-    break;
+    out.blocks.push({ family: "kimi", name: cur.name || "?", span: [cur.start, src.length], args: null, kv: null, reason: "native_truncated" });
   }
-  KIMI_SECTION_RE.lastIndex = 0;
-  let s: RegExpExecArray | null;
-  while ((s = KIMI_SECTION_RE.exec(src)) !== null) {
-    seen = true;
-    out.spans.push([s.index, s.index + s[0].length]);
+  if (outerStart >= 0) {
+    if (outerEnd > outerStart) out.spans.push([outerStart, outerEnd]);
+    else { out.truncated = true; out.spans.push([outerStart, src.length]); }
   }
-  if (seen) noteFamily(out, "kimi");
 }
 
 function scanAll(src: string): Scan {
   const out = newScan();
   if (!src) return out;
   if (src.includes("DSML")) scanDsml(src, out);
-  if (/<tool_call/i.test(src)) scanToolCallBlocks(src, out);
-  if (src.includes("<|tool_call")) scanKimi(src, out);
+  if (src.includes("<|open|>")) scanKimiXtml(src, out);
   return out;
 }
 
@@ -329,7 +291,7 @@ export function extractNativeCalls(
 
 /**
  * stripNativeEnvelopes：只剥不派发（入站历史清洗用）。
- * ⛔ 纪律③：吞掉必须留痕 ⇒ 返回 n，调用方记进请求日志。
+ * ⛔ 纪律③：吞掉必须留痕 ⇒ 返回 n，调用方记进请求日志（native_stripped）。
  */
 export function stripNativeEnvelopes(text: string): { out: string; n: number } {
   if (!text) return { out: text, n: 0 };
