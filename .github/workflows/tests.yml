@@ -133,6 +133,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+      # ⭐ tools/check_undeclared.py（静态闸门：未声明标识符 TS2304）要 deno；
+      #    没装就装 —— 判据自己在缺 deno 时会**明确失败**，不许静默跳过。
+      - name: 装 deno（静态闸门要用）
+        uses: denoland/setup-deno@v1
+        with:
+          deno-version: v2.x
       - name: 跑全部离线判据（PR 只跑 core，其余跑全集）
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
