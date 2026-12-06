@@ -382,6 +382,74 @@ def start_gateway(port: int, course: str, gateway: str = "ts"):
     return p, base, ""
 
 
+#: ⭐ gw.log 里出现这些字样 ⇒ 判定为**瞬时**网络抖动 ⇒ 值得重试（2026-12-06 用户拍板）
+TRANSIENT_MARKERS = ("socket hang up", "ECONNRESET", "ECONNREFUSED", "ETIMEDOUT",
+                     "EAI_AGAIN", "fetch failed",
+                     "Client network socket disconnected")
+
+
+def _kill_quietly(p) -> None:
+    """上一次没起来的网关进程必须收干净，否则端口占着，下一次必然又失败。"""
+    if p is None:
+        return
+    try:
+        if p.poll() is None:
+            p.terminate()
+            try:
+                p.wait(timeout=10)
+            except Exception:  # noqa: BLE001
+                p.kill()
+    except Exception as _e:  # noqa: BLE001
+        print("  ⚠️ 清理上一次网关进程失败：%s" % (_e,), flush=True)
+
+
+def start_gateway_retry(port: int, course: str, gateway: str = "ts",
+                        attempts: int = 3, wait: int = 5):
+    """⇒ (进程, base, 错误串)。start_gateway 失败且像**瞬时**网络抖动 ⇒ 重试。
+
+    ⭐⭐ 2026-12-06 用户拍板加：run 47652990639 实测 —— 预热时上游 socket hang up，
+       网关启动失败 ⇒ 整轮 full 白烧（几十条删不掉的上游会话），而代码一点问题都没有。
+
+    ⚠️ 这是**判据语义改动**：原来「上游抖一下就红」，现在「重试后还不行才红」。
+       ⇒ 每一次重试都响亮写进日志**和报告**（纪律3：不许静默）。
+    ⚠️ 只对**瞬时**错误重试：gw.log 里没有瞬时标记 ⇒ 立刻失败
+       （配置/代码错重试也没用，只会白等 3×300 秒）。
+    ⚠️ 每次失败的 gw.log 改名留档（gw.attemptN.log）⇒ 证据不许被下一次覆盖。
+    """
+    last = (None, "", "")
+    for i in range(1, attempts + 1):
+        p, base, err = start_gateway(port, course, gateway)
+        if not err:
+            if i > 1:
+                note("网关启动重试 %d 次后成功（第 1 次失败：%s）" % (i - 1, last[2]))
+            return p, base, ""
+        last = (p, base, err)
+        tail = ""
+        try:
+            with open(os.path.join(OUT, "gw.log"), encoding="utf-8") as f:
+                tail = f.read()[-4000:]
+        except OSError:
+            pass
+        transient = any(m in tail for m in TRANSIENT_MARKERS)
+        _kill_quietly(p)
+        if not transient:
+            note("网关启动失败（第 %d 次）：%s；gw.log 里没有瞬时网络标记 ⇒ 不重试"
+                 % (i, err))
+            return p, base, err
+        if i >= attempts:
+            note("网关启动连续 %d 次失败（都是瞬时网络抖动）：%s" % (attempts, err))
+            return p, base, "%s（已重试 %d 次，均为瞬时网络错误）" % (err, attempts - 1)
+        try:
+            os.replace(os.path.join(OUT, "gw.log"),
+                       os.path.join(OUT, "gw.attempt%d.log" % i))
+        except OSError:
+            pass
+        print("  ⚠️ 网关启动失败（第 %d/%d 次）：%s；判定为瞬时网络抖动，%d 秒后重试"
+              % (i, attempts, err, wait), flush=True)
+        time.sleep(wait)
+    return last
+
+
 def _jsonl_rows(path: str) -> list:
     rows = []
     if not path or not os.path.exists(path):
@@ -851,7 +919,7 @@ def main() -> int:
         print("  ✅ 选中模型：%s" % model, flush=True)
 
         print("[2] 起隔离网关（gateway=%s）" % args.gateway, flush=True)
-        proc, base, err = start_gateway(args.port, course, args.gateway)
+        proc, base, err = start_gateway_retry(args.port, course, args.gateway)
         if err:
             tail = ""
             try:
