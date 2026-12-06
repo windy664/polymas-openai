@@ -6,9 +6,10 @@
 //
 // ⚠️ 本文件只搬 4b-2：响应外壳 / 鉴权 / GET 路由 / POST 早退 / 空答复保护。
 //   流式状态机（agent 缓冲 + 闸门 + HOLD 尾巴）在 4b-4。
-import { PyDict, pyLoads, type PyVal } from "../protocol/pyjson.ts";
+import { PyDict, pyLoads, pySorted, type PyVal } from "../protocol/pyjson.ts";
 import { pyDump, encodeUtf8Strict, type DumpVal } from "../openai/pydump.ts";
-import { pyLen, pySlice, pyIntStrict, pyTruthy } from "../prompt/pystr.ts";
+import { pyLen, pySlice, pyIntStrict, pyStr, pyTruthy } from "../prompt/pystr.ts";
+import { KG_ASSISTANT_MODELS } from "../gateway/select.ts";
 
 export type Headers = [string, string][];
 
@@ -22,6 +23,14 @@ export interface Response {
 export interface Gateway {
   apiKey(): string;
   upstreamModels(course: string): unknown[];
+  // ⚠️ 以下三个是 /v1/models 用的**可选**能力：没有就跳过（对应 Python 的
+  //    `except Exception: pass`），所以判据桩不必实现它们。
+  /** Python MODEL_ALIASES（静态基线，插入序有意义） */
+  staticAliases?(): PyVal;
+  /** Python gw.catalog() 的 aliases + codes（运行时探测出来的） */
+  probedAliases?(): { aliases: PyVal; codes: Iterable<string> };
+  /** Python gw.courses() */
+  courses?(): PyVal[];
 }
 
 export interface Request {
@@ -172,6 +181,121 @@ export function handleGet(gw: Gateway, req: Request, deps: Deps): Response {
     d.set("agent_lane_mode", agentLaneMode(deps.env));
     d.set("clean_time_mode", cleanTimeMode(deps.env));
     return jsonResponse(200, d);
+  }
+  if (path === "/v1/models") {
+    // ⭐ opencode 这类客户端**靠它选模型**（2026-12-06 真上游跑通后发现 TS 侧缺这个端点
+    //    ⇒ 客户端拿不到模型列表 ⇒ 切流后没法选模型）。Python do_GET 的逐条移植。
+    const unauth = checkAuth(gw, req);
+    if (unauth !== null) return unauth;
+    const data: PyVal[] = [];
+    const first = new PyDict();
+    first.set("id", "polymas");
+    first.set("object", "model");
+    first.set("owned_by", "polymas");
+    first.set("kind", "default");
+    data.push(first);
+    // 上游可选模型（Python: for m in self.gw.upstream_models()）
+    try {
+      for (const m of gw.upstreamModels("")) {
+        if (!(m instanceof PyDict)) continue;
+        const code = m.get("modelCode");
+        if (!pyTruthy(code)) continue;
+        const row = new PyDict();
+        row.set("id", code);
+        row.set("object", "model");
+        row.set("owned_by", "polymas");
+        row.set("display_name", m.get("modelName"));
+        const kindV = m.get("kind");
+        row.set("kind", pyTruthy(kindV) ? kindV : "upstream");
+        const eff = m.get("reasoningEffort");
+        if (pyTruthy(eff)) {
+          // Python: str(eff).split(",")
+          const parts: PyVal[] = [];
+          for (const p of pyStr(eff).split(",")) parts.push(p);
+          row.set("reasoning_effort", parts);
+        }
+        data.push(row);
+      }
+    } catch { /* Python: except Exception: pass */ }
+
+    // ⭐ 告诉客户端**课程**怎么传（model 字段的语法）
+    const courses: PyVal[] = [];
+    try {
+      const cs = gw.courses ? gw.courses() : [];
+      const kgCodes = pySorted(KG_ASSISTANT_MODELS.map((p) => p[0]));
+      for (const c of cs) {
+        if (!(c instanceof PyDict)) continue;
+        const ctype = pyStr(c.get("courseType"));
+        const isKg = ctype === "mapCourse";
+        const row = new PyDict();
+        row.set("name", c.get("courseName"));
+        row.set("courseType", c.get("courseType"));
+        // Python f-string：f"polymas/{c.get('courseName')}" ⇒ str(None) 也是 "None"
+        row.set("model_syntax", "polymas/" + pyStr(c.get("courseName")));
+        row.set("can_switch_model", ctype === "hikeAiCourse");
+        row.set("kg_models", isKg ? (kgCodes as unknown as PyVal) : null);
+        row.set("switch_note", isKg
+          ? "AI 学伴路可切模型（kg-*），但**不查课程知识库**；不指定模型时走 Dify 路（查课程库、模型固定）"
+          : "");
+        courses.push(row);
+      }
+    } catch { /* Python: except Exception: pass */ }
+
+    // ⭐⭐ **扁平别名也进 /v1/models**（opencode 的 model id 里不能带 `/`）
+    const seenIds = new Set<string>();
+    for (const d of data) {
+      if (d instanceof PyDict) seenIds.add(pyStr(d.get("id")));
+    }
+    try {
+      const st = gw.staticAliases ? gw.staticAliases() : null;
+      if (st instanceof PyDict) {
+        for (const alias of st.keys) {
+          if (seenIds.has(alias)) continue;
+          const target = pyStr(st.get(alias));
+          const row = new PyDict();
+          row.set("id", alias);
+          row.set("object", "model");
+          row.set("owned_by", "polymas");
+          row.set("probed", false);
+          row.set("kind", target.includes("/") ? "combo" : "course");
+          row.set("display_name", target + "（别名 " + alias + "）");
+          data.push(row);
+          seenIds.add(alias);
+        }
+      }
+    } catch { /* pass */ }
+
+    // ⭐⭐⭐ **运行时探测出来的别名**（下学期课名变了也能用）
+    try {
+      const pr = gw.probedAliases ? gw.probedAliases() : null;
+      const probed = pr ? pr.aliases : null;
+      const codeSet = new Set<string>(pr ? Array.from(pr.codes) : []);
+      if (probed instanceof PyDict) {
+        for (const alias of probed.keys) {
+          if (seenIds.has(alias)) continue;
+          const target = pyStr(probed.get(alias));
+          const kind = target.includes("/")
+            ? "combo"
+            : (codeSet.has(target) ? "model" : "course");
+          const row = new PyDict();
+          row.set("id", alias);
+          row.set("object", "model");
+          row.set("owned_by", "polymas");
+          row.set("probed", true);
+          row.set("kind", kind);
+          row.set("display_name", target + "（自动探测）");
+          data.push(row);
+          seenIds.add(alias);
+        }
+      }
+    } catch { /* pass */ }
+
+    // ⚠️ Python 这里还会补一条 `auto`；**TS 侧不做 auto**（2026-12-06 用户拍板）⇒ 不加
+    const out = new PyDict();
+    out.set("object", "list");
+    out.set("data", data);
+    out.set("polymas_courses", courses);
+    return jsonResponse(200, out);
   }
   if (path === "/polymas/models") {
     try {

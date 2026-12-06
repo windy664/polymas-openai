@@ -113,6 +113,11 @@ async function main() {
   out.models = { status: m.status, json: safeJson(m.text) };
   const nf = await call(base, "/nope");
   out.notfound = { status: nf.status };
+  // ⭐ /v1/models —— opencode 这类客户端靠它选模型（2026-12-06 补的端点）
+  const v1m = await call(base, "/v1/models", { headers: { Authorization: "Bearer sekret" } });
+  out.v1models = { status: v1m.status, json: safeJson(v1m.text) };
+  const v1n = await call(base, "/v1/models");
+  out.v1models_noauth = { status: v1n.status };
 
   // ── 鉴权 ──
   const noauth = await call(base, "/v1/chat/completions", {

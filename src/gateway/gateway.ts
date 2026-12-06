@@ -84,6 +84,8 @@ export class TsGateway implements StreamGateway {
   private codes: Set<string> | null = null;
   private perCourse = new Map<string, string[]>();
   private aliasTbl: PyDict = buildStaticAliases();
+  /** /v1/models 用：运行时探测出来的别名（warmup 时算一次） */
+  private catAliases: PyVal = new PyDict();
   private warmed = false;
 
   constructor(cfg: UpstreamConfig, opts: TsGatewayOptions = {}) {
@@ -145,7 +147,8 @@ export class TsGateway implements StreamGateway {
     this.codes = r.out;
     this.perCourse = r.per;
     const cat = catalogAssemble(this.courseList, this.codes, this.now());
-    this.aliasTbl = aliasTable(buildStaticAliases(), cat.get("aliases") as PyVal);
+    this.catAliases = cat.get("aliases") as PyVal;
+    this.aliasTbl = aliasTable(buildStaticAliases(), this.catAliases);
     this.warmed = true;
   }
 
@@ -200,6 +203,16 @@ export class TsGateway implements StreamGateway {
 
   courses(): PyVal[] {
     return this.courseList;
+  }
+
+  /** /v1/models：静态别名基线（Python MODEL_ALIASES） */
+  staticAliases(): PyVal {
+    return buildStaticAliases();
+  }
+
+  /** /v1/models：运行时探测出来的别名 + 上游模型码集合 */
+  probedAliases(): { aliases: PyVal; codes: Iterable<string> } {
+    return { aliases: this.catAliases, codes: this.codes ?? [] };
   }
 
   resolve(course: string): PyVal {

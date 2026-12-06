@@ -28,6 +28,14 @@ WANT_MODELS_STATUS = 200
 WANT_MODELS_CODES = ["glm-5.3"]
 WANT_NOTFOUND = 404
 WANT_NOAUTH = 401
+# /v1/models（opencode 选模型靠它）
+WANT_V1MODELS_STATUS = 200
+WANT_V1MODELS_OBJECT = "list"
+WANT_V1_FIRST_ID = "polymas"
+WANT_V1_FIRST_KIND = "default"
+WANT_V1_MODEL_ID = "glm-5.3"
+WANT_V1_SYNTAX = "polymas/测试课"
+WANT_V1_CAN_SWITCH = True
 WANT_NONSTREAM_STATUS = 200
 WANT_CONTENT = "测试答复"
 WANT_REASONING = "想一想"
@@ -92,6 +100,43 @@ def main() -> int:
     check((r.get("notfound") or {}).get("status") == WANT_NOTFOUND,
           "未知路径 → %d" % WANT_NOTFOUND,
           "实际 %r" % ((r.get("notfound") or {}).get("status"),))
+
+    print("[1b] /v1/models（opencode 靠它选模型）", flush=True)
+    vm = r.get("v1models") or {}
+    check(vm.get("status") == WANT_V1MODELS_STATUS,
+          "/v1/models → %d" % WANT_V1MODELS_STATUS,
+          "实际 %r" % (vm.get("status"),))
+    vj = vm.get("json") or {}
+    check(vj.get("object") == WANT_V1MODELS_OBJECT,
+          "object == %r" % WANT_V1MODELS_OBJECT,
+          "实际 %r" % (vj.get("object"),))
+    vdata = vj.get("data") or []
+    check(isinstance(vdata, list) and len(vdata) >= 2,
+          "data 至少 2 条（默认 + 上游模型）",
+          "实际 %r 条" % (len(vdata) if isinstance(vdata, list) else vdata,))
+    first = vdata[0] if isinstance(vdata, list) and vdata else {}
+    check((first or {}).get("id") == WANT_V1_FIRST_ID
+          and (first or {}).get("kind") == WANT_V1_FIRST_KIND,
+          "data[0] == {id:%r, kind:%r}" % (WANT_V1_FIRST_ID, WANT_V1_FIRST_KIND),
+          "实际 %r" % (first,))
+    vids = [(x or {}).get("id") for x in vdata if isinstance(x, dict)]
+    check(WANT_V1_MODEL_ID in vids,
+          "data 含上游模型 %r" % WANT_V1_MODEL_ID,
+          "实际 %r" % (vids[:12],))
+    vcs = vj.get("polymas_courses") or []
+    check(isinstance(vcs, list) and len(vcs) >= 1,
+          "polymas_courses 至少 1 门课",
+          "实际 %r" % (vcs,))
+    vc0 = vcs[0] if isinstance(vcs, list) and vcs else {}
+    check((vc0 or {}).get("model_syntax") == WANT_V1_SYNTAX,
+          "课程 model_syntax == %r" % WANT_V1_SYNTAX,
+          "实际 %r" % ((vc0 or {}).get("model_syntax"),))
+    check((vc0 or {}).get("can_switch_model") is WANT_V1_CAN_SWITCH,
+          "can_switch_model == %r" % WANT_V1_CAN_SWITCH,
+          "实际 %r" % ((vc0 or {}).get("can_switch_model"),))
+    check((r.get("v1models_noauth") or {}).get("status") == WANT_NOAUTH,
+          "/v1/models 没带 key → %d" % WANT_NOAUTH,
+          "实际 %r" % ((r.get("v1models_noauth") or {}).get("status"),))
 
     print("[2] 鉴权", flush=True)
     check((r.get("noauth") or {}).get("status") == WANT_NOAUTH,
