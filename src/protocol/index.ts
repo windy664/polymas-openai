@@ -6,6 +6,7 @@
 //    回滚方式：git revert 换协议那个提交。
 import { PY_S_CLASS, pyStrip, pyRstrip } from "./pyjson.ts";
 import { extractTagCalls, stripSpans, type ToolSpecs } from "./tags.ts";
+import { extractNativeCalls } from "./native.ts";
 
 export * from "./pyjson.ts";
 export * from "./tags.ts";
@@ -69,6 +70,25 @@ export function parseAgentReply(
     d["kind"] = "calls";
     d["tag_calls"] = r.calls.length;
     return ["calls", r.calls];
+  }
+
+  // ⭐ 原生信封兜底（2026-12-07）：<tool> 一个都没解析出来时，才认各家模型的原生信封
+  //    （DeepSeek DSML / Qwen-GLM <tool_call> / Kimi special token）。
+  //    ⚠️ 顺序不能反：<tool> 是实测五家都听话的主路径，原生信封只是救火。
+  const nv = extractNativeCalls(text, allowed || [], sp, d);
+  if (nv.families.length) d["native_family"] = nv.families;
+  if (nv.calls.length) {
+    d["kind"] = "calls";
+    d["native_calls"] = nv.calls.length;
+    return ["calls", nv.calls];
+  }
+  if (nv.blocked.length || nv.truncated) {
+    // ⛔ 认出了原生信封却派发不了 ⇒ 同样不许静默当正文
+    d["proto_broken"] = true;
+    if (nv.truncated) d["truncated"] = true;
+    d["proto_shape"] = nv.blocked.length ? nv.blocked[0].reason : "native_truncated";
+    d["tool_names"] = nv.blocked.map((b) => b.name).slice(0, 5);
+    return ["text", stripSpans(text, nv.spans)];
   }
 
   if (r.blocked.length || r.truncated) {

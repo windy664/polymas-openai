@@ -174,6 +174,8 @@ export interface ChatPrep {
   up: string;
   /** ⭐ 入站被吞掉的旧协议外壳块数（纪律③：留痕） */
   oldProtoStripped: number;
+  /** ⭐ 入站 assistant 历史里被吞掉的原生信封残片块数（纪律③：留痕） */
+  nativeStripped: number;
 }
 
 export type ChatPrepResult =
@@ -200,6 +202,7 @@ export function prepareChat(
   const cleaned = stripOldProtocolMessages(rawMsgs);
   const msgs = cleaned.msgs;
   const oldProtoStripped = cleaned.n;
+  const nativeStripped = cleaned.native;
   const rawTools = body.get("tools");
   const agentMode = Array.isArray(rawTools) && rawTools.length > 0;
 
@@ -247,6 +250,7 @@ export function prepareChat(
     extra.set("tools_names", agentMode ? declaredToolNames(rawTools) : []);
     extra.set("messages", rawMsgs);
     extra.set("oldproto_stripped", pyInt(oldProtoStripped));
+    extra.set("native_stripped", pyInt(nativeStripped));
     extra.set("tools", pyTruthy(rawTools) ? rawTools : []);
     gw.trace("incoming", lastUser || NO_USER_TEXT, extra);
   } catch { /* pass */ }
@@ -367,7 +371,7 @@ export function prepareChat(
     early: null,
     prep: {
       msgs, rawTools, agentMode, cleanTime, compactLite, protoMode, allowed, specs,
-      question, model, course, upModel, autoFlag, oldProtoStripped,
+      question, model, course, upModel, autoFlag, oldProtoStripped, nativeStripped,
       up: upModel || DEFAULT_MODEL,
     },
   };
@@ -459,6 +463,7 @@ export async function handleChatNonStream(
     agent: p.agentMode ? 1 : 0, stream: 0, auto: p.autoFlag,
     ct: p.cleanTime ? 1 : 0,
     oldproto_stripped: p.oldProtoStripped,
+    native_stripped: p.nativeStripped,
     ms: Math.trunc((deps.now() - t0) * 1000),
     status: blank ? 502 : 200, ok: blank ? 0 : 1,
     error: blank ? "empty_answer: 上游未返回任何内容" : null,
@@ -473,6 +478,7 @@ export async function handleChatNonStream(
     truncated: diag["truncated"] ? 1 : 0,
     stripped: diag["stripped"] ? 1 : 0,
     proto_shape: diag["proto_shape"] ?? null,
+    native_family: diag["native_family"] ?? null,
     tool_names: diag["tool_names"] ?? null,
     json_keys: diag["json_keys"] ?? null,
     loose_json: diag["loose_json"] ? 1 : 0,

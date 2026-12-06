@@ -16,6 +16,7 @@
 // ⚠️ 吞掉 = 整块删除、不留占位（占位文字反而会被模型当成可模仿的格式）。
 //    纪律③「静默失败不许静默」⇒ 调用方必须把 n 记进请求日志（oldproto_stripped）。
 import { PyDict, pyLoads, pyStrip, type PyVal } from "../protocol/pyjson.ts";
+import { stripNativeEnvelopes } from "../protocol/native.ts";
 
 const TICK3 = String.fromCharCode(96).repeat(3);
 const DQ = String.fromCharCode(34);
@@ -126,7 +127,7 @@ function withContent(m: PyDict, content: PyVal): PyDict {
 }
 
 /** 多模态 content 数组：只动 text 段 */
-function stripContentArray(items: PyVal[]): { items: PyVal[]; n: number } {
+function stripContentArray(items: PyVal[], fn: (t: string) => { out: string; n: number }): { items: PyVal[]; n: number } {
   let n = 0;
   let out: PyVal[] | null = null;
   for (let i = 0; i < items.length; i++) {
@@ -135,7 +136,7 @@ function stripContentArray(items: PyVal[]): { items: PyVal[]; n: number } {
     if (it instanceof PyDict) {
       const t = it.get("text");
       if (typeof t === "string") {
-        const r = stripOldProtocol(t);
+        const r = fn(t);
         if (r.n > 0) {
           n += r.n;
           const d = new PyDict();
@@ -153,21 +154,40 @@ function stripContentArray(items: PyVal[]): { items: PyVal[]; n: number } {
   return { items: out === null ? items : out, n };
 }
 
-/** 单条消息：content 是字符串或多模态数组；tool_calls **不动**（那是 opencode 原生消息） */
-function stripMessage(m: PyVal): { msg: PyVal; n: number } {
-  if (!(m instanceof PyDict)) return { msg: m, n: 0 };
+/**
+ * 单条消息：content 是字符串或多模态数组；tool_calls **不动**（那是 opencode 原生消息）。
+ * ⭐ 2026-12-07：assistant 历史里的**原生信封残片**（DSML / <tool_call> / Kimi special token）
+ *    也吞掉 —— 实测 23:34:03 那条 DSML 被当正文回给客户端，下一轮作为 [助手] 再喂回上游
+ *    ⇒ 自我强化。只吞 assistant：用户自己贴的 <tool_call> 例子不能动。
+ */
+function stripMessage(m: PyVal): { msg: PyVal; n: number; native: number } {
+  if (!(m instanceof PyDict)) return { msg: m, n: 0, native: 0 };
+  const isAssistant = m.get("role") === "assistant";
   const c = m.get("content");
+  let n = 0;
+  let native = 0;
+  let content: PyVal = c;
   if (typeof c === "string") {
     const r = stripOldProtocol(c);
-    if (r.n > 0) return { msg: withContent(m, r.out), n: r.n };
-    return { msg: m, n: 0 };
+    n = r.n;
+    let out = r.out;
+    if (isAssistant) {
+      const nv = stripNativeEnvelopes(out);
+      if (nv.n > 0) { native = nv.n; out = nv.out; }
+    }
+    if (n > 0 || native > 0) content = out;
+  } else if (Array.isArray(c)) {
+    const r = stripContentArray(c, stripOldProtocol);
+    n = r.n;
+    let items = r.items;
+    if (isAssistant) {
+      const r2 = stripContentArray(items, (t) => stripNativeEnvelopes(t));
+      if (r2.n > 0) { native = r2.n; items = r2.items; }
+    }
+    if (n > 0 || native > 0) content = items;
   }
-  if (Array.isArray(c)) {
-    const r = stripContentArray(c);
-    if (r.n > 0) return { msg: withContent(m, r.items), n: r.n };
-    return { msg: m, n: 0 };
-  }
-  return { msg: m, n: 0 };
+  if (n === 0 && native === 0) return { msg: m, n: 0, native: 0 };
+  return { msg: withContent(m, content), n: n, native: native };
 }
 
 /**
@@ -175,18 +195,20 @@ function stripMessage(m: PyVal): { msg: PyVal; n: number } {
  * ⚠️ **不原地改**：没命中的消息原样返回**同一个对象**（逐字不变），
  *    命中的消息复制一份、只换 content ⇒ 入站留证（trace / logIncoming）仍能看原文。
  */
-export function stripOldProtocolMessages(msgs: PyVal[]): { msgs: PyVal[]; n: number } {
+export function stripOldProtocolMessages(msgs: PyVal[]): { msgs: PyVal[]; n: number; native: number } {
   const src = Array.isArray(msgs) ? msgs : [];
   let total = 0;
+  let nativeTotal = 0;
   let out: PyVal[] | null = null;
   for (let i = 0; i < src.length; i++) {
     const r = stripMessage(src[i]);
     total += r.n;
+    nativeTotal += r.native;
     if (out === null) {
       if (r.msg === src[i]) continue;
       out = src.slice(0, i);
     }
     out.push(r.msg);
   }
-  return { msgs: out === null ? src : out, n: total };
+  return { msgs: out === null ? src : out, n: total, native: nativeTotal };
 }

@@ -122,7 +122,7 @@ function noteList(d: Record<string, any>, key: string, v: string): void {
 }
 
 /** 按 schema 声明的类型转换参数值；转不动就**原样保留字符串**并记 diag（不许静默丢） */
-function coerce(raw: string, type: string, d: Record<string, any>, where: string): PyVal {
+export function coerce(raw: string, type: string, d: Record<string, any>, where: string): PyVal {
   const t = (type || "any").toLowerCase();
   if (t === "string" || t === "any" || !t) return raw;
   const s = pyStrip(raw);

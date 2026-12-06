@@ -305,6 +305,7 @@ export async function handleChatStream(
       agent: p.agentMode ? 1 : 0, stream: 1, auto: p.autoFlag,
       ct: p.cleanTime ? 1 : 0,
       oldproto_stripped: p.oldProtoStripped,
+      native_stripped: p.nativeStripped,
       ms: Math.trunc((deps.now() - tS) * 1000),
       // ⭐⭐⭐ 上游异常 ⇒ 502；客户端断开 ⇒ 499（别再记成成功）
       status: upErr ? 502 : (clientGone ? 499 : 200),
@@ -320,6 +321,7 @@ export async function handleChatStream(
       truncated: sDiag["truncated"] ? 1 : 0,
       stripped: sDiag["stripped"] ? 1 : 0,
       proto_shape: sDiag["proto_shape"] ?? null,
+      native_family: sDiag["native_family"] ?? null,
       tool_names: sDiag["tool_names"] ?? null,
       json_keys: sDiag["json_keys"] ?? null,
       loose_json: sDiag["loose_json"] ? 1 : 0,
