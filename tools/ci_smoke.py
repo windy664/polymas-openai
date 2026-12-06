@@ -272,6 +272,38 @@ def discover(want_course: str, want_model: str):
 
 # ─────────────────────────── 网关 ───────────────────────────
 
+#: ⭐⭐ TS 网关在 CI 里必须用**生产同款开关**（2026-12-06 补的缺口）：
+#:    原来 start_gateway 只设 ADDR/COURSE ⇒ gateway=ts 测的是**默认开关**，
+#:    而生产开了下面这一整套 ⇒ CI 的真上游冒烟**根本没测到生产配置**。
+#:    值与 ~/.config/polymas-openai/env 一致；只含开关，**不含任何凭证**。
+#:    ⚠️ 只作用于 ts 网关；python 网关保持原样（它是基线）。
+TS_PROD_SWITCHES = {
+    "POLYMAS_AGENT_LANE_MODEL": "off",
+    "POLYMAS_AGENT_SOFT_PROTOCOL": "1",
+    "POLYMAS_AGENT_TOOL_HINT": "0",
+    "POLYMAS_BRACKET_COMPLETE": "1",
+    "POLYMAS_CLEAN_TIME": "off",
+    "POLYMAS_COMPACT_LITE": "1",
+    "POLYMAS_CONTEXT_HEAD_RATIO": "0.5",
+    "POLYMAS_DESC_BUDGET": "2000",
+    "POLYMAS_DESC_COMPRESS": "1",
+    "POLYMAS_FORWARD_SYSTEM": "1",
+    "POLYMAS_HEARTBEAT": "15",
+    "POLYMAS_INJECT_ENV": "0",
+    "POLYMAS_MAX_CONTEXT_CHARS": "600000",
+    "POLYMAS_PLAIN_FINAL": "1",
+    "POLYMAS_QUEST_REAL_USER": "1",
+    "POLYMAS_SYSTEM_PROMPT": "task",
+    "POLYMAS_TIMEOUT_LONG": "600",
+    "POLYMAS_TIMEOUT_LONG_CHARS": "60000",
+    "POLYMAS_TOOL_EXAMPLE_FAKE": "1",
+    "POLYMAS_TOOL_FENCE": "1",
+    "POLYMAS_TOOL_ORDER": "head",
+    "POLYMAS_TOOL_PROTO_FENCE": "1",
+    "POLYMAS_TOOL_WORDING": "plain",
+}
+
+
 def start_gateway(port: int, course: str, gateway: str = "python"):
     """⇒ (进程, base, 错误串)。gateway: python = 生产在跑的那份；ts = src/main.ts。
 
@@ -285,6 +317,8 @@ def start_gateway(port: int, course: str, gateway: str = "python"):
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     log = open(os.path.join(OUT, "gw.log"), "w", encoding="utf-8")
     if gateway == "ts":
+        # ⭐⭐ 带上生产同款开关（否则测的不是生产配置）
+        env.update(TS_PROD_SWITCHES)
         # ⭐ TS 网关启动要先 warmup（拉课程/学伴/模型）⇒ 就绪探针会等它
         cmd = ["node", os.path.join(REPO, "src", "main.ts")]
     else:
