@@ -33,7 +33,7 @@ import {
 import { pyDecodeUtf8Replace, pySplitlines, pyUnquote } from "./upstream/pytext.ts";
 // ── 阶段 4a：响应帧 / token 估算 / 日志层（全部纯函数，零网络）──────────────
 import { pyLen, pySorted } from "./protocol/pyjson.ts";
-import { pyDump, encodeUtf8Strict, type DumpVal } from "./openai/pydump.ts";
+import { pyDump, pyFloatRepr, encodeUtf8Strict, type DumpVal } from "./openai/pydump.ts";
 import {
   openaiChunk, openaiDone, openaiFinish, openaiUsageChunk, openaiToolCallChunk,
   toOpenaiStream, chunkByCodePoints,
@@ -65,6 +65,16 @@ import {
   defaultPath as speedDefaultPath, enabled as speedEnabled,
   type SV, type SpeedIo,
 } from "./catalog/speed.ts";
+// ── 阶段 5b：课程目录 / 模型清单（跨学期稳定别名）──
+import {
+  pinyinInitial, pinyinInitials, stripTerm, courseStableKey, courseItems,
+  buildCourseAliases, buildCourseIndex, buildModelAliases, buildCombinedAliases,
+  splitModelCode, tierFilePath, loadTiers, modelTier, splitByTier, pickModel,
+  pickFlagship, pyIsDigit, newTierCache, CatalogPyError, truthy,
+  decodeUtf8Strict, realCatalogIo,
+  type CatalogIo, type TierCache, type SV as CatSV,
+} from "./catalog/catalog.ts";
+import { gbCode, gbScan, gbTableDump } from "./catalog/gb2312.ts";
 // ── 阶段 4b-4：流式正文 ──
 import {
   handleChatStream, ClientGoneError, PyNamedError,
@@ -1077,6 +1087,231 @@ function runSpeedCase(fx: PyDict, c: PyDict, tmp: string): PyDict {
   return res;
 }
 
+// ── 阶段 5b：课程目录 / 模型清单对拍 ───────────────────────────────
+function catalogErr(e: unknown): PyDict {
+  const err = e as { pyName?: string; name?: string; message?: string };
+  const inner = new PyDict();
+  inner.set("py", err.pyName ?? err.name ?? "Error");
+  inner.set("msg", err.message ?? String(e));
+  const d = new PyDict();
+  d.set("__err__", inner);
+  return d;
+}
+
+function tierCacheDump(cache: TierCache): PyDict {
+  const d = new PyDict();
+  d.set("mtime", new PyNum(pyFloatRepr(cache.mtime)));
+  d.set("smart", cache.smart === null ? null : cache.smart.slice());
+  d.set("fast", cache.fast === null ? null : cache.fast.slice());
+  return d;
+}
+
+function numOut(n: number): PyNum {
+  return Number.isInteger(n) ? new PyNum(String(n)) : new PyNum(pyFloatRepr(n));
+}
+
+/**
+ * Python `json.dumps(s, ensure_ascii=True)` 的字符串转义。
+ * ⭐ 为什么 catalog 模式要用它：Node 写 stdout 时会把**孤立代理对**替换成 U+FFFD，
+ *    而 Python 侧仍是 \udXXX ⇒ 逐字对拍会假失败。ASCII 转义两边都无损。
+ * ⚠️ Python 只把 0x20..0x7e 原样输出（0x7f 也会被转义），十六进制**小写**。
+ */
+function quoteAscii(s: string): string {
+  // ⚠️ 源码里**故意不写反斜杠字面量**（"\u" / "\"" 之类在 TS 里是非法或易错转义）
+  const BS = String.fromCharCode(92);
+  const QU = String.fromCharCode(34);
+  let out = QU;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c === 0x22) out += BS + QU;
+    else if (c === 0x5c) out += BS + BS;
+    else if (c === 0x08) out += BS + "b";
+    else if (c === 0x0c) out += BS + "f";
+    else if (c === 0x0a) out += BS + "n";
+    else if (c === 0x0d) out += BS + "r";
+    else if (c === 0x09) out += BS + "t";
+    else if (c >= 0x20 && c <= 0x7e) out += s[i];
+    else out += BS + "u" + c.toString(16).padStart(4, "0");
+  }
+  return out + QU;
+}
+
+/** Python `json.dumps(v, ensure_ascii=True)`（数字 / PyNum 复用 pyDump：本来就是 ASCII） */
+function dumpAscii(v: DumpVal | undefined): string {
+  if (v === null) return "null";
+  if (v === true) return "true";
+  if (v === false) return "false";
+  if (typeof v === "string") return quoteAscii(v);
+  if (typeof v === "number" || typeof v === "bigint" || v instanceof PyNum) return pyDump(v);
+  if (v instanceof PyDict) {
+    const parts: string[] = [];
+    for (const k of v.keys) parts.push(quoteAscii(k) + ": " + dumpAscii(v.map.get(k) as DumpVal));
+    return "{" + parts.join(", ") + "}";
+  }
+  if (Array.isArray(v)) return "[" + v.map((x) => dumpAscii(x)).join(", ") + "]";
+  // ⚠️ 判据装置**不许**在这里抛错：TS 侧返回了 Python 不可能有的值（undefined / 函数 / Symbol）时，
+  //    抛错会把「两边不一致」变成「装置崩溃」⇒ 变异测试里就分不清判据有没有牙齿（纪律⑧）。
+  //    吐一个 Python 侧永远不会产出的标记 ⇒ 对拍必然判为不一致（红），而不是崩。
+  if (v === undefined) return '"!TS_UNDEFINED"';
+  return '"!TS_UNKNOWN:' + typeof v + '"';
+}
+function runCatalogCase(c: PyDict): PyDict {
+  const env: Record<string, string | undefined> = {};
+  const envV = c.get("env");
+  if (envV instanceof PyDict) {
+    for (const k of envV.keys) {
+      const v = envV.get(k);
+      env[k] = typeof v === "string" ? v : pyStr(v as PyVal);
+    }
+  }
+  // ⚠️ `$TMP` 占位：判据脚本给的临时目录（真实文件系统用例用）
+  const tmpRoot = process.env["CATALOG_DIFF_TMP"] ?? "";
+  for (const k of Object.keys(env)) {
+    const v = env[k];
+    if (typeof v === "string") env[k] = v.split("$TMP").join(tmpRoot);
+  }
+  // ⚠️ 档位文件走**虚拟文件系统**（判据零落盘 ⇒ 不污染任何真实文件）
+  const vfs = new Map<string, { mtime: number; bytes: Uint8Array }>();
+  const vfsV = c.get("vfs");
+  if (vfsV instanceof PyDict) {
+    for (const p of vfsV.keys) {
+      const e = vfsV.get(p);
+      if (!(e instanceof PyDict)) continue;
+      const mv = e.get("mtime");
+      const mtime = mv instanceof PyNum ? Number(mv.raw) : 0;
+      const b64v = e.get("b64");
+      const txtv = e.get("text");
+      const bytes = typeof b64v === "string"
+        ? new Uint8Array(Buffer.from(b64v, "base64"))
+        : new TextEncoder().encode(typeof txtv === "string" ? txtv : "");
+      vfs.set(p, { mtime, bytes });
+    }
+  }
+  const io: CatalogIo = {
+    getmtime: (p) => {
+      const e = vfs.get(p);
+      if (e === undefined) throw new CatalogPyError("OSError", "No such file or directory: " + p);
+      return e.mtime;
+    },
+    readText: (p) => {
+      const e = vfs.get(p);
+      if (e === undefined) throw new CatalogPyError("OSError", "No such file or directory: " + p);
+      // ⚠️ 与生产读盘共用 decodeUtf8Strict（不吞 BOM）
+      return decodeUtf8Strict(e.bytes);
+    },
+  };
+  // ⚠️ `$uN` 占位：用例的 units 表（UTF-16 码元）⇒ 运行时拼字符串。
+  //    孤立代理对不能写进 fixture（json.dump 写不出、Node 读回来会变 U+FFFD）。
+  const units = (c.get("units") || []) as PyVal[];
+  const BS = String.fromCharCode(92);
+  const UNIT_RE = new RegExp("^" + BS + "$u(" + BS + "d+)$");
+  const expandUnit = (x: PyVal): PyVal => {
+    if (typeof x !== "string") return x;
+    const m = UNIT_RE.exec(x);
+    if (m === null) return x;
+    const u = units[Number(m[1])];
+    if (!Array.isArray(u)) return x;
+    return u.map((n) => String.fromCharCode(n instanceof PyNum ? Number(n.raw) : 0)).join("");
+  };
+  let cache = newTierCache();
+  const opsOut: PyVal[] = [];
+  const ops = (c.get("ops") || []) as PyVal[];
+  for (const opV of ops) {
+    if (!Array.isArray(opV)) { opsOut.push(catalogErr(new Error("未知 op"))); continue; }
+    const name = pyStr(opV[0]);
+    const a = opV.slice(1).map((x) => expandUnit(x)) as CatSV[];
+    try {
+      let v: PyVal;
+      if (name === "gb_code") {
+        const g = gbCode(pyStr(a[0] as PyVal));
+        v = g === null ? null : numOut(g);
+      } else if (name === "gb_table_dump") {
+        v = gbTableDump().map(([ch, code]) => [ch, numOut(code)] as PyVal[]);
+      } else if (name === "gb_scan") {
+        const from = a[0] instanceof PyNum ? Number(a[0].raw) : 0;
+        const to = a[1] instanceof PyNum ? Number(a[1].raw) : 0;
+        v = gbScan(from, to).map(([cp, code]) => [numOut(cp), numOut(code)] as PyVal[]);
+      } else if (name === "pinyin_initial") {
+        v = pinyinInitial(pyStr(a[0] as PyVal));
+      } else if (name === "bool_of_num") {
+        // ⚠️ 裸 JS number 走 truthy 的 number 分支（PyNum 走另一条）⇒ Python bool(float(spec))
+        v = truthy(Number(pyStr(a[0] as PyVal)));
+      } else if (name === "pinyin_initials") {
+        v = pinyinInitials(pyStr(a[0] as PyVal));
+      } else if (name === "strip_term") {
+        v = stripTerm(a[0]);
+      } else if (name === "course_stable_key") {
+        v = courseStableKey(a[0]);
+      } else if (name === "course_items") {
+        v = courseItems(a[0]).map((it) => [it.key, it.name, it.cid] as PyVal[]);
+      } else if (name === "build_course_aliases") {
+        v = buildCourseAliases(a[0]);
+      } else if (name === "build_course_index") {
+        v = buildCourseIndex(a[0]);
+      } else if (name === "split_model_code") {
+        const t = splitModelCode(a[0]);
+        v = [t[0], t[1], t[2]];
+      } else if (name === "build_model_aliases") {
+        v = buildModelAliases(a[0]);
+      } else if (name === "build_combined_aliases") {
+        v = buildCombinedAliases(a[0], a[1]);
+      } else if (name === "tier_file_path") {
+        v = tierFilePath(env);
+      } else if (name === "load_tiers") {
+        const t = loadTiers(cache, env, io);
+        v = [t[0], t[1]];
+      } else if (name === "model_tier") {
+        v = modelTier(a[0], cache, env, io);
+      } else if (name === "split_by_tier") {
+        const t = splitByTier(a[0], cache, env, io);
+        v = [t[0], t[1]];
+      } else if (name === "pick_model") {
+        v = pickModel(a[0], a[1]);
+      } else if (name === "pick_flagship") {
+        v = pickFlagship(a[0]);
+      } else if (name === "py_isdigit") {
+        v = pyIsDigit(pyStr(a[0] as PyVal));
+      } else if (name === "vfs_set") {
+        // ⚠️ 判据用：改虚拟档位文件（mtime + 内容）⇒ 测缓存失效 / 不失效
+        const p = pyStr(a[0] as PyVal);
+        const mv = a[1];
+        const mtime = mv instanceof PyNum ? Number(mv.raw) : 0;
+        const tv = a[2];
+        vfs.set(p, {
+          mtime,
+          bytes: new TextEncoder().encode(typeof tv === "string" ? tv : ""),
+        });
+        v = null;
+      } else if (name === "vfs_del") {
+        vfs.delete(pyStr(a[0] as PyVal));
+        v = null;
+      } else if (name === "reset_tier_cache") {
+        cache = newTierCache();
+        v = null;
+      } else if (name === "real_load_tiers") {
+        // ⭐ 端到端：走**生产实际用的** realCatalogIo()（真 statSync / readFileSync）
+        const t = loadTiers(cache, env, realCatalogIo());
+        v = [t[0], t[1]];
+      } else if (name === "real_tier_cache") {
+        v = tierCacheDump(cache);
+      } else if (name === "tier_cache") {
+        v = tierCacheDump(cache);
+      } else {
+        throw new Error("未知 op: " + name);
+      }
+      opsOut.push(v);
+    } catch (e) {
+      opsOut.push(catalogErr(e));
+    }
+  }
+  const res = new PyDict();
+  res.set("ops", opsOut);
+  res.set("tier_cache", tierCacheDump(cache));
+  // ⚠️ TS 侧专属：Python 是 except Exception: pass（静默）⇒ 判据只断言「确实留痕」
+  res.set("tier_swallowed", new PyNum(String(cache.swallowed)));
+  return res;
+}
+
 function runLogCase(
   fx: Record<string, unknown>, c: Record<string, unknown>, tmp: string,
 ): Record<string, unknown> {
@@ -1407,6 +1642,31 @@ async function main(argv: string[]): Promise<number> {
     writeOut(pyDump(out as unknown as DumpVal) + String.fromCharCode(10));
     return 0;
   }
+  if (mode === "--catalog-cases") {
+    const f = argv[1];
+    if (!f) {
+      process.stderr.write("用法: node src/cli.ts --catalog-cases <cases.json>\n");
+      return 2;
+    }
+    // ⚠️ fixture 里可能有裸 NaN / 孤立代理对 ⇒ 必须走 pyLoads（JSON.parse 会炸）
+    const flr = pyLoads(readText(f));
+    const fx = flr.ok ? flr.value : null;
+    if (fx === null || !(fx instanceof PyDict)) {
+      process.stderr.write("无法解析: " + f + "\n");
+      return 2;
+    }
+    const cases = fx.get("cases");
+    const out = new PyDict();
+    if (Array.isArray(cases)) {
+      for (const c of cases) {
+        if (!(c instanceof PyDict)) continue;
+        out.set(pyStr(c.get("id")), runCatalogCase(c));
+      }
+    }
+    // ⚠️ 用 dumpAscii（ensure_ascii=True）：孤立代理对两边都无损
+    writeOut(dumpAscii(out as unknown as DumpVal) + String.fromCharCode(10));
+    return 0;
+  }
   if (mode === "--log-cases") {
     const f = argv[1];
     if (!f) {
@@ -1423,7 +1683,7 @@ async function main(argv: string[]): Promise<number> {
     writeOut(JSON.stringify(out) + "\n");
     return 0;
   }
-  process.stderr.write("用法: node src/cli.ts --batch <index.json> | --parse <file> | --prompt-batch <index.json> | --upstream-batch <index.json> | --upstream-cases <cases.json> | --frames-cases <cases.json> | --tokens-cases <cases.json> | --log-cases <cases.json> | --reasoning-cases <cases.json> | --http-cases <cases.json>\n");
+  process.stderr.write("用法: node src/cli.ts --batch <index.json> | --parse <file> | --prompt-batch <index.json> | --upstream-batch <index.json> | --upstream-cases <cases.json> | --frames-cases <cases.json> | --tokens-cases <cases.json> | --log-cases <cases.json> | --reasoning-cases <cases.json> | --http-cases <cases.json> | --catalog-cases <cases.json>\n");
   return 2;
 }
 

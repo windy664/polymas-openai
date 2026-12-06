@@ -57,6 +57,8 @@ CORE = [
     "tools/diff_stream_ts_py.py",
     # ── 阶段 5a：速度统计（分桶 / EMA / 合并 / 选路 / 落盘格式）──
     "tools/diff_speed_ts_py.py",
+    # ── 阶段 5b：课程目录 / 模型清单（GB2312 拼音 / 剥学期 / 稳定键 / 别名 / 档位）──
+    "tools/diff_catalog_ts_py.py",
     # ℹ️ 变异测试（tools/mut_*.py）**不在本清单里**，它们在 ci.yml 的独立
     #    `mutation` job 里跑（每个套件 continue-on-error ⇒ 当前不阻塞合并）。
     #    理由：runner 是一次性的，「临时改坏 src/*.ts 再还原」不会留残留；

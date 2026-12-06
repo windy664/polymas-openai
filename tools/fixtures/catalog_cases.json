@@ -1,0 +1,5071 @@
+{
+ "meta": {
+  "generated_by": "tools/gen_catalog_cases.py",
+  "count": 72
+ },
+ "cases": [
+  {
+   "id": "gb_table_all",
+   "ops": [
+    [
+     "gb_table_dump",
+     null
+    ]
+   ],
+   "covers": [
+    "gb_table"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "gb_scan_all",
+   "ops": [
+    [
+     "gb_scan",
+     0,
+     1114112
+    ]
+   ],
+   "covers": [
+    "gb_scan"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "gb_code_samples",
+   "ops": [
+    [
+     "gb_code",
+     "啊"
+    ],
+    [
+     "gb_code",
+     "阿"
+    ],
+    [
+     "gb_code",
+     "八"
+    ],
+    [
+     "gb_code",
+     "擦"
+    ],
+    [
+     "gb_code",
+     "搭"
+    ],
+    [
+     "gb_code",
+     "蛾"
+    ],
+    [
+     "gb_code",
+     "发"
+    ],
+    [
+     "gb_code",
+     "噶"
+    ],
+    [
+     "gb_code",
+     "哈"
+    ],
+    [
+     "gb_code",
+     "击"
+    ],
+    [
+     "gb_code",
+     "喀"
+    ],
+    [
+     "gb_code",
+     "垃"
+    ],
+    [
+     "gb_code",
+     "妈"
+    ],
+    [
+     "gb_code",
+     "拿"
+    ],
+    [
+     "gb_code",
+     "哦"
+    ],
+    [
+     "gb_code",
+     "啪"
+    ],
+    [
+     "gb_code",
+     "期"
+    ],
+    [
+     "gb_code",
+     "然"
+    ],
+    [
+     "gb_code",
+     "撒"
+    ],
+    [
+     "gb_code",
+     "塌"
+    ],
+    [
+     "gb_code",
+     "挖"
+    ],
+    [
+     "gb_code",
+     "昔"
+    ],
+    [
+     "gb_code",
+     "压"
+    ],
+    [
+     "gb_code",
+     "匝"
+    ],
+    [
+     "gb_code",
+     "网"
+    ],
+    [
+     "gb_code",
+     "间"
+    ],
+    [
+     "gb_code",
+     "论"
+    ],
+    [
+     "gb_code",
+     "安"
+    ],
+    [
+     "gb_code",
+     "全"
+    ],
+    [
+     "gb_code",
+     "导"
+    ],
+    [
+     "gb_code",
+     "空"
+    ],
+    [
+     "gb_code",
+     "络"
+    ],
+    [
+     "gb_code",
+     "程"
+    ],
+    [
+     "gb_code",
+     "序"
+    ],
+    [
+     "gb_code",
+     "设"
+    ],
+    [
+     "gb_code",
+     "计"
+    ],
+    [
+     "gb_code",
+     "基"
+    ],
+    [
+     "gb_code",
+     "础"
+    ],
+    [
+     "gb_code",
+     "高"
+    ],
+    [
+     "gb_code",
+     "等"
+    ],
+    [
+     "gb_code",
+     "数"
+    ],
+    [
+     "gb_code",
+     "学"
+    ],
+    [
+     "gb_code",
+     "思"
+    ],
+    [
+     "gb_code",
+     "想"
+    ],
+    [
+     "gb_code",
+     "道"
+    ],
+    [
+     "gb_code",
+     "德"
+    ],
+    [
+     "gb_code",
+     "与"
+    ],
+    [
+     "gb_code",
+     "法"
+    ],
+    [
+     "gb_code",
+     "治"
+    ],
+    [
+     "gb_code",
+     "国"
+    ],
+    [
+     "gb_code",
+     "家"
+    ],
+    [
+     "gb_code",
+     "教"
+    ],
+    [
+     "gb_code",
+     "育"
+    ],
+    [
+     "gb_code",
+     "职"
+    ],
+    [
+     "gb_code",
+     "业"
+    ],
+    [
+     "gb_code",
+     "生"
+    ],
+    [
+     "gb_code",
+     "涯"
+    ],
+    [
+     "gb_code",
+     "规"
+    ],
+    [
+     "gb_code",
+     "划"
+    ],
+    [
+     "gb_code",
+     "形"
+    ],
+    [
+     "gb_code",
+     "势"
+    ],
+    [
+     "gb_code",
+     "政"
+    ],
+    [
+     "gb_code",
+     "策"
+    ],
+    [
+     "gb_code",
+     "芭"
+    ],
+    [
+     "gb_code",
+     "匕"
+    ],
+    [
+     "gb_code",
+     "一"
+    ],
+    [
+     "gb_code",
+     "鿿"
+    ],
+    [
+     "gb_code",
+     "・"
+    ],
+    [
+     "gb_code",
+     "―"
+    ],
+    [
+     "gb_code",
+     "·"
+    ],
+    [
+     "gb_code",
+     "—"
+    ],
+    [
+     "gb_code",
+     "中"
+    ],
+    [
+     "gb_code",
+     "龥"
+    ],
+    [
+     "gb_code",
+     "龄"
+    ],
+    [
+     "gb_code",
+     "A"
+    ],
+    [
+     "gb_code",
+     "z"
+    ],
+    [
+     "gb_code",
+     "0"
+    ],
+    [
+     "gb_code",
+     " "
+    ],
+    [
+     "gb_code",
+     ""
+    ],
+    [
+     "gb_code",
+     "€"
+    ],
+    [
+     "gb_code",
+     "😀"
+    ],
+    [
+     "gb_code",
+     "①"
+    ],
+    [
+     "gb_code",
+     "１"
+    ],
+    [
+     "gb_code",
+     "𝟎"
+    ]
+   ],
+   "covers": [
+    "gb_code"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "gb_code_multi",
+   "ops": [
+    [
+     "gb_code",
+     "网网"
+    ],
+    [
+     "gb_code",
+     "网😀"
+    ],
+    [
+     "gb_code",
+     "ab"
+    ],
+    [
+     "gb_code",
+     "a网"
+    ],
+    [
+     "gb_code",
+     "网a"
+    ],
+    [
+     "gb_code",
+     "网 "
+    ],
+    [
+     "gb_code",
+     " 网"
+    ],
+    [
+     "gb_code",
+     "€网"
+    ],
+    [
+     "gb_code",
+     "网€"
+    ],
+    [
+     "gb_code",
+     "啊阿"
+    ],
+    [
+     "gb_code",
+     "$u0"
+    ],
+    [
+     "gb_code",
+     "$u1"
+    ],
+    [
+     "gb_code",
+     "$u2"
+    ]
+   ],
+   "covers": [
+    "gb_code",
+    "gb_multi"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   },
+   "units": [
+    [
+     55296
+    ],
+    [
+     32593,
+     55296
+    ],
+    [
+     32593,
+     32593
+    ]
+   ]
+  },
+  {
+   "id": "pin_single",
+   "ops": [
+    [
+     "pinyin_initial",
+     "啊"
+    ],
+    [
+     "pinyin_initial",
+     "阿"
+    ],
+    [
+     "pinyin_initial",
+     "八"
+    ],
+    [
+     "pinyin_initial",
+     "擦"
+    ],
+    [
+     "pinyin_initial",
+     "搭"
+    ],
+    [
+     "pinyin_initial",
+     "蛾"
+    ],
+    [
+     "pinyin_initial",
+     "发"
+    ],
+    [
+     "pinyin_initial",
+     "噶"
+    ],
+    [
+     "pinyin_initial",
+     "哈"
+    ],
+    [
+     "pinyin_initial",
+     "击"
+    ],
+    [
+     "pinyin_initial",
+     "喀"
+    ],
+    [
+     "pinyin_initial",
+     "垃"
+    ],
+    [
+     "pinyin_initial",
+     "妈"
+    ],
+    [
+     "pinyin_initial",
+     "拿"
+    ],
+    [
+     "pinyin_initial",
+     "哦"
+    ],
+    [
+     "pinyin_initial",
+     "啪"
+    ],
+    [
+     "pinyin_initial",
+     "期"
+    ],
+    [
+     "pinyin_initial",
+     "然"
+    ],
+    [
+     "pinyin_initial",
+     "撒"
+    ],
+    [
+     "pinyin_initial",
+     "塌"
+    ],
+    [
+     "pinyin_initial",
+     "挖"
+    ],
+    [
+     "pinyin_initial",
+     "昔"
+    ],
+    [
+     "pinyin_initial",
+     "压"
+    ],
+    [
+     "pinyin_initial",
+     "匝"
+    ],
+    [
+     "pinyin_initial",
+     "网"
+    ],
+    [
+     "pinyin_initial",
+     "间"
+    ],
+    [
+     "pinyin_initial",
+     "论"
+    ],
+    [
+     "pinyin_initial",
+     "安"
+    ],
+    [
+     "pinyin_initial",
+     "全"
+    ],
+    [
+     "pinyin_initial",
+     "导"
+    ],
+    [
+     "pinyin_initial",
+     "空"
+    ],
+    [
+     "pinyin_initial",
+     "络"
+    ],
+    [
+     "pinyin_initial",
+     "芭"
+    ],
+    [
+     "pinyin_initial",
+     "一"
+    ],
+    [
+     "pinyin_initial",
+     "鿿"
+    ],
+    [
+     "pinyin_initial",
+     "・"
+    ],
+    [
+     "pinyin_initial",
+     "―"
+    ],
+    [
+     "pinyin_initial",
+     "·"
+    ],
+    [
+     "pinyin_initial",
+     "—"
+    ],
+    [
+     "pinyin_initial",
+     "€"
+    ],
+    [
+     "pinyin_initial",
+     "😀"
+    ],
+    [
+     "pinyin_initial",
+     "①"
+    ],
+    [
+     "pinyin_initial",
+     "中"
+    ],
+    [
+     "pinyin_initial",
+     "龥"
+    ],
+    [
+     "pinyin_initial",
+     "龄"
+    ],
+    [
+     "pinyin_initial",
+     "１"
+    ],
+    [
+     "pinyin_initial",
+     "𝟎"
+    ]
+   ],
+   "covers": [
+    "pinyin_initial"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "pin_ascii",
+   "ops": [
+    [
+     "pinyin_initial",
+     "A"
+    ],
+    [
+     "pinyin_initial",
+     "a"
+    ],
+    [
+     "pinyin_initial",
+     "z"
+    ],
+    [
+     "pinyin_initial",
+     "Z"
+    ],
+    [
+     "pinyin_initial",
+     "0"
+    ],
+    [
+     "pinyin_initial",
+     "9"
+    ],
+    [
+     "pinyin_initial",
+     "_"
+    ],
+    [
+     "pinyin_initial",
+     "-"
+    ],
+    [
+     "pinyin_initial",
+     " "
+    ],
+    [
+     "pinyin_initial",
+     ""
+    ],
+    [
+     "pinyin_initial",
+     "ab"
+    ],
+    [
+     "pinyin_initial",
+     "a1"
+    ],
+    [
+     "pinyin_initial",
+     "a b"
+    ],
+    [
+     "pinyin_initial",
+     "A-B"
+    ],
+    [
+     "pinyin_initial",
+     "\t"
+    ],
+    [
+     "pinyin_initial",
+     "\n"
+    ],
+    [
+     "pinyin_initial",
+     "~"
+    ],
+    [
+     "pinyin_initial",
+     "@"
+    ],
+    [
+     "pinyin_initial",
+     "["
+    ],
+    [
+     "pinyin_initial",
+     "]"
+    ],
+    [
+     "pinyin_initial",
+     "{"
+    ],
+    [
+     "pinyin_initial",
+     "}"
+    ],
+    [
+     "pinyin_initial",
+     "0a"
+    ],
+    [
+     "pinyin_initial",
+     "a0"
+    ]
+   ],
+   "covers": [
+    "pinyin_initial",
+    "pin_ascii"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "pin_initials",
+   "ops": [
+    [
+     "pinyin_initials",
+     "网络空间安全导论"
+    ],
+    [
+     "pinyin_initials",
+     "程序设计基础"
+    ],
+    [
+     "pinyin_initials",
+     "高等数学I(理)"
+    ],
+    [
+     "pinyin_initials",
+     "思想道德与法治"
+    ],
+    [
+     "pinyin_initials",
+     "国家安全教育"
+    ],
+    [
+     "pinyin_initials",
+     "职业生涯规划"
+    ],
+    [
+     "pinyin_initials",
+     "形势与政策"
+    ],
+    [
+     "pinyin_initials",
+     ""
+    ],
+    [
+     "pinyin_initials",
+     "abc"
+    ],
+    [
+     "pinyin_initials",
+     "ABC123"
+    ],
+    [
+     "pinyin_initials",
+     "a-b"
+    ],
+    [
+     "pinyin_initials",
+     "网络 空间"
+    ],
+    [
+     "pinyin_initials",
+     "网络😀空间"
+    ],
+    [
+     "pinyin_initials",
+     "ΑΣ"
+    ],
+    [
+     "pinyin_initials",
+     "啊"
+    ],
+    [
+     "pinyin_initials",
+     "阿八"
+    ],
+    [
+     "pinyin_initials",
+     "2026"
+    ],
+    [
+     "pinyin_initials",
+     "-"
+    ],
+    [
+     "pinyin_initials",
+     "课程2026年秋冬学期"
+    ]
+   ],
+   "covers": [
+    "pinyin_initials"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "strip_all",
+   "ops": [
+    [
+     "strip_term",
+     "程序设计基础2026年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "高等数学I(理)2026年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "26-27-1思想道德与法治"
+    ],
+    [
+     "strip_term",
+     "形势与政策-2026-2027-1"
+    ],
+    [
+     "strip_term",
+     "网络空间安全导论"
+    ],
+    [
+     "strip_term",
+     "26-27（1）思想道德与法治"
+    ],
+    [
+     "strip_term",
+     "26-27(1)思想道德与法治"
+    ],
+    [
+     "strip_term",
+     "26-27思想道德与法治"
+    ],
+    [
+     "strip_term",
+     "26 - 27 思想道德与法治"
+    ],
+    [
+     "strip_term",
+     "26－27－1 思想道德与法治"
+    ],
+    [
+     "strip_term",
+     "2026/2027 形势与政策"
+    ],
+    [
+     "strip_term",
+     "2026年 秋冬 学期 课程"
+    ],
+    [
+     "strip_term",
+     "2026年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "2026年秋冬学期abc"
+    ],
+    [
+     "strip_term",
+     "x2026年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "2026年秋冬学"
+    ],
+    [
+     "strip_term",
+     "2026-2027-1"
+    ],
+    [
+     "strip_term",
+     "2026-2027"
+    ],
+    [
+     "strip_term",
+     "2026/2027"
+    ],
+    [
+     "strip_term",
+     "2026"
+    ],
+    [
+     "strip_term",
+     "  程序设计基础  "
+    ],
+    [
+     "strip_term",
+     "程序设计基础 2026年秋冬学期  "
+    ],
+    [
+     "strip_term",
+     "-－程序设计基础－-"
+    ],
+    [
+     "strip_term",
+     ""
+    ],
+    [
+     "strip_term",
+     "   "
+    ],
+    [
+     "strip_term",
+     "-"
+    ],
+    [
+     "strip_term",
+     "－"
+    ],
+    [
+     "strip_term",
+     " - － "
+    ],
+    [
+     "strip_term",
+     "2026年秋冬学期2027年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "26-27-1 26-28-1 课程"
+    ],
+    [
+     "strip_term",
+     "课程2026年秋冬学期\n第二行"
+    ],
+    [
+     "strip_term",
+     "课程\n2026年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "课程\r2026年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "课程\n"
+    ],
+    [
+     "strip_term",
+     "课程\n\n"
+    ],
+    [
+     "strip_term",
+     "２０２６年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "2026年秋冬学期　全角空格"
+    ],
+    [
+     "strip_term",
+     "课程-2026-2027-1-尾"
+    ],
+    [
+     "strip_term",
+     "26-27-1"
+    ],
+    [
+     "strip_term",
+     "26-27-1-"
+    ],
+    [
+     "strip_term",
+     "26-27--1x"
+    ],
+    [
+     "strip_term",
+     "12-34-5"
+    ],
+    [
+     "strip_term",
+     "12-34"
+    ],
+    [
+     "strip_term",
+     "1-2"
+    ],
+    [
+     "strip_term",
+     "26-27\n课程"
+    ],
+    [
+     "strip_term",
+     "2026年\n秋冬学期"
+    ],
+    [
+     "strip_term",
+     "  26-27-1  "
+    ],
+    [
+     "strip_term",
+     "－－课程"
+    ],
+    [
+     "strip_term",
+     "课程－"
+    ],
+    [
+     "strip_term",
+     "课程 2026 / 2027 尾"
+    ],
+    [
+     "strip_term",
+     "课程\t2026年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "课程\u000b2026年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "课程2026年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "课程\u001c2026年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "课程 2026年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "2026年　秋冬　学期"
+    ],
+    [
+     "strip_term",
+     "课程　2026年　秋冬学期"
+    ],
+    [
+     "strip_term",
+     "课程２０２６年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "课程٢٠٢٦年秋冬学期"
+    ],
+    [
+     "strip_term",
+     "２０-２１(1)课程"
+    ],
+    [
+     "strip_term",
+     "课程１２３年秋冬学期"
+    ]
+   ],
+   "covers": [
+    "strip_term"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "strip_nonstr",
+   "ops": [
+    [
+     "strip_term",
+     null
+    ],
+    [
+     "strip_term",
+     0
+    ],
+    [
+     "strip_term",
+     123
+    ],
+    [
+     "strip_term",
+     true
+    ],
+    [
+     "strip_term",
+     false
+    ],
+    [
+     "strip_term",
+     []
+    ],
+    [
+     "strip_term",
+     {}
+    ],
+    [
+     "strip_term",
+     [
+      "a"
+     ]
+    ],
+    [
+     "strip_term",
+     {
+      "a": 1
+     }
+    ],
+    [
+     "strip_term",
+     1.5
+    ]
+   ],
+   "covers": [
+    "strip_term",
+    "strip_nonstr"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "strip_units",
+   "ops": [
+    [
+     "strip_term",
+     "$u0"
+    ],
+    [
+     "strip_term",
+     "$u1"
+    ],
+    [
+     "strip_term",
+     "$u2"
+    ]
+   ],
+   "covers": [
+    "strip_term",
+    "strip_units"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   },
+   "units": [
+    [
+     55296
+    ],
+    [
+     32593,
+     55296
+    ],
+    [
+     55296,
+     65
+    ]
+   ]
+  },
+  {
+   "id": "bool_num",
+   "ops": [
+    [
+     "bool_of_num",
+     "nan"
+    ],
+    [
+     "bool_of_num",
+     "Infinity"
+    ],
+    [
+     "bool_of_num",
+     "-Infinity"
+    ],
+    [
+     "bool_of_num",
+     "0"
+    ],
+    [
+     "bool_of_num",
+     "-0"
+    ],
+    [
+     "bool_of_num",
+     "1"
+    ],
+    [
+     "bool_of_num",
+     "-1"
+    ],
+    [
+     "bool_of_num",
+     "0.5"
+    ]
+   ],
+   "covers": [
+    "bool_of_num"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "csk_all",
+   "ops": [
+    [
+     "course_stable_key",
+     "程序设计基础2026年秋冬学期"
+    ],
+    [
+     "course_stable_key",
+     "程序设计基础2027年秋冬学期"
+    ],
+    [
+     "course_stable_key",
+     "高等数学I(理)2026年秋冬学期"
+    ],
+    [
+     "course_stable_key",
+     "26-27-1思想道德与法治"
+    ],
+    [
+     "course_stable_key",
+     "网络空间安全导论"
+    ],
+    [
+     "course_stable_key",
+     "国家安全教育"
+    ],
+    [
+     "course_stable_key",
+     "职业生涯规划"
+    ],
+    [
+     "course_stable_key",
+     "形势与政策-2026-2027-1"
+    ],
+    [
+     "course_stable_key",
+     ""
+    ],
+    [
+     "course_stable_key",
+     "   "
+    ],
+    [
+     "course_stable_key",
+     "-－"
+    ],
+    [
+     "course_stable_key",
+     "2026年秋冬学期"
+    ],
+    [
+     "course_stable_key",
+     "English Course 101"
+    ],
+    [
+     "course_stable_key",
+     "CS101"
+    ],
+    [
+     "course_stable_key",
+     "123"
+    ],
+    [
+     "course_stable_key",
+     "a-b_c"
+    ],
+    [
+     "course_stable_key",
+     "ABC"
+    ],
+    [
+     "course_stable_key",
+     "abc def"
+    ],
+    [
+     "course_stable_key",
+     "课程ABC123"
+    ],
+    [
+     "course_stable_key",
+     "ＡＢＣ"
+    ],
+    [
+     "course_stable_key",
+     "🎉"
+    ],
+    [
+     "course_stable_key",
+     "🎉🎉"
+    ],
+    [
+     "course_stable_key",
+     "2026"
+    ],
+    [
+     "course_stable_key",
+     "26-27-1"
+    ],
+    [
+     "course_stable_key",
+     "x2026年秋冬学期"
+    ],
+    [
+     "course_stable_key",
+     "课程２０２６年秋冬学期"
+    ],
+    [
+     "course_stable_key",
+     "２０-２１(1)课程"
+    ],
+    [
+     "course_stable_key",
+     "课程٢٠٢٦年秋冬学期"
+    ]
+   ],
+   "covers": [
+    "course_stable_key"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "csk_units",
+   "ops": [
+    [
+     "course_stable_key",
+     "$u0"
+    ],
+    [
+     "course_stable_key",
+     "$u1"
+    ],
+    [
+     "course_stable_key",
+     "$u2"
+    ]
+   ],
+   "covers": [
+    "course_stable_key",
+    "sha1_encode"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   },
+   "units": [
+    [
+     55296
+    ],
+    [
+     65,
+     55296
+    ],
+    [
+     55296,
+     65
+    ]
+   ]
+  },
+  {
+   "id": "items_selftest",
+   "ops": [
+    [
+     "course_items",
+     [
+      {
+       "courseName": "程序设计基础2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "高等数学I(理)2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "2"
+      },
+      {
+       "courseName": "26-27-1思想道德与法治",
+       "courseType": "hikeAiCourse",
+       "courseId": "3"
+      },
+      {
+       "courseName": "国家安全教育",
+       "courseType": "hikeAiCourse",
+       "courseId": "4"
+      },
+      {
+       "courseName": "网络空间安全导论",
+       "courseType": "hikeAiCourse",
+       "courseId": "5"
+      },
+      {
+       "courseName": "职业生涯规划",
+       "courseType": "hikeAiCourse",
+       "courseId": "6"
+      },
+      {
+       "courseName": "26-27（1）思想道德与法治",
+       "courseType": "spocCourse",
+       "courseId": "7"
+      },
+      {
+       "courseName": "形势与政策-2026-2027-1",
+       "courseType": "spocCourse",
+       "courseId": "8"
+      }
+     ]
+    ]
+   ],
+   "covers": [
+    "course_items"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "aliases_selftest",
+   "ops": [
+    [
+     "build_course_aliases",
+     [
+      {
+       "courseName": "程序设计基础2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "高等数学I(理)2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "2"
+      },
+      {
+       "courseName": "26-27-1思想道德与法治",
+       "courseType": "hikeAiCourse",
+       "courseId": "3"
+      },
+      {
+       "courseName": "国家安全教育",
+       "courseType": "hikeAiCourse",
+       "courseId": "4"
+      },
+      {
+       "courseName": "网络空间安全导论",
+       "courseType": "hikeAiCourse",
+       "courseId": "5"
+      },
+      {
+       "courseName": "职业生涯规划",
+       "courseType": "hikeAiCourse",
+       "courseId": "6"
+      },
+      {
+       "courseName": "26-27（1）思想道德与法治",
+       "courseType": "spocCourse",
+       "courseId": "7"
+      },
+      {
+       "courseName": "形势与政策-2026-2027-1",
+       "courseType": "spocCourse",
+       "courseId": "8"
+      }
+     ]
+    ],
+    [
+     "build_course_index",
+     [
+      {
+       "courseName": "程序设计基础2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "高等数学I(理)2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "2"
+      },
+      {
+       "courseName": "26-27-1思想道德与法治",
+       "courseType": "hikeAiCourse",
+       "courseId": "3"
+      },
+      {
+       "courseName": "国家安全教育",
+       "courseType": "hikeAiCourse",
+       "courseId": "4"
+      },
+      {
+       "courseName": "网络空间安全导论",
+       "courseType": "hikeAiCourse",
+       "courseId": "5"
+      },
+      {
+       "courseName": "职业生涯规划",
+       "courseType": "hikeAiCourse",
+       "courseId": "6"
+      },
+      {
+       "courseName": "26-27（1）思想道德与法治",
+       "courseType": "spocCourse",
+       "courseId": "7"
+      },
+      {
+       "courseName": "形势与政策-2026-2027-1",
+       "courseType": "spocCourse",
+       "courseId": "8"
+      }
+     ]
+    ]
+   ],
+   "covers": [
+    "build_course_aliases",
+    "build_course_index"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "items_filter",
+   "ops": [
+    [
+     "course_items",
+     [
+      {
+       "courseName": "A",
+       "courseType": "hikeAiCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "B",
+       "courseType": "spocCourse",
+       "courseId": "2"
+      },
+      {
+       "courseName": "",
+       "courseType": "hikeAiCourse",
+       "courseId": "3"
+      },
+      {
+       "courseType": "hikeAiCourse",
+       "courseId": "4"
+      },
+      {
+       "courseName": "C",
+       "courseId": "5"
+      },
+      {
+       "courseName": "D",
+       "courseType": "mapCourse"
+      },
+      {
+       "courseName": "E",
+       "courseType": "hikeAiCourse",
+       "appCode": "app-6"
+      },
+      {
+       "name": "F",
+       "courseType": "hikeAiCourse",
+       "courseId": "7"
+      },
+      {
+       "courseName": "G",
+       "name": "G2",
+       "courseType": "hikeAiCourse",
+       "courseId": "8"
+      },
+      {
+       "courseName": "H",
+       "courseType": "hikeAiCourse",
+       "courseId": 0
+      },
+      {
+       "courseName": "I",
+       "courseType": "hikeAiCourse",
+       "courseId": ""
+      },
+      {
+       "courseName": 123,
+       "courseType": "hikeAiCourse",
+       "courseId": "9"
+      },
+      {
+       "courseName": "J",
+       "courseType": "hikeAiCourse",
+       "courseId": [
+        "x"
+       ]
+      },
+      "字符串课程",
+      42,
+      null,
+      [],
+      [
+       "x"
+      ],
+      {
+       "courseName": "K",
+       "courseType": "HIKEAICOURSE",
+       "courseId": "10"
+      },
+      {
+       "courseName": "L",
+       "courseType": "hikeAiCourse ",
+       "courseId": "11"
+      },
+      {
+       "courseName": "M",
+       "courseType": "",
+       "courseId": "12"
+      },
+      {
+       "courseName": "N",
+       "courseType": null,
+       "courseId": "13"
+      },
+      {
+       "courseName": "O",
+       "courseType": 0,
+       "courseId": "14"
+      },
+      {
+       "courseName": NaN,
+       "courseType": "hikeAiCourse",
+       "courseId": "15"
+      },
+      {
+       "courseName": Infinity,
+       "courseType": "hikeAiCourse",
+       "courseId": "16"
+      }
+     ]
+    ]
+   ],
+   "covers": [
+    "course_items",
+    "items_filter"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "items_empty",
+   "ops": [
+    [
+     "course_items",
+     []
+    ],
+    [
+     "course_items",
+     null
+    ],
+    [
+     "course_items",
+     0
+    ],
+    [
+     "course_items",
+     ""
+    ],
+    [
+     "course_items",
+     {}
+    ],
+    [
+     "course_items",
+     false
+    ],
+    [
+     "build_course_aliases",
+     []
+    ],
+    [
+     "build_course_index",
+     []
+    ],
+    [
+     "build_course_aliases",
+     null
+    ]
+   ],
+   "covers": [
+    "course_items",
+    "items_empty"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "items_nonlist",
+   "ops": [
+    [
+     "course_items",
+     "ab"
+    ],
+    [
+     "course_items",
+     {
+      "a": 1
+     }
+    ],
+    [
+     "course_items",
+     5
+    ],
+    [
+     "course_items",
+     true
+    ]
+   ],
+   "covers": [
+    "course_items",
+    "items_nonlist"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "aliases_conflict",
+   "ops": [
+    [
+     "build_course_aliases",
+     [
+      {
+       "courseName": "程序设计基础2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "程序设计基础2027年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "2"
+      }
+     ]
+    ],
+    [
+     "build_course_aliases",
+     [
+      {
+       "courseName": "程序设计基础2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "程序设计基础2027年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "2"
+      },
+      {
+       "courseName": "程序设计基础2028年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "3"
+      }
+     ]
+    ],
+    [
+     "build_course_aliases",
+     [
+      {
+       "courseName": "程序设计基础2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": ""
+      },
+      {
+       "courseName": "程序设计基础2027年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": ""
+      }
+     ]
+    ],
+    [
+     "build_course_aliases",
+     [
+      {
+       "courseName": "程序设计基础2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "程序设计基础2027年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "程序设计基础2028年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      }
+     ]
+    ],
+    [
+     "build_course_index",
+     [
+      {
+       "courseName": "程序设计基础2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "程序设计基础2027年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      }
+     ]
+    ]
+   ],
+   "covers": [
+    "build_course_aliases",
+    "aliases_conflict"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "index_dupname",
+   "ops": [
+    [
+     "build_course_index",
+     [
+      {
+       "courseName": "同名课",
+       "courseType": "hikeAiCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "同名课",
+       "courseType": "hikeAiCourse",
+       "courseId": "2"
+      }
+     ]
+    ],
+    [
+     "build_course_aliases",
+     [
+      {
+       "courseName": "同名课",
+       "courseType": "hikeAiCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "同名课",
+       "courseType": "hikeAiCourse",
+       "courseId": "2"
+      }
+     ]
+    ]
+   ],
+   "covers": [
+    "build_course_index",
+    "index_dupname"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "smc_all",
+   "ops": [
+    [
+     "split_model_code",
+     "glm-5.3-flash"
+    ],
+    [
+     "split_model_code",
+     "qwen3.8-max"
+    ],
+    [
+     "split_model_code",
+     "Doubao-Seed-2.1-pro"
+    ],
+    [
+     "split_model_code",
+     "deepseek-v4.1-flash"
+    ],
+    [
+     "split_model_code",
+     ""
+    ],
+    [
+     "split_model_code",
+     "glm"
+    ],
+    [
+     "split_model_code",
+     "glm-"
+    ],
+    [
+     "split_model_code",
+     "glm--"
+    ],
+    [
+     "split_model_code",
+     "qwen3.8"
+    ],
+    [
+     "split_model_code",
+     "qwen3.8-"
+    ],
+    [
+     "split_model_code",
+     "v1.5"
+    ],
+    [
+     "split_model_code",
+     "vv1"
+    ],
+    [
+     "split_model_code",
+     "1.5"
+    ],
+    [
+     "split_model_code",
+     "-glm"
+    ],
+    [
+     "split_model_code",
+     "GLM-5.3"
+    ],
+    [
+     "split_model_code",
+     "doubao_seed_2.1_pro"
+    ],
+    [
+     "split_model_code",
+     "doubao-seed-seed-2.1"
+    ],
+    [
+     "split_model_code",
+     "a_b_c"
+    ],
+    [
+     "split_model_code",
+     "qwen3.8-max-extra"
+    ],
+    [
+     "split_model_code",
+     "qwen3.8.1-max"
+    ],
+    [
+     "split_model_code",
+     "qwen3-max"
+    ],
+    [
+     "split_model_code",
+     "qwen3--max"
+    ],
+    [
+     "split_model_code",
+     "qwen-3.8-max"
+    ],
+    [
+     "split_model_code",
+     "qwen3.8-1"
+    ],
+    [
+     "split_model_code",
+     "qwen3.8-１"
+    ],
+    [
+     "split_model_code",
+     "ΑΣ-1"
+    ],
+    [
+     "split_model_code",
+     "ΑΣΣ"
+    ],
+    [
+     "split_model_code",
+     "x\ny"
+    ],
+    [
+     "split_model_code",
+     "x\n"
+    ],
+    [
+     "split_model_code",
+     "  glm-5.3  "
+    ],
+    [
+     "split_model_code",
+     "seed-"
+    ],
+    [
+     "split_model_code",
+     "-seed-"
+    ],
+    [
+     "split_model_code",
+     "a1b2"
+    ],
+    [
+     "split_model_code",
+     "a1-b2"
+    ],
+    [
+     "split_model_code",
+     "a1b"
+    ],
+    [
+     "split_model_code",
+     "1a"
+    ],
+    [
+     "split_model_code",
+     "a.b"
+    ],
+    [
+     "split_model_code",
+     "a-.b"
+    ],
+    [
+     "split_model_code",
+     "-"
+    ],
+    [
+     "split_model_code",
+     "--"
+    ],
+    [
+     "split_model_code",
+     "seed-seed-x"
+    ],
+    [
+     "split_model_code",
+     "SEED-2"
+    ],
+    [
+     "split_model_code",
+     "Seed_2"
+    ],
+    [
+     "split_model_code",
+     "v"
+    ],
+    [
+     "split_model_code",
+     "vv"
+    ],
+    [
+     "split_model_code",
+     "v."
+    ],
+    [
+     "split_model_code",
+     ".5"
+    ],
+    [
+     "split_model_code",
+     "5."
+    ],
+    [
+     "split_model_code",
+     "1.2.3"
+    ],
+    [
+     "split_model_code",
+     "glm-５.３-flash"
+    ],
+    [
+     "split_model_code",
+     "qwen３.８-max"
+    ],
+    [
+     "split_model_code",
+     "glm-５.３-２"
+    ]
+   ],
+   "covers": [
+    "split_model_code"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "smc_nonstr",
+   "ops": [
+    [
+     "split_model_code",
+     null
+    ],
+    [
+     "split_model_code",
+     0
+    ],
+    [
+     "split_model_code",
+     123
+    ],
+    [
+     "split_model_code",
+     true
+    ],
+    [
+     "split_model_code",
+     [
+      "glm-5.3"
+     ]
+    ],
+    [
+     "split_model_code",
+     {
+      "a": 1
+     }
+    ]
+   ],
+   "covers": [
+    "split_model_code",
+    "smc_nonstr"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "ma_selftest",
+   "ops": [
+    [
+     "build_model_aliases",
+     [
+      "deepseek-v4.1-flash",
+      "qwen3.8-max",
+      "qwen3.8-flash",
+      "Doubao-Seed-2.1-pro",
+      "Doubao-Seed-2.0-mini",
+      "doubao-seed-evolving",
+      "Doubao-Seed-2.1-turbo",
+      "glm-5.3-flash",
+      "glm-5.3",
+      "qwen3.7-max"
+     ]
+    ]
+   ],
+   "covers": [
+    "build_model_aliases"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "ma_variants",
+   "ops": [
+    [
+     "build_model_aliases",
+     [
+      "glm-5.3"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "glm-5.3",
+      "glm-5.3-flash"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "glm-5.3-flash",
+      "glm-5.3"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "qwen3.8-max",
+      "qwen3.8-flash",
+      "qwen3.7-max"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "doubao-seed-2.1-pro",
+      "Doubao-Seed-2.0-mini"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "a1",
+      "a2"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "a-1",
+      "a-2"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "a-1-2",
+      "a-1-3"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "x-1",
+      "x-2",
+      "y-1"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "glm",
+      "glm-5.3"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "GLM-5.3",
+      "glm-5.3-flash"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "glm-5.3",
+      "GLM-5.3"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     []
+    ],
+    [
+     "build_model_aliases",
+     null
+    ],
+    [
+     "build_model_aliases",
+     [
+      "",
+      "x"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      null,
+      "x",
+      0,
+      5
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      [],
+      "x"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      {},
+      "x"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      false,
+      "x"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "qwen3.8-1",
+      "qwen3.8-2"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "qwen3.8-１",
+      "qwen3.8-2"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "qwen1.5",
+      "qwen2.5"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "fam-v1",
+      "fam-v2"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "fam-1",
+      "fam-2"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "solo"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "solo-var"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "solo-v1"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "solo-1"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "solo",
+      "solo"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "solo",
+      "solo",
+      "solo"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     "ab"
+    ],
+    [
+     "build_model_aliases",
+     {
+      "a": 1
+     }
+    ],
+    [
+     "build_model_aliases",
+     5
+    ],
+    [
+     "build_model_aliases",
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "A-B",
+      "a-b"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "x\ny",
+      "x\nz"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "qwen3.8-flash",
+      "qwen3.7-flash"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "x-1-a",
+      "x-2-a"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "x-1-a",
+      "x-2-a",
+      "x-3-a"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "glm-5.3",
+      "glm-5.3-2"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "qwen3.8-max",
+      "qwen3.8-1"
+     ]
+    ],
+    [
+     "build_model_aliases",
+     [
+      "doubao-seed-2.1-pro",
+      "doubao-seed-2.1-2"
+     ]
+    ]
+   ],
+   "covers": [
+    "build_model_aliases",
+    "ma_variants"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "combined_selftest",
+   "ops": [
+    [
+     "build_combined_aliases",
+     [
+      {
+       "courseName": "程序设计基础2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "高等数学I(理)2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "2"
+      },
+      {
+       "courseName": "26-27-1思想道德与法治",
+       "courseType": "hikeAiCourse",
+       "courseId": "3"
+      },
+      {
+       "courseName": "国家安全教育",
+       "courseType": "hikeAiCourse",
+       "courseId": "4"
+      },
+      {
+       "courseName": "网络空间安全导论",
+       "courseType": "hikeAiCourse",
+       "courseId": "5"
+      },
+      {
+       "courseName": "职业生涯规划",
+       "courseType": "hikeAiCourse",
+       "courseId": "6"
+      },
+      {
+       "courseName": "26-27（1）思想道德与法治",
+       "courseType": "spocCourse",
+       "courseId": "7"
+      },
+      {
+       "courseName": "形势与政策-2026-2027-1",
+       "courseType": "spocCourse",
+       "courseId": "8"
+      }
+     ],
+     [
+      "deepseek-v4.1-flash",
+      "qwen3.8-max",
+      "qwen3.8-flash",
+      "Doubao-Seed-2.1-pro",
+      "Doubao-Seed-2.0-mini",
+      "doubao-seed-evolving",
+      "Doubao-Seed-2.1-turbo",
+      "glm-5.3-flash",
+      "glm-5.3",
+      "qwen3.7-max"
+     ]
+    ]
+   ],
+   "covers": [
+    "build_combined_aliases"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "combined_variants",
+   "ops": [
+    [
+     "build_combined_aliases",
+     [],
+     [
+      "deepseek-v4.1-flash",
+      "qwen3.8-max",
+      "qwen3.8-flash",
+      "Doubao-Seed-2.1-pro",
+      "Doubao-Seed-2.0-mini",
+      "doubao-seed-evolving",
+      "Doubao-Seed-2.1-turbo",
+      "glm-5.3-flash",
+      "glm-5.3",
+      "qwen3.7-max"
+     ]
+    ],
+    [
+     "build_combined_aliases",
+     [
+      {
+       "courseName": "程序设计基础2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "高等数学I(理)2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "2"
+      },
+      {
+       "courseName": "26-27-1思想道德与法治",
+       "courseType": "hikeAiCourse",
+       "courseId": "3"
+      },
+      {
+       "courseName": "国家安全教育",
+       "courseType": "hikeAiCourse",
+       "courseId": "4"
+      },
+      {
+       "courseName": "网络空间安全导论",
+       "courseType": "hikeAiCourse",
+       "courseId": "5"
+      },
+      {
+       "courseName": "职业生涯规划",
+       "courseType": "hikeAiCourse",
+       "courseId": "6"
+      },
+      {
+       "courseName": "26-27（1）思想道德与法治",
+       "courseType": "spocCourse",
+       "courseId": "7"
+      },
+      {
+       "courseName": "形势与政策-2026-2027-1",
+       "courseType": "spocCourse",
+       "courseId": "8"
+      }
+     ],
+     []
+    ],
+    [
+     "build_combined_aliases",
+     null,
+     null
+    ],
+    [
+     "build_combined_aliases",
+     [
+      {
+       "courseName": "网络空间安全导论",
+       "courseType": "hikeAiCourse",
+       "courseId": "5"
+      },
+      {
+       "courseName": "网络空间安全导论",
+       "courseType": "mapCourse",
+       "courseId": "6"
+      }
+     ],
+     [
+      "glm-5.3",
+      "qwen3.8-max"
+     ]
+    ],
+    [
+     "build_combined_aliases",
+     [
+      {
+       "courseName": "",
+       "courseType": "hikeAiCourse",
+       "courseId": "5"
+      }
+     ],
+     [
+      "glm-5.3"
+     ]
+    ],
+    [
+     "build_combined_aliases",
+     [
+      {
+       "courseName": "课A",
+       "courseType": "hikeAiCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "课B",
+       "courseType": "hikeAiCourse",
+       "courseId": "2"
+      }
+     ],
+     [
+      "glm-5.3"
+     ]
+    ],
+    [
+     "build_combined_aliases",
+     [
+      {
+       "courseName": "课A",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      }
+     ],
+     [
+      "glm-5.3"
+     ]
+    ],
+    [
+     "build_combined_aliases",
+     "ab",
+     [
+      "glm-5.3"
+     ]
+    ],
+    [
+     "build_combined_aliases",
+     [
+      {
+       "courseName": "程序设计基础2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "1"
+      },
+      {
+       "courseName": "高等数学I(理)2026年秋冬学期",
+       "courseType": "mapCourse",
+       "courseId": "2"
+      },
+      {
+       "courseName": "26-27-1思想道德与法治",
+       "courseType": "hikeAiCourse",
+       "courseId": "3"
+      },
+      {
+       "courseName": "国家安全教育",
+       "courseType": "hikeAiCourse",
+       "courseId": "4"
+      },
+      {
+       "courseName": "网络空间安全导论",
+       "courseType": "hikeAiCourse",
+       "courseId": "5"
+      },
+      {
+       "courseName": "职业生涯规划",
+       "courseType": "hikeAiCourse",
+       "courseId": "6"
+      },
+      {
+       "courseName": "26-27（1）思想道德与法治",
+       "courseType": "spocCourse",
+       "courseId": "7"
+      },
+      {
+       "courseName": "形势与政策-2026-2027-1",
+       "courseType": "spocCourse",
+       "courseId": "8"
+      }
+     ],
+     5
+    ]
+   ],
+   "covers": [
+    "build_combined_aliases",
+    "combined_variants"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "tier_path",
+   "ops": [
+    [
+     "tier_file_path",
+     null
+    ]
+   ],
+   "covers": [
+    "tier_file_path"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "tier_path_env",
+   "ops": [
+    [
+     "tier_file_path",
+     null
+    ]
+   ],
+   "covers": [
+    "tier_file_path",
+    "tier_path_env"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   }
+  },
+  {
+   "id": "tier_path_env_ws",
+   "ops": [
+    [
+     "tier_file_path",
+     null
+    ]
+   ],
+   "covers": [
+    "tier_file_path",
+    "tier_path_env_ws"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "  /fake/tiers.json  "
+   }
+  },
+  {
+   "id": "tier_path_env_blank",
+   "ops": [
+    [
+     "tier_file_path",
+     null
+    ]
+   ],
+   "covers": [
+    "tier_file_path",
+    "tier_path_env_blank"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "   "
+   }
+  },
+  {
+   "id": "tier_path_env_tab",
+   "ops": [
+    [
+     "tier_file_path",
+     null
+    ]
+   ],
+   "covers": [
+    "tier_file_path",
+    "tier_path_env_tab"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "\t/fake/tiers.json\n"
+   }
+  },
+  {
+   "id": "tier_path_home_empty",
+   "ops": [
+    [
+     "tier_file_path",
+     null
+    ]
+   ],
+   "covers": [
+    "tier_file_path",
+    "tier_path_home_empty"
+   ],
+   "env": {
+    "HOME": ""
+   }
+  },
+  {
+   "id": "tier_path_home_rel",
+   "ops": [
+    [
+     "tier_file_path",
+     null
+    ]
+   ],
+   "covers": [
+    "tier_file_path",
+    "tier_path_home_rel"
+   ],
+   "env": {
+    "HOME": "rel/home"
+   }
+  },
+  {
+   "id": "tier_default",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "model_tier",
+     "deepseek-v4.1-flash"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     ""
+    ],
+    [
+     "model_tier",
+     "  glm-5.3  "
+    ],
+    [
+     "model_tier",
+     null
+    ],
+    [
+     "model_tier",
+     0
+    ],
+    [
+     "model_tier",
+     5
+    ],
+    [
+     "model_tier",
+     [
+      "glm-5.3"
+     ]
+    ],
+    [
+     "split_by_tier",
+     [
+      "glm-5.3",
+      "qwen3.8-max",
+      "deepseek-v4.1-flash"
+     ]
+    ],
+    [
+     "split_by_tier",
+     []
+    ],
+    [
+     "split_by_tier",
+     null
+    ],
+    [
+     "split_by_tier",
+     "ab"
+    ],
+    [
+     "split_by_tier",
+     {
+      "glm-5.3": 1,
+      "x": 2
+     }
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "model_tier",
+    "split_by_tier"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "tier_file_ok",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [\"qwen3.8-max\"], \"fast\": [\"glm-5.3\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_file_smart_only",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [\"a\", \"b\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_file_fast_only",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"fast\": [\"a\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_file_empty_dict",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{}"
+    }
+   }
+  },
+  {
+   "id": "tier_file_not_dict",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "[\"a\"]"
+    }
+   }
+  },
+  {
+   "id": "tier_file_smart_not_list",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": \"a\", \"fast\": 1}"
+    }
+   }
+  },
+  {
+   "id": "tier_file_null",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "null"
+    }
+   }
+  },
+  {
+   "id": "tier_file_num",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "5"
+    }
+   }
+  },
+  {
+   "id": "tier_file_str",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "\"x\""
+    }
+   }
+  },
+  {
+   "id": "tier_file_bad_json",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{"
+    }
+   }
+  },
+  {
+   "id": "tier_file_trailing",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [\"a\"]} x"
+    }
+   }
+  },
+  {
+   "id": "tier_file_empty",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": ""
+    }
+   }
+  },
+  {
+   "id": "tier_file_ws",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "   "
+    }
+   }
+  },
+  {
+   "id": "tier_file_crlf",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\r\n\"smart\": [\"a\"]\r\n}"
+    }
+   }
+  },
+  {
+   "id": "tier_file_cr",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\r\"smart\": [\"a\"]}\r"
+    }
+   }
+  },
+  {
+   "id": "tier_file_nan",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [NaN, Infinity, -Infinity]}"
+    }
+   }
+  },
+  {
+   "id": "tier_file_nested",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [{\"a\": 1}, [1], null, true, 1.5, \"x\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_file_dupkey",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [\"a\"], \"smart\": [\"b\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_file_smart_null",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": null, \"fast\": null}"
+    }
+   }
+  },
+  {
+   "id": "tier_file_smart_empty",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [], \"fast\": []}"
+    }
+   }
+  },
+  {
+   "id": "tier_file_fast_nested",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "model_tier",
+     "a"
+    ],
+    [
+     "model_tier",
+     "b"
+    ],
+    [
+     "model_tier",
+     "qwen3.8-max"
+    ],
+    [
+     "model_tier",
+     "glm-5.3"
+    ],
+    [
+     "split_by_tier",
+     [
+      "a",
+      "b",
+      "qwen3.8-max",
+      "glm-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [\"s\"], \"fast\": [{\"a\": 1}, [1], null, true, 1.5, \"x\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_file_bom2",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file_bom2"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "b64": "77u/<REDACTED>=="
+    }
+   }
+  },
+  {
+   "id": "tier_file_bad_utf8",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_file_bad_utf8"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "b64": "eyJzbWFydCI6IFsi/yJdfQ=="
+    }
+   }
+  },
+  {
+   "id": "tier_cache_hit",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_cache"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [\"a\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_cache_mtime_changed",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "vfs_set",
+     "/fake/tiers.json",
+     2000.5,
+     "{\"smart\": [\"b\"]}"
+    ],
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_cache_mtime"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [\"a\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_cache_same_mtime",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "vfs_set",
+     "/fake/tiers.json",
+     1000.5,
+     "{\"smart\": [\"b\"]}"
+    ],
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_cache_same_mtime"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [\"a\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_cache_reset",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "reset_tier_cache",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_cache_reset"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [\"a\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_cache_file_gone",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "vfs_del",
+     "/fake/tiers.json"
+    ],
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_cache_file_gone"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [\"a\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_cache_file_appears",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "vfs_set",
+     "/fake/tiers.json",
+     1000.5,
+     "{\"smart\": [\"b\"]}"
+    ],
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_cache_file_appears"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   }
+  },
+  {
+   "id": "tier_cache_twice_changed",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "vfs_set",
+     "/fake/tiers.json",
+     2000.5,
+     "{\"smart\": [\"b\"]}"
+    ],
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "vfs_set",
+     "/fake/tiers.json",
+     3000.5,
+     "{\"smart\": [\"c\"]}"
+    ],
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_cache_twice"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{\"smart\": [\"a\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_cache_mtime_zero",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_cache_mtime_zero"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 0.0,
+     "text": "{\"smart\": [\"a\"]}"
+    }
+   }
+  },
+  {
+   "id": "tier_cache_bad_then_good",
+   "ops": [
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ],
+    [
+     "vfs_set",
+     "/fake/tiers.json",
+     2000.5,
+     "{\"smart\": [\"b\"]}"
+    ],
+    [
+     "load_tiers",
+     null
+    ],
+    [
+     "tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_cache_bad_then_good"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "/fake/tiers.json"
+   },
+   "vfs": {
+    "/fake/tiers.json": {
+     "mtime": 1000.5,
+     "text": "{"
+    }
+   }
+  },
+  {
+   "id": "tier_real_fs",
+   "ops": [
+    [
+     "real_load_tiers",
+     null
+    ],
+    [
+     "real_tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_real_fs"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "$TMP/real/tiers.json"
+   }
+  },
+  {
+   "id": "tier_real_fs_bom",
+   "ops": [
+    [
+     "real_load_tiers",
+     null
+    ],
+    [
+     "real_tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_real_fs_bom"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "$TMP/real/tiers_bom.json"
+   }
+  },
+  {
+   "id": "tier_real_fs_missing",
+   "ops": [
+    [
+     "real_load_tiers",
+     null
+    ],
+    [
+     "real_tier_cache",
+     null
+    ]
+   ],
+   "covers": [
+    "load_tiers",
+    "tier_real_fs_missing"
+   ],
+   "env": {
+    "HOME": "/fake/home",
+    "POLYMAS_TIER_FILE": "$TMP/real/nope.json"
+   }
+  },
+  {
+   "id": "pick_model",
+   "ops": [
+    [
+     "pick_model",
+     [
+      "deepseek-v4.1-flash",
+      "qwen3.8-max",
+      "qwen3.8-flash",
+      "Doubao-Seed-2.1-pro",
+      "Doubao-Seed-2.0-mini",
+      "doubao-seed-evolving",
+      "Doubao-Seed-2.1-turbo",
+      "glm-5.3-flash",
+      "glm-5.3",
+      "qwen3.7-max"
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [
+      "brand-new-model"
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [],
+     null
+    ],
+    [
+     "pick_model",
+     null,
+     null
+    ],
+    [
+     "pick_model",
+     [
+      "qwen3.8-max"
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [
+      "GLM-5.3"
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [
+      "a",
+      "b"
+     ],
+     [
+      "b"
+     ]
+    ],
+    [
+     "pick_model",
+     [
+      "a",
+      "b"
+     ],
+     [
+      "c"
+     ]
+    ],
+    [
+     "pick_model",
+     [
+      "a",
+      "b"
+     ],
+     []
+    ],
+    [
+     "pick_model",
+     [
+      "a",
+      "b"
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [
+      "a"
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [
+      null,
+      "x"
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [
+      0,
+      "x"
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [
+      "deepseek-v4.1-flash",
+      "glm-5.3"
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [
+      "glm-5.3",
+      "deepseek-v4.1-flash"
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [
+      1,
+      2
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     "ab",
+     null
+    ],
+    [
+     "pick_model",
+     {
+      "a": 1
+     },
+     null
+    ],
+    [
+     "pick_model",
+     [
+      "x"
+     ],
+     5
+    ],
+    [
+     "pick_model",
+     [
+      "x"
+     ],
+     "ab"
+    ],
+    [
+     "pick_model",
+     [
+      "x"
+     ],
+     {
+      "a": 1
+     }
+    ],
+    [
+     "pick_model",
+     5,
+     null
+    ],
+    [
+     "pick_model",
+     true,
+     null
+    ],
+    [
+     "pick_model",
+     [
+      "x",
+      "y"
+     ],
+     [
+      "y",
+      "x"
+     ]
+    ],
+    [
+     "pick_model",
+     [
+      ""
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [
+      0
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [
+      false
+     ],
+     null
+    ],
+    [
+     "pick_model",
+     [
+      0
+     ],
+     [
+      "0"
+     ]
+    ],
+    [
+     "pick_model",
+     [
+      ""
+     ],
+     [
+      ""
+     ]
+    ],
+    [
+     "pick_model",
+     [
+      null
+     ],
+     [
+      "None"
+     ]
+    ]
+   ],
+   "covers": [
+    "pick_model"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "pick_flagship",
+   "ops": [
+    [
+     "pick_flagship",
+     [
+      "glm-5.3"
+     ]
+    ],
+    [
+     "pick_flagship",
+     [
+      "GLM-5.3"
+     ]
+    ],
+    [
+     "pick_flagship",
+     [
+      "qwen3.8-max"
+     ]
+    ],
+    [
+     "pick_flagship",
+     []
+    ],
+    [
+     "pick_flagship",
+     null
+    ],
+    [
+     "pick_flagship",
+     [
+      "glm-5.3",
+      "x"
+     ]
+    ],
+    [
+     "pick_flagship",
+     [
+      "x",
+      "glm-5.3"
+     ]
+    ],
+    [
+     "pick_flagship",
+     [
+      0,
+      "glm-5.3"
+     ]
+    ],
+    [
+     "pick_flagship",
+     [
+      "",
+      "glm-5.3"
+     ]
+    ],
+    [
+     "pick_flagship",
+     [
+      "glm-5.3-flash"
+     ]
+    ],
+    [
+     "pick_flagship",
+     "ab"
+    ],
+    [
+     "pick_flagship",
+     {
+      "glm-5.3": 1
+     }
+    ],
+    [
+     "pick_flagship",
+     5
+    ],
+    [
+     "pick_flagship",
+     [
+      null
+     ]
+    ],
+    [
+     "pick_flagship",
+     [
+      "glm-5.3",
+      "GLM-5.3"
+     ]
+    ]
+   ],
+   "covers": [
+    "pick_flagship"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  },
+  {
+   "id": "isdigit_all",
+   "ops": [
+    [
+     "py_isdigit",
+     ""
+    ],
+    [
+     "py_isdigit",
+     "0"
+    ],
+    [
+     "py_isdigit",
+     "12"
+    ],
+    [
+     "py_isdigit",
+     "a"
+    ],
+    [
+     "py_isdigit",
+     "1a"
+    ],
+    [
+     "py_isdigit",
+     "a1"
+    ],
+    [
+     "py_isdigit",
+     "①"
+    ],
+    [
+     "py_isdigit",
+     "²"
+    ],
+    [
+     "py_isdigit",
+     "³"
+    ],
+    [
+     "py_isdigit",
+     "¹"
+    ],
+    [
+     "py_isdigit",
+     "፩"
+    ],
+    [
+     "py_isdigit",
+     "፪"
+    ],
+    [
+     "py_isdigit",
+     "፱"
+    ],
+    [
+     "py_isdigit",
+     "፲"
+    ],
+    [
+     "py_isdigit",
+     "①"
+    ],
+    [
+     "py_isdigit",
+     "⑨"
+    ],
+    [
+     "py_isdigit",
+     "⑩"
+    ],
+    [
+     "py_isdigit",
+     "⑬"
+    ],
+    [
+     "py_isdigit",
+     "⑴"
+    ],
+    [
+     "py_isdigit",
+     "⑵"
+    ],
+    [
+     "py_isdigit",
+     "⒈"
+    ],
+    [
+     "py_isdigit",
+     "⒐"
+    ],
+    [
+     "py_isdigit",
+     "⓪"
+    ],
+    [
+     "py_isdigit",
+     "⓵"
+    ],
+    [
+     "py_isdigit",
+     "⓶"
+    ],
+    [
+     "py_isdigit",
+     "⓿"
+    ],
+    [
+     "py_isdigit",
+     "─"
+    ],
+    [
+     "py_isdigit",
+     "❶"
+    ],
+    [
+     "py_isdigit",
+     "❿"
+    ],
+    [
+     "py_isdigit",
+     "➀"
+    ],
+    [
+     "py_isdigit",
+     "➉"
+    ],
+    [
+     "py_isdigit",
+     "➊"
+    ],
+    [
+     "py_isdigit",
+     "１"
+    ],
+    [
+     "py_isdigit",
+     "𝟎"
+    ],
+    [
+     "py_isdigit",
+     "𝟏"
+    ],
+    [
+     "py_isdigit",
+     "😀"
+    ],
+    [
+     "py_isdigit",
+     "①1"
+    ],
+    [
+     "py_isdigit",
+     "1①"
+    ],
+    [
+     "py_isdigit",
+     "𐩀"
+    ],
+    [
+     "py_isdigit",
+     "𐩃"
+    ],
+    [
+     "py_isdigit",
+     "🄀"
+    ],
+    [
+     "py_isdigit",
+     "🄊"
+    ],
+    [
+     "py_isdigit",
+     " "
+    ],
+    [
+     "py_isdigit",
+     "-"
+    ],
+    [
+     "py_isdigit",
+     "٠"
+    ],
+    [
+     "py_isdigit",
+     "۰"
+    ],
+    [
+     "py_isdigit",
+     "०"
+    ],
+    [
+     "py_isdigit",
+     "০"
+    ],
+    [
+     "py_isdigit",
+     "੦"
+    ],
+    [
+     "py_isdigit",
+     "૦"
+    ]
+   ],
+   "covers": [
+    "py_isdigit"
+   ],
+   "env": {
+    "HOME": "/fake/home"
+   }
+  }
+ ]
+}
