@@ -1,0 +1,50 @@
+[
+ {
+  "label": "m_get_disabled",
+  "file": "src/main.ts",
+  "old": "if (req.method === \"GET\") {",
+  "new": "if (false) {"
+ },
+ {
+  "label": "m_stream_ignored",
+  "file": "src/main.ts",
+  "old": "if (pyTruthy(body.get(\"stream\"))) {",
+  "new": "if (false) {"
+ },
+ {
+  "label": "m_early_as_200",
+  "file": "src/main.ts",
+  "old": "if (pre.resp !== null) { writeResponse(res, pre.resp); return; }",
+  "new": "if (pre.resp !== null) { writeResponse(res, jsonResponse(200, new PyDict() as never)); return; }"
+ },
+ {
+  "label": "m_body_empty",
+  "file": "src/main.ts",
+  "old": "const raw = await readBody(req);",
+  "new": "const raw = new Uint8Array(0);"
+ },
+ {
+  "label": "g_breaker_guard_off",
+  "file": "src/gateway/gateway.ts",
+  "old": "    this.breakerGuard();\n    const cleanStr = pyStr(ct);",
+  "new": "    const cleanStr = pyStr(ct);"
+ },
+ {
+  "label": "g_breaker_fail_off",
+  "file": "src/gateway/gateway.ts",
+  "old": "    breakerFail(this.breaker, this.now(), isTo, isTo && longCtx(this.gwCfg, question));",
+  "new": "    void isTo; void longCtx; void breakerFail;"
+ },
+ {
+  "label": "u_models_empty",
+  "file": "src/gateway/upstreamclient.ts",
+  "old": "return Array.isArray(m) ? (m as PyVal[]) : [];",
+  "new": "return [];"
+ },
+ {
+  "label": "u_courses_empty",
+  "file": "src/gateway/upstreamclient.ts",
+  "old": "return Array.isArray(list) ? (list as PyVal[]) : [];",
+  "new": "return [];"
+ }
+]

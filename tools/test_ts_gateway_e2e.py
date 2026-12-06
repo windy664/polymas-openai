@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""tools/test_ts_gateway_e2e.py —— **TS 最小可起网关**的端到端判据。
+
+⭐ 验的是完整链路：真 HTTP 入口 + 路由 + 鉴权 + handler + Gateway 装配 + SSE 写出。
+   上游传输层用**注入的内存桩**（不打真上游、不碰 8402、不读凭证），
+   端口用 0（OS 分配）⇒ 不可能撞上生产 8402。
+
+⭐ 判据纪律①：期望值**全部硬编码在本文件**，不引用被测模块的任何常量。
+⭐ 判据打在**用户可见结果**上：HTTP 状态码 / 答复正文 / 工具调用 / 熔断文案。
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+E2E = os.path.join(REPO, "tools", "ts_gateway_e2e.mjs")
+
+# ── ⭐ 硬编码期望（纪律①）──
+WANT_HEALTH_STATUS = 200
+WANT_HEALTH_FIELD = "ok"
+WANT_ENV_STATUS = 200
+WANT_ENV_RUNTIME = "node-ts"
+WANT_MODELS_STATUS = 200
+WANT_MODELS_CODES = ["glm-5.3"]
+WANT_NOTFOUND = 404
+WANT_NOAUTH = 401
+WANT_NONSTREAM_STATUS = 200
+WANT_CONTENT = "测试答复"
+WANT_REASONING = "想一想"
+WANT_FINISH = "stop"
+WANT_STREAM_STATUS = 200
+WANT_AGENT_STATUS = 200
+WANT_AGENT_FINISH = "tool_calls"
+WANT_AGENT_TOOL = "read"
+WANT_AGENT_ARGS = '{"filePath": "a.txt"}'
+WANT_BADTOOLS = 400
+WANT_BADJSON = 400
+WANT_WRONGPATH = 404
+WANT_BREAKER_CODES = [502, 502, 502, 502]
+WANT_BREAKER_MARK = "上游暂时不可用"
+
+fails: list[str] = []
+
+
+def check(ok: bool, label: str, detail: str = "") -> None:
+    print("  %s %s%s" % ("✅" if ok else "❌", label,
+                         ("  —— " + detail) if detail else ""), flush=True)
+    if not ok:
+        fails.append(label)
+
+
+def main() -> int:
+    proc = subprocess.run(["node", E2E], capture_output=True, cwd=REPO, timeout=180)
+    out = proc.stdout.decode("utf-8", "replace")
+    err = proc.stderr.decode("utf-8", "replace")
+    if proc.returncode != 0:
+        print("💥 e2e 没跑完（退出码 %s）：\n%s" % (proc.returncode, err[-1500:]))
+        return 3
+    try:
+        r = json.loads(out.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        print("💥 e2e 输出不是 JSON：\n%s" % out[-1500:])
+        return 3
+
+    print("[0] 端口安全", flush=True)
+    check(r.get("port_is_not_prod") is True, "端口不是生产 8402",
+          "实际 %r" % (r.get("port_is_not_prod"),))
+
+    print("[1] GET 路由", flush=True)
+    h = r.get("health") or {}
+    check(h.get("status") == WANT_HEALTH_STATUS, "/health → %d" % WANT_HEALTH_STATUS,
+          "实际 %r" % (h.get("status"),))
+    check((h.get("json") or {}).get("status") == WANT_HEALTH_FIELD,
+          "/health 的 status 字段 == %r" % WANT_HEALTH_FIELD,
+          "实际 %r" % ((h.get("json") or {}).get("status"),))
+    e = r.get("env") or {}
+    check(e.get("status") == WANT_ENV_STATUS, "/polymas/env → %d" % WANT_ENV_STATUS,
+          "实际 %r" % (e.get("status"),))
+    check((e.get("json") or {}).get("runtime") == WANT_ENV_RUNTIME,
+          "/polymas/env 的 runtime == %r" % WANT_ENV_RUNTIME,
+          "实际 %r" % ((e.get("json") or {}).get("runtime"),))
+    m = r.get("models") or {}
+    check(m.get("status") == WANT_MODELS_STATUS, "/polymas/models → %d" % WANT_MODELS_STATUS,
+          "实际 %r" % (m.get("status"),))
+    codes = [(x or {}).get("modelCode") for x in ((m.get("json") or {}).get("models") or [])]
+    check(codes == WANT_MODELS_CODES, "模型清单 == %r" % (WANT_MODELS_CODES,),
+          "实际 %r" % (codes,))
+    check((r.get("notfound") or {}).get("status") == WANT_NOTFOUND,
+          "未知路径 → %d" % WANT_NOTFOUND,
+          "实际 %r" % ((r.get("notfound") or {}).get("status"),))
+
+    print("[2] 鉴权", flush=True)
+    check((r.get("noauth") or {}).get("status") == WANT_NOAUTH,
+          "没带 key → %d" % WANT_NOAUTH,
+          "实际 %r" % ((r.get("noauth") or {}).get("status"),))
+
+    print("[3] 非流式", flush=True)
+    ns = r.get("nonstream") or {}
+    check(ns.get("status") == WANT_NONSTREAM_STATUS, "POST → %d" % WANT_NONSTREAM_STATUS,
+          "实际 %r" % (ns.get("status"),))
+    ch = ((ns.get("json") or {}).get("choices") or [{}])[0]
+    msg = ch.get("message") or {}
+    check(msg.get("content") == WANT_CONTENT, "正文 == %r" % WANT_CONTENT,
+          "实际 %r" % (msg.get("content"),))
+    check(msg.get("reasoning_content") == WANT_REASONING,
+          "reasoning_content == %r" % WANT_REASONING,
+          "实际 %r" % (msg.get("reasoning_content"),))
+    check(ch.get("finish_reason") == WANT_FINISH, "finish_reason == %r" % WANT_FINISH,
+          "实际 %r" % (ch.get("finish_reason"),))
+
+    print("[4] 流式", flush=True)
+    st = r.get("stream") or {}
+    check(st.get("status") == WANT_STREAM_STATUS, "stream → %d" % WANT_STREAM_STATUS,
+          "实际 %r" % (st.get("status"),))
+    check(st.get("hasDone") is True, "收到 data: [DONE]")
+    check(st.get("hasAnswer") is True, "SSE 里有正文 %r" % WANT_CONTENT)
+    check(st.get("hasReasoning") is True, "SSE 里有思考 %r" % WANT_REASONING)
+
+    print("[5] agent 模式（工具调用）", flush=True)
+    ag = r.get("agent") or {}
+    check(ag.get("status") == WANT_AGENT_STATUS, "带 tools → %d" % WANT_AGENT_STATUS,
+          "实际 %r" % (ag.get("status"),))
+    ach = ((ag.get("json") or {}).get("choices") or [{}])[0]
+    check(ach.get("finish_reason") == WANT_AGENT_FINISH,
+          "finish_reason == %r" % WANT_AGENT_FINISH,
+          "实际 %r" % (ach.get("finish_reason"),))
+    tcs = (ach.get("message") or {}).get("tool_calls") or []
+    check(len(tcs) == 1, "恰好 1 个 tool_call", "实际 %d 个" % len(tcs))
+    if tcs:
+        fn = tcs[0].get("function") or {}
+        check(fn.get("name") == WANT_AGENT_TOOL, "工具名 == %r" % WANT_AGENT_TOOL,
+              "实际 %r" % (fn.get("name"),))
+        check(fn.get("arguments") == WANT_AGENT_ARGS,
+              "工具参数 == %r" % WANT_AGENT_ARGS, "实际 %r" % (fn.get("arguments"),))
+
+    print("[6] 坏输入", flush=True)
+    check((r.get("badtools") or {}).get("status") == WANT_BADTOOLS,
+          "tools 非数组 → %d" % WANT_BADTOOLS,
+          "实际 %r" % ((r.get("badtools") or {}).get("status"),))
+    check((r.get("badjson") or {}).get("status") == WANT_BADJSON,
+          "坏 JSON → %d" % WANT_BADJSON,
+          "实际 %r" % ((r.get("badjson") or {}).get("status"),))
+    check((r.get("wrongpath") or {}).get("status") == WANT_WRONGPATH,
+          "POST 未知路径 → %d" % WANT_WRONGPATH,
+          "实际 %r" % ((r.get("wrongpath") or {}).get("status"),))
+
+    print("[7] 熔断", flush=True)
+    bk = r.get("breaker") or {}
+    check(bk.get("codes") == WANT_BREAKER_CODES,
+          "连续失败的状态码序列 == %r" % (WANT_BREAKER_CODES,),
+          "实际 %r" % (bk.get("codes"),))
+    check(WANT_BREAKER_MARK in (bk.get("lastText") or ""),
+          "第 4 次的报错含 %r" % WANT_BREAKER_MARK,
+          "实际 %r" % ((bk.get("lastText") or "")[:120],))
+
+    print()
+    if fails:
+        print("❌ TS 网关 e2e 失败 %d 项：%s" % (len(fails), "、".join(fails)))
+        return 1
+    print("✅ TS 网关 e2e 通过（真 HTTP 入口 + 桩上游）")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        _rc = main()
+    except Exception as _e:  # noqa: BLE001
+        print("💥 判据崩了：%s: %s" % (type(_e).__name__, str(_e)[:300]))
+        sys.exit(3)
+    sys.exit(_rc)

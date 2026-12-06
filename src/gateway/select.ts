@@ -1,19 +1,5 @@
 // ── 阶段 5c：显式选路（model 字段 → 课程 + 上游模型；课程 → 上游 target）──────────
 //
-// ⚠️ **范围（2026-12-06 用户拍板）**：只搬**显式选路**，**不做自动选择**
-//    （auto_tier_mode / is_auto / resolve_auto / _lane_candidates /
-//     _default_agent_course / agent 泳道接管 全部**不搬**）。
-//    ⇒ 客户端发 auto 时 TS 侧与 Python 侧**行为分叉**（已知能力缺口，
-//       在对拍判据里登记为 allowlist，见 docs/TS侧待修清单）。
-//
-//    ⭐ auto 的**自适应层**已经搬了但**没有消费方**：src/catalog/speed.ts
-//       （阶段 5a，138 条对拍 + 123 条变异全红）—— 说明见该文件顶部。
-//
-//    ⚠️ **上生产前必须补（阶段 6 装配 Handler 时）**：现在客户端发 auto /
-//       polymas/auto 会走到「把 auto 当课程名」⇒ resolve 失败 ⇒ **502**。
-//       既然确定不做 auto，就要在网关层**显式 400 拒绝**并说明原因，
-//       别让客户端拿到一个含义不明的 502。
-//
 // ⚠️ 逐字照搬 Python（polymas_openai.py 的 Gateway）：
 //    · split_model / _match_model_code / alias_table / MODEL_ALIASES
 //    · resolve 的**匹配**（courseId/全名精确 → 子串 → 字符覆盖率 >= 0.6）与**三条分支**的 target 构造

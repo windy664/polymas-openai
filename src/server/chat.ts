@@ -36,7 +36,9 @@ export interface ChatGateway extends Gateway {
   courses(): PyVal[];
   resolveAuto(model: string, agentMode: boolean, promptChars: number, forceLane?: boolean): [string, string];
   resolve(course: string): PyVal;
-  ask(course: string, question: string, model: string): [string, string];
+  // ⚠️ 阶段 6：Python 的 ask 是**阻塞**的（urllib），Node 没有同步 HTTP
+  //    ⇒ 允许返回 Promise（判据桩仍返回同步元组，await 对它无影响）。
+  ask(course: string, question: string, model: string): [string, string] | Promise<[string, string]>;
   setCleanTime(ct: string): void;
   trace(kind: string, text: string, extra: PyDict | null): void;
 }
@@ -361,11 +363,11 @@ export function prepareChat(
 // ── 非流式正文（Python do_POST 3391-3503）─────────────────────────────────
 
 /** 非流式正文（stream=false） */
-export function handleChatNonStream(
+export async function handleChatNonStream(
   gw: ChatGateway,
   body: PyDict,
   deps: ChatDeps,
-): Response {
+): Promise<Response> {
   const r = prepareChat(gw, body, deps);
   if (r.early !== null) return r.early;
   const p = r.prep;
@@ -374,7 +376,7 @@ export function handleChatNonStream(
   let answer = "";
   let reasoning = "";
   try {
-    [answer, reasoning] = gw.ask(p.course || "", p.question, p.up);
+    [answer, reasoning] = await gw.ask(p.course || "", p.question, p.up);
   } catch (e) {
     // ⚠️ Python 这里读了**两次**时钟：record 一次、ms 一次
     deps.speedRecord(p.up, deps.now() - t0, { ok: false });

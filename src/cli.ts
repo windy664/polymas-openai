@@ -622,7 +622,7 @@ function runHttpCase(fx: Record<string, unknown>, c: Record<string, unknown>): R
 }
 
 // ── 阶段 4b-3：非流式正文对拍 ────────────────────────────────────────
-function runChatCase(
+async function runChatCase(
   fx: Record<string, unknown>,
   c: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -745,7 +745,7 @@ function runChatCase(
         env_calls: cap.env_calls,
       };
     }
-    const resp = handleChatNonStream(gw, pe.req as PyDict, deps);
+    const resp = await handleChatNonStream(gw, pe.req as PyDict, deps);
     return {
       raised: false,
       status: resp.status,
@@ -1959,7 +1959,7 @@ async function main(argv: string[]): Promise<number> {
       cases: Record<string, unknown>[];
     };
     const out: Record<string, unknown> = {};
-    for (const c of fx.cases) out[c["id"] as string] = runChatCase(fx, c);
+    for (const c of fx.cases) out[c["id"] as string] = await runChatCase(fx, c);
     writeOut(JSON.stringify(out) + String.fromCharCode(10));
     return 0;
   }

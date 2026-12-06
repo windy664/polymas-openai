@@ -1,22 +1,9 @@
 // speed.ts —— 用真实流量学出来的模型选择（auto 路由的自适应层）
 //
-// ─────────────────────────────────────────────────────────────────────
-// ⛔⛔ **2026-12-06 用户拍板：TS 侧不做 auto（自动选择）** ⛔⛔
-//
-// 本模块是 auto 选路的**自适应层**（Python: polymas_speed.py，配合
-// Gateway.resolve_auto 里的 pick_with_speed / rank）。既然 TS 网关不做 auto
-// ⇒ **本文件目前没有任何生产消费方**，只有判据在用它：
-//   tools/diff_speed_ts_py.py（138 条对拍）/ tools/mut_speed.py（123 条变异）
-//
-// ⭐ 为什么**不删**：它是逐字照搬 + 已对拍 + 已变异全红的代码，
-//   留着比删掉将来再重写便宜；哪天要开 auto，接回 Handler 就能用。
-//
-// ⚠️ 如果**真的**要在 TS 侧开 auto，缺的不只是这个模块。还要搬 Python 的
-//   resolve_auto / _lane_candidates / _default_agent_course / auto_tier_mode /
-//   is_auto / agent 泳道接管 —— 那些**一行都没搬**，而且 5c 的判据把 auto
-//   登记成了 allowlist（见 docs/TS侧待修清单 第八节）。
-// ─────────────────────────────────────────────────────────────────────
-//
+// ⚠️ **目前没有生产消费方**（2026-12-06 用户拍板：TS 网关不做自动选择）
+//    ⇒ 只有判据在用它：tools/diff_speed_ts_py.py（138 条对拍）/ tools/mut_speed.py（123 条变异）。
+//    留着是因为它已逐字对拍 + 变异全红。
+
 // 逐字照搬 polymas_speed.py（423 行）。⭐ 五个必须记住的语义：
 //   ① **ok = 上游是否成功返回内容**（不是「有没有调工具」）⇒ tool_ok 另记
 //   ② **按 prompt 规模分桶**：record 同时更新「全局 + 该桶」，rank/pick 只看该桶；

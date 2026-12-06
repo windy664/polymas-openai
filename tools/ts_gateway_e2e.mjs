@@ -1,0 +1,195 @@
+// tools/ts_gateway_e2e.mjs —— 起真 TS 网关 + 注入桩上游，用真 socket 打一遍
+//
+// ⭐ 验的是「HTTP 入口 + 路由 + 鉴权 + handler + Gateway 装配 + SSE 写出」这条完整链路。
+//    上游传输层用**注入的内存桩**（不打真上游、不碰 8402、不读凭证）。
+//    端口用 0（OS 分配）⇒ 绝不可能撞上生产 8402。
+//
+// 输出：一份 JSON（每个用例的 status / 关键字段），由 tools/test_ts_gateway_e2e.py 比对硬编码期望。
+import { TsGateway } from "../src/gateway/gateway.ts";
+import { startGateway } from "../src/main.ts";
+import { configFromEnv } from "../src/upstream/config.ts";
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+function jsonResp(obj, status = 200) {
+  return { status, headers: [["content-type", "application/json"]], body: enc.encode(JSON.stringify(obj)) };
+}
+
+/** ⭐ 桩上游：路径与字段照 polymas 真实形状（课程 / 学伴 / 模型 / SSE） */
+function makeStub(state) {
+  const post = async (req) => {
+    const path = new URL(req.url).pathname;
+    state.posts.push(path);
+    if (path.endsWith("queryStudentCourse")) {
+      return jsonResp({ data: { list: [{
+        courseId: "C1", courseName: "测试课", courseType: "hikeAiCourse",
+        classId: "K1", termList: [{ termId: "T1" }],
+      }] } });
+    }
+    if (path.endsWith("queryAgentDetail")) {
+      return jsonResp({ data: { appName: "AI学伴", appType: "AUTO_SMART_ROBOT", appCategory: "X", isV5: true } });
+    }
+    if (path.endsWith("agent/list")) return jsonResp({ data: [] });
+    return jsonResp({ data: {} });
+  };
+  const get = async (url) => {
+    const u = new URL(url);
+    state.gets.push(u.pathname);
+    if (u.pathname.endsWith("getByCourseId")) return jsonResp({ data: { code: "APP1" } });
+    if (u.pathname.endsWith("model/properties")) {
+      return jsonResp({ data: { models: [{ modelCode: "glm-5.3", modelName: "GLM" }] } });
+    }
+    return jsonResp({ data: {} });
+  };
+  const stream = async (req) => {
+    state.streams += 1;
+    if (state.failNext > 0) {
+      state.failNext -= 1;
+      throw new Error("桩上游故意失败");
+    }
+    const chunks = state.sseChunks.map((s) => enc.encode(s));
+    return {
+      status: 200,
+      headers: [],
+      chunks: (async function* () { for (const c of chunks) yield c; })(),
+      close: () => {},
+    };
+  };
+  return { post, get, stream };
+}
+
+function sse(events) {
+  let out = "";
+  for (const [name, text] of events) {
+    out += "event: " + name + "\n";
+    out += "data: " + JSON.stringify({ text }) + "\n\n";
+  }
+  return out;
+}
+
+async function call(base, path, opts = {}) {
+  const res = await fetch(base + path, {
+    method: opts.method ?? "GET",
+    headers: opts.headers ?? {},
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+  });
+  const text = await res.text();
+  return { status: res.status, text };
+}
+
+const out = {};
+
+async function main() {
+  const env = {
+    POLYMAS_ADDR: "127.0.0.1:0",
+    POLYMAS_COOKIE: "stub-cookie",
+    POLYMAS_TOKEN: "stub-token",
+    POLYMAS_ZHSUID: "stub-zhsuid",
+    POLYMAS_USER_NID: "U1",
+    POLYMAS_SCHOOL_ID: "S1",
+    POLYMAS_API_KEY: "sekret",
+    POLYMAS_TRACE_DIR: "",
+  };
+  const cfg = configFromEnv(env);
+  const state = {
+    posts: [], gets: [], streams: 0, failNext: 0,
+    sseChunks: [sse([["REASONING", "想一想"], ["ANSWER", "测试答复"]])],
+  };
+  const gw = new TsGateway(cfg, { env, upstream: undefined, upstreamOpts: makeStub(state) });
+  await gw.warmup();
+  const started = await startGateway({ env, port: 0, host: "127.0.0.1", gateway: gw, skipCredentials: true });
+  const port = started.server.address().port;
+  const base = "http://127.0.0.1:" + port;
+
+  out.port_is_not_prod = port !== 8402;
+
+  // ── GET ──
+  const h = await call(base, "/health");
+  out.health = { status: h.status, json: safeJson(h.text) };
+  const e = await call(base, "/polymas/env");
+  out.env = { status: e.status, json: safeJson(e.text) };
+  const m = await call(base, "/polymas/models?course=" + encodeURIComponent("测试课"));
+  out.models = { status: m.status, json: safeJson(m.text) };
+  const nf = await call(base, "/nope");
+  out.notfound = { status: nf.status };
+
+  // ── 鉴权 ──
+  const noauth = await call(base, "/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: { model: "polymas/测试课/glm-5.3", messages: [{ role: "user", content: "你好" }] },
+  });
+  out.noauth = { status: noauth.status };
+
+  const AUTH = { "Content-Type": "application/json", Authorization: "Bearer sekret" };
+
+  // ── 非流式 ──
+  const r1 = await call(base, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", messages: [{ role: "user", content: "你好" }] },
+  });
+  out.nonstream = { status: r1.status, json: safeJson(r1.text) };
+
+  // ── 流式 ──
+  const r2 = await call(base, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", stream: true, messages: [{ role: "user", content: "你好" }] },
+  });
+  out.stream = { status: r2.status, hasDone: r2.text.indexOf("data: [DONE]") >= 0,
+    hasAnswer: r2.text.indexOf("测试答复") >= 0, hasReasoning: r2.text.indexOf("想一想") >= 0 };
+
+  // ── agent 模式（带 tools ⇒ 上游给 tool_call）──
+  state.sseChunks = [sse([["ANSWER", JSON.stringify({
+    action: "tool_call", tool: "read", arguments: { filePath: "a.txt" },
+  })]])];
+  const r3 = await call(base, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: {
+      model: "polymas/测试课/glm-5.3",
+      messages: [{ role: "user", content: "读 a.txt" }],
+      tools: [{ type: "function", function: { name: "read", description: "读文件",
+        parameters: { type: "object", properties: { filePath: { type: "string" } } } } }],
+    },
+  });
+  out.agent = { status: r3.status, json: safeJson(r3.text) };
+
+  // ── 坏输入 ──
+  const r5 = await call(base, "/v1/chat/completions", {
+    method: "POST", headers: AUTH, body: { model: "x", messages: [], tools: "nope" },
+  });
+  out.badtools = { status: r5.status };
+  const badjson = await fetch(base + "/v1/chat/completions", {
+    method: "POST", headers: AUTH, body: "{not json",
+  });
+  out.badjson = { status: badjson.status };
+  const wrongpath = await call(base, "/v1/other", { method: "POST", headers: AUTH, body: {} });
+  out.wrongpath = { status: wrongpath.status };
+
+  // ── 熔断：连续 3 次上游失败 ⇒ 第 4 次应 502 且报「上游暂时不可用」 ──
+  state.sseChunks = [sse([["ANSWER", "x"]])];
+  state.failNext = 3;
+  const codes = [];
+  let lastText = "";
+  for (let i = 0; i < 4; i++) {
+    const r = await call(base, "/v1/chat/completions", {
+      method: "POST", headers: AUTH,
+      body: { model: "polymas/测试课/glm-5.3", messages: [{ role: "user", content: "你好" }] },
+    });
+    codes.push(r.status);
+    lastText = r.text;
+  }
+  out.breaker = { codes, lastText };
+
+  started.server.close();
+  process.stdout.write(JSON.stringify(out) + "\n");
+}
+
+function safeJson(t) {
+  try { return JSON.parse(t); } catch { return null; }
+}
+
+main().catch((e) => {
+  process.stderr.write("e2e 崩了：" + String(e && e.stack || e) + "\n");
+  process.exit(3);
+});
