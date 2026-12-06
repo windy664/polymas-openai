@@ -1,5 +1,5 @@
 name: 全部测试
-run-name: 全部测试（${ github.event_name }}）
+run-name: 全部测试（${{ github.event_name }}）
 
 # ⭐⭐⭐ 2026-12-06 重整（用户要求）：
 #   以前是两个 workflow（ci / upstream-smoke）—— 名字是英文，侧栏看不出跑什么；
