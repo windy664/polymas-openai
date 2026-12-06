@@ -6,7 +6,7 @@
    （走 tools/live_guard.py 的同一道闸）。
 
 做什么：
-  1) 选课：上游课程池里挑一门 **hikeAiCourse 且不是「网络空间安全导论」** 的课；
+  1) 选课：默认 **「国家安全教育」**（hikeAiCourse、有 kimi-k3.1-pro、不是被排除的「网络空间安全导论」）；
   2) 选模型：默认 `kimi-k3.1-pro`（该课没有 ⇒ 退到兜底模型，并**写进报告**）；
   3) 起一个**隔离**网关（独立 speed/log/reqlog/trace，端口默认 8403，绝不用 8402）；
   4) 打 9 项能力判据（权重与期望**全部硬编码**）⇒ 0-100 分；
@@ -35,6 +35,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # ── ⭐ 硬编码的期望（纪律①：不引用被测对象的常量表）──
 BANNED_COURSE = "网络空间安全导论"
+#: ⭐ 默认被测课程（2026-12-06 用户拍板）：**国家安全教育**
+#:   —— 它在课程池里、**有 kimi-k3.1-pro**，且不是被排除的那门。
+#:   `--course` / `CI_SMOKE_COURSE` 留空时用它；不在池里才退回池首并**记一笔**（不静默）。
+DEFAULT_COURSE = "国家安全教育"
 WANT_MODEL = "kimi-k3.1-pro"
 FALLBACK_MODELS = ["qwen3.8-max", "glm-5.3", "deepseek-v4.1-flash"]
 SHELL_MARK = "{" + chr(34) + "action" + chr(34)
@@ -251,8 +255,12 @@ def discover(want_course: str, want_model: str):
         if want_course not in pool:
             raise SystemExit("❌ 指定课程 %r 不在可选池里：%r" % (want_course, pool))
         course = want_course
+    elif DEFAULT_COURSE in pool:
+        course = DEFAULT_COURSE
     else:
         course = pool[0]
+        note("默认课程 %s 不在可选池里 ⇒ 退到 %s（池：%r）"
+             % (DEFAULT_COURSE, course, pool))
     models = gw.upstream_models(course)
     codes = [str(m.get("modelCode") or "") for m in models]
     if want_model in codes:
@@ -317,8 +325,16 @@ def start_gateway(port: int, course: str, gateway: str = "python"):
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     log = open(os.path.join(OUT, "gw.log"), "w", encoding="utf-8")
     if gateway == "ts":
-        # ⭐⭐ 带上生产同款开关（否则测的不是生产配置）
-        env.update(TS_PROD_SWITCHES)
+        # ⭐⭐ 带上生产同款开关（否则测的不是生产配置）。
+        #   ⚠️ 用「只补缺」语义：**显式 env 优先** ⇒ workflow 传的 arm / scaffold
+        #   （POLYMAS_PLAIN_FINAL / POLYMAS_TOOL_SCAFFOLD）不会被这里覆盖掉。
+        injected = 0
+        for _k, _v in TS_PROD_SWITCHES.items():
+            if not env.get(_k):
+                env[_k] = _v
+                injected += 1
+        print("  注入生产开关 %d / %d 条（显式 env 优先）"
+              % (injected, len(TS_PROD_SWITCHES)), flush=True)
         # ⭐ TS 网关启动要先 warmup（拉课程/学伴/模型）⇒ 就绪探针会等它
         cmd = ["node", os.path.join(REPO, "src", "main.ts")]
     else:
@@ -710,7 +726,8 @@ def main() -> int:
         print("[1] 选课 / 选模型（只读目录接口）", flush=True)
         course, model, seen, codes = discover(args.course, args.model)
         print("  课程池：%r" % (seen,), flush=True)
-        print("  ✅ 选中课程：%s（已排除 %s）" % (course, BANNED_COURSE), flush=True)
+        print("  ✅ 选中课程：%s（默认 %s；已排除 %s）"
+              % (course, DEFAULT_COURSE, BANNED_COURSE), flush=True)
         print("  ✅ 选中模型：%s" % model, flush=True)
 
         print("[2] 起隔离网关（gateway=%s）" % args.gateway, flush=True)

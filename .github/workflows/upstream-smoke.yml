@@ -12,6 +12,12 @@ run-name: 上游冒烟 + 能力评分（${{ github.event_name }} · tier=${{ git
 #
 # ⭐ 2026-12-06 修的洞：原来 push 只挂 master、且 paths 里**没有 src/**
 #    ⇒ TS 重构分支（refactor/ts）每次 push 根本没有真上游测试。
+#
+# ⭐⭐ 2026-12-06 完善（用户要求）：
+#    · **push / cron 默认测 TS 网关**（src/main.ts）—— 生产 8402 跑的就是它；
+#      原来默认 python ⇒ 每次 push 验的是**没在生产跑的那份**（真上游缺口）。
+#    · 课程默认 **「国家安全教育」**（有 kimi-k3.1-pro），**不用「网络空间安全导论」**；
+#    · 并发组按 gateway 分开 ⇒ ts / python 两臂并行，不再互相顶掉（之前对照组被 cancelled）。
 on:
   push:
     branches: [master, refactor/ts]
@@ -28,13 +34,13 @@ on:
         required: false
         default: "full"
       gateway:
-        description: "被测网关：python = 生产在跑的那份；ts = TS 最小可起网关（src/main.ts）"
+        description: "被测网关：ts = 生产在跑的那份（src/main.ts）；python = 旧 Python 网关（基线）"
         required: false
-        default: "python"
+        default: "ts"
       course:
-        description: "指定课程（留空 = 自动挑一门非「网络空间安全导论」的课）"
+        description: "指定课程（留空 = 默认「国家安全教育」；永远排除「网络空间安全导论」）"
         required: false
-        default: ""
+        default: "国家安全教育"
       model:
         description: "上游模型码"
         required: false
@@ -44,7 +50,7 @@ on:
         required: false
         default: ""
       arm:
-        description: "跑哪一臂：prod = 生产在用的开关；default = 代码缺省"
+        description: "跑哪一臂：prod = 生产在用的开关；default = 只关掉 POLYMAS_PLAIN_FINAL（其余生产开关照常注入）"
         required: false
         default: "prod"
       scaffold:
@@ -61,7 +67,7 @@ on:
 
 concurrency:
   # ⭐ fast / full 分开排队；fast 层允许被新 push 顶掉（它只是冒烟），full 不取消
-  group: upstream-smoke-${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}
+  group: upstream-smoke-${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}-${{ github.event.inputs.gateway || 'ts' }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
@@ -76,8 +82,8 @@ jobs:
       POLYMAS_ZHSUID: ${{ secrets.POLYMAS_ZHSUID }}
       CI_SMOKE_OUT: ${{ github.workspace }}/ci-smoke-out
       CI_SMOKE_TIER: ${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}
-      CI_SMOKE_GATEWAY: ${{ github.event.inputs.gateway || 'python' }}
-      CI_SMOKE_COURSE: ${{ github.event.inputs.course }}
+      CI_SMOKE_GATEWAY: ${{ github.event.inputs.gateway || 'ts' }}
+      CI_SMOKE_COURSE: ${{ github.event.inputs.course || '国家安全教育' }}
       CI_SMOKE_MODEL: ${{ github.event.inputs.model || 'kimi-k3.1-pro' }}
       CI_SMOKE_MIN_SCORE: ${{ github.event.inputs.min_score }}
       CI_SKIP_OPENCODE: ${{ github.event.inputs.skip_opencode }}
@@ -100,6 +106,12 @@ jobs:
             exit 1
           fi
           echo "三个 secret 都在（值不打印）"
+      - name: 打印本次被测配置（看结果前先看这个）
+        run: |
+          echo "被测网关：${CI_SMOKE_GATEWAY}（ts = 生产在跑的 src/main.ts）"
+          echo "课程：${CI_SMOKE_COURSE}（永远排除 网络空间安全导论）"
+          echo "模型：${CI_SMOKE_MODEL}"
+          echo "层：${CI_SMOKE_TIER}；PLAIN_FINAL=${POLYMAS_PLAIN_FINAL} TOOL_SCAFFOLD=${POLYMAS_TOOL_SCAFFOLD}"
       - name: 跑冒烟 + 能力评分
         run: python3 -u tools/ci_smoke.py
       - name: 归档报告
