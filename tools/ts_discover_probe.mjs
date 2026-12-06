@@ -23,6 +23,7 @@ const out = {
   cred_valid: false,
   courses: [],
   codes_by_course: {},
+  errors: [],
 };
 
 function emit(code) {
@@ -60,12 +61,23 @@ try {
     const name = pyStr(c.get("courseName"));
     const type = pyStr(c.get("courseType"));
     out.courses.push({ name, type });
-    const models = gw.upstreamModels(name);
+    // ⚠️ 图谱课（mapCourse）取模型码要走 io.mapInfo ⇒ TS 侧**尚未移植**（抛
+    //    NotImplementedUpstreamError）⇒ 这里**跳过**，否则一门图谱课就把整个
+    //    选课流程带崩（2026-12-06 CI 实测踩到）。
+    if (type === "mapCourse") {
+      out.codes_by_course[name] = [];
+      continue;
+    }
     const codes = [];
-    for (const m of models) {
-      if (!(m instanceof PyDict)) continue;
-      const code = pyStr(m.get("modelCode"));
-      if (code) codes.push(code);
+    try {
+      for (const m of gw.upstreamModels(name)) {
+        if (!(m instanceof PyDict)) continue;
+        const code = pyStr(m.get("modelCode"));
+        if (code) codes.push(code);
+      }
+    } catch (e) {
+      // 纪律③：不静默 —— 记进 errors，但不让单门课把整个选课流程带崩
+      out.errors.push({ course: name, error: String(e && e.message ? e.message : e) });
     }
     out.codes_by_course[name] = codes;
   }
