@@ -316,6 +316,7 @@ export async function handleChatStream(
       ct: p.cleanTime ? 1 : 0,
       oldproto_stripped: p.oldProtoStripped,
       native_stripped: p.nativeStripped,
+      proto_family: p.family || null,
       ms: Math.trunc((deps.now() - tS) * 1000),
       // ⭐⭐⭐ 上游异常 ⇒ 502；客户端断开 ⇒ 499（别再记成成功）
       // ⭐ 收尾帧写失败（客户端拿不到 finish/[DONE]）同样算失败，不许记成 200

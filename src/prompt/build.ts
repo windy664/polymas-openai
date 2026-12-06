@@ -6,6 +6,7 @@ import { PyDict, type PyVal } from "../protocol/pyjson.ts";
 import { maxContextChars, toolBlockAtHead, toolResultChars } from "./switches.ts";
 import { clipHistory, pickQuest, renderHistoryParts, textOf } from "./history.ts";
 import { toolInstructions } from "./instructions.ts";
+import type { ProtoFamily } from "./family.ts";
 import { pyLen, pySlice, pyStr, pyTruthy } from "./pystr.ts";
 
 function asMessages(messages: PyVal): PyVal[] {
@@ -45,6 +46,7 @@ export function buildAgentQuestion(
   quest: string,
   forwardSystem: boolean = false,
   envExtra: string = "",
+  family: ProtoFamily = "",
 ): string {
   const msgs = asMessages(messages);
   const [lastUser] = pickQuest(msgs, "");
@@ -90,7 +92,7 @@ export function buildAgentQuestion(
   }
   // ⚠️ 首轮绝对不能加「直接给出最终回答（action=final）」！
 
-  const ins = toolInstructions(tools);
+  const ins = toolInstructions(tools, family);
   if (ins) {
     if (toolBlockAtHead()) {
       // ⭐ 工具块放整个提问最前面（<对话记录> 之前）

@@ -15,6 +15,7 @@ import { pyLen, pySlice, pyStrip, pyStr, pyLstrip, pyTruthy } from "../prompt/py
 import { textOf, pickQuest } from "../prompt/history.ts";
 import { buildAgentQuestion, buildPlainQuestion } from "../prompt/build.ts";
 import { stripOldProtocolMessages } from "../prompt/oldproto.ts";
+import { familyOf, type ProtoFamily } from "../prompt/family.ts";
 import { declaredToolNames } from "../prompt/schema.ts";
 import { parseAgentReplySafe, stripProviderDecoration, toolSpecs, type ToolSpecs } from "../protocol/index.ts";
 import { sanitizeReasoning, toolCallsOf } from "../reasoning/gate.ts";
@@ -176,6 +177,8 @@ export interface ChatPrep {
   oldProtoStripped: number;
   /** ⭐ 入站 assistant 历史里被吞掉的原生信封残片块数（纪律③：留痕） */
   nativeStripped: number;
+  /** ⭐ 本轮提示词教的是哪家的原生信封（"" = 仍教 <tool>） */
+  family: ProtoFamily;
 }
 
 export type ChatPrepResult =
@@ -255,6 +258,7 @@ export function prepareChat(
     gw.trace("incoming", lastUser || NO_USER_TEXT, extra);
   } catch { /* pass */ }
 
+  let family: ProtoFamily = "";
   const compactLite = agentMode && compactLiteMode(deps.env) && isCompactionRequest(msgs);
   const protoMode = agentMode && !compactLite;
   const allowed = agentMode ? declaredToolNames(rawTools) : [];
@@ -281,8 +285,16 @@ export function prepareChat(
         envExtra = "";
       }
     }
+    // ⭐ 协议家族按**客户端请求的模型码**取：拼提示词时上游型号还没解析完
+    //    （resolveAuto 要用 question 的长度），生产泳道关、auto 已死 ⇒ 两者一致。
+    let famModel = "";
+    try {
+      const [, m0] = gw.splitModel(body.has("model") ? pyStr(body.get("model")) : "polymas");
+      famModel = m0;
+    } catch { famModel = ""; }
+    family = familyOf(famModel);
     question = buildAgentQuestion(
-      msgs, rawTools, quest, agentForwardSystem(deps.env), envExtra);
+      msgs, rawTools, quest, agentForwardSystem(deps.env), envExtra, family);
     const ex = new PyDict();
     ex.set("agent", true);
     ex.set("tools", pyInt((rawTools as PyVal[]).length));
@@ -371,7 +383,7 @@ export function prepareChat(
     early: null,
     prep: {
       msgs, rawTools, agentMode, cleanTime, compactLite, protoMode, allowed, specs,
-      question, model, course, upModel, autoFlag, oldProtoStripped, nativeStripped,
+      question, model, course, upModel, autoFlag, oldProtoStripped, nativeStripped, family,
       up: upModel || DEFAULT_MODEL,
     },
   };
@@ -471,6 +483,7 @@ export async function handleChatNonStream(
     ct: p.cleanTime ? 1 : 0,
     oldproto_stripped: p.oldProtoStripped,
     native_stripped: p.nativeStripped,
+    proto_family: p.family || null,
     ms: Math.trunc((deps.now() - t0) * 1000),
     status: blank ? 502 : 200, ok: blank ? 0 : 1,
     error: blank ? blankLogErr : null,

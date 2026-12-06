@@ -28,6 +28,7 @@ import {
 import { compressAll, keepTrigger } from "./desc.ts";
 import { compactParams, declaredToolNames, dumpParamsFallback, toolFn } from "./schema.ts";
 import { pySlice } from "./pystr.ts";
+import { familySkeleton, type ProtoFamily } from "./family.ts";
 
 const BS = "\\";
 
@@ -69,7 +70,7 @@ export function renderDescs(tools: PyVal): RenderedDesc[] {
 }
 
 /** tool_instructions：工具清单 + 输出格式协议（v2 标签协议） */
-export function toolInstructions(tools: PyVal): string {
+export function toolInstructions(tools: PyVal, family: ProtoFamily = ""): string {
   const names = declaredToolNames(tools);
   if (!names.length) return "";
   const lines: string[] = [];
@@ -111,7 +112,10 @@ export function toolInstructions(tools: PyVal): string {
   const exNote = toolExampleFakeOn()
     ? "示例（plus_one 只是例子，**不是**真实工具）：要给数字 5 加 1，就只输出下面这个标签块：\n"
     : "要调工具 ⇒ 只输出下面这个标签块（不要解释、不要加代码块、不要反问）：\n";
-  const skeleton =
+  // ⭐ 2026-12-07 协议「看模型下菜」：有官方依据的家族教它**自己的原生信封**（见 family.ts）；
+  //    没依据的（qwen3.7 / Doubao / 未知型号）继续教 <tool name="…">。解析侧两边都认。
+  const famSkel = familySkeleton(family, exName, where);
+  const skeleton = famSkel !== null ? famSkel : (
     "## 输出格式\n" +
     exNote +
     "<tool name=\"" + exName + "\">\n" +
@@ -124,7 +128,7 @@ export function toolInstructions(tools: PyVal): string {
     "</tool>\n" +
     "· 参数值**照抄原文**：换行、引号、反斜杠都不用转义。\n" +
     "· 要调工具 ⇒ 只输出同样形状的标签块（工具名换成" + where + "清单里的真实工具名）。\n" +
-    "· 不调工具 ⇒ **直接写回答正文**（不要写标签）。\n";
+    "· 不调工具 ⇒ **直接写回答正文**（不要写标签）。\n");
 
   let hint = "";
   if (toolNeedHintOn() && toolScaffoldOn()) {

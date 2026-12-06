@@ -241,11 +241,100 @@ function scanKimiXtml(src: string, out: Scan): void {
   }
 }
 
+// ── ③ GLM-5.x 与 ④ Qwen3.8：<tool_call> 块 ──────────────────────────────
+//
+// 依据（2026-12-07 实抓官方 chat_template.jinja）：
+//   zai-org/GLM-5.3、GLM-5.2、GLM-5.3-Flash 三者一致：
+//     <tool_call>{函数名}<arg_key>{键}</arg_key><arg_value>{值}</arg_value>…</tool_call>
+//   Qwen/Qwen3.8-2.4T-A95B、Qwen3.8-Flash-Next、Qwen3.8-27B 三者一致：
+//     <tool_call>
+//     <function={函数名}>
+//     <parameter={键}>
+//     {值}
+//     </parameter>
+//     </function>
+//     </tool_call>
+//   ⚠️ 参数值都是**自由文本**（非字符串才 tojson）⇒ 不需要转义，正是协议 v2 想要的形状。
+//   ⚠️ 别把 Qwen3.8 写成 <tool_call>{JSON} —— 那是更老版本的写法，官方模板里没有。
+const TC_OPEN_RE = /<\u200b?tool_call\u200b?[ \t]*>/gi;
+const TC_CLOSE_RE = /<\/\u200b?tool_call\u200b?[ \t]*>/i;
+const GLM_PAIR_RE = /<arg_key\s*>([\s\S]*?)<\/arg_key\s*>\s*<arg_value\s*>([\s\S]*?)<\/arg_value\s*>/g;
+const QWEN_FN_RE = /<function=([A-Za-z0-9_.\-]+)\s*>([\s\S]*?)<\/function\s*>/g;
+const QWEN_PARAM_RE = /<parameter=([A-Za-z0-9_.\-]+)\s*>([\s\S]*?)<\/parameter\s*>/g;
+
+function scanToolCallBlocks(src: string, out: Scan): void {
+  TC_OPEN_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = TC_OPEN_RE.exec(src)) !== null) {
+    const openStart = m.index;
+    const openEnd = openStart + m[0].length;
+    const rest = src.slice(openEnd);
+    const cm = TC_CLOSE_RE.exec(rest);
+    const body = cm ? rest.slice(0, cm.index) : rest;
+    const blockEnd = cm ? openEnd + cm.index + cm[0].length : src.length;
+
+    // ④ Qwen 方言：<function=名字> … </function>
+    if (body.includes("<function=")) {
+      QWEN_FN_RE.lastIndex = 0;
+      let fm: RegExpExecArray | null;
+      let any = false;
+      while ((fm = QWEN_FN_RE.exec(body)) !== null) {
+        any = true;
+        const name = pyStrip(fm[1]);
+        const kv: [string, string, string][] = [];
+        QWEN_PARAM_RE.lastIndex = 0;
+        let pm: RegExpExecArray | null;
+        while ((pm = QWEN_PARAM_RE.exec(fm[2])) !== null) {
+          kv.push([pyStrip(pm[1]), trimTagValue(pm[2]), "true"]);
+        }
+        out.blocks.push({
+          family: "qwen",
+          name: name || "?",
+          span: [openEnd + fm.index, openEnd + fm.index + fm[0].length],
+          args: null,
+          kv: kv,
+          reason: name ? "" : "native_no_name",
+        });
+      }
+      noteFamily(out, "qwen");
+      if (!any) {
+        // 有 <function= 却没有闭合 ⇒ 截断（半截命令不许执行）
+        out.truncated = true;
+        out.blocks.push({ family: "qwen", name: "?", span: [openStart, src.length], args: null, kv: null, reason: "native_truncated" });
+        break;
+      }
+      if (!cm) out.truncated = true;
+      out.spans.push([openStart, blockEnd]);
+      continue;
+    }
+
+    // ③ GLM 方言：函数名 + <arg_key>/<arg_value> 对
+    GLM_PAIR_RE.lastIndex = 0;
+    const pairs: [string, string, string][] = [];
+    let pm2: RegExpExecArray | null;
+    while ((pm2 = GLM_PAIR_RE.exec(body)) !== null) {
+      pairs.push([pyStrip(pm2[1]), trimTagValue(pm2[2]), "true"]);
+    }
+    // ⛔ 没有一对 <arg_key>/<arg_value> 就不认（正文里提到 <tool_call> 不许误伤）
+    if (!pairs.length) continue;
+    const nm = /^([A-Za-z0-9_.\-:]+)/.exec(pyStrip(body));
+    const name = nm ? nm[1] : "";
+    noteFamily(out, "glm");
+    if (!cm) {
+      out.truncated = true;
+      out.blocks.push({ family: "glm", name: name || "?", span: [openStart, src.length], args: null, kv: null, reason: "native_truncated" });
+      break;
+    }
+    out.blocks.push({ family: "glm", name: name || "?", span: [openStart, blockEnd], args: null, kv: pairs, reason: name ? "" : "native_no_name" });
+  }
+}
+
 function scanAll(src: string): Scan {
   const out = newScan();
   if (!src) return out;
   if (src.includes("DSML")) scanDsml(src, out);
   if (src.includes("<|open|>")) scanKimiXtml(src, out);
+  if (src.includes("tool_call")) scanToolCallBlocks(src, out);
   return out;
 }
 
