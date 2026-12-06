@@ -1,0 +1,50 @@
+[
+  {
+    "label": "m1_no_strip",
+    "file": "src/prompt/oldproto.ts",
+    "old": "  let out = text;\n  let n = 0;",
+    "new": "  let out = text;\n  let n = 0;\n  return { out: text, n: 0 };"
+  },
+  {
+    "label": "m2_any_fence",
+    "file": "src/prompt/oldproto.ts",
+    "old": "const FENCE_TOOL_JSON_RE = /```[ \\t]*tool_json[ \\t]*\\r?\\n([\\s\\S]*?)^```[ \\t]*\\r?$/gim;",
+    "new": "const FENCE_TOOL_JSON_RE = /```[ \\t]*[A-Za-z0-9_]+[ \\t]*\\r?\\n([\\s\\S]*?)^```[ \\t]*\\r?$/gim;"
+  },
+  {
+    "label": "m3_first_only",
+    "file": "src/prompt/oldproto.ts",
+    "old": "([\\s\\S]*?)^```[ \\t]*\\r?$/gim;",
+    "new": "([\\s\\S]*?)^```[ \\t]*\\r?$/im;"
+  },
+  {
+    "label": "m4_bare_json",
+    "file": "src/prompt/oldproto.ts",
+    "old": "  if (!text) return { out: text, n: 0 };",
+    "new": "  if (!text) return { out: text, n: 0 };\n  if (text.includes(ACTION_DQ)) return { out: \"\", n: 1 };"
+  },
+  {
+    "label": "m5_count_zero",
+    "file": "src/prompt/oldproto.ts",
+    "old": "    if (!bodyIsOldProtoJson(body)) return whole;\n    n += 1;",
+    "new": "    if (!bodyIsOldProtoJson(body)) return whole;\n    n += 0;"
+  },
+  {
+    "label": "m6_no_inner_fence_guard",
+    "file": "src/prompt/oldproto.ts",
+    "old": "function bodyIsOldProtoJson(body: string): boolean {\n  if (INNER_FENCE_RE.test(body || \"\")) return false;",
+    "new": "function bodyIsOldProtoJson(body: string): boolean {"
+  },
+  {
+    "label": "m7_mutate_in_place",
+    "file": "src/prompt/oldproto.ts",
+    "old": "function withContent(m: PyDict, content: PyVal): PyDict {\n  const d = new PyDict();",
+    "new": "function withContent(m: PyDict, content: PyVal): PyDict {\n  m.set(\"content\", content);\n  const d = new PyDict();"
+  },
+  {
+    "label": "m8_no_msg_strip",
+    "file": "src/prompt/oldproto.ts",
+    "old": "    const r = stripMessage(src[i]);",
+    "new": "    const r = { msg: src[i], n: 0 };"
+  }
+]

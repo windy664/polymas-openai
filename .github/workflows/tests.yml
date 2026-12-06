@@ -140,8 +140,10 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   # ③ 变异测试（纪律⑧：每写一条判据，先确认它能红）
   #    ⚠️ 不阻塞合并（每个套件 continue-on-error）⇒ **绿勾 ≠ 通过，必须看汇总数字**
-  #    ⚠️ 2026-12-06 起只剩两个套件（共 16 个变异）：Python 网关删除后，
-  #       靠「TS↔Python 对拍判据」的 12 个套件一并退役了。
+  #    ⚠️ 2026-12-06 起只有三个套件（24 个变异）：Python 网关删除后，
+  #       靠「TS↔Python 对拍判据」的 12 个套件一并退役了；
+  #       2026-12-06 晚新增 hist_oldproto（入站旧协议清洗，8 个变异）——
+  #       ⭐ 用户要求「所有测试都在 workflow 里跑，不在本机跑」⇒ 原先手工验的变异全部搬进来。
   # ─────────────────────────────────────────────────────────────────────
   mutation:
     name: 变异测试（把实现改坏，看判据会不会红 · 不阻塞合并）
@@ -161,6 +163,11 @@ jobs:
         run: |
           set -o pipefail
           python3 -u tools/mut_ts_gateway.py 2>&1 | tee mut_ts_gateway.log
+      - name: 变异 · 入站旧协议清洗（hist_oldproto）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_hist_oldproto.py 2>&1 | tee mut_hist_oldproto.log
       - name: 汇总变异数字（绿勾 ≠ 通过，必须看数字）
         if: always()
         run: |
@@ -172,7 +179,7 @@ jobs:
             echo ""
             echo "| 套件 | 结论 | 数字 |"
             echo "|---|---|---|"
-            for s in smoke_tier ts_gateway; do
+            for s in smoke_tier ts_gateway hist_oldproto; do
               f="mut_$s.log"
               if [ ! -e "$f" ]; then
                 echo "| $s | **没跑** | 日志不存在（step 没启动 / 被取消） |"
