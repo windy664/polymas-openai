@@ -14,7 +14,10 @@ import { PyDict, PyNum, pyLoads, type PyVal } from "../protocol/pyjson.ts";
 import { pyStr, pyTruthy } from "../prompt/pystr.ts";
 import { CLOUD_API, CHAT_PATH } from "../upstream/consts.ts";
 import { buildHeaders, wireHeaders, type HeaderList } from "../upstream/headers.ts";
-import { buildPostRequest, buildStreamRequest, type PostRequest } from "../upstream/http.ts";
+import {
+  buildPostRequest, buildStreamRequest, isAuthExpired, type PostRequest,
+} from "../upstream/http.ts";
+import { refreshCredentials } from "../upstream/refresh.ts";
 import { createSseParser, chatOnce as foldEvents, type SseEvent } from "../upstream/sse.ts";
 import { pyDecodeUtf8Replace } from "../upstream/pytext.ts";
 import type { UpstreamConfig } from "../upstream/config.ts";
@@ -27,6 +30,19 @@ export class UpstreamTimeoutError extends Error {
   constructor(msg = "上游读超时（socket 空闲超过 timeout）") {
     super(msg);
     this.name = "UpstreamTimeoutError";
+  }
+}
+
+/**
+ * 上游凭证已作废（401 / 未登录）且**没有续期能力** ⇒ 明确报错。
+ * ⚠️ 2026-12-06 判据抓到的真问题：原来这里会**静默返回空课程目录**，
+ *    warmup 假装成功 ⇒ 之后所有请求报「课程不存在」，看不出真正原因。
+ */
+export class UpstreamAuthExpiredError extends Error {
+  readonly pyName = "RuntimeError";
+  constructor(msg: string) {
+    super("上游凭证已作废（401）：" + msg + " ⇒ 需要续期（sidecar）");
+    this.name = "UpstreamAuthExpiredError";
   }
 }
 
@@ -181,6 +197,14 @@ export interface UpstreamClientOptions {
   post?: NetPost;
   get?: NetGet;
   stream?: NetStreamOpen;
+  /**
+   * ⭐ 凭证过期自动续期（Python 侧默认有）。
+   * ⚠️ TS 侧**默认关**、main.ts 显式开：判据注入桩上游时若默认开，
+   *    续期会去真 ssh sidecar ⇒ 离线判据就不再离线了。
+   */
+  enableRefresh?: boolean;
+  /** 判据注入用：自定义续期行为（优先于 enableRefresh） */
+  refresh?: () => Promise<boolean>;
 }
 
 /** Python _q(v)：urllib.parse.quote(str(v), safe="") */
@@ -200,10 +224,14 @@ export function createUpstreamClient(
   const stream = opts.stream ?? nodeStream;
   let cleanTime = "";
 
-  /** Python _post_json：解析失败 ⇒ {code: status, msg: raw[:300]} */
-  async function postJson(path: string, body: PyDict): Promise<PyVal> {
-    const req = buildPostRequest(CLOUD_API + path, body, buildHeaders(cfg, false), cfg.timeout);
-    const resp = await post(req);
+  /** ⭐ 续期回调（Python: self._refresh_credentials） */
+  const refresh = opts.refresh !== undefined
+    ? opts.refresh
+    : (opts.enableRefresh === true
+      ? (): Promise<boolean> => refreshCredentials(cfg, { post })
+      : undefined);
+
+  function parseOrFallback(resp: NetResponse): PyVal {
     const lr = pyLoads(pyDecodeUtf8Replace(resp.body));
     if (lr.ok) return lr.value;
     const d = new PyDict();
@@ -212,14 +240,45 @@ export function createUpstreamClient(
     return d;
   }
 
-  /** Python _get_json：同样的兜底 */
+  /**
+   * Python _post_json：解析失败 ⇒ {code: status, msg: raw[:300]}；
+   * 会话过期且续期成功 ⇒ **再打一次**；重试仍解析失败 ⇒ 落回第一次的 d。
+   */
+  /** 过期时的报错文案（把上游原话带上） */
+  function expiredMsg(d: PyVal): string {
+    const o = dictOrEmpty(d);
+    const m = o.get("msg");
+    return pyTruthy(m) ? pyStr(m) : pyStr(o.get("message"));
+  }
+
+  async function postJson(path: string, body: PyDict): Promise<PyVal> {
+    const mk = (): PostRequest =>
+      buildPostRequest(CLOUD_API + path, body, buildHeaders(cfg, false), cfg.timeout);
+    const d = parseOrFallback(await post(mk()));
+    if (isAuthExpired(d)) {
+      // ⚠️ 没有续期能力 ⇒ **明确报错**（不许静默返回空目录）
+      if (refresh === undefined) throw new UpstreamAuthExpiredError(expiredMsg(d));
+      if (await refresh()) {
+        const lr = pyLoads(pyDecodeUtf8Replace((await post(mk())).body));
+        if (lr.ok) return lr.value;
+        // Python: except Exception: pass ⇒ 落回**第一次**的 d
+      }
+    }
+    return d;
+  }
+
+  /** Python _get_json：同样的兜底 + 过期续期重试 */
   async function getJson(path: string): Promise<PyVal> {
-    const resp = await get(CLOUD_API + path, buildHeaders(cfg, false), cfg.timeout);
-    const lr = pyLoads(pyDecodeUtf8Replace(resp.body));
-    if (lr.ok) return lr.value;
-    const d = new PyDict();
-    d.set("code", new PyNum(String(resp.status)));
-    d.set("msg", pyDecodeUtf8Replace(resp.body.slice(0, 300)));
+    const mk = (): string => CLOUD_API + path;
+    const d = parseOrFallback(await get(mk(), buildHeaders(cfg, false), cfg.timeout));
+    if (isAuthExpired(d)) {
+      if (refresh === undefined) throw new UpstreamAuthExpiredError(expiredMsg(d));
+      if (await refresh()) {
+        const lr = pyLoads(pyDecodeUtf8Replace(
+          (await get(mk(), buildHeaders(cfg, false), cfg.timeout)).body));
+        if (lr.ok) return lr.value;
+      }
+    }
     return d;
   }
 

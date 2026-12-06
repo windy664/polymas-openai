@@ -17,10 +17,15 @@ function jsonResp(obj, status = 200) {
 }
 
 /** ⭐ 桩上游：路径与字段照 polymas 真实形状（课程 / 学伴 / 模型 / SSE） */
-function makeStub(state) {
+function makeStub(state, opts = {}) {
   const post = async (req) => {
     const path = new URL(req.url).pathname;
     state.posts.push(path);
+    if (state.auth401Once) {
+      state.auth401Once = false;
+      // ⭐ polymas 会话过期的**真实形状**：HTTP 200 但 code=401
+      return jsonResp({ code: 401, msg: "拒绝访问，未登录!" }, 200);
+    }
     if (path.endsWith("queryStudentCourse")) {
       return jsonResp({ data: { list: [{
         courseId: "C1", courseName: "测试课", courseType: "hikeAiCourse",
@@ -56,7 +61,12 @@ function makeStub(state) {
       close: () => {},
     };
   };
-  return { post, get, stream };
+  const refresh = async () => {
+    state.refreshCalls = (state.refreshCalls || 0) + 1;
+    return true;
+  };
+  // ⚠️ 默认**不带** refresh：现有场景不传 ⇒ 行为不变（桩也不会回 401）
+  return opts.withRefresh === true ? { post, get, stream, refresh } : { post, get, stream };
 }
 
 function sse(events) {
@@ -118,6 +128,33 @@ async function main() {
   out.v1models = { status: v1m.status, json: safeJson(v1m.text) };
   const v1n = await call(base, "/v1/models");
   out.v1models_noauth = { status: v1n.status };
+
+  // ── 凭证续期链路（401 → refresh → 重试）──
+  // ⭐ 纪律⑤：设备级开关必须端到端验一次，不能只测「函数被调用」。
+  const st2 = {
+    posts: [], gets: [], streams: 0, failNext: 0, auth401Once: true, refreshCalls: 0,
+    sseChunks: [sse([["ANSWER", "x"]])],
+  };
+  const gw2 = new TsGateway(cfg, {
+    env, upstream: undefined, upstreamOpts: makeStub(st2, { withRefresh: true }),
+  });
+  let warmErr2 = "";
+  try { await gw2.warmup(); } catch (e) { warmErr2 = String(e && e.message ? e.message : e); }
+  out.refresh = {
+    calls: st2.refreshCalls,
+    posts: st2.posts,
+    warm_err: warmErr2,
+  };
+
+  // 负面：不传 refresh ⇒ 过期就**明确失败**，不许静默用空目录
+  const st3 = {
+    posts: [], gets: [], streams: 0, failNext: 0, auth401Once: true, refreshCalls: 0,
+    sseChunks: [sse([["ANSWER", "x"]])],
+  };
+  const gw3 = new TsGateway(cfg, { env, upstream: undefined, upstreamOpts: makeStub(st3) });
+  let warmErr3 = "";
+  try { await gw3.warmup(); } catch (e) { warmErr3 = String(e && e.message ? e.message : e); }
+  out.no_refresh = { calls: st3.refreshCalls, posts: st3.posts.length, warm_err: warmErr3 };
 
   // ── 鉴权 ──
   const noauth = await call(base, "/v1/chat/completions", {

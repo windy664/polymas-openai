@@ -36,6 +36,14 @@ WANT_V1_FIRST_KIND = "default"
 WANT_V1_MODEL_ID = "glm-5.3"
 WANT_V1_SYNTAX = "polymas/测试课"
 WANT_V1_CAN_SWITCH = True
+# 凭证续期链路（401 → refresh → 重试）
+WANT_REFRESH_CALLS = 1
+WANT_REFRESH_PATH = "/student-course/student/index/queryStudentCourse"
+WANT_REFRESH_RETRY_SAME = True
+WANT_REFRESH_WARM_ERR = ""
+WANT_NO_REFRESH_CALLS = 0
+WANT_NO_REFRESH_POSTS = 1
+WANT_NO_REFRESH_ERR_MARK = "拒绝访问"
 WANT_NONSTREAM_STATUS = 200
 WANT_CONTENT = "测试答复"
 WANT_REASONING = "想一想"
@@ -137,6 +145,32 @@ def main() -> int:
     check((r.get("v1models_noauth") or {}).get("status") == WANT_NOAUTH,
           "/v1/models 没带 key → %d" % WANT_NOAUTH,
           "实际 %r" % ((r.get("v1models_noauth") or {}).get("status"),))
+
+    print("[1c] 凭证续期链路（401 → refresh → 重试）", flush=True)
+    rf = r.get("refresh") or {}
+    check(rf.get("calls") == WANT_REFRESH_CALLS,
+          "refresh 被调用恰好 %d 次" % WANT_REFRESH_CALLS,
+          "实际 %r" % (rf.get("calls"),))
+    rposts = rf.get("posts") or []
+    check(len(rposts) >= 2 and rposts[0] == WANT_REFRESH_PATH
+          and rposts[1] == WANT_REFRESH_PATH,
+          "前两次 post 都打 %r（401 一次 + 续期后重试一次）" % WANT_REFRESH_PATH,
+          "实际 %r" % (rposts[:4],))
+    check(rf.get("warm_err") == WANT_REFRESH_WARM_ERR,
+          "续期后 warmup 成功（无报错）",
+          "实际 %r" % (rf.get("warm_err"),))
+
+    print("[1d] 不开续期 ⇒ 过期必须明确失败（不许静默）", flush=True)
+    nr = r.get("no_refresh") or {}
+    check(nr.get("calls") == WANT_NO_REFRESH_CALLS,
+          "refresh 被调用 %d 次" % WANT_NO_REFRESH_CALLS,
+          "实际 %r" % (nr.get("calls"),))
+    check(nr.get("posts") == WANT_NO_REFRESH_POSTS,
+          "只打 %d 次上游（不重试）" % WANT_NO_REFRESH_POSTS,
+          "实际 %r" % (nr.get("posts"),))
+    check(WANT_NO_REFRESH_ERR_MARK in str(nr.get("warm_err") or ""),
+          "warmup 报错含 %r" % WANT_NO_REFRESH_ERR_MARK,
+          "实际 %r" % (nr.get("warm_err"),))
 
     print("[2] 鉴权", flush=True)
     check((r.get("noauth") or {}).get("status") == WANT_NOAUTH,

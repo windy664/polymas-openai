@@ -130,7 +130,11 @@ export async function startGateway(opts: MainOptions = {}) {
   if (!opts.skipCredentials) {
     loadCredentials(cfg, {});
   }
-  const gw = opts.gateway ?? new TsGateway(cfg, { env });
+  // ⭐ 凭证过期自动续期（sidecar）—— 生产必须开；
+    //    判据注入 gateway 时不走这条分支，所以离线判据不会真 ssh sidecar。
+  const gw = opts.gateway ?? new TsGateway(cfg, {
+    env, upstreamOpts: { enableRefresh: true },
+  });
   if (opts.gateway === undefined) {
     await gw.warmup();
   }
