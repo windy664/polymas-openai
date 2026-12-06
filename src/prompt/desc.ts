@@ -335,3 +335,55 @@ export function compressAll(descs: string[], totalBudget: number): string[] {
   }
   return parts.map((p) => sentences(p).join(" "));
 }
+
+// ── ⭐ 触发条件保底（2026-12-06 full 冒烟 O5/O6/O7 的根因）──────────────
+
+/** 压缩后每个工具描述的保底字数（码点） */
+export const DESC_MIN_CHARS = 220;
+
+/** 触发词：命中即视为「什么时候该用」句。⚠️ 不认工具名，只认文本结构。 */
+const TRIGGER_WORDS = [
+  "when", "if you", "use it", "proactively", "in doubt", "ask the user",
+  "clarify", "ambiguous", "prefer", "must",
+  "当", "需要", "必须", "如果", "不确定",
+];
+
+/** 按句切分（英文 .!? / 中文句号 + 空白，或换行） */
+function splitSentences(text: string): string[] {
+  const out: string[] = [];
+  for (const chunk of text.split(/\n+/)) {
+    // ⚠️ 不在「数字 + 点」后面切（否则 "1. Gather ..." 会被切成 "1." + "Gather ..."）
+    for (const p of chunk.split(/(?<=[.!?。！？])(?<!\d\.)\s+/)) {
+      const s = pyStrip(p);
+      if (s) out.push(s);
+    }
+  }
+  return out;
+}
+
+function hasTrigger(s: string): boolean {
+  const low = s.toLowerCase();
+  return TRIGGER_WORDS.some((w) => low.includes(w));
+}
+
+/**
+ * 压缩后补回「触发条件」，直到描述 ≥ minChars。
+ * · 只补**压缩结果里还没有**的句子 ⇒ 不重复；
+ * · 先补含触发词的句子，再按原文顺序补其余；
+ * · 已经 ≥ minChars ⇒ 原样返回（一个字都不动）。
+ */
+export function keepTrigger(orig: string, compressed: string, minChars: number = DESC_MIN_CHARS): string {
+  if (!orig || pyLen(compressed) >= minChars) return compressed;
+  const cands = splitSentences(orig).filter((s) => {
+    const head = pySlice(s, 0, Math.min(24, pyLen(s)));
+    return head !== "" && !compressed.includes(head);
+  });
+  const first = cands.filter(hasTrigger);
+  const rest = cands.filter((s) => !hasTrigger(s));
+  let out = compressed;
+  for (const s of first.concat(rest)) {
+    if (pyLen(out) >= minChars) break;
+    out = pyStrip(out) + " " + s;
+  }
+  return out;
+}

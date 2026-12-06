@@ -942,8 +942,13 @@ def main() -> int:
                 "用到 %d 种（期望 ≥%d）：%s；全部工具=%s"
                 % (len(kinds), OC_TOOL_MIN_KINDS, ",".join(kinds) or "(无)",
                    ",".join(sorted(oc_tools_all)) or "(无)"), group="oc")
+            # ⭐ 499 = 下游（opencode）主动断开（BrokenPipe），**不是网关的错** ⇒ 不算失败，
+            #   但条数要写进报告（纪律③：不许静默）。2026-12-06 full 实测：2 条 499
+            #   都是 in=32/34、agent=0 的小探针请求，opencode 自己掐的。
+            gone = [r for r in oc_all_rows if str(r.get("status")) == "499"]
             bad_status = [r for r in oc_all_rows
-                          if r.get("status") and int(r.get("status")) != 200]
+                          if r.get("status") and int(r.get("status")) != 200
+                          and str(r.get("status")) != "499"]
             reqs_list = [r["reqs"] for r in oc_results.values()] or [0]
             max_reqs = max(reqs_list)
             min_reqs = min(reqs_list)
@@ -952,8 +957,10 @@ def main() -> int:
             ok5 = ((not bad_status) and min_reqs >= 1 and max_reqs <= 8
                    and oc_total_sec < 900)
             add("O8 稳定与效率", OC_STABILITY_WEIGHT, ok5,
-                "失败请求 %d 条；每任务轮数 %d~%d；opencode 总用时 %.1fs"
-                % (len(bad_status), min_reqs, max_reqs, oc_total_sec), group="oc")
+                "失败请求 %d 条（另有 %d 条 499 客户端主动断开，不算失败）；"
+                "每任务轮数 %d~%d；opencode 总用时 %.1fs"
+                % (len(bad_status), len(gone), min_reqs, max_reqs, oc_total_sec),
+                group="oc")
 
         # ⭐⭐ J 顾问模型评分（评的是 **opencode 任务的产出**，不是普通问答）
         judge_used = ""

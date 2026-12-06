@@ -125,6 +125,18 @@ export function toolExampleFakeOn(): boolean {
   return envTruthy("POLYMAS_TOOL_EXAMPLE_FAKE");
 }
 
+/**
+ * ⭐⭐ 压缩后**保底补回「触发条件」**（2026-12-06 full 冒烟 O5/O6/O7 抓到的根因）：
+ *   question 596→71 字、todowrite 512→54 字，压完只剩一句 lead，
+ *   「什么时候该用」整句被砍（"Use it proactively when a task has 3 or more distinct steps"、
+ *   "Clarify ambiguous instructions"）⇒ 模型不会选它们。
+ *   openclaw 敢把描述压到 3 个词，是因为它的 6 个工具语义自明；我们的不是。
+ * ⚠️ 缺省关 ⇒ TS 与 Python 逐字一致（diff_prompt_ts_py.py 不红）。
+ */
+export function descKeepTriggerOn(): boolean {
+  return envTruthy("POLYMAS_DESC_KEEP_TRIGGER");
+}
+
 /** ⭐ ```tool_json 围栏协议（openclaw-zero-token 风格）；缺省关 */
 export function protoFenceOn(): boolean {
   return envTruthy("POLYMAS_TOOL_PROTO_FENCE");

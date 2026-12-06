@@ -14,6 +14,7 @@ import {
   PROTOCOL_REQUIREMENT_PLAN,
   descBudget,
   descCompressOn,
+  descKeepTriggerOn,
   extraPrompt,
   maxDescChars,
   maxParamsChars,
@@ -29,7 +30,7 @@ import {
   toolScaffoldOn,
   toolWordingPlain,
 } from "./switches.ts";
-import { compressAll } from "./desc.ts";
+import { compressAll, keepTrigger } from "./desc.ts";
 import { compactParams, declaredToolNames, dumpParamsFallback, toolFn } from "./schema.ts";
 import { pySlice } from "./pystr.ts";
 
@@ -60,6 +61,10 @@ export function renderDescs(tools: PyVal): RenderedDesc[] {
     } catch (e) {
       const cap = maxDescChars();
       outs = items.map((it) => pySlice(it[1], 0, cap));
+    }
+    // ⭐ 触发条件保底（缺省关 ⇒ 行为与现状逐字一致）
+    if (descKeepTriggerOn()) {
+      outs = outs.map((o, i) => keepTrigger(items[i][1], o));
     }
     items = items.map((it, i) => [it[0], i < outs.length ? outs[i] : "", it[2]]);
   } else {
