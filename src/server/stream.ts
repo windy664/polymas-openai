@@ -287,7 +287,10 @@ export async function handleChatStream(
       sink.write(openaiErrorFrame(code, msg));
       sink.flush();
     } else {
-      sink.write(openaiFinish(finishReason, deps.now()));
+      // ⛔ 2026-12-07 真事故：这里原来传的是 deps.now()（一个数字）当 Clock 用
+      //    ⇒ openaiFinish 内部 now() 抛 TypeError ⇒ 被下面的 catch 静默吞掉
+      //    ⇒ 每个流式答复都没有 finish / usage / [DONE]，日志却记 200/ok=1。
+      sink.write(openaiFinish(finishReason, deps.now));
       // ⭐⭐ usage 帧（finish 之后、[DONE] 之前 ⇒ 照 OpenAI 规范）
       try {
         sink.write(openaiUsageChunk(usageFor(p.question, emitted.join("")), deps.now));
@@ -296,7 +299,10 @@ export async function handleChatStream(
       sink.write(encodeUtf8Strict("data: [DONE]\n\n"));
       sink.flush();
     }
-  } catch { /* pass */ }
+  } catch (e) {
+    // ⛔ 纪律③：收尾帧写失败**不许静默**（就是它把上面那个 TypeError 藏了这么久）
+    tailErr = "tail_write_failed: " + pyErrName(e) + ": " + pySlice(errStr(e), 0, 160);
+  }
 
   try {
     const vis = emitted.join("");
@@ -308,9 +314,10 @@ export async function handleChatStream(
       native_stripped: p.nativeStripped,
       ms: Math.trunc((deps.now() - tS) * 1000),
       // ⭐⭐⭐ 上游异常 ⇒ 502；客户端断开 ⇒ 499（别再记成成功）
-      status: upErr ? 502 : (clientGone ? 499 : 200),
-      ok: (upErr || clientGone) ? 0 : 1,
-      error: (upErr || clientGone || null),
+      // ⭐ 收尾帧写失败（客户端拿不到 finish/[DONE]）同样算失败，不许记成 200
+      status: upErr ? 502 : (clientGone ? 499 : (tailErr ? 502 : 200)),
+      ok: (upErr || clientGone || tailErr) ? 0 : 1,
+      error: (upErr || clientGone || tailErr || null),
       prompt_chars: pyLen(p.question), answer_chars: sAnsChars,
       reasoning_chars: pyLen(rawReasoning.join("")),
       tokens_in: estimateTokens(p.question),
