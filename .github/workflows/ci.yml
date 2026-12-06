@@ -3,7 +3,9 @@ run-name: 离线判据（${{ github.event_name }}）
 
 on:
   push:
-    branches: [master]
+    # ⭐ refactor/ts 是 TS 重构的工作分支：验证是**免费**的（只跑离线判据，
+    #    不进多平台构建 / 不发 Release）⇒ 必须每次 push 自动跑，不能靠手动 workflow_dispatch。
+    branches: [master, refactor/ts]
   pull_request:
   workflow_dispatch:
 
@@ -30,3 +32,41 @@ jobs:
       - name: 跑离线判据（full）
         if: github.event_name != 'pull_request'
         run: python3 -u tools/ci_offline.py --list full
+
+  # ⭐ 变异测试（纪律⑧：每写一条判据，先确认它能红）
+  #
+  # ⚠️ 以前「故意不进 CI」的理由是「会临时改坏 src/*.ts 再还原，CI 中断会留残留」——
+  #    但 GitHub runner 是**一次性**的，残留不会污染任何东西，那个理由不成立。
+  #    真实教训：2026-12-06 抽 prepareChat 时 mut_chat 有 7 条锚点静默失效，
+  #    **对拍全绿也看不出来** ⇒ 「判据能红」必须有持续保护。
+  #
+  # ⚠️ 当前**不阻塞合并**（每个套件 continue-on-error）：先跑着看稳定性；
+  #    全绿稳定一段时间后再考虑改成阻塞。
+  mutation:
+    name: 变异测试（判据能红？· 不阻塞合并）
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: 装依赖
+        run: python3 -m pip install -r requirements.txt
+      # ⭐ 每个套件单独一步 + continue-on-error：
+      #    四个都跑完、各自红绿可见，但任何一个红都**不让 workflow 失败**。
+      - name: 变异 · chat（27 条）
+        continue-on-error: true
+        run: python3 -u tools/mut_chat.py
+      - name: 变异 · http（12 条）
+        continue-on-error: true
+        run: python3 -u tools/mut_http.py
+      - name: 变异 · stream（80 条）
+        continue-on-error: true
+        run: python3 -u tools/mut_stream.py
+      - name: 变异 · speed（123 条）
+        continue-on-error: true
+        run: python3 -u tools/mut_speed.py

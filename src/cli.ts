@@ -4,7 +4,7 @@
 import { readFileSync, writeSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseAgentReplySafe } from "./protocol/index.ts";
-import { pyLoads, type PyVal, PyDict, pyDumps } from "./protocol/pyjson.ts";
+import { pyLoads, type PyVal, PyDict, PyNum, pyDumps } from "./protocol/pyjson.ts";
 import { buildAgentQuestion, buildPlainQuestion, formatEnvFacts, pickQuest, pyStr } from "./prompt/index.ts";
 import { configFromEnv, isConfigError, timeoutFor, type Env } from "./upstream/config.ts";
 import { buildHeaders, type HeaderList } from "./upstream/headers.ts";
@@ -59,6 +59,12 @@ import {
 import {
   handleChatNonStream, type ChatGateway, type ChatDeps,
 } from "./server/chat.ts";
+// ── 阶段 5：速度统计（auto 路由的自适应层）──
+import {
+  SpeedRegistry, bucketOf, bucketLabel, pickWith,
+  defaultPath as speedDefaultPath, enabled as speedEnabled,
+  type SV, type SpeedIo,
+} from "./catalog/speed.ts";
 // ── 阶段 4b-4：流式正文 ──
 import {
   handleChatStream, ClientGoneError, PyNamedError,
@@ -951,6 +957,126 @@ async function runStreamCase(
   }
 }
 
+// ── 阶段 5：速度统计对拍 ─────────────────────────────────────────────
+function speedErr(e: unknown): PyDict {
+  const err = e as { pyName?: string; name?: string; message?: string };
+  const inner = new PyDict();
+  inner.set("py", err.pyName ?? err.name ?? "Error");
+  inner.set("msg", err.message ?? String(e));
+  const d = new PyDict();
+  d.set("__err__", inner);
+  return d;
+}
+
+function runSpeedCase(fx: PyDict, c: PyDict, tmp: string): PyDict {
+  const id = pyStr(c.get("id"));
+  const dir = join(tmp, id);
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  const disk = c.get("disk");
+  if (disk instanceof PyDict) {
+    for (const name of disk.keys) {
+      const fp = join(dir, name);
+      const dp = dirname(fp);
+      mkdirSync(dp === "" ? dir : dp, { recursive: true });
+      writeFileSync(fp, pyStr(disk.get(name)), "utf8");
+    }
+  }
+  const ctorV = c.get("ctor");
+  const ctor = ctorV instanceof PyDict ? ctorV : new PyDict();
+  const rel = ctor.get("path");
+  const path = join(dir, typeof rel === "string" && rel !== "" ? rel : "speed.json");
+  const numOf = (v: PyVal, d: number): number => (v instanceof PyNum ? Number(v.raw) : d);
+
+  const envV = c.get("env");
+  const env: Record<string, string | undefined> = {};
+  if (envV instanceof PyDict) {
+    for (const k of envV.keys) {
+      const v = envV.get(k);
+      env[k] = typeof v === "string" ? v : pyStr(v);
+    }
+  }
+  // ⚠️ default_path() 走 homedir() ⇒ 必须把 HOME 指到用例目录（与 Python 侧一致）
+  process.env["HOME"] = dir;
+
+  const nowSeq = (c.get("now_seq") || []) as PyVal[];
+  const rSeq = (c.get("random_seq") || []) as PyVal[];
+  const iSeq = (c.get("randint_seq") || []) as PyVal[];
+  const st = { i: 0, j: 0, k: 0, randint_calls: [] as PyVal[], random_calls: 0 };
+  const pickSeq = (seq: PyVal[], i: number): number => {
+    if (seq.length === 0) return 0;
+    const v = seq[Math.min(i, seq.length - 1)];
+    return v instanceof PyNum ? Number(v.raw) : 0;
+  };
+  const io: SpeedIo = {
+    env,
+    now: () => { const v = pickSeq(nowSeq, st.i); st.i++; return v; },
+    random: () => { st.random_calls++; const v = pickSeq(rSeq, st.j); st.j++; return v; },
+    randint: (a, b) => {
+      st.randint_calls.push([new PyNum(String(a)), new PyNum(String(b))]);
+      const v = Math.trunc(pickSeq(iSeq, st.k));
+      st.k++;
+      const m = b - a + 1;
+      return a + (((v % m) + m) % m);
+    },
+  };
+
+  const mk = (): SpeedRegistry => new SpeedRegistry(
+    io, path, numOf(ctor.get("min_samples"), 3), numOf(ctor.get("explore"), 0.15),
+    numOf(ctor.get("success_floor"), 0.8), numOf(ctor.get("tool_floor"), 0.0));
+
+  const opsOut: PyVal[] = [];
+  let reg = mk();
+  const ops = (c.get("ops") || []) as PyVal[];
+  for (const opV of ops) {
+    if (!Array.isArray(opV)) { opsOut.push(speedErr(new Error("未知 op"))); continue; }
+    const name = opV[0];
+    const a = opV.slice(1);
+    try {
+      let v: PyVal;
+      if (name === "bucket_of") v = new PyNum(String(bucketOf(a[0] as SV)));
+      else if (name === "bucket_label") v = bucketLabel(a[0] as SV);
+      else if (name === "enabled") v = speedEnabled(env);
+      else if (name === "default_path") v = speedDefaultPath(env);
+      else if (name === "record") {
+        reg.record(a[0] as SV, a[1] as SV, a[2] as SV, a[3] as SV, a[4] as SV);
+        v = null;
+      } else if (name === "rank") {
+        v = reg.rank(a[0] as SV[], a[1] as SV[], a[2] as SV);
+      } else if (name === "pick") {
+        v = reg.pick(a[0] as SV[], a[1] as SV[], a[2] as SV, a[3] as SV);
+      } else if (name === "pick_module") {
+        v = pickWith(reg, env, a[0] as SV[], a[1] as SV[], a[2] as SV, a[3] as SV);
+      } else if (name === "snapshot") {
+        v = reg.snapshot();
+      } else if (name === "bucket_stats") {
+        v = reg.bucketStats();
+      } else if (name === "reload") {
+        reg = mk();
+        v = null;
+      } else if (name === "write_disk") {
+        // ⚠️ 模拟「另一个进程在 save() 之前写了盘」——多进程合并的真实场景
+        writeFileSync(path, pyStr(a[0]), "utf8");
+        v = null;
+      } else {
+        throw new Error("未知 op: " + pyStr(name));
+      }
+      opsOut.push(v);
+    } catch (e) {
+      opsOut.push(speedErr(e));
+    }
+  }
+
+  const res = new PyDict();
+  res.set("ops", opsOut);
+  res.set("randint_calls", st.randint_calls);
+  res.set("random_calls", new PyNum(String(st.random_calls)));
+  res.set("file_exists", existsSync(path));
+  res.set("file_text", existsSync(path) ? readFileSync(path, "utf8") : null);
+  res.set("tmp_left", existsSync(path + ".tmp"));
+  return res;
+}
+
 function runLogCase(
   fx: Record<string, unknown>, c: Record<string, unknown>, tmp: string,
 ): Record<string, unknown> {
@@ -1253,6 +1379,32 @@ async function main(argv: string[]): Promise<number> {
     const out: Record<string, unknown> = {};
     for (const c of fx.cases) out[c["id"] as string] = await runStreamCase(fx, c);
     writeOut(JSON.stringify(out) + String.fromCharCode(10));
+    return 0;
+  }
+  if (mode === "--speed-cases") {
+    const f = argv[1];
+    if (!f) {
+      process.stderr.write("用法: node src/cli.ts --speed-cases <cases.json>\n");
+      return 2;
+    }
+    const tmp = process.env["SPEED_DIFF_TMP"] ?? "";
+    // ⚠️ fixture 里有裸 NaN / Infinity ⇒ 必须走 pyLoads（JSON.parse 会炸）
+    const flr = pyLoads(readText(f));
+    const fx = flr.ok ? flr.value : null;
+    if (fx === null || !(fx instanceof PyDict)) {
+      process.stderr.write("无法解析: " + f + "\n");
+      return 2;
+    }
+    const cases = fx.get("cases");
+    const out = new PyDict();
+    if (Array.isArray(cases)) {
+      for (const c of cases) {
+        if (!(c instanceof PyDict)) continue;
+        out.set(pyStr(c.get("id")), runSpeedCase(fx, c, tmp));
+      }
+    }
+    // ⚠️ 用 pyDump（不是 JSON.stringify）：NaN / Infinity 必须按 Python 的字面量写
+    writeOut(pyDump(out as unknown as DumpVal) + String.fromCharCode(10));
     return 0;
   }
   if (mode === "--log-cases") {

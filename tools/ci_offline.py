@@ -55,9 +55,13 @@ CORE = [
     "tools/diff_chat_ts_py.py",
     # ── 阶段 4b-4：流式正文（SSE 字节 + flush 次数 + 时钟消耗顺序 + 499/502）──
     "tools/diff_stream_ts_py.py",
-    # ⛔ 变异测试（tools/mut_*.py）**故意不进 CI**：
-    #    它们会临时改坏 src/*.ts 再还原，CI 中断会留残留；
-    #    且价值是「开发时确认判据能红」，不是每次提交都要重跑。
+    # ── 阶段 5a：速度统计（分桶 / EMA / 合并 / 选路 / 落盘格式）──
+    "tools/diff_speed_ts_py.py",
+    # ℹ️ 变异测试（tools/mut_*.py）**不在本清单里**，它们在 ci.yml 的独立
+    #    `mutation` job 里跑（每个套件 continue-on-error ⇒ 当前不阻塞合并）。
+    #    理由：runner 是一次性的，「临时改坏 src/*.ts 再还原」不会留残留；
+    #    而 2026-12-06 抽 prepareChat 时 mut_chat 有 7 条锚点静默失效、
+    #    **对拍全绿也看不出来** ⇒ 「判据能红」必须有持续保护。
     "tools/test_param_enum.py",
     "tools/test_tool_block_placement.py",
     "tools/test_tool_fence.py",

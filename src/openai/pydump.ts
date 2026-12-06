@@ -105,6 +105,40 @@ export function pyDump(v: DumpVal): string {
   throw new Error("pyDump: 未知类型");
 }
 
+
+/**
+ * Python `json.dumps(v, ensure_ascii=False, indent=n)`。
+ *
+ * ⚠️ 与 pyDump 的差别**只有**分隔符与换行：
+ *   · item_separator = ","（后面跟 "\n" + 缩进），key_separator 仍是 ": "
+ *   · **空 dict / 空 list 仍然是 `{}` / `[]`**（Python 不给空容器换行）
+ *   · 叶子值（标量）完全复用 pyDump
+ */
+export function pyDumpIndent(v: DumpVal, indent: number): string {
+  return dumpIndent(v, indent, 0);
+}
+
+function dumpIndent(v: DumpVal, indent: number, depth: number): string {
+  if (v instanceof PyDict) {
+    if (v.keys.length === 0) return "{}";
+    const pad = " ".repeat(indent * (depth + 1));
+    const padEnd = " ".repeat(indent * depth);
+    const parts: string[] = [];
+    for (const k of v.keys) {
+      parts.push(pad + pyQuoteStr(k) + ": " + dumpIndent(v.map.get(k) as DumpVal, indent, depth + 1));
+    }
+    return "{\n" + parts.join(",\n") + "\n" + padEnd + "}";
+  }
+  if (Array.isArray(v)) {
+    if (v.length === 0) return "[]";
+    const pad = " ".repeat(indent * (depth + 1));
+    const padEnd = " ".repeat(indent * depth);
+    const parts: string[] = [];
+    for (const x of v) parts.push(pad + dumpIndent(x, indent, depth + 1));
+    return "[\n" + parts.join(",\n") + "\n" + padEnd + "]";
+  }
+  return pyDump(v);
+}
 /** Python int(n)：显式要一个 int（截断向零） */
 export function pyIntNum(n: number): number {
   return Math.trunc(n);
