@@ -25,6 +25,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #: ⭐ **core**：协议 / 判据本身 / 本轮改动直接相关的（push 必跑）
 CORE = [
     "tools/test_plain_final.py",
+    "tools/test_tool_example.py",
     "tools/test_plan_ask_hint.py",
     "tools/test_tool_scaffold.py",
     "tools/test_desc_budget.py",

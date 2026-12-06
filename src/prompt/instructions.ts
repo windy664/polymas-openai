@@ -21,6 +21,7 @@ import {
   planAskHintOn,
   softProtocolOn,
   toolBlockAtHead,
+  toolExampleFakeOn,
   toolFenceOn,
   toolNeedHintOn,
   toolOrderHead,
@@ -131,11 +132,23 @@ export function toolInstructions(tools: PyVal): string {
   let skeleton: string;
   if (plainFinalOn()) {
     const noAsk = planAskHintOn() ? "" : "、不要反问";
-    skeleton =
-      "## 输出格式\n" +
-      "要调工具 ⇒ 只输出这一条 JSON（不要解释、不要加代码块" + noAsk + "）：\n" +
-      '{"action": "tool_call", "tool": "' + names[0] + '", "arguments": {...}}\n' +
-      "不调工具 ⇒ **直接写回答正文**。\n";
+    if (toolExampleFakeOn()) {
+      // ⭐ 教学示例用**假工具**（arXiv:2407.04997 / openclaw-zero-token）：
+      //    拿真实工具名举例，模型会把示例当成「真能调的工具」而混淆。
+      const where = headMode ? "下面" : "上面";
+      skeleton =
+        "## 输出格式\n" +
+        "示例（plus_one 只是例子，**不是**真实工具）：要给数字 5 加 1，就只输出这一条 JSON：\n" +
+        '{"action": "tool_call", "tool": "plus_one", "arguments": {"number": "5"}}\n' +
+        "要调工具 ⇒ 只输出同样形状的一条 JSON（工具名换成" + where + "清单里的真实工具名）。\n" +
+        "不调工具 ⇒ **直接写回答正文**。\n";
+    } else {
+      skeleton =
+        "## 输出格式\n" +
+        "要调工具 ⇒ 只输出这一条 JSON（不要解释、不要加代码块" + noAsk + "）：\n" +
+        '{"action": "tool_call", "tool": "' + names[0] + '", "arguments": {...}}\n' +
+        "不调工具 ⇒ **直接写回答正文**。\n";
+    }
   } else {
     skeleton =
       "## 输出格式\n" +

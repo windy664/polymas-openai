@@ -116,6 +116,15 @@ export function descCompressOn(): boolean {
   return v === "1" || v === "true" || v === "yes" || v === "on";
 }
 
+/**
+ * 教学示例用**假工具**（arXiv:2407.04997 / openclaw-zero-token）：
+ * 拿真实工具名举例，模型会把示例当成「真能调的工具」而混淆。
+ * ⚠️ 缺省关 ⇒ TS 与 Python 逐字一致（diff_prompt_ts_py.py 不会红）。
+ */
+export function toolExampleFakeOn(): boolean {
+  return envTruthy("POLYMAS_TOOL_EXAMPLE_FAKE");
+}
+
 export function toolOrderHead(): boolean {
   return pyLower(pyStrip(rawEnv("POLYMAS_TOOL_ORDER"))) === "head";
 }
