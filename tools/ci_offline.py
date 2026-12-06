@@ -36,6 +36,8 @@ CORE = [
     "tools/test_courses_endpoint.py",
     # ⭐ 真上游 fast 层的判据自检（本地桩，**不打上游、不碰 8402、不读凭证**）
     "tools/test_smoke_tier.py",
+    # ⭐ full 层专用路径（trace 里的 <tool> 标签识别）自检 —— 2026-12-06 崩过一次
+    "tools/test_smoke_trace.py",
     # ⭐ TS 最小可起网关的端到端判据（真 HTTP 入口 + 注入桩上游，端口 0）
     "tools/test_ts_gateway_e2e.py",
     # ⭐ 守卫：真打上游必须显式放行
@@ -74,6 +76,7 @@ ZH = {
     "tools/test_watch_incoming.py": "「只看出站」视图真的只打出站",
     # ── 端到端 / 冒烟自检 ──
     "tools/test_smoke_tier.py": "自检：真上游冒烟的 fast 层能红、不假绿",
+    "tools/test_smoke_trace.py": "自检：冒烟能从 trace 认出 <tool> 标签调用（full 层专用路径，防崩）",
     "tools/test_ts_gateway_e2e.py": "端到端：真起 TS 网关（桩上游、端口 0）",
 }
 

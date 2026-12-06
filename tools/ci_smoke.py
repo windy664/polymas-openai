@@ -597,7 +597,7 @@ def trace_tool_calls(since_ts: float) -> list:
                 cm = _TAG_CLOSE.search(rest)
                 if not cm:
                     continue
-                body = rest[:cm.index()]
+                body = rest[:cm.start()]
                 args = {}
                 for am in _TAG_ARG.finditer(body):
                     an = _TAG_NAME.search(am.group(1) or "")
