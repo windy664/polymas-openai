@@ -45,7 +45,10 @@ import {
   summarizeBody, event, request, incoming, setReasoningCapProvider,
   resetReasoningCapProvider, pyScale, PyError, type EnvLike,
 } from "./log/index.ts";
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync,
+  openSync, closeSync, renameSync,
+} from "node:fs";
 // ── 阶段 4b：思考链闸门 / 草稿剥离 / 一次性清洗 / tool_calls 构造 ──
 import {
   ReasoningGate, stripReasoningDrafts, sanitizeReasoning, toolCallsOf,
@@ -81,6 +84,14 @@ import {
   resolveTarget, catalogAssemble, upstreamModelCodes, upstreamModels,
   type SelectIo,
 } from "./gateway/select.ts";
+// ── 阶段 5d-1：Gateway 运行时层（熔断 / 超时分档 / trace / 流事件 / cleanTime）──
+import {
+  newBreaker, breakerOpen, breakerFail, breakerOk, breakerErrorMsg,
+  newTlsBox, setCleanTime, takeCleanTime, forwardCleanTime,
+  resetStreamEvents, noteStreamEvent, takeStreamEvents,
+  gatewayTimeoutFor, longCtx, cfgTimeoutFor, traceMaxBytes, traceWrite,
+  type GatewayCfg, type TraceIo, type UpstreamLike,
+} from "./gateway/runtime.ts";
 // ── 阶段 4b-4：流式正文 ──
 import {
   handleChatStream, ClientGoneError, PyNamedError,
@@ -1278,6 +1289,228 @@ function runSelectCase(c: PyDict): PyDict {
   return res;
 }
 
+// ── 阶段 5d-1：运行时层对拍 ─────────────────────────────────────────
+/** 列目录（文件 ⇒ 文本；目录 ⇒ "!DIR"）；目录不存在 ⇒ 空 dict */
+function rtListDir(root: string): PyDict {
+  const out = new PyDict();
+  let names: string[];
+  try {
+    names = readdirSync(root).sort();
+  } catch {
+    return out;
+  }
+  for (const n of names) {
+    const f = join(root, n);
+    let st;
+    try {
+      st = statSync(f);
+    } catch {
+      continue;
+    }
+    if (st.isDirectory()) {
+      out.set(n, "!DIR");
+      continue;
+    }
+    let text = "";
+    try {
+      text = readFileSync(f, "utf8");
+    } catch {
+      text = "!UNREADABLE";
+    }
+    out.set(n, text);
+  }
+  return out;
+}
+
+/** PyVal ⇒ JS number（只用于注入的时钟值） */
+function rtNum(v: PyVal): number {
+  if (v instanceof PyNum) return Number(v.raw);
+  if (typeof v === "boolean") return v ? 1 : 0;
+  if (v === null) return 0;
+  return Number(pyStr(v));
+}
+
+function runRuntimeCase(c: PyDict): PyDict {
+  const wV = c.get("world");
+  const world = wV instanceof PyDict ? wV : new PyDict();
+  const tmpRoot = process.env["RUNTIME_DIFF_TMP"] ?? "";
+  const cid = pyStr(c.get("id"));
+
+  // ── 熔断 ──
+  const br = newBreaker();
+
+  // ── cfg（real = 真 Config.timeout_for；ret = 固定返回；raise = 抛）──
+  const cfgSpec = world.get("cfg");
+  const cfgD = cfgSpec instanceof PyDict ? cfgSpec : new PyDict();
+  const cfgMode = pyStr(cfgD.get("mode"));
+  const cfg: GatewayCfg = {
+    timeoutFor: (x: PyVal): PyVal => {
+      if (cfgMode === "ret") return cfgD.has("value") ? (cfgD.get("value") as PyVal) : null;
+      if (cfgMode === "raise") throw new CatalogPyError("RuntimeError", "cfg 炸了");
+      return cfgTimeoutFor({
+        timeout: cfgD.get("timeout") as PyVal,
+        timeoutLong: cfgD.get("timeout_long") as PyVal,
+        timeoutLongChars: cfgD.get("timeout_long_chars") as PyVal,
+      }, x);
+    },
+    timeoutLongChars: cfgD.has("timeout_long_chars")
+      ? (cfgD.get("timeout_long_chars") as PyVal) : null,
+  };
+
+  // ── thread-local 盒子 ──
+  const box = newTlsBox();
+  if (pyStr(world.get("tls_init")) === "empty") box.tls = {};
+
+  // ── 上游 setter ──
+  const setterMode = pyStr(world.get("up_setter"));
+  const calls: PyVal[] = [];
+  let up: UpstreamLike | null = null;
+  if (setterMode === "ok") up = { set_clean_time: (v: PyVal) => { calls.push(v); } };
+  else if (setterMode === "missing") up = {};
+  else if (setterMode === "notcallable") up = { set_clean_time: "x" };
+  else if (setterMode === "raises") up = { set_clean_time: () => { throw new Error("up 炸了"); } };
+  // "no_up" ⇒ up 保持 null（Python: getattr(self, "up", None) 拿到 None）
+
+  // ── trace（真目录：<RUNTIME_DIFF_TMP>/<case_id>/<dir>）──
+  const trSpec = world.get("trace");
+  const tr = trSpec instanceof PyDict ? trSpec : new PyDict();
+  const trDir = pyStr(tr.get("dir"));
+  const caseRoot = join(tmpRoot, cid);
+  const trRoot = join(caseRoot, trDir);
+  let seeded = false;
+  const seed = (): void => {
+    if (seeded) return;
+    seeded = true;
+    rmSync(caseRoot, { recursive: true, force: true });
+    mkdirSync(caseRoot, { recursive: true });
+    if (truthy(tr.get("dir_is_file"))) {
+      writeFileSync(trRoot, "我是个文件，不是目录");
+      return;
+    }
+    mkdirSync(trRoot, { recursive: true });
+    const sd = tr.get("seed_dirs");
+    if (Array.isArray(sd)) {
+      for (const n of sd) mkdirSync(join(trRoot, pyStr(n as PyVal)), { recursive: true });
+    }
+    const sf = tr.get("seed");
+    if (sf instanceof PyDict) {
+      for (const k of sf.keys) writeFileSync(join(trRoot, k), pyStr(sf.get(k)));
+    }
+  };
+  const io: TraceIo = {
+    // ⚠️ Python: os.makedirs(d, exist_ok=True) —— d 已存在但是**文件**时抛 FileExistsError
+    //    （Node 的 recursive mkdir 行为不明确 ⇒ 这里显式判）
+    makedirs: (d: string) => {
+      if (existsSync(d)) {
+        let isDir = false;
+        try {
+          isDir = statSync(d).isDirectory();
+        } catch {
+          isDir = false;
+        }
+        if (!isDir) {
+          throw new CatalogPyError("FileExistsError", "[Errno 17] File exists: '" + d + "'");
+        }
+        return;
+      }
+      mkdirSync(d, { recursive: true });
+    },
+    exists: (p: string) => existsSync(p),
+    getsize: (p: string) => statSync(p).size,
+    replace: (a: string, b: string) => { renameSync(a, b); },
+    appendUtf8: (p: string, text: string) => {
+      // ⚠️ Python: with open(path, "a", encoding="utf-8") as f: f.write(line)
+      //    ⇒ **先建文件再编码**（编码失败时文件已经存在且为空）
+      const fd = openSync(p, "a");
+      try {
+        writeSync(fd, encodeUtf8Strict(text));
+      } finally {
+        closeSync(fd);
+      }
+    },
+  };
+  const maxBytesV = tr.get("max_bytes");
+  const maxBytes = maxBytesV instanceof PyNum ? Number(maxBytesV.raw) : 268435456;
+
+  const opsOut: PyVal[] = [];
+  const ops = (c.get("ops") || []) as PyVal[];
+  for (const opV of ops) {
+    if (!Array.isArray(opV)) { opsOut.push(catalogErr(new Error("未知 op"))); continue; }
+    const name = pyStr(opV[0]);
+    const a = opV.slice(1) as PyVal[];
+    try {
+      let v: PyVal;
+      if (name === "breaker_fail") {
+        const args = a[0] as PyVal[];
+        breakerFail(br, rtNum(args[2]), args[0], args[1]);
+        v = null;
+      } else if (name === "breaker_open") {
+        v = breakerOpen(br, rtNum(a[0]));
+      } else if (name === "breaker_ok") {
+        breakerOk(br);
+        v = null;
+      } else if (name === "breaker_error") {
+        const d = new PyDict();
+        d.set("cls", "RuntimeError");
+        d.set("msg", breakerErrorMsg(br));
+        v = d;
+      } else if (name === "breaker_state") {
+        const d = new PyDict();
+        d.set("fails", numOut(br.upFails));
+        d.set("timeouts", numOut(br.upTimeouts));
+        d.set("fail_at", new PyNum(pyFloatRepr(br.upFailAt)));
+        v = d;
+      } else if (name === "timeout_for") {
+        v = gatewayTimeoutFor(cfg, a[0]);
+      } else if (name === "cfg_timeout_for") {
+        v = cfg.timeoutFor(a[0]);
+      } else if (name === "long_ctx") {
+        v = longCtx(cfg, a[0]);
+      } else if (name === "trace_max_bytes") {
+        v = new PyNum(String(traceMaxBytes(a[0] === null ? null : pyStr(a[0]))));
+      } else if (name === "set_clean_time") {
+        setCleanTime(box, a[0]);
+        v = null;
+      } else if (name === "take_clean_time") {
+        v = takeCleanTime(box);
+      } else if (name === "forward_clean_time") {
+        calls.length = 0;
+        forwardCleanTime(up, a[0]);
+        v = calls.slice() as unknown as PyVal;
+      } else if (name === "reset_stream_events") {
+        resetStreamEvents(box);
+        v = null;
+      } else if (name === "note_stream_event") {
+        const args = a[0] as PyVal[];
+        noteStreamEvent(box, args[0], args[1]);
+        v = null;
+      } else if (name === "take_stream_events") {
+        v = takeStreamEvents(box) as unknown as PyVal;
+      } else if (name === "trace") {
+        const args = a[0] as PyVal[];
+        seed();
+        traceWrite(io, {
+          traceDir: trDir === "" ? "" : trRoot,
+          now: rtNum(args[2]),
+          kind: args[0],
+          text: args[1],
+          extra: args.length > 3 ? args[3] : null,
+          maxBytes,
+        });
+        v = rtListDir(trRoot);
+      } else {
+        throw new Error("未知 op: " + name);
+      }
+      opsOut.push(v);
+    } catch (err) {
+      opsOut.push(catalogErr(err));
+    }
+  }
+  const res = new PyDict();
+  res.set("ops", opsOut);
+  return res;
+}
+
 function runCatalogCase(c: PyDict): PyDict {
   const env: Record<string, string | undefined> = {};
   const envV = c.get("env");
@@ -1814,6 +2047,33 @@ async function main(argv: string[]): Promise<number> {
     writeOut(dumpAscii(out as unknown as DumpVal) + String.fromCharCode(10));
     return 0;
   }
+  if (mode === "--runtime-cases") {
+    const f = argv[1];
+    if (!f) {
+      process.stderr.write("用法: node src/cli.ts --runtime-cases <cases.json>\n");
+      return 2;
+    }
+    if (!process.env["RUNTIME_DIFF_TMP"]) {
+      process.stderr.write("缺 RUNTIME_DIFF_TMP（trace 对拍用的临时根目录）\n");
+      return 2;
+    }
+    const flr = pyLoads(readText(f));
+    const fx = flr.ok ? flr.value : null;
+    if (fx === null || !(fx instanceof PyDict)) {
+      process.stderr.write("无法解析: " + f + "\n");
+      return 2;
+    }
+    const cases = fx.get("cases");
+    const out = new PyDict();
+    if (Array.isArray(cases)) {
+      for (const c of cases) {
+        if (!(c instanceof PyDict)) continue;
+        out.set(pyStr(c.get("id")), runRuntimeCase(c));
+      }
+    }
+    writeOut(dumpAscii(out as unknown as DumpVal) + String.fromCharCode(10));
+    return 0;
+  }
   if (mode === "--log-cases") {
     const f = argv[1];
     if (!f) {
@@ -1830,7 +2090,7 @@ async function main(argv: string[]): Promise<number> {
     writeOut(JSON.stringify(out) + "\n");
     return 0;
   }
-  process.stderr.write("用法: node src/cli.ts --batch <index.json> | --parse <file> | --prompt-batch <index.json> | --upstream-batch <index.json> | --upstream-cases <cases.json> | --frames-cases <cases.json> | --tokens-cases <cases.json> | --log-cases <cases.json> | --reasoning-cases <cases.json> | --http-cases <cases.json> | --catalog-cases <cases.json> | --select-cases <cases.json>\n");
+  process.stderr.write("用法: node src/cli.ts --batch <index.json> | --parse <file> | --prompt-batch <index.json> | --upstream-batch <index.json> | --upstream-cases <cases.json> | --frames-cases <cases.json> | --tokens-cases <cases.json> | --log-cases <cases.json> | --reasoning-cases <cases.json> | --http-cases <cases.json> | --catalog-cases <cases.json> | --select-cases <cases.json> | --runtime-cases <cases.json>\n");
   return 2;
 }
 
