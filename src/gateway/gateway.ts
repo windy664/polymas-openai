@@ -106,20 +106,38 @@ export class TsGateway implements StreamGateway {
     };
   }
 
+  /** ⭐ 诊断：warmup 的每个上游调用单独标注，失败时说出「哪一步 + 耗时 + 错误名 + 栈」 */
+  private async stage<T>(label: string, fn: () => Promise<T>): Promise<T> {
+    const t0 = Date.now();
+    try {
+      return await fn();
+    } catch (e) {
+      const err = e as Error;
+      const name = err && err.name ? err.name : "Error";
+      const msg = err && err.message ? err.message : String(e);
+      process.stderr.write(
+        "[polymas-ts] warmup 阶段「" + label + "」失败（耗时 " + (Date.now() - t0) + "ms）："
+        + name + ": " + msg + "\n",
+      );
+      if (err && err.stack) process.stderr.write(err.stack + "\n");
+      throw e;
+    }
+  }
+
   /** ⭐ 启动预热：课程 → 学伴 → 模型清单 → 别名表（**只做一次**，无 TTL / 无后台刷新） */
   async warmup(): Promise<void> {
-    const courses = await this.up.listCourses();
+    const courses = await this.stage("listCourses", () => this.up.listCourses());
     this.courseList = courses;
     for (const c of courses) {
       if (!(c instanceof PyDict)) continue;
       if (pyStr(c.get("courseType")) === "mapCourse") continue;
       const cid = pyStr(c.get("courseId"));
-      const agent = await this.up.agentOfCourse(cid);
+      const agent = await this.stage("agentOfCourse:" + cid, () => this.up.agentOfCourse(cid));
       if (!(agent instanceof PyDict)) continue;
       this.agentRaw.set(cid, agent);
       const appCode = pyStr(agent.get("appCode"));
       if (!this.modelsByApp.has(appCode)) {
-        const ms = await this.up.models(agent.get("appCode"));
+        const ms = await this.stage("models:" + appCode, () => this.up.models(agent.get("appCode")));
         this.modelsByApp.set(appCode, Array.isArray(ms) ? (ms as PyVal[]) : []);
       }
     }

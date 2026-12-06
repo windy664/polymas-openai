@@ -90,7 +90,7 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26"
       - name: 装依赖
         run: python3 -m pip install -r requirements.txt
       - name: secret 自检（缺了就早失败，别把时间烧在起网关上）

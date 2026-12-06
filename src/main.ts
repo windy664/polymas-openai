@@ -248,7 +248,10 @@ if (import.meta.url === "file://" + process.argv[1]) {
       process.stderr.write("[polymas-ts] 已起： http://" + s.host + ":" + s.port + "\n");
     },
     (e) => {
-      process.stderr.write("[polymas-ts] 启动失败：" + String((e as Error).message || e) + "\n");
+      const err = e as Error;
+      process.stderr.write("[polymas-ts] 启动失败：" + String(err && err.message ? err.message : e) + "\n");
+      process.stderr.write("[polymas-ts] 错误类型：" + String(err && err.name ? err.name : typeof e) + "\n");
+      if (err && err.stack) process.stderr.write(err.stack + "\n");
       process.exit(1);
     },
   );
