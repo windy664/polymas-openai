@@ -456,6 +456,13 @@ export async function handleChatNonStream(
   // ⛔ 2026-12-06 用户要求：空答复**不许**编一段网关说明塞进对话流（会污染 agent 上下文）
   //    ⇒ 非流式同样按失败收口：502 + 日志留痕，正文一个字节都不写。
   const blank = !pyTruthy(tcs) && pyStrip(comp) === "";
+  // ⭐ 2026-12-07：空答复分两种，别一律说「上游未返回任何内容」——
+  //    上游其实给了内容，只是工具调用没闭合被我们拒绝执行（kimi-k3.1-pro 00:16:39 就是这种）。
+  const brokenShape = diag["proto_broken"] ? String(diag["proto_shape"] ?? "") : "";
+  const blankLogErr = brokenShape
+    ? "truncated_tool_call: 上游工具调用不完整，已拒绝执行（" + brokenShape + "）"
+    : "empty_answer: 上游未返回任何内容";
+  const blankMsg = brokenShape ? "上游工具调用不完整，已拒绝执行" : "上游未返回任何内容";
 
   const tcsArr = pyTruthy(tcs) ? (tcs as PyVal[]) : [];
   deps.logRequest({
@@ -466,7 +473,7 @@ export async function handleChatNonStream(
     native_stripped: p.nativeStripped,
     ms: Math.trunc((deps.now() - t0) * 1000),
     status: blank ? 502 : 200, ok: blank ? 0 : 1,
-    error: blank ? "empty_answer: 上游未返回任何内容" : null,
+    error: blank ? blankLogErr : null,
     prompt_chars: pyLen(p.question), answer_chars: pyLen(comp),
     reasoning_chars: pyLen(reasoning || ""),
     tokens_in: usage.get("prompt_tokens"),
@@ -484,7 +491,7 @@ export async function handleChatNonStream(
     loose_json: diag["loose_json"] ? 1 : 0,
   });
 
-  if (blank) return jsonResponse(502, errObj("上游未返回任何内容", "upstream_error"));
+  if (blank) return jsonResponse(502, errObj(blankMsg, "upstream_error"));
 
   const choice = new PyDict();
   choice.set("index", 0);

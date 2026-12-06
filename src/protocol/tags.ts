@@ -78,7 +78,10 @@ const ATTR_RE = new RegExp(
   "([A-Za-z_][A-Za-z0-9_.-]*)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))",
   "g",
 );
-const ARG_OPEN_RE = new RegExp("<arg\\b([^>]*)>", "gi");
+// ⭐ 2026-12-07 生产实证（kimi-k3.1-pro，00:16:39）：同一会话里它把参数标签从
+//    <arg name="k"> 漂移成 <argument key="k">（XTML 味的属性名）⇒ 开标签必须容忍
+//    <arg 后面跟任意小写字母；属性名 name / key 都认。
+const ARG_OPEN_RE = new RegExp("<arg[a-z]*\\b([^>]*)>", "gi");
 // ⭐ 结束标签**容忍变体**（2026-12-06 full 冒烟 run 47653172287 抓到）：
 //    真上游把 </arg> 写成了 </argument> ⇒ 严格匹配判 arg_unclosed、整次调用被丢，
 //    客户端只拿到那句 36 字的说明（顾问扣分就来自这一条）。
@@ -100,7 +103,7 @@ function attrsOf(s: string): [string, string][] {
 
 function attrName(attrs: string): string {
   for (const [k, v] of attrsOf(attrs)) {
-    if (k === "name") return pyStrip(v);
+    if (k === "name" || k === "key") return pyStrip(v);
   }
   return "";
 }

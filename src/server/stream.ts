@@ -282,8 +282,12 @@ export async function handleChatStream(
     if (upErr) {
       // ⛔ 失败 ⇒ 不写 finish / usage / [DONE]：客户端按失败处理，
       //    不会把网关账目当成 assistant 正文存进对话历史（2026-12-06 用户要求）
-      const code = upErr.startsWith("empty_answer") ? "empty_answer" : "upstream_error";
-      const msg = code === "empty_answer" ? "upstream returned no content" : "upstream error";
+      // ⭐ 空答复分两种：真没内容 / 工具调用没闭合被我们拒绝执行（2026-12-07 kimi 实证）
+      const code = upErr.startsWith("empty_answer")
+        ? (sDiag["proto_broken"] ? "truncated_tool_call" : "empty_answer")
+        : "upstream_error";
+      const msg = code === "empty_answer" ? "upstream returned no content"
+        : (code === "truncated_tool_call" ? "upstream tool call was truncated; not executed" : "upstream error");
       sink.write(openaiErrorFrame(code, msg));
       sink.flush();
     } else {
