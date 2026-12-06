@@ -230,23 +230,32 @@ def get_json(url: str, timeout: int = 30):
 # ─────────────────────────── 选课 / 选模型 ───────────────────────────
 
 def discover(want_course: str, want_model: str):
-    """⇒ (course, model, courses_seen, codes_seen)。只读上游目录接口，不建会话。"""
-    import polymas_openai as P
+    """⇒ (course, model, courses_seen, codes_seen)。只读上游目录接口，不建会话。
 
-    cfg = P.Config()
-    src = cfg.load_credentials()
-    cfg.validate()
-    print("  凭证来源：%s" % src, flush=True)
-    if not P.credentials_valid(cfg):
+    ⭐ 2026-12-06：数据源改成 tools/ts_discover_probe.mjs。
+       Python 网关已删；而且冒烟本来就该测**生产在跑的那份代码**（src/*.ts）。
+    """
+    probe = os.path.join(REPO, "tools", "ts_discover_probe.mjs")
+    p = subprocess.run(["node", probe], cwd=REPO, capture_output=True, text=True,
+                       env=dict(os.environ), timeout=600)
+    out: dict = {}
+    try:
+        out = json.loads((p.stdout or "").strip().splitlines()[-1])
+    except Exception:  # noqa: BLE001
+        out = {}
+    if p.returncode == 3:
         raise AuthExpired(
             "凭证已作废（上游回 401）：CI secret 里的 cookie 过期了，**不是代码坏了**。"
             "⇒ 在开发机上跑 tools/ci_set_secrets.sh 重新推一次 secret。"
             "⚠️ polymas 会话的服务端过期比 JWT 的 exp 早得多（实测 11:46 能用、19:23 就 401）。")
+    if p.returncode != 0 or not out.get("ok"):
+        raise SystemExit("❌ 选课探针失败（退出码 %s）：%s%s"
+                         % (p.returncode, out.get("message") or out.get("error") or "?",
+                            chr(10) + (p.stderr or "")[-1500:]))
+    print("  凭证来源：%s" % out.get("cred_source", "?"), flush=True)
     print("  ✅ 凭证有效", flush=True)
-    gw = P.Gateway(cfg)
-    courses = gw.courses()
-    seen = [(str(c.get("courseName") or ""), str(c.get("courseType") or ""))
-            for c in courses]
+    seen = [(str(c.get("name") or ""), str(c.get("type") or ""))
+            for c in out.get("courses", [])]
     pool = [n for n, t in seen if t == "hikeAiCourse" and n and n != BANNED_COURSE]
     if not pool:
         raise SystemExit("❌ 课程池里没有可用的 hikeAiCourse（排除 %s 后为空）：%r"
@@ -261,8 +270,7 @@ def discover(want_course: str, want_model: str):
         course = pool[0]
         note("默认课程 %s 不在可选池里 ⇒ 退到 %s（池：%r）"
              % (DEFAULT_COURSE, course, pool))
-    models = gw.upstream_models(course)
-    codes = [str(m.get("modelCode") or "") for m in models]
+    codes = [str(x) for x in (out.get("codes_by_course", {}) or {}).get(course, [])]
     if want_model in codes:
         model = want_model
     else:
@@ -284,7 +292,7 @@ def discover(want_course: str, want_model: str):
 #:    原来 start_gateway 只设 ADDR/COURSE ⇒ gateway=ts 测的是**默认开关**，
 #:    而生产开了下面这一整套 ⇒ CI 的真上游冒烟**根本没测到生产配置**。
 #:    值与 ~/.config/polymas-openai/env 一致；只含开关，**不含任何凭证**。
-#:    ⚠️ 只作用于 ts 网关；python 网关保持原样（它是基线）。
+#:    ⚠️ 2026-12-06 起只有 ts 网关（Python 网关已删）。
 TS_PROD_SWITCHES = {
     "POLYMAS_AGENT_LANE_MODEL": "off",
     "POLYMAS_AGENT_SOFT_PROTOCOL": "1",
@@ -313,10 +321,11 @@ TS_PROD_SWITCHES = {
 }
 
 
-def start_gateway(port: int, course: str, gateway: str = "python"):
-    """⇒ (进程, base, 错误串)。gateway: python = 生产在跑的那份；ts = src/main.ts。
+def start_gateway(port: int, course: str, gateway: str = "ts"):
+    """⇒ (进程, base, 错误串)。被测对象 = src/main.ts（生产在跑的那份）。
 
-    ⭐ 两条路的**判据完全一样**（同一套 A1–A8 / H / O / J），只是被测对象不同。
+    ⭐ 2026-12-06：Python 网关已删 ⇒ 只剩 ts 一条路。
+       gateway 参数保留，是为了让 workflow 的 `-f gateway=ts` 不必改。
     """
     if port == PROD_PORT:
         raise SystemExit("❌ 端口 %d 是生产网关，冒烟绝不能用它" % port)
@@ -325,21 +334,18 @@ def start_gateway(port: int, course: str, gateway: str = "python"):
     env["POLYMAS_COURSE"] = course
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     log = open(os.path.join(OUT, "gw.log"), "w", encoding="utf-8")
-    if gateway == "ts":
-        # ⭐⭐ 带上生产同款开关（否则测的不是生产配置）。
-        #   ⚠️ 用「只补缺」语义：**显式 env 优先** ⇒ workflow 传的 arm / scaffold
-        #   （POLYMAS_PLAIN_FINAL / POLYMAS_TOOL_SCAFFOLD）不会被这里覆盖掉。
-        injected = 0
-        for _k, _v in TS_PROD_SWITCHES.items():
-            if not env.get(_k):
-                env[_k] = _v
-                injected += 1
-        print("  注入生产开关 %d / %d 条（显式 env 优先）"
-              % (injected, len(TS_PROD_SWITCHES)), flush=True)
-        # ⭐ TS 网关启动要先 warmup（拉课程/学伴/模型）⇒ 就绪探针会等它
-        cmd = ["node", os.path.join(REPO, "src", "main.ts")]
-    else:
-        cmd = [sys.executable, "-u", "polymas_openai.py"]
+    # ⭐⭐ 带上生产同款开关（否则测的不是生产配置）。
+    #   ⚠️ 用「只补缺」语义：**显式 env 优先** ⇒ workflow 传的 arm / scaffold
+    #   （POLYMAS_PLAIN_FINAL / POLYMAS_TOOL_SCAFFOLD）不会被这里覆盖掉。
+    injected = 0
+    for _k, _v in TS_PROD_SWITCHES.items():
+        if not env.get(_k):
+            env[_k] = _v
+            injected += 1
+    print("  注入生产开关 %d / %d 条（显式 env 优先）"
+          % (injected, len(TS_PROD_SWITCHES)), flush=True)
+    # ⭐ TS 网关启动要先 warmup（拉课程/学伴/模型）⇒ 就绪探针会等它
+    cmd = ["node", os.path.join(REPO, "src", "main.ts")]
     p = subprocess.Popen(cmd, cwd=REPO, env=env, stdout=log, stderr=subprocess.STDOUT)
     base = "http://127.0.0.1:%d" % port
     # ⭐⭐ 就绪探针必须用**纯本地**端点（/polymas/env）。
@@ -347,7 +353,7 @@ def start_gateway(port: int, course: str, gateway: str = "python"):
     #    探测别名表 ⇒ CI 里每次探针都超 8 秒 ⇒ 90 次探针烧掉 **13 分钟**才报「没起来」，
     #    而网关其实一直是好的（gw.log 里全是 BrokenPipe = 我们自己把连接掐了）。
     # ⭐ TS 网关要先 warmup（1 + N×2~3 次上游 HTTP）⇒ 给 300s
-    deadline = time.time() + (300 if gateway == "ts" else 120)
+    deadline = time.time() + 300
     while time.time() < deadline:
         if p.poll() is not None:
             return p, base, "网关进程退出 code=%s" % p.returncode
@@ -356,8 +362,7 @@ def start_gateway(port: int, course: str, gateway: str = "python"):
             break
         time.sleep(1)
     else:
-        return p, base, ("网关 %d 秒内没起来（/polymas/env 一直不响应）"
-                         % (300 if gateway == "ts" else 120))
+        return p, base, "网关 300 秒内没起来（/polymas/env 一直不响应）"
     # 目录预热：让别名表/课程缓存在判据开始前就绪（**不阻塞、不算失败**）
     t0 = time.time()
     st, _ = get_json(base + "/v1/models", timeout=180)
@@ -789,9 +794,9 @@ def main() -> int:
                     help="单个 opencode 任务的超时秒数")
     ap.add_argument("--min-judge", type=int,
                     default=int(os.environ.get("CI_SMOKE_MIN_JUDGE", str(JUDGE_MIN))))
-    # ⭐ 被测对象：python = 生产在跑的那份；ts = TS 最小可起网关（src/main.ts）
-    ap.add_argument("--gateway", choices=["python", "ts"],
-                    default=os.environ.get("CI_SMOKE_GATEWAY", "python"))
+    # ⭐ 被测对象：ts = src/main.ts（生产在跑的那份）。2026-12-06 起只有这一条路。
+    ap.add_argument("--gateway", choices=["ts"],
+                    default=os.environ.get("CI_SMOKE_GATEWAY", "ts"))
     ap.add_argument("--matrix", action="store_true",
                     help="模型支持矩阵：每个模型跑 A1 + A4，只报告不设门槛")
     ap.add_argument("--matrix-models", default="",

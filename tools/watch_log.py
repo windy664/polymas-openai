@@ -17,11 +17,17 @@ import json
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-try:
-    from polymas_log import reasoning_cap
-except Exception:      # 拿不到就不标（不崩）
-    def reasoning_cap() -> int:
-        return 0
+
+
+def reasoning_cap() -> int:
+    """⇒ 思考转发上限；0 = 不判断封顶。
+
+    ⭐ 2026-12-06：Python 网关（polymas_log / polymas_agent）已删 ⇒ 这里**读不到**
+       上限常量了，返回 0 = 查看器不再标「被封顶」。
+       ⚠️ 这是**显式**的「不知道」，不是静默兜底：网关侧的封顶逻辑仍在
+          （TS 侧 src/log/cap.ts），只是这个查看器不再跟着判断。
+    """
+    return 0
 
 
 import time

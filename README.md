@@ -4,8 +4,10 @@
 包装成一个 **OpenAI 兼容接口**——用法跟同族的 [`aixueban-openai`](../aixueban-openai)
 一模一样，但**不需要浏览器、不需要图形验证码、不需要登录流程**。
 
-> 这是一份 **Python 参考实现**。它的作用是**把实测出来的上游契约固化下来**，
-> 让 Rust 生产版照着抄不会有偏差。设计细节见 [`docs/设计.md`](docs/设计.md)。
+> ⛔ **2026-12-06 起：生产实现是 TypeScript**（`src/`，`node src/main.ts` 直跑、无构建）。
+> 旧的 Python 网关（`polymas_*.py`，10 个文件）**已从仓库删除**，连同依赖它的判据与变异套件。
+> ⇒ 本文档里凡是提到 `polymas_*.py` / `python3 polymas_openai.py` 的章节都是**历史记录**。
+> 设计细节见 [`docs/设计.md`](docs/设计.md)（Python 时代写的，架构仍有参考价值）。
 
 ---
 
@@ -188,7 +190,10 @@ int isPalindrome(const char *str) {
 ⇒ **直接跑就行**，零配置：
 
 ```bash
-python3 polymas_openai.py --list
+# 生产（systemd，8402）
+systemctl --user start polymas-openai.service
+# 开发/临时起一个（默认 8403；⛔ 绝不撞 8402）
+node src/main.ts
 ```
 
 网关的三级凭证来源：
@@ -211,7 +216,7 @@ python3 polymas_openai.py --list
 手动续一次：
 
 ```bash
-python3 polymas_openai.py --refresh-cred
+node tools/ts_secrets_probe.mjs --refresh
 # 或者直接让 sidecar 换发（更彻底）：
 ssh sidecar@192.0.2.10 'docker exec ru41-sidecar sh -c \
   "cd /app && xvfb-run -a python3 -u /scripts/refresh_polymas_session.py"'
@@ -228,7 +233,7 @@ export POLYMAS_ZHSUID='<你的学号>'                                # = aic-zh
 ### 2. 看一眼有哪些课
 
 ```bash
-python3 polymas_openai.py --list
+curl -s http://127.0.0.1:8402/polymas/courses
 ```
 ```
 程序设计基础2026年秋冬学期        mapCourse     2026年秋冬学期  mapUid=2039169827987841024 scMapUid=2116067647779602432 0学分/0学时
@@ -254,8 +259,8 @@ python3 polymas_openai.py --list
 ### 3. 起网关
 
 ```bash
-python3 polymas_openai.py --course 国家安全教育
-# [polymas-openai] 监听 http://127.0.0.1:8080  课程=国家安全教育
+POLYMAS_COURSE=国家安全教育 node src/main.ts
+# [polymas-ts] 已起： http://127.0.0.1:8403
 ```
 
 ### 4. 问它
@@ -586,14 +591,8 @@ POLYMAS_TOOL_ORDER=head
 
 ```bash
 # 离线判据（不触网）
-python3 tools/grade_desc_compression.py --verbose
-python3 tools/test_desc_compression.py
 
 # 同窗交错 A/B（真实上游；每轮轮换臂顺序）
-python3 tools/ab_tool_constraints.py \
-  --url-a http://127.0.0.1:8403/v1/chat/completions \
-  --url-b http://127.0.0.1:8404/v1/chat/completions \
-  --n 5 --models glm --tasks execute-code,list-dir
 ```
 
 ⚠️ **两个开关是配套的**：只加长清单而不前置协议，等于把 aixueban 实测过的失效条件打开。
@@ -866,9 +865,6 @@ python3 tools/sync_opencode_models.py --apply    # 真写（先备份、chmod 60
   ⇒ 一度误判成「上游限流」⇒ 已修（`request_queue_size = 128`）⇒ 修后 32/32、64/64、128/128 全过
 
 ```bash
-python3 tools/test_concurrent_safety.py                # 并发自检（纯本地，不触网）
-python3 tools/bench_concurrent.py --concurrency 1,4,8  # 多课程轮换
-python3 tools/bench_same_course.py --course 网络安全 --concurrency 1,2,4,8   # 单课程
 ```
 
 ---
@@ -887,27 +883,17 @@ Three.js 3D 交互）当基准。**结论不是「网关会画鹈鹕」**，而�
 
 ```bash
 # 判据自检（离线、正负向对照）：坏样本必须被抓出来，否则判据是摆设
-python3 tools/test_grade_artifact.py
 # 协议层自检（离线、确定性）：字节级还原断言
-python3 tools/test_gateway_protocol.py
 
-# ⭐ agent 能力自检（离线、确定性）
-python3 tools/test_agent_protocol.py   # 协议层：拼提示词/解析/翻 tool_calls/清单压缩
-python3 tools/test_agent_http.py       # HTTP 层：老路径零影响 / 400 / tool_calls 形状 / 流式
-# ⭐ 静态检查器**自己**的自检（负向对照）
-python3 tools/test_check_undefined_names.py
-# ⭐ 自动探测 / auto 路由的自检（离线；正负向对照 + 不联网）
-python3 polymas_catalog.py             # 探测模块自身：拼音/剥学期/别名/优先级
-python3 tools/test_catalog_routing.py  # 网关侧：合并表 / 解析 / auto 选路 / 缓存语义
+# ⭐ 离线判据（11 条，每条都有中文名；PR 只跑 core）
+python3 -u tools/ci_offline.py --list full
 
-# 网关保真度（决定性：逐字节比对「网关返回」vs「上游原文」）
-python3 tools/check_fidelity.py
-# 跑分（题目无关的装置 + 鹈鹕 rubric）
-python3 tools/artifact_test.py --url http://127.0.0.1:8402 --out /tmp/pm/artifact/full \
-        --matrix full --stream-check
+# ⭐ 变异测试（把实现改坏，看判据会不会红；绿勾 ≠ 通过，要看数字）
+python3 -u tools/mut_smoke_tier.py
+python3 -u tools/mut_ts_gateway.py
 
-# ⭐ agent 照做率（**要触网** ⇒ 每条都留账号历史）
-python3 tools/probe_agent_protocol.py --mode agent --tools opencode --n 8
+# ⭐ 真上游冒烟（要触网 ⇒ 每条都留账号历史；必须 POLYMAS_LIVE=1 放行）
+POLYMAS_LIVE=1 python3 -u tools/ci_smoke.py
 ```
 
 这一轮拿到的**硬结论**（都写进 `docs/设计.md` §12）：
@@ -1082,10 +1068,6 @@ opencode run -m polymas/netsec "这门课的考核方式有哪些？"
 
 ```bash
 # 只测「程序设计基础」这一门（默认 MAP_CASES 是两门课轮换 ⇒ 结论会是混的）
-python3 tools/bench_concurrent.py --mode map --only-course 程序设计基础 --concurrency 2,4 \
-        --direct --timeout 900 --out /tmp/direct.json     # 对照组：直连上游
-python3 tools/bench_concurrent.py --mode map --only-course 程序设计基础 --concurrency 2,4 \
-        --url http://127.0.0.1:8402 --timeout 900 --out /tmp/gw.json   # 经网关
 python3 tools/analyze_concurrency.py /tmp/*.json        # 合并多轮 + 统计检验
 ```
 
@@ -1110,8 +1092,6 @@ python3 tools/analyze_concurrency.py /tmp/*.json        # 合并多轮 + 统计�
 两套平台各一套接口（**实测挖出来的**，见 `docs/设计.md` §12.7）：
 
 ```bash
-python3 tools/cleanup_history.py --list    # 只看现状
-python3 tools/cleanup_history.py --apply   # 删除 + 核验（未清空 ⇒ 退出码 1，并逐课打印原因）
 ```
 
 实测结论（**不谎报「已清干净」**）：
@@ -1269,7 +1249,6 @@ jq -c "select(.status != 200)" ~/.local/share/polymas-openai/requests.jsonl   # 
 
 ```bash
 # 默认：被拦住，什么都不打
-python3 tools/bench_agent_latency.py --models deepseek-v4.1-flash --n 1
 #   🚫 这一步会真打上游平台上游（每个请求都会在账号里留一条删不掉的会话）
 
 # 确认要跑（**先问用户**）才显式放行
@@ -1371,91 +1350,39 @@ systemctl --user disable --now polymas-openai-fresh.timer
 ## 目录
 
 ```
-polymas_openai.py        参考实现（上游客户端 + OpenAI 兼容层 + 判据 + 凭证自动续期
-                          + 思考过程透出 + 上游模型切换）
-polymas_crypto.py        图谱平台的请求加密（纯 Python 复现 secretStr，自带自检）
-tools/oracle_2js.js      把**真的** 2.js 丢进 Node VM sandbox 跑 —— 看源码 / 当 oracle
-tools/verify_secret.py   secretStr 的**三路对照**验证（Python ↔ 真 2.js ↔ 线上抓包）
-tools/bench_concurrent.py  并发基准（阶梯加压；直连 vs 经网关对照）
-tools/test_concurrent_safety.py  并发自检（纯本地，不触网）
+src/main.ts                生产入口（node 直跑、无构建；systemd 跑的就是它）
+src/upstream/              上游客户端（凭证三级来源 / 请求加密 / SSE / sidecar 换发）
+src/gateway/               TsGateway（warmup / 选路 / 熔断 / trace）
+src/prompt/                提示词装配（工具协议 / 描述压缩 / 历史截断 / 开关）
+src/protocol/              协议解析与修复（宽松 JSON / 标签式调用 / 漏转义）
+src/openai/                OpenAI 兼容层（响应帧 / 心跳 / token 估算）
+src/log/                   结构化日志（请求 / 入站 / 轮转 / 人类可读摘要）
+src/catalog/               课程目录 / 模型清单 / GB2312 拼音 / 速度统计
+src/server/                HTTP 处理（GET 路由 / 鉴权 / 非流式 / 流式）
+src/fresh.ts               /health 的 code_fresh（源码比进程新 = 跑的是旧代码）
 
-# ── 评测装置（2026-12-01）：鹈鹕测试只是「尺子」，网关才是产品 ──
-tools/render_probe.py        渲染探针（无头 chromium + CDP，**零第三方依赖**）
-tools/grade_artifact.py      **网关层**判据（题目无关 ⇒ 主分）
-tools/rubric_pelican.py      **题目层**判据（鹈鹕专属 ⇒ 副分）
-tools/artifact_test.py       通用跑分器（任务表可插拔：加一道题只要加一条 TASKS）
-tools/test_grade_artifact.py 判据自检（手写好/坏产物 ⇒ 正负向对照，坏样本必须被抓到）
-tools/check_fidelity.py      网关保真度（**逐字节** + 对照实验）
-tools/test_gateway_protocol.py 协议层离线自检（确定性，字节级还原断言）
-tools/cleanup_history.py     账号测试历史清理 + **核验归零**
-tools/probe_history_api.py   历史接口探测（只读）
-tools/probe_history_shapes.py 历史接口参数形状探测（只读）
-tools/make_report.py         多轮跑分合并报告（网关层/题目层/流式/保真度 四张表）
-tools/test_map_path.py       图谱课路径回归自检（打桩上游，离线）
-tools/check_undefined_names.py 静态扫「函数里用了不存在的变量」（自写，环境无 ruff/pyflakes）
-tools/test_check_undefined_names.py **静态检查器自己的**自检（负向对照：坏样本必须被抓到）
-tools/analyze_concurrency.py 合并多轮并发基准（Wilson 区间 + Fisher 精确检验，带不确定度）
-tools/test_analyze_concurrency.py 分析器的**已知答案**自检（Fisher/Wilson）
+tools/ci_offline.py        离线判据运行器（11 条，每条都有中文名）
+tools/ci_smoke.py          真上游冒烟 + opencode 能力评分（fast / full）
+tools/ts_discover_probe.mjs 冒烟的凭证验活 / 选课 / 选模型（TS 侧）
+tools/ts_secrets_probe.mjs  导出凭证值给 gh secret set（值不打印）
+tools/ci_set_secrets.sh    把本机新鲜凭证推到 GitHub secrets
+tools/check_gateway_fresh.py 网关新鲜度自检 + 空闲才重启（定时器每 2 分钟跑）
+tools/watch_log.py         实时日志查看器（入站 / 出站 / 错误视图）
+tools/live_guard.py        「真打上游必须显式放行」的闸门
+tools/mut_smoke_tier.py    变异测试：冒烟分层（8 个变异）
+tools/mut_ts_gateway.py    变异测试：TS 网关装配（8 个变异）
+tools/test_*.py            11 条离线判据（清单与中文名见 tools/ci_offline.py）
+tools/ts_*_probe.mjs       判据用的 TS 探针（零网络、零副作用）
+tools/fixtures/            判据语料与变异规格
+tools/oracle_2js.js        把真的 2.js 丢进 Node VM sandbox 跑（当 oracle）
 
-# ── agent 能力适配（2026-12-01 晚）──────────────────────────────
-polymas_agent.py            agent 协议层（**纯函数**：拼提示词 / 宽松 JSON 解析 / 翻 tool_calls）
-tools/test_agent_protocol.py agent 协议离线单测（正例 + 负例 + 清单压缩的负向对照）
-tools/probe_agent_protocol.py 照做率探针（**按清单规模**量；共用网关真模板）
-tools/dump_opencode_request.py 抓 opencode 真实请求（定出「清单到底多长」）
-tools/fixtures/opencode_tools.py  opencode 真实 12 工具（抓包固化，供探针/单测复用）
-tools/fixtures/tool_manifests.py  各种规模的清单（small / opencode / synthetic:N）
-tools/ab_agent_tool_hint.py  **同窗交错 A/B**（两臂同代码只差一个开关；每轮轮换臂顺序 ⇒ 消掉臂顺序效应）
-tools/probe_tool_capability.py **逐工具**调用能力探针（照做/首选/可接受/**参数契约** 四个口径）
-tools/bench_agent_latency.py  agent 路径**同窗交错**延迟基准（按上游模型/链路横向比）
-tools/test_tool_capability_probe.py 上面那个探针的**判据自检**（正负向对照）
-
-# ── 自动探测课程/模型 + auto 选最优（2026-12-01 晚）────────────────
-polymas_catalog.py            **自动探测**模块（纯函数：拼音首字母 / 剥学期 / 合并别名表 / 模型优先级）
-tools/test_catalog_routing.py 网关侧自检（合并表 / 解析 / auto 选路 / 缓存语义；离线、正负向对照）
-tools/sync_opencode_models.py 把网关探测到的清单**同步进 opencode 配置**（先备份、chmod 600）
-
-# ── 上下文预算：实测上限 + 头尾裁剪 + opencode limit（2026-12-02 晚）────
-polymas_tokens.py            **token 估算**（口径 = opencode 的「字符 ÷ 4」⇒ 客户端阈值才准）
-tools/bench_context_limit.py **上游上下文承压压测**（埋「针」⇒ 量「还能不能答对」）
-tools/test_context_clip.py    头尾裁剪离线自检（不切碎消息 / 省略字数 / 比例 extremes）
-tools/test_tokens.py          token 口径自检（逐字照抄 opencode 公式）
-tools/test_speed_merge.py     状态文件并发写自检（计数**只增不减**）
-
-# ── 工具描述的约束感知压缩 + 协议前置（2026-12-02）──────────────────
-polymas_desc.py               **约束感知压缩**（纯函数：切分/分类/原子保留/分层预算；**不认工具名**）
-tools/fixtures/tool_constraints.json **人工标注**的「承载语义」清单（判据基线，独立于实现）
-tools/grade_desc_compression.py 约束保留率判据（自带**正负向对照**）
-tools/test_desc_compression.py  压缩器离线自检（含**泛化**负向对照：新工具不用改核心代码）
-tools/ab_tool_constraints.py    同窗交错 A/B（协议照做率 + 约束照做率；每轮轮换臂顺序）
-
-docs/设计.md              完整设计：认证、凭证三级来源、端点地图、两条聊天路的区别、
-                          判据、图谱课平台（加密契约 / mapUid / Dify 聊天）、
-                          思考过程、模型切换、并发基准、评测装置与保真度
-docs/鹈鹕测试报告.md       本轮跑分报告（主分=网关层 / 副分=题目层 / 保真度逐字节）
-samples/pelican/           样本归档：产物、渲染截图、原始报告、保真度数据
+docs/设计.md               完整设计（Python 时代写的，架构仍有参考价值）
+docs/真上游测试体系-2026-12-06.md  测试体系：离线判据 / 变异 / 真上游冒烟
+corpus/                    协议解析语料（src/cli.ts --batch 用）
 ```
 
-自检加密实现（与浏览器里的真 2.js 逐字节对照）：
-
-```bash
-python3 polymas_crypto.py
-# MATCH  : True
-
-# 三路对照（需要 node + 2.js）
-curl -o /tmp/2.js https://base2.upstream.example.com/js/2.js
-python3 tools/verify_secret.py
-# A == B : ✅  /  结论：✅ 全对
-```
-
-### ⭐⭐ 调试：看「opencode 给网关发了什么」（入站请求留痕）
-
-网关现在**每次请求都落一行结构摘要**（**零正文** ⇒ 隐私代价≈0）：
-顶层字段 / **role 序列** / content 形态 / 工具清单 / 各 role 体量 / **哪些参数网关没读**。
-
-```bash
-python3 tools/watch_log.py --in          # 实时看客户端发了什么
-python3 tools/watch_log.py --in --last 10
-```
+> ⛔ 2026-12-06：加密自检（`polymas_crypto.py` / `tools/verify_secret.py`）已随 Python 网关删除。
+> 图谱课请求加密的 TS 实现在 `src/upstream/kgcrypto.ts`（尚未接入生产）。
 
 真实样例：
 `15:18:38 | netsec-glm | agent=1 msgs=286 tools=12 body=2838044字 roles=[syst,user,assi,tool…] 没用=max_completion_tokens,stream_options`

@@ -27,7 +27,7 @@ on:
         required: false
         default: "full"
       gateway:
-        description: "被测网关：ts = 生产在跑的那份（src/main.ts）；python = 旧 Python 网关（基线）"
+        description: "被测网关：ts = 生产在跑的那份（src/main.ts）。2026-12-06 起只有这一条路"
         required: false
         default: "ts"
       course:
@@ -99,8 +99,8 @@ jobs:
           files="$(git diff --name-only "$base" "${{ github.sha }}" || true)"
           echo "这次改动的文件："
           printf "%s\n" "$files" | head -60
-          if printf "%s\n" "$files" | grep -qE "^(polymas_[^/]*\.py|src/.+|tools/.+|requirements\.txt|\.github/workflows/tests\.yml)$"; then
-            echo "改了网关 / 判据 / 依赖 ⇒ 跑冒烟"
+          if printf "%s\n" "$files" | grep -qE "^(src/.+|tools/.+|\.github/workflows/tests\.yml)$"; then
+            echo "改了网关 / 判据 ⇒ 跑冒烟"
             echo "smoke=true" >> "$GITHUB_OUTPUT"
           else
             echo "只改了文档之类 ⇒ 这次不跑真上游冒烟（省会话）"
@@ -121,8 +121,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "26"
-      - name: 装 Python 依赖
-        run: python3 -m pip install -r requirements.txt
       - name: 跑全部离线判据（PR 只跑 core，其余跑全集）
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -135,8 +133,8 @@ jobs:
   # ⭐ 变异测试（纪律⑧：每写一条判据，先确认它能红）
   #
   # ⚠️ 当前**不阻塞合并**（每个套件 continue-on-error）：先跑着看稳定性。
-  # ⚠️ tools/mut_repair.py **不进 CI**：它改的是 Python 生产代码 polymas_agent.py，
-  #    且 REPO 写死开发机绝对路径 ⇒ runner 上跑不了。
+  # ⚠️ 2026-12-06：Python 网关已删 ⇒ 12 个靠「TS↔Python 对拍判据」的套件一并退役，
+  #    现在只剩 smoke_tier 与 ts_gateway 两个（共 16 个变异）。
   mutation:
     name: 变异测试（把实现改坏，看判据会不会红 · 不阻塞合并）
     if: github.event_name != 'pull_request'
@@ -150,43 +148,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "26"
-      - name: 装 Python 依赖
-        run: python3 -m pip install -r requirements.txt
-      - name: 变异 · 非流式正文（chat）
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_chat.py 2>&1 | tee mut_chat.log
-      - name: 变异 · 响应外壳（http）
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_http.py 2>&1 | tee mut_http.log
-      - name: 变异 · 流式正文（stream）
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_stream.py 2>&1 | tee mut_stream.log
-      - name: 变异 · 速度统计（speed）
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_speed.py 2>&1 | tee mut_speed.log
-      - name: 变异 · 课程目录（catalog）
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_catalog.py 2>&1 | tee mut_catalog.log
-      - name: 变异 · 显式选路（select）
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_select.py 2>&1 | tee mut_select.log
-      - name: 变异 · Gateway 运行时（runtime）
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_runtime.py 2>&1 | tee mut_runtime.log
       - name: 变异 · 冒烟分层（smoke_tier）
         continue-on-error: true
         run: |
@@ -197,35 +158,10 @@ jobs:
         run: |
           set -o pipefail
           python3 -u tools/mut_ts_gateway.py 2>&1 | tee mut_ts_gateway.log
-      - name: 变异 · 响应帧（frames）
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_frames.py 2>&1 | tee mut_frames.log
-      - name: 变异 · 日志层（log）
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_log.py 2>&1 | tee mut_log.log
-      - name: 变异 · 思考链闸门（reasoning）
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_reasoning.py 2>&1 | tee mut_reasoning.log
-      - name: 变异 · token 估算（tokens）
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_tokens.py 2>&1 | tee mut_tokens.log
-      - name: 变异 · 上游客户端（upstream）
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_upstream.py 2>&1 | tee mut_upstream.log
       - name: 汇总变异数字（绿勾 ≠ 通过，必须看数字）
         if: always()
         run: |
-          suites="chat http stream speed catalog select runtime smoke_tier ts_gateway frames log reasoning tokens upstream"
+          suites="smoke_tier ts_gateway"
           {
             echo "## 变异测试数字（绿勾 ≠ 通过）"
             echo ""
@@ -287,8 +223,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "26"
-      - name: 装 Python 依赖
-        run: python3 -m pip install -r requirements.txt
       - name: secret 自检（缺了就早失败，别把时间烧在起网关上）
         run: |
           if [ -z "${POLYMAS_COOKIE:-}" ] || [ -z "${POLYMAS_TOKEN:-}" ] || [ -z "${POLYMAS_ZHSUID:-}" ]; then

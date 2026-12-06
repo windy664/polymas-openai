@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""check_gateway_fresh.py —— **一条命令判定「网关跑的是不是最新代码」**。
+"""check_gateway_fresh.py —— **一条命令判定「网关跑的是不是最新代码」** + 空闲才自愈。
 
 ⭐⭐⭐ **为什么需要它**（2026-12-02 用户提问驱动）：
-
    「每次更新完后，网关是不是都是最新的？」—— 原来**靠人记得重启**。
-   ⇒ 本工具把「是不是最新」变成**可查证的事实**：
-     · 找出跑着的 pid（按端口 ss，或问 systemd 要 MainPID）；
-     · 比对**进程启动时刻**与**运行时源码最新 mtime**；
-     · 源码更新 ⇒ **STALE**（跑的是旧代码）。
+   ⇒ 本工具把「是不是最新」变成**可查证的事实**。
+
+⭐ 2026-12-06 重写：Python 网关（polymas_*.py）已删 ⇒ 不再 `import polymas_fresh`，
+   改成**问网关自己的 `/health`**（TS 侧 `src/fresh.ts` 算好的
+   `code_fresh` / `started_at` / `source_newest` / `stale_files`）。
+   ⇒ 判据与生产跑的是**同一份实现**，不再有第二套「新鲜度」算法。
 
 用法：
     python3 tools/check_gateway_fresh.py                  # 只报告
     python3 tools/check_gateway_fresh.py --json           # 机器可读
-    python3 tools/check_gateway_fresh.py --restart        # stale 就重启（并复检）
-    python3 tools/check_gateway_fresh.py --restart --min-stale 300
+    python3 tools/check_gateway_fresh.py --restart        # stale 且空闲才重启
+    python3 tools/check_gateway_fresh.py --restart --min-stale 300 --idle-seconds 45
 
-退出码：**0 = FRESH** / 1 = STALE / 2 = 判定不了（服务没跑等）
+退出码：**0 = FRESH** / 1 = STALE / 2 = 判定不了（服务没跑 / /health 不响应）
 
-⚠️ **只对运行时模块生效**：tools/ 下的脚本改了**不用**重启（不参与 import）；
-   polymas_*.py 改了**必须**重启。
+⚠️ **只对运行时模块生效**：`src/**/*.ts` 改了**必须**重启；`tools/` 下的脚本改了不用。
 """
 from __future__ import annotations
 
@@ -28,11 +28,7 @@ import os
 import subprocess
 import sys
 import time
-
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, REPO)
-
-import polymas_fresh as FRESH  # noqa: E402
+import urllib.request
 
 UNIT = "polymas-openai.service"
 
@@ -75,6 +71,24 @@ def unit_pid() -> int:
     return 0
 
 
+def health(port: int) -> dict:
+    """⇒ 网关 /health 的 JSON；拿不到 ⇒ {"__error__": ...}（**不许当绿**）。"""
+    url = "http://127.0.0.1:%d/health" % port
+    try:
+        with urllib.request.urlopen(url, timeout=8) as r:
+            return json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as e:  # noqa: BLE001
+        return {"__error__": "%s: %s" % (type(e).__name__, e)}
+
+
+def parse_local(s) -> float:
+    """⇒ /health 的 "%Y-%m-%d %H:%M:%S"（**本地时区**）⇒ epoch；解析不了 ⇒ 0。"""
+    try:
+        return time.mktime(time.strptime(str(s), "%Y-%m-%d %H:%M:%S"))
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
 def last_request_age(log_path: str) -> float:
     """⇒ 最近一条请求**结束**于多少秒前（读不到 ⇒ 9999 ⇒ 视为不忙）。
 
@@ -108,13 +122,10 @@ def upstream_inflight(port: int) -> int:
        日志只记**请求结束**，而用户跑 20 万字 agent 请求时一条要 4~6 分钟
        ⇒ 「最近一条结束于 N 秒前」看着像空闲，**其实请求正在飞**
        ⇒ 自愈定时器会在半路重启 ⇒ **打断真人**。
-    ⇒ 改看**连接**：urllib 不复用连接 ⇒ 到上游的 ESTAB ⇒ 就是有请求在飞。
+    ⇒ 改看**连接**：到上游的 ESTAB ⇒ 就是有请求在飞。
     ⚠️ 只算**非回环**对端：客户端（opencode）跟 8402 的保活连接不算忙。
     ⚠️ 读不到 ⇒ 返回 0（别因为探测失败就把「忙」判成「闲」）。
     """
-    import re
-    import subprocess
-
     pid = pid_on_port(port)
     if not pid:
         return 0
@@ -126,7 +137,7 @@ def upstream_inflight(port: int) -> int:
         return 0
     n = 0
     for line in lines:
-        if f"pid={pid}" not in line:
+        if ("pid=%d" % pid) not in line:
             continue
         cols = line.split()
         if len(cols) < 4:
@@ -139,7 +150,7 @@ def upstream_inflight(port: int) -> int:
     return n
 
 
-def restart() -> tuple[bool, str]:
+def restart() -> tuple:
     try:
         r = subprocess.run(["systemctl", "--user", "restart", UNIT],
                            capture_output=True, text=True, timeout=60)
@@ -148,18 +159,30 @@ def restart() -> tuple[bool, str]:
         return False, "%s: %s" % (type(e).__name__, e)
 
 
+def build_info(port: int, pid: int) -> dict:
+    h = health(port)
+    if "__error__" in h:
+        return {"pid": pid, "fresh": None, "error": "/health 拿不到：" + h["__error__"]}
+    return {
+        "pid": pid,
+        "fresh": h.get("code_fresh"),
+        "started_at_iso": h.get("started_at"),
+        "source_newest_iso": h.get("source_newest"),
+        "source_newest": parse_local(h.get("source_newest")),
+        "stale_files": h.get("stale_files") or [],
+    }
+
+
 def report(info: dict) -> None:
     fresh = info.get("fresh")
     tag = "FRESH" if fresh else ("STALE" if fresh is False else "UNKNOWN")
     stale = info.get("stale_files") or []
-    newest_files = ", ".join(info.get("source_newest_files") or [])
     print("网关新鲜度：**%s**" % tag)
     print("  pid            %s" % info.get("pid"))
     print("  进程启动       %s" % info.get("started_at_iso"))
-    print("  源码最新       %s  (%s)" % (info.get("source_newest_iso"),
-                                          newest_files))
+    print("  源码最新       %s" % info.get("source_newest_iso"))
     if stale:
-        print("  跑的是旧代码？ 是 ⇒ %s" % ", ".join(stale))
+        print("  跑的是旧代码？ 是 ⇒ %s" % ", ".join(str(x) for x in stale))
     else:
         print("  跑的是旧代码？ 否")
 
@@ -168,7 +191,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="判定网关跑的是不是最新代码")
     ap.add_argument("--port", type=int, default=8402)
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--restart", action="store_true", help="STALE 就重启")
+    ap.add_argument("--restart", action="store_true", help="STALE 且空闲才重启")
     ap.add_argument("--min-stale", type=float, default=0.0,
                     help="源码至少比进程新这么多秒才动手（避免打断正在跑的请求）")
     ap.add_argument("--idle-seconds", type=float, default=45.0,
@@ -184,7 +207,14 @@ def main() -> int:
             print("网关新鲜度：**UNKNOWN**（服务没在跑）")
         return 2
 
-    info = FRESH.freshness(pid)
+    info = build_info(args.port, pid)
+    if info.get("error"):
+        if args.json:
+            print(json.dumps(info, ensure_ascii=False))
+        else:
+            print("网关新鲜度：**UNKNOWN**（%s）" % info["error"])
+        return 2
+
     acted = ""
     if args.restart and info.get("fresh") is False:
         age = time.time() - float(info.get("source_newest") or 0)
@@ -207,7 +237,7 @@ def main() -> int:
                                          ("：" + msg) if msg else ""))
                 time.sleep(1.5)
                 new_pid = pid_on_port(args.port) or unit_pid()
-                info = FRESH.freshness(new_pid)
+                info = build_info(args.port, new_pid)
                 info["restarted"] = ok
         else:
             acted = ("源码才新 %.0fs < min-stale %.0fs ⇒ **先不重启**"
