@@ -108,10 +108,16 @@ def seed(cid, w):
         with io.open(root, "w", encoding="utf-8") as f:
             f.write("我是个文件，不是目录")
         return
+    # ⚠️ **只有要预置文件时才建 trace 目录** —— 否则 os.makedirs 的作用会被 seed 掩盖
+    #    （2026-12-06 变异测试：tw_no_makedirs 因此逃逸）
+    seed_dirs = tr.get("seed_dirs") or []
+    seed_files = tr.get("seed") or {}
+    if not seed_dirs and not seed_files:
+        return
     os.makedirs(root, exist_ok=True)
-    for n in (tr.get("seed_dirs") or []):
+    for n in seed_dirs:
         os.makedirs(os.path.join(root, n), exist_ok=True)
-    for n, t in (tr.get("seed") or {}).items():
+    for n, t in seed_files.items():
         with io.open(os.path.join(root, n), "w", encoding="utf-8") as f:
             f.write(t)
 
@@ -220,7 +226,7 @@ REQUIRED_TAGS = [
     "breaker", "fails_threshold", "timeouts_threshold", "mixed", "truthy",
     "ok_keeps_fail_at", "refresh_cooldown",
     "timeout", "to_real", "threshold_zero", "threshold_neg", "threshold_one",
-    "to_nan", "to_inf",
+    "to_nan", "to_inf", "cfg_bool_cmp", "nan_truthy",
     "cfg_nonint",
     "cfg_bad_cmp", "cfg_none_cmp", "cfg_list_cmp", "cfg_float_cmp",
     "to_ret", "to_raise",
@@ -321,6 +327,8 @@ EXPECT_RUNTIME = {
         1: 120,
     },
     "to_threshold_one": {0: 120, 1: 120, 2: 600, 3: 120, 4: 120, 5: 600},
+    "to_cfg_bool_cmp": {0: 120, 1: 600, 2: 120, 3: 600},
+    "to_cfg_bool_false_cmp": {0: 600, 1: 600, 2: 600, 3: 600},
     "to_cfg_float_cmp": {0: 600, 1: 120, 2: 600, 3: 120},
     "to_ret_0": {0: 5, 1: 5},
     "to_ret_1": {0: "600", 1: 600},
@@ -468,6 +476,15 @@ EXPECT_RUNTIME = {
     "tr_text_4": {0: {"upstream.jsonl": "旧\n"}},
     "tr_lone_surrogate": {0: {"upstream.jsonl": ""}},
     "tr_dir_is_file": {0: {}},
+    # ⭐ NaN 的真值（Python bool(nan) 是 True）
+    "nan_truthy": {
+        1: {"fails": 0, "timeouts": 1, "fail_at": 1.0},
+        3: float("nan"),
+        4: [float("nan")],
+        5: {"__err__": {"py": "AttributeError"}},
+        6: [],
+    },
+    "nan_extra": {0: {}},
     "tr_rotate_dir": {
         0: {"upstream.jsonl":
             "{\"ts\": 1.0, \"kind\": \"a\", \"len\": 2, \"text\": \"新行\"}\n",

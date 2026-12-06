@@ -18,8 +18,11 @@
 
 import { PyDict, PyNum, pyDumps, pyLen, pyStrip, type PyVal } from "../protocol/pyjson.ts";
 import { pyFloatRepr } from "../openai/pydump.ts";
-import { pyRepr, pySlice, pySplitWs, pyStr, pyTruthy } from "../prompt/pystr.ts";
-import { CatalogPyError } from "../catalog/catalog.ts";
+import { pyRepr, pySlice, pySplitWs, pyStr } from "../prompt/pystr.ts";
+// ⚠️ 用 catalog 的 truthy，**不是** pystr 的 pyTruthy：后者对 NaN 返回 false，
+//    而 Python bool(float("nan")) 是 True（2026-12-06 变异测试 int_nan_no_throw 逃逸时抓到）。
+//    pystr.ts 属阶段 2 已验证代码 ⇒ 这里在消费方换用已覆盖 NaN 的那份。
+import { CatalogPyError, truthy } from "../catalog/catalog.ts";
 
 // ── Python 语义小助手 ────────────────────────────────────────────────
 
@@ -145,7 +148,7 @@ export function gatewayTimeoutFor(cfg: GatewayCfg, promptChars: PyVal): PyVal {
  */
 export function longCtx(cfg: GatewayCfg, question: PyVal): boolean {
   try {
-    const n = pyLenOf(pyTruthy(question) ? question : "");
+    const n = pyLenOf(truthy(question) ? question : "");
     return pyGeInt(n, new PyNum(String(pyIntOf(cfg.timeoutLongChars))));
   } catch {
     return false;
@@ -171,7 +174,7 @@ export interface ConfigLike {
 export function cfgTimeoutFor(cfg: ConfigLike, promptChars: PyVal): PyVal {
   let n = 0;
   try {
-    n = pyIntOf(pyTruthy(promptChars) ? promptChars : new PyNum("0"));
+    n = pyIntOf(truthy(promptChars) ? promptChars : new PyNum("0"));
   } catch {
     n = 0;
   }
@@ -218,7 +221,7 @@ export function breakerOpen(s: BreakerState, now: number): boolean {
 export function breakerFail(
   s: BreakerState, now: number, timeout: PyVal, soft: PyVal,
 ): void {
-  if (pyTruthy(timeout) && pyTruthy(soft)) s.upTimeouts += 1;
+  if (truthy(timeout) && truthy(soft)) s.upTimeouts += 1;
   else s.upFails += 1;
   s.upFailAt = now;
 }
@@ -258,7 +261,7 @@ export function newTlsBox(): TlsBox {
 /** Python: Gateway.set_clean_time ⇒ tls.clean_time = clean_time or "" */
 export function setCleanTime(box: TlsBox, cleanTime: PyVal): void {
   if (box.tls === null) box.tls = {};
-  box.tls.cleanTime = pyTruthy(cleanTime) ? cleanTime : "";
+  box.tls.cleanTime = truthy(cleanTime) ? cleanTime : "";
 }
 
 /**
@@ -274,7 +277,7 @@ export function takeCleanTime(box: TlsBox): PyVal {
   } catch {
     // Python: del tls.clean_time 缺属性 ⇒ AttributeError ⇒ 被 except 吞掉
   }
-  return pyTruthy(ct) ? ct : "";
+  return truthy(ct) ? ct : "";
 }
 
 /** Python 侧上游客户端的形状（只有 set_clean_time 是可选的） */
@@ -292,7 +295,7 @@ export function forwardCleanTime(up: UpstreamLike | null, cleanTime: PyVal): voi
   if (setter === null || setter === undefined) return;
   if (typeof setter !== "function") return; // Python: TypeError: '...' object is not callable ⇒ 被吞
   try {
-    (setter as (v: PyVal) => void)(pyTruthy(cleanTime) ? cleanTime : "");
+    (setter as (v: PyVal) => void)(truthy(cleanTime) ? cleanTime : "");
   } catch {
     // Python: except Exception: pass
   }
@@ -328,7 +331,7 @@ export function noteStreamEvent(box: TlsBox, kind: PyVal, text: PyVal): void {
       "'" + pyTypeName(raw) + "' object has no attribute 'append'",
     );
   }
-  const t = pyTruthy(text) ? text : "";
+  const t = truthy(text) ? text : "";
   if (typeof t !== "string") {
     throw new CatalogPyError(
       "AttributeError",
@@ -343,7 +346,7 @@ export function takeStreamEvents(box: TlsBox): PyVal[] {
   const tls = box.tls;
   if (tls === null) return [];
   const raw = tls.streamEvents === undefined ? null : tls.streamEvents;
-  const ev = pyTruthy(raw) ? pyListOf(raw) : [];
+  const ev = truthy(raw) ? pyListOf(raw) : [];
   tls.streamEvents = [];
   return ev;
 }
@@ -386,7 +389,7 @@ export interface TraceOpts {
  *    判据只能靠「目录里最后留下了什么」来观察。
  */
 export function traceWrite(io: TraceIo, o: TraceOpts): void {
-  if (!pyTruthy(o.traceDir)) return;
+  if (!truthy(o.traceDir)) return;
   try {
     const dir = pyStr(o.traceDir);
     io.makedirs(dir);
@@ -395,7 +398,7 @@ export function traceWrite(io: TraceIo, o: TraceOpts): void {
     rec.set("kind", o.kind);
     rec.set("len", new PyNum(String(pyLenOf(o.text))));
     rec.set("text", o.text);
-    if (pyTruthy(o.extra)) {
+    if (truthy(o.extra)) {
       // ⚠️ Python: rec.update({k: v for k, v in extra.items()})
       //    非 dict 的真值 ⇒ AttributeError ⇒ 被外层 except 吞掉 ⇒ **什么都不写**
       if (!(o.extra instanceof PyDict)) {

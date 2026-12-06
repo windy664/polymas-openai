@@ -1387,12 +1387,17 @@ function runRuntimeCase(c: PyDict): PyDict {
       writeFileSync(trRoot, "我是个文件，不是目录");
       return;
     }
-    mkdirSync(trRoot, { recursive: true });
+    // ⚠️ **只有要预置文件时才建 trace 目录** —— 否则 os.makedirs 的作用会被 seed 掩盖
+    //    （2026-12-06 变异测试：tw_no_makedirs 因此逃逸）
     const sd = tr.get("seed_dirs");
+    const sf = tr.get("seed");
+    const hasDirs = Array.isArray(sd) && sd.length > 0;
+    const hasFiles = sf instanceof PyDict && sf.keys.length > 0;
+    if (!hasDirs && !hasFiles) return;
+    mkdirSync(trRoot, { recursive: true });
     if (Array.isArray(sd)) {
       for (const n of sd) mkdirSync(join(trRoot, pyStr(n as PyVal)), { recursive: true });
     }
-    const sf = tr.get("seed");
     if (sf instanceof PyDict) {
       for (const k of sf.keys) writeFileSync(join(trRoot, k), pyStr(sf.get(k)));
     }

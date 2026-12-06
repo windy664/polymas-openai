@@ -29,6 +29,8 @@ def case(cid, ops, tags, world=None):
 REAL_CFG = {"mode": "real", "timeout": 120, "timeout_long": 600,
             "timeout_long_chars": 60000}
 
+NAN = float("nan")
+
 # ── A. 熔断 ────────────────────────────────────────────────────────
 case("br_fails_threshold", [
     ["breaker_state", None],
@@ -175,6 +177,20 @@ case("to_threshold_one",
      ["timeout", "threshold_one"],
      {"cfg": {"mode": "real", "timeout": 120, "timeout_long": 600,
               "timeout_long_chars": 1}})
+# ⚠️ timeout_long_chars 是 **bool** ⇒ Python 的 n >= True 是「int vs bool」比较
+#    （bool 是 int 子类）⇒ 专杀 pyGeInt 里 ge_bool_true / ge_bool_false 两个分支
+case("to_cfg_bool_cmp",
+     [["cfg_timeout_for", 0], ["cfg_timeout_for", 1],
+      ["timeout_for", 0], ["timeout_for", 1]],
+     ["timeout", "cfg_bool_cmp"],
+     {"cfg": {"mode": "real", "timeout": 120, "timeout_long": 600,
+              "timeout_long_chars": True}})
+case("to_cfg_bool_false_cmp",
+     [["cfg_timeout_for", 0], ["cfg_timeout_for", 1],
+      ["timeout_for", 0], ["timeout_for", 1]],
+     ["timeout", "cfg_bool_cmp"],
+     {"cfg": {"mode": "real", "timeout": 120, "timeout_long": 600,
+              "timeout_long_chars": False}})
 case("to_cfg_float_cmp",
      [["cfg_timeout_for", 60000], ["cfg_timeout_for", 59999],
       ["timeout_for", 60000], ["timeout_for", 59999]],
@@ -341,6 +357,21 @@ case("ev_ws_python", [
     ["note_stream_event", ["k", "  \t\n\v\f\r  "]],
     ["take_stream_events", None],
 ], ["stream_events", "ev_ws_python"], {"tls_init": "none"})
+
+# ⭐⭐ **NaN 的真值**：Python bool(float("nan")) 是 **True**，而 pystr.pyTruthy 返回 false。
+#     ⇒ 每一个 `x or ""` / `if x:` 的位置都要覆盖（2026-12-06 变异测试抓到真 bug）
+case("nan_truthy", [
+    ["breaker_fail", [NAN, NAN, 1]],
+    ["breaker_state", None],
+    ["set_clean_time", NAN],
+    ["take_clean_time", None],
+    ["forward_clean_time", NAN],
+    ["note_stream_event", ["k", NAN]],
+    ["take_stream_events", None],
+], ["breaker", "clean_time", "stream_events", "nan_truthy"],
+     {"tls_init": "none", "up_setter": "ok"})
+case("nan_extra", [["trace", ["chat", "t", 1.5, NAN]]],
+     ["trace", "nan_truthy"], {"trace": {"dir": "tr", "max_bytes": 100000}})
 
 # ── G. trace ───────────────────────────────────────────────────────
 case("tr_off", [["trace", ["chat", "t", 1.5, None]]],

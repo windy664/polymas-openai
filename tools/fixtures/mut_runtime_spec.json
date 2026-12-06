@@ -42,9 +42,9 @@
   "file": "src/gateway/runtime.ts"
  },
  {
-  "label": "int_nan_no_throw",
-  "old": "    if (Number.isNaN(f)) {",
-  "new": "    if (false) {",
+  "label": "int_int_off1",
+  "old": "    if (!v.isFloat) return Number(v.raw);",
+  "new": "    if (!v.isFloat) return Number(v.raw) + 1;",
   "file": "src/gateway/runtime.ts"
  },
  {
@@ -478,5 +478,11 @@
   "old": "  } catch {\n    // Python: except Exception: pass —— trace 失败绝不能影响正常服务\n  }",
   "new": "  } catch (e) {\n    throw e;\n  }",
   "file": "src/gateway/runtime.ts"
+ },
+ {
+  "label": "truthy_nan_false",
+  "old": "    return Number(v.raw) !== 0;",
+  "new": "    return Number(v.raw) !== 0 && !Number.isNaN(Number(v.raw));",
+  "file": "src/catalog/catalog.ts"
  }
 ]

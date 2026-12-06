@@ -907,6 +907,72 @@
    ]
   },
   {
+   "id": "to_cfg_bool_cmp",
+   "tags": [
+    "timeout",
+    "cfg_bool_cmp"
+   ],
+   "world": {
+    "cfg": {
+     "mode": "real",
+     "timeout": 120,
+     "timeout_long": 600,
+     "timeout_long_chars": true
+    }
+   },
+   "ops": [
+    [
+     "cfg_timeout_for",
+     0
+    ],
+    [
+     "cfg_timeout_for",
+     1
+    ],
+    [
+     "timeout_for",
+     0
+    ],
+    [
+     "timeout_for",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "to_cfg_bool_false_cmp",
+   "tags": [
+    "timeout",
+    "cfg_bool_cmp"
+   ],
+   "world": {
+    "cfg": {
+     "mode": "real",
+     "timeout": 120,
+     "timeout_long": 600,
+     "timeout_long_chars": false
+    }
+   },
+   "ops": [
+    [
+     "cfg_timeout_for",
+     0
+    ],
+    [
+     "cfg_timeout_for",
+     1
+    ],
+    [
+     "timeout_for",
+     0
+    ],
+    [
+     "timeout_for",
+     1
+    ]
+   ]
+  },
+  {
    "id": "to_cfg_float_cmp",
    "tags": [
     "timeout",
@@ -2371,6 +2437,80 @@
     [
      "take_stream_events",
      null
+    ]
+   ]
+  },
+  {
+   "id": "nan_truthy",
+   "tags": [
+    "breaker",
+    "clean_time",
+    "stream_events",
+    "nan_truthy"
+   ],
+   "world": {
+    "tls_init": "none",
+    "up_setter": "ok"
+   },
+   "ops": [
+    [
+     "breaker_fail",
+     [
+      NaN,
+      NaN,
+      1
+     ]
+    ],
+    [
+     "breaker_state",
+     null
+    ],
+    [
+     "set_clean_time",
+     NaN
+    ],
+    [
+     "take_clean_time",
+     null
+    ],
+    [
+     "forward_clean_time",
+     NaN
+    ],
+    [
+     "note_stream_event",
+     [
+      "k",
+      NaN
+     ]
+    ],
+    [
+     "take_stream_events",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "nan_extra",
+   "tags": [
+    "trace",
+    "nan_truthy"
+   ],
+   "world": {
+    "trace": {
+     "dir": "tr",
+     "max_bytes": 100000
+    }
+   },
+   "ops": [
+    [
+     "trace",
+     [
+      "chat",
+      "t",
+      1.5,
+      NaN
+     ]
     ]
    ]
   },
