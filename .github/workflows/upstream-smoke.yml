@@ -27,6 +27,10 @@ on:
         description: "fast = 只验机械判据（5 条会话）；full = 加 opencode 6 任务 + 顾问评分"
         required: false
         default: "full"
+      gateway:
+        description: "被测网关：python = 生产在跑的那份；ts = TS 最小可起网关（src/main.ts）"
+        required: false
+        default: "python"
       course:
         description: "指定课程（留空 = 自动挑一门非「网络空间安全导论」的课）"
         required: false
@@ -72,6 +76,7 @@ jobs:
       POLYMAS_ZHSUID: ${{ secrets.POLYMAS_ZHSUID }}
       CI_SMOKE_OUT: ${{ github.workspace }}/ci-smoke-out
       CI_SMOKE_TIER: ${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}
+      CI_SMOKE_GATEWAY: ${{ github.event.inputs.gateway || 'python' }}
       CI_SMOKE_COURSE: ${{ github.event.inputs.course }}
       CI_SMOKE_MODEL: ${{ github.event.inputs.model || 'kimi-k3.1-pro' }}
       CI_SMOKE_MIN_SCORE: ${{ github.event.inputs.min_score }}

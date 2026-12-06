@@ -272,7 +272,11 @@ def discover(want_course: str, want_model: str):
 
 # ─────────────────────────── 网关 ───────────────────────────
 
-def start_gateway(port: int, course: str):
+def start_gateway(port: int, course: str, gateway: str = "python"):
+    """⇒ (进程, base, 错误串)。gateway: python = 生产在跑的那份；ts = src/main.ts。
+
+    ⭐ 两条路的**判据完全一样**（同一套 A1–A8 / H / O / J），只是被测对象不同。
+    """
     if port == PROD_PORT:
         raise SystemExit("❌ 端口 %d 是生产网关，冒烟绝不能用它" % port)
     env = dict(os.environ)
@@ -280,14 +284,19 @@ def start_gateway(port: int, course: str):
     env["POLYMAS_COURSE"] = course
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     log = open(os.path.join(OUT, "gw.log"), "w", encoding="utf-8")
-    p = subprocess.Popen([sys.executable, "-u", "polymas_openai.py"], cwd=REPO,
-                         env=env, stdout=log, stderr=subprocess.STDOUT)
+    if gateway == "ts":
+        # ⭐ TS 网关启动要先 warmup（拉课程/学伴/模型）⇒ 就绪探针会等它
+        cmd = ["node", os.path.join(REPO, "src", "main.ts")]
+    else:
+        cmd = [sys.executable, "-u", "polymas_openai.py"]
+    p = subprocess.Popen(cmd, cwd=REPO, env=env, stdout=log, stderr=subprocess.STDOUT)
     base = "http://127.0.0.1:%d" % port
     # ⭐⭐ 就绪探针必须用**纯本地**端点（/polymas/env）。
     #    2026-12-05 CI 实测踩过：拿 /v1/models 探就绪 ⇒ 它要打上游拉全课程目录 +
     #    探测别名表 ⇒ CI 里每次探针都超 8 秒 ⇒ 90 次探针烧掉 **13 分钟**才报「没起来」，
     #    而网关其实一直是好的（gw.log 里全是 BrokenPipe = 我们自己把连接掐了）。
-    deadline = time.time() + 120
+    # ⭐ TS 网关要先 warmup（1 + N×2~3 次上游 HTTP）⇒ 给 300s
+    deadline = time.time() + (300 if gateway == "ts" else 120)
     while time.time() < deadline:
         if p.poll() is not None:
             return p, base, "网关进程退出 code=%s" % p.returncode
@@ -296,7 +305,8 @@ def start_gateway(port: int, course: str):
             break
         time.sleep(1)
     else:
-        return p, base, "网关 120 秒内没起来（/polymas/env 一直不响应）"
+        return p, base, ("网关 %d 秒内没起来（/polymas/env 一直不响应）"
+                         % (300 if gateway == "ts" else 120))
     # 目录预热：让别名表/课程缓存在判据开始前就绪（**不阻塞、不算失败**）
     t0 = time.time()
     st, _ = get_json(base + "/v1/models", timeout=180)
@@ -567,6 +577,7 @@ def write_final(code: int, reason: str = "") -> None:
     md.append("")
     md.append("- 层：**%s**（fast = 每次 push 的机械判据；full = opencode + 顾问）"
               % STATE.get("tier", "?"))
+    md.append("- 被测网关：**%s**" % STATE.get("gateway", "?"))
     if score is not None:
         md.append("- 能力分：**%d / %d**（阈值 %d）" % (score, total, min_score))
     if STATE.get("course"):
@@ -637,6 +648,9 @@ def main() -> int:
                     help="单个 opencode 任务的超时秒数")
     ap.add_argument("--min-judge", type=int,
                     default=int(os.environ.get("CI_SMOKE_MIN_JUDGE", str(JUDGE_MIN))))
+    # ⭐ 被测对象：python = 生产在跑的那份；ts = TS 最小可起网关（src/main.ts）
+    ap.add_argument("--gateway", choices=["python", "ts"],
+                    default=os.environ.get("CI_SMOKE_GATEWAY", "python"))
     ap.add_argument("--base-url", default=os.environ.get("CI_SMOKE_BASE_URL", ""),
                     help="判据变异测试用：直接打一个已有的 OpenAI 兼容端点，不起网关")
     args = ap.parse_args()
@@ -646,6 +660,7 @@ def main() -> int:
         # ⭐ 期望值硬编码：fast 层满分 90（A1 15+A2 15+A3 10+A4 20+A5 5+A6 15+A7 5+A8 5）
         args.min_score = 70 if tier == "fast" else 60
     STATE["tier"] = tier
+    STATE["gateway"] = args.gateway
 
     require_live("http://127.0.0.1:%d" % args.port, "CI 上游冒烟 + 能力评分（tier=%s）" % tier)
 
@@ -664,8 +679,8 @@ def main() -> int:
         print("  ✅ 选中课程：%s（已排除 %s）" % (course, BANNED_COURSE), flush=True)
         print("  ✅ 选中模型：%s" % model, flush=True)
 
-        print("[2] 起隔离网关", flush=True)
-        proc, base, err = start_gateway(args.port, course)
+        print("[2] 起隔离网关（gateway=%s）" % args.gateway, flush=True)
+        proc, base, err = start_gateway(args.port, course, args.gateway)
         if err:
             tail = ""
             try:
@@ -999,7 +1014,7 @@ def main() -> int:
     STATE["judge_total"] = judge_total
     STATE["min_judge"] = args.min_judge
 
-    report = {"tier": tier, "auth_ok": True,
+    report = {"tier": tier, "gateway": args.gateway, "auth_ok": True,
               "course": course, "model": model, "score": score, "total": total,
               "min_score": args.min_score, "checks": checks, "notes": NOTES,
               "oc_points": oc_points, "oc_total": oc_total, "min_oc": args.min_oc,
