@@ -31,6 +31,7 @@ CORE = [
     "tools/test_tool_scaffold.py",
     "tools/test_desc_budget.py",
     "tools/test_desc_trigger.py",
+    "tools/test_hist_tool.py",
     "tools/test_agent_protocol.py",
     "tools/test_agent_lane.py",
     "tools/test_agent_http.py",

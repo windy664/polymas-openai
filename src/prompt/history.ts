@@ -8,7 +8,7 @@
 //   ④ `str(args)`：arguments 若不是字符串要按 Python repr
 //   ⑤ 裁剪是**消息边界原子**的（不切碎单条），头尾都留 + 报省略字数
 import { PyDict, type PyVal } from "../protocol/pyjson.ts";
-import { contextHeadRatio, questRealUserOn } from "./switches.ts";
+import { contextHeadRatio, histToolChars, questRealUserOn } from "./switches.ts";
 import { pyLen, pyLstrip, pySlice, pyStr, pyStrip, pyTruthy } from "./pystr.ts";
 
 /** _text_of：content 是字符串或多模态数组 */
@@ -148,7 +148,13 @@ export function renderHistoryParts(
     if ((role === "system" || role === "developer") && !forwardSystem) continue;
     let label = Object.prototype.hasOwnProperty.call(LABEL_MAP, role) ? LABEL_MAP[role] : "用户";
     if (label === "用户" && questRealUserOn() && isToolishUserText(t)) label = "工具结果";
-    parts.push("[" + label + "] " + t);
+    // ⭐ 历史里的工具结果逐条截断（缺省 0 = 不截断 ⇒ 现状逐字不变）
+    const cap = histToolChars();
+    let body = t;
+    if (cap > 0 && (role === "tool" || role === "function") && pyLen(t) > cap) {
+      body = pySlice(t, 0, cap) + "…（已截断，原 " + String(pyLen(t)) + " 字）";
+    }
+    parts.push("[" + label + "] " + body);
   }
   return parts;
 }

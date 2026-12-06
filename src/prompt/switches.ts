@@ -80,6 +80,16 @@ export function descBudget(): number {
 
 // ── 开关 ────────────────────────────────────────────────────────────────
 
+/**
+ * ⭐ 历史里**每条工具结果**的截断字数（码点）；0 = 不截断（缺省 ⇒ 与 Python 逐字一致）。
+ * 2026-12-06 核到：只有 build.ts 的 toolTail 那一条被截到 MAX_TOOL_RESULT_CHARS，
+ * 历史里的 role=tool 消息是**全量渲染**的（实测单条 1~7 千字，一轮 8 条）。
+ */
+export function histToolChars(): number {
+  const v = rawEnv("POLYMAS_HIST_TOOL_CHARS");
+  return v ? pyIntStrict(v) : 0;
+}
+
 export function toolFenceOn(): boolean {
   return envTruthy("POLYMAS_TOOL_FENCE");
 }
