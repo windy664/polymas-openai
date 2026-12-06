@@ -62,6 +62,11 @@ WANT_BADJSON = 400
 WANT_WRONGPATH = 404
 WANT_BREAKER_CODES = [502, 502, 502, 502]
 WANT_BREAKER_MARK = "上游暂时不可用"
+# 日志隔离（纪律②：离线自检不许写设备会写的文件，也不许往仓库里写）
+WANT_LOG_IN_TMP = True
+WANT_LOG_REQ_WRITTEN = True
+WANT_LOG_IN_WRITTEN = True
+WANT_LITERAL_TILDE_DIR = False
 
 fails: list[str] = []
 
@@ -250,6 +255,17 @@ def main() -> int:
     check(WANT_BREAKER_MARK in (bk.get("lastText") or ""),
           "第 4 次的报错含 %r" % WANT_BREAKER_MARK,
           "实际 %r" % ((bk.get("lastText") or "")[:120],))
+
+    print("[8] 日志隔离（纪律②）", flush=True)
+    li = r.get("log_isolation") or {}
+    check(li.get("in_tmp") is WANT_LOG_IN_TMP, "日志目录在临时目录里",
+          "实际 %r" % (li.get("in_tmp"),))
+    check(li.get("req_written") is WANT_LOG_REQ_WRITTEN,
+          "requests.jsonl 写在隔离目录", "实际 %r" % (li.get("req_written"),))
+    check(li.get("in_written") is WANT_LOG_IN_WRITTEN,
+          "requests_in.jsonl 写在隔离目录", "实际 %r" % (li.get("in_written"),))
+    check(li.get("literal_tilde_dir") is WANT_LITERAL_TILDE_DIR,
+          "仓库里没有字面 `~` 目录", "实际 %r" % (li.get("literal_tilde_dir"),))
 
     print()
     if fails:

@@ -8,6 +8,9 @@
 import { TsGateway } from "../src/gateway/gateway.ts";
 import { startGateway } from "../src/main.ts";
 import { configFromEnv } from "../src/upstream/config.ts";
+import { existsSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -91,8 +94,16 @@ async function call(base, path, opts = {}) {
 const out = {};
 
 async function main() {
+  // ⭐⭐ 纪律②：离线自检必须隔离「设备会写的每一个文件」。
+  //    log 层默认路径是 ~/.local/share/polymas-openai/*.jsonl；这里的 env **故意不带 HOME**
+  //    ⇒ expanduser 原样返回 "~" ⇒ 日志会写进**当前工作目录下的字面 `~` 目录**
+  //    （2026-12-06 实测踩过：仓库里因此多出一个垃圾目录）。
+  //    ⇒ 显式指到临时目录：既不碰生产文件，也不往仓库里写。
+  const logDir = mkdtempSync(join(tmpdir(), "polymas-e2e-"));
   const env = {
     POLYMAS_ADDR: "127.0.0.1:0",
+    POLYMAS_LOG_FILE: join(logDir, "requests.jsonl"),
+    POLYMAS_REQLOG_FILE: join(logDir, "requests_in.jsonl"),
     POLYMAS_COOKIE: "stub-cookie",
     POLYMAS_TOKEN: "stub-token",
     POLYMAS_ZHSUID: "stub-zhsuid",
@@ -222,6 +233,14 @@ async function main() {
     lastText = r.text;
   }
   out.breaker = { codes, lastText };
+
+  // ⭐ 纪律② 自证：日志落在隔离目录里，且仓库里不许出现字面 `~` 目录
+  out.log_isolation = {
+    in_tmp: logDir.startsWith(tmpdir()),
+    req_written: existsSync(env.POLYMAS_LOG_FILE),
+    in_written: existsSync(env.POLYMAS_REQLOG_FILE),
+    literal_tilde_dir: existsSync(join(process.cwd(), "~")),
+  };
 
   started.server.close();
   process.stdout.write(JSON.stringify(out) + "\n");
