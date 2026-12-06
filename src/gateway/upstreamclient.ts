@@ -99,7 +99,10 @@ export const nodePost: NetPost = (req) => new Promise((resolve, reject) => {
     }));
     res.on("error", reject);
   });
-  r.setTimeout(req.timeout, () => r.destroy(new UpstreamTimeoutError()));
+  // ⚠️⚠️ **单位**：req.timeout 是**秒**（Python urllib 语义），Node 的 setTimeout 要**毫秒**。
+  //    2026-12-06 真上游首跑抓到的真 bug：漏了 ×1000 ⇒ 120 秒被当成 120 毫秒 ⇒
+  //    warmup 的第一个请求 286ms 就报「上游读超时」，整台网关起不来。
+  r.setTimeout(req.timeout * 1000, () => r.destroy(new UpstreamTimeoutError()));
   r.on("error", reject);
   if (req.body) r.write(req.body);
   r.end();
@@ -120,7 +123,8 @@ export const nodeGet: NetGet = (url, headers, timeout) => new Promise((resolve, 
     }));
     res.on("error", reject);
   });
-  r.setTimeout(timeout, () => r.destroy(new UpstreamTimeoutError()));
+  // ⚠️⚠️ 同上：timeout 是**秒** ⇒ ×1000（漏了就是 120ms 超时）
+  r.setTimeout(timeout * 1000, () => r.destroy(new UpstreamTimeoutError()));
   r.on("error", reject);
   r.end();
 });
@@ -143,7 +147,10 @@ export const nodeStream: NetStreamOpen = (req) => new Promise((resolve, reject) 
       close: () => { try { res.destroy(); } catch { /* pass */ } },
     });
   });
-  r.setTimeout(req.timeout, () => r.destroy(new UpstreamTimeoutError()));
+  // ⚠️⚠️ **单位**：req.timeout 是**秒**（Python urllib 语义），Node 的 setTimeout 要**毫秒**。
+  //    2026-12-06 真上游首跑抓到的真 bug：漏了 ×1000 ⇒ 120 秒被当成 120 毫秒 ⇒
+  //    warmup 的第一个请求 286ms 就报「上游读超时」，整台网关起不来。
+  r.setTimeout(req.timeout * 1000, () => r.destroy(new UpstreamTimeoutError()));
   r.on("error", reject);
   if (req.body) r.write(req.body);
   r.end();
