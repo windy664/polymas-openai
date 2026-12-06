@@ -62,7 +62,7 @@ import {
 import {
   handleChatNonStream, type ChatGateway, type ChatDeps,
 } from "./server/chat.ts";
-// ── 阶段 5：速度统计（auto 路由的自适应层）──
+// ── 阶段 5：速度统计（⚠️ TS 网关不做自动选择：只有判据在用，见 speed.ts 头部）──
 import {
   SpeedRegistry, bucketOf, bucketLabel, pickWith,
   defaultPath as speedDefaultPath, enabled as speedEnabled,
