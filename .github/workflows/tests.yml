@@ -127,6 +127,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       - name: 跑全部离线判据（PR 只跑 core，其余跑全集）
         run: |
@@ -148,6 +149,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       - name: 变异 · 冒烟分层（smoke_tier）
         continue-on-error: true
@@ -218,6 +220,7 @@ jobs:
       POLYMAS_TOOL_BLOCK_AT: ${{ github.event.inputs.block_at }}
       POLYMAS_HIST_TOOL_CHARS: ${{ github.event.inputs.hist_tool_chars }}
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       - name: secret 自检（缺了就早失败，别把时间烧在起网关上）
         run: |

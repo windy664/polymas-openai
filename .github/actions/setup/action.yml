@@ -1,10 +1,13 @@
 name: 准备判据运行环境
-description: 三个 job 共用 —— checkout + Python 3.12 + Node 26（Node 原生跑 .ts，无需构建）
+description: 三个 job 共用 —— Python 3.12 + Node 26（Node 原生跑 .ts，无需构建）
+
+# ⚠️ 这里**不能**放 actions/checkout：本地 action 要求仓库已经 checkout 才能解析
+#    （2026-12-06 实测踩到：把 checkout 放进来 ⇒ 三个 job 全挂在第一步）。
+#    ⇒ 每个 job 自己先 checkout，再用本 action。
 
 runs:
   using: composite
   steps:
-    - uses: actions/checkout@v4
     - uses: actions/setup-python@v5
       with:
         python-version: "3.12"
