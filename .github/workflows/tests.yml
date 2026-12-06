@@ -1,0 +1,326 @@
+name: 全部测试
+run-name: 全部测试（${ github.event_name }}）
+
+# ⭐⭐⭐ 2026-12-06 重整（用户要求）：
+#   以前是两个 workflow（ci / upstream-smoke）—— 名字是英文，侧栏看不出跑什么；
+#   离线判据还拆成 core / full **两步**。
+#   ⇒ 现在**一个 workflow、三件事、每一步都有中文名**：
+#     ① 离线判据（不联网，每条判据都有中文名）
+#     ② 变异测试（把实现改坏，看判据会不会红）
+#     ③ 真上游冒烟 + opencode 能力评分（唯一能验真上游行为的闸门）
+#
+# ⚠️ 真上游冒烟每次都会在课代表账号留**删不掉**的会话 ⇒
+#    · push 只跑 **fast**（约 5 条会话、只验机械判据）；
+#    · **full**（opencode 6 个真任务 + 顾问评分，几十条会话）只在每晚 cron 与手动跑；
+#    · 只改文档之类的 push 不跑冒烟（changes job 判断）。
+on:
+  push:
+    branches: [master, refactor/ts]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: "fast = 只验机械判据（5 条会话）；full = 加 opencode 6 任务 + 顾问评分"
+        required: false
+        default: "full"
+      gateway:
+        description: "被测网关：ts = 生产在跑的那份（src/main.ts）；python = 旧 Python 网关（基线）"
+        required: false
+        default: "ts"
+      course:
+        description: "指定课程（留空 = 默认「国家安全教育」；永远排除「网络空间安全导论」）"
+        required: false
+        default: "国家安全教育"
+      model:
+        description: "上游模型码"
+        required: false
+        default: "kimi-k3.1-pro"
+      min_score:
+        description: "能力分阈值（留空 = 按 tier 自动：fast 70 / full 60）"
+        required: false
+        default: ""
+      arm:
+        description: "跑哪一臂：prod = 生产在用的开关；default = 只关掉 POLYMAS_PLAIN_FINAL"
+        required: false
+        default: "prod"
+      scaffold:
+        description: "POLYMAS_TOOL_SCAFFOLD：on = 现状；off = 不写「你没有工具」那段"
+        required: false
+        default: "on"
+      matrix:
+        description: "1 = 跑模型支持矩阵（每个模型 A1+A4，只报告不设门槛；约 2 条会话/模型）"
+        required: false
+        default: "0"
+      hist_tool_chars:
+        description: "A/B：历史里每条工具结果的截断字数（留空 = 不截断 = 现状）"
+        required: false
+        default: ""
+      block_at:
+        description: "A/B：协议块位置 head = 放提问最前面（openclaw 的做法）；留空 = 放尾部（现状）"
+        required: false
+        default: ""
+      skip_opencode:
+        description: "跳过真跑 opencode（1 = 跳过）"
+        required: false
+        default: "0"
+  schedule:
+    # 每晚 03:30（北京时间）跑一次 full
+    - cron: "30 19 * * *"
+
+jobs:
+  # ─────────────────────────────────────────────────────────────────────
+  changes:
+    name: 判断这次改动要不要跑真上游冒烟
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      smoke: ${{ steps.f.outputs.smoke }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: f
+        name: 看这次改了哪些文件
+        run: |
+          if [ "${{ github.event_name }}" != "push" ]; then
+            echo "不是 push（${{ github.event_name }}）⇒ 跑冒烟"
+            echo "smoke=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base="${{ github.event.before }}"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            echo "拿不到上一个 commit ⇒ 保守跑冒烟"
+            echo "smoke=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files="$(git diff --name-only "$base" "${{ github.sha }}" || true)"
+          echo "这次改动的文件："
+          printf "%s\n" "$files" | head -60
+          if printf "%s\n" "$files" | grep -qE "^(polymas_[^/]*\.py|src/.+|tools/.+|requirements\.txt|\.github/workflows/tests\.yml)$"; then
+            echo "改了网关 / 判据 / 依赖 ⇒ 跑冒烟"
+            echo "smoke=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "只改了文档之类 ⇒ 这次不跑真上游冒烟（省会话）"
+            echo "smoke=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # ─────────────────────────────────────────────────────────────────────
+  offline:
+    name: 离线判据（不联网 · 每条判据都有中文名）
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # ⭐ TS 差分判据需要 Node（Node 26 原生跑 .ts，无需 tsc 构建）
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: 装 Python 依赖
+        run: python3 -m pip install -r requirements.txt
+      - name: 跑全部离线判据（PR 只跑 core，其余跑全集）
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 -u tools/ci_offline.py --list core
+          else
+            python3 -u tools/ci_offline.py --list full
+          fi
+
+  # ─────────────────────────────────────────────────────────────────────
+  # ⭐ 变异测试（纪律⑧：每写一条判据，先确认它能红）
+  #
+  # ⚠️ 当前**不阻塞合并**（每个套件 continue-on-error）：先跑着看稳定性。
+  # ⚠️ tools/mut_repair.py **不进 CI**：它改的是 Python 生产代码 polymas_agent.py，
+  #    且 REPO 写死开发机绝对路径 ⇒ runner 上跑不了。
+  mutation:
+    name: 变异测试（把实现改坏，看判据会不会红 · 不阻塞合并）
+    if: github.event_name != "pull_request"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: 装 Python 依赖
+        run: python3 -m pip install -r requirements.txt
+      - name: 变异 · 非流式正文（chat）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_chat.py 2>&1 | tee mut_chat.log
+      - name: 变异 · 响应外壳（http）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_http.py 2>&1 | tee mut_http.log
+      - name: 变异 · 流式正文（stream）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_stream.py 2>&1 | tee mut_stream.log
+      - name: 变异 · 速度统计（speed）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_speed.py 2>&1 | tee mut_speed.log
+      - name: 变异 · 课程目录（catalog）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_catalog.py 2>&1 | tee mut_catalog.log
+      - name: 变异 · 显式选路（select）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_select.py 2>&1 | tee mut_select.log
+      - name: 变异 · Gateway 运行时（runtime）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_runtime.py 2>&1 | tee mut_runtime.log
+      - name: 变异 · 冒烟分层（smoke_tier）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_smoke_tier.py 2>&1 | tee mut_smoke_tier.log
+      - name: 变异 · TS 网关装配（ts_gateway）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_ts_gateway.py 2>&1 | tee mut_ts_gateway.log
+      - name: 变异 · 响应帧（frames）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_frames.py 2>&1 | tee mut_frames.log
+      - name: 变异 · 日志层（log）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_log.py 2>&1 | tee mut_log.log
+      - name: 变异 · 思考链闸门（reasoning）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_reasoning.py 2>&1 | tee mut_reasoning.log
+      - name: 变异 · token 估算（tokens）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_tokens.py 2>&1 | tee mut_tokens.log
+      - name: 变异 · 上游客户端（upstream）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_upstream.py 2>&1 | tee mut_upstream.log
+      - name: 汇总变异数字（绿勾 ≠ 通过，必须看数字）
+        if: always()
+        run: |
+          suites="chat http stream speed catalog select runtime smoke_tier ts_gateway frames log reasoning tokens upstream"
+          {
+            echo "## 变异测试数字（绿勾 ≠ 通过）"
+            echo ""
+            echo "> 每个套件 continue-on-error ⇒ **workflow 绿不代表套件内部通过**。"
+            echo "> 期望：红/抓住 = 总数、逃逸 0、崩溃 0、还原不一致 0；结论 = PASS。"
+            echo ""
+            echo "| 套件 | 结论 | 数字 |"
+            echo "|---|---|---|"
+            for s in $suites; do
+              f="mut_$s.log"
+              if [ ! -e "$f" ]; then
+                echo "| $s | **没跑** | 日志不存在（step 没启动 / 被取消） |"
+                continue
+              fi
+              num=$(grep -a "^变异 " "$f" | tail -1)
+              res=$(grep -a "^结果:" "$f" | tail -1 | sed "s/^结果:[[:space:]]*//")
+              if [ -z "$num" ]; then
+                num="（没跑到汇总行 ⇒ 套件崩了，尾部：$(tail -1 "$f")）"
+              fi
+              if [ -z "$res" ]; then
+                res="无结论"
+              fi
+              echo "| $s | $res | $num |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ─────────────────────────────────────────────────────────────────────
+  smoke:
+    name: 真上游冒烟 + opencode 能力评分（${{ github.event.inputs.tier || (github.event_name == "push" && "fast" || "full") }}）
+    needs: changes
+    if: github.event_name != "pull_request" && (github.event_name != "push" || needs.changes.outputs.smoke == "true")
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      # ⭐ fast / full 分开排队；fast 层允许被新 push 顶掉（它只是冒烟），full 不取消
+      group: smoke-${{ github.event.inputs.tier || (github.event_name == "push" && "fast" || "full") }}-${{ github.event.inputs.gateway || "ts" }}
+      cancel-in-progress: ${{ github.event_name == "push" }}
+    env:
+      POLYMAS_LIVE: "1"
+      POLYMAS_COOKIE: ${{ secrets.POLYMAS_COOKIE }}
+      POLYMAS_TOKEN: ${{ secrets.POLYMAS_TOKEN }}
+      POLYMAS_ZHSUID: ${{ secrets.POLYMAS_ZHSUID }}
+      CI_SMOKE_OUT: ${{ github.workspace }}/ci-smoke-out
+      CI_SMOKE_TIER: ${{ github.event.inputs.tier || (github.event_name == "push" && "fast" || "full") }}
+      CI_SMOKE_GATEWAY: ${{ github.event.inputs.gateway || "ts" }}
+      CI_SMOKE_COURSE: ${{ github.event.inputs.course || "国家安全教育" }}
+      CI_SMOKE_MODEL: ${{ github.event.inputs.model || "kimi-k3.1-pro" }}
+      CI_SMOKE_MIN_SCORE: ${{ github.event.inputs.min_score }}
+      CI_SKIP_OPENCODE: ${{ github.event.inputs.skip_opencode }}
+      POLYMAS_PLAIN_FINAL: ${{ github.event.inputs.arm == "default" && "0" || "1" }}
+      POLYMAS_TOOL_SCAFFOLD: ${{ github.event.inputs.scaffold == "off" && "0" || "1" }}
+      POLYMAS_TOOL_BLOCK_AT: ${{ github.event.inputs.block_at }}
+      POLYMAS_HIST_TOOL_CHARS: ${{ github.event.inputs.hist_tool_chars }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: 装 Python 依赖
+        run: python3 -m pip install -r requirements.txt
+      - name: secret 自检（缺了就早失败，别把时间烧在起网关上）
+        run: |
+          if [ -z "${POLYMAS_COOKIE:-}" ] || [ -z "${POLYMAS_TOKEN:-}" ] || [ -z "${POLYMAS_ZHSUID:-}" ]; then
+            echo "::error title=缺 secret（不是代码坏了）::缺 POLYMAS_COOKIE / POLYMAS_TOKEN / POLYMAS_ZHSUID ⇒ 在开发机上跑 tools/ci_set_secrets.sh"
+            exit 1
+          fi
+          echo "三个 secret 都在（值不打印）"
+      - name: 打印本次被测配置（看结果前先看这个）
+        run: |
+          echo "被测网关：${CI_SMOKE_GATEWAY}（ts = 生产在跑的 src/main.ts）"
+          echo "课程：${CI_SMOKE_COURSE}（永远排除 网络空间安全导论）"
+          echo "模型：${CI_SMOKE_MODEL}"
+          echo "层：${CI_SMOKE_TIER}；PLAIN_FINAL=${POLYMAS_PLAIN_FINAL} TOOL_SCAFFOLD=${POLYMAS_TOOL_SCAFFOLD} BLOCK_AT=${POLYMAS_TOOL_BLOCK_AT:-尾部} HIST_TOOL_CHARS=${POLYMAS_HIST_TOOL_CHARS:-不截断}"
+      - name: 跑冒烟 + 能力评分
+        run: |
+          if [ "${{ github.event.inputs.matrix }}" = "1" ]; then
+            python3 -u tools/ci_smoke.py --matrix
+          else
+            python3 -u tools/ci_smoke.py
+          fi
+      - name: 归档报告（判据红的时候靠它查「为什么」）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-smoke-report-${{ github.event.inputs.tier || (github.event_name == "push" && "fast" || "full") }}
+          path: |
+            ci-smoke-out/report.json
+            ci-smoke-out/report.md
+            ci-smoke-out/gw.log
+            # ⭐ 网关自己写的请求日志（tool_calls 计数 / 状态 / 耗时）
+            ci-smoke-out/requests.jsonl
+            # ⭐⭐ **入站**日志（含 tools_names）⇒ 能自证「模型到底拿到了哪些工具」
+            ci-smoke-out/requests_in.jsonl
+            # ⭐ 每轮模型的上游原文（answer/reasoning，截断）⇒ 判据红的时候能查「为什么」
+            ci-smoke-out/oc_evidence.jsonl
+            ci-smoke-out/matrix.json
+            ci-smoke-out/matrix.md
+          if-no-files-found: warn
