@@ -325,7 +325,7 @@ def start_gateway(port: int, course: str, gateway: str = "ts"):
     """⇒ (进程, base, 错误串)。被测对象 = src/main.ts（生产在跑的那份）。
 
     ⭐ 2026-12-06：Python 网关已删 ⇒ 只剩 ts 一条路。
-       gateway 参数保留，是为了让 workflow 的 `-f gateway=ts` 不必改。
+       gateway 参数只留给手动跑（`--gateway ts`）；workflow 里已经不需要传。
     """
     if port == PROD_PORT:
         raise SystemExit("❌ 端口 %d 是生产网关，冒烟绝不能用它" % port)

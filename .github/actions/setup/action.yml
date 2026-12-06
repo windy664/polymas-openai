@@ -1,0 +1,13 @@
+name: 准备判据运行环境
+description: 三个 job 共用 —— checkout + Python 3.12 + Node 26（Node 原生跑 .ts，无需构建）
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "26"
