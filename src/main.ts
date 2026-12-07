@@ -263,7 +263,19 @@ export async function startGateway(opts: MainOptions = {}) {
   };
 
   const server = createServer((req, res) => {
-    void handle(req, res);
+    // ⭐⭐ 2026-12-07 变异测试抓到的真实隐患（m_body_empty / u_courses_empty 两次「崩溃」）：
+    //    handle() 内部 try/catch 已经兜了业务异常，但**catch 里再抛**（响应头已发出时
+    //    writeResponse 会抛 ERR_HTTP_HEADERS_SENT）就变成未处理的 Promise 拒绝 ⇒
+    //    Node 默认直接让**整个进程**退出 ⇒ e2e 判据「崩溃」、生产上一个坏请求就能打挂服务。
+    //    ⇒ 这里补一层：任何逃出来的异常只结束连接 + 记 stderr，绝不打挂进程。
+    handle(req, res).catch((e) => {
+      const err = e as Error;
+      try { res.end(); } catch { /* 连接可能已断 */ }
+      try {
+        process.stderr.write("[polymas-ts] 请求处理异常逃出内层 catch：" +
+          String((err && err.stack) || e) + "\n");
+      } catch { /* pass */ }
+    });
   });
 
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {

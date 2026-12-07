@@ -87,6 +87,12 @@ def main(argv) -> int:
         if rc == 3 or CRASH_MARK in out or "Traceback" in out or "Traceback" in err:
             crashed += 1
             verdict = "**崩溃(判据没跑完)** ✗"
+            # 纪律③：崩溃不许沉默 —— 不打印原因的话，CI 上只能看到「崩溃」两个字，
+            # 定位不了是判据脆弱还是被测代码真坏（2026-12-07 m_body_empty 就是这样卡住的）。
+            print("    ↳ 判据退出码 %s；stdout 尾: %s"
+                  % (rc, out[-400:].replace("\n", " ⏎ ")))
+            if err.strip():
+                print("    ↳ stderr 尾: %s" % err[-400:].replace("\n", " ⏎ "))
         elif PASS_MARK in out and rc == 0:
             escaped += 1
             verdict = "**逃逸** ✗"
