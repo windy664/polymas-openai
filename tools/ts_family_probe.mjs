@@ -31,8 +31,20 @@ for (const f of FAMILIES) {
   instructions[f] = toolInstructions(parsed.value, f);
 }
 
+// ⭐ 开关第二臂：POLYMAS_KIMI_XTML_TEACH=on ⇒ kimi 骨架必须是官方 XTML
+process.env["POLYMAS_KIMI_XTML_TEACH"] = "on";
+const skeletonsOn = {};
+const instructionsOn = {};
+for (const f of ["kimi"]) {
+  skeletonsOn[f] = familySkeleton(f, "probe_tool", "上面");
+  instructionsOn[f] = toolInstructions(parsed.value, f);
+}
+delete process.env["POLYMAS_KIMI_XTML_TEACH"];
+
 process.stdout.write(JSON.stringify({
   mapping: mapping,
   skeletons: skeletons,
   instructions: instructions,
+  skeletons_on: skeletonsOn,
+  instructions_on: instructionsOn,
 }));

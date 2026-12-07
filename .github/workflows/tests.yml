@@ -195,6 +195,11 @@ jobs:
         run: |
           set -o pipefail
           python3 -u tools/mut_kimi_hist.py 2>&1 | tee mut_kimi_hist.log
+      - name: "Mutation: family_prompt"
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_family_prompt.py 2>&1 | tee mut_family_prompt.log
       - name: Summarize mutation results
         if: always()
         run: |
@@ -206,7 +211,7 @@ jobs:
             echo ""
             echo "| 套件 | 结论 | 数字 |"
             echo "|---|---|---|"
-            for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist; do
+            for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist family_prompt; do
               f="mut_$s.log"
               if [ ! -e "$f" ]; then
                 echo "| $s | **没跑** | 日志不存在（step 没启动 / 被取消） |"
@@ -224,7 +229,7 @@ jobs:
           #    上面三个变异 step 仍是 continue-on-error（要跑完所有套件、都要汇总），
           #    由这里统一裁定 —— 以前没有这一步 ⇒ workflow 永远绿，"是否通过"只能靠人肉看数字。
           rc=0
-          for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist; do
+          for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist family_prompt; do
             f="mut_$s.log"
             if [ ! -e "$f" ]; then
               echo "::error title=变异测试没跑::$s 的日志不存在（step 没启动 / 被取消）"

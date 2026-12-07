@@ -55,8 +55,12 @@ WANT_MARK = {
 ALL_FAMS = list(WANT_MARK) + ["kimi", ""]
 WANT_TOOL_TAG = '<tool name='
 WANT_COMMON = ["不用转义", "直接写回答正文"]
-#: ⛔ kimi 回滚后，提示词里**绝不许**再出现的原生标记
+#: 缺省(off)时 kimi 提示词里**绝不许**出现的原生标记
 KIMI_FORBIDDEN = ["<|open|>", "<|sep|>", "<|close|>"]
+#: 开关 on 时骨架/提示词里**必须**出现的官方 XTML 标记（encoding_k3.py 的文法）
+KIMI_ON_MARKS = ["<|open|>tools<|sep|>", "<|open|>call tool=", 'index="1"',
+                 "<|open|>argument key=", 'type="string"',
+                 "<|close|>call<|sep|>", "<|close|>tools<|sep|>"]
 
 FAILED: list[str] = []
 
@@ -133,15 +137,25 @@ for fam in ALL_FAMS:
         check("4.1 %s 提示词含 %r" % (fam or "(默认)", common), common in ins,
               repr(ins[:160]))
 
-print("[5] kimi 教学已回滚（2026-12-07 用户拍板）：必须退回 <tool>，且不许带原生标记")
-check("5.1 familySkeleton(\"kimi\") 返回 null", r["skeletons"].get("kimi") is None,
+print("[5] kimi 输出教学由开关 POLYMAS_KIMI_XTML_TEACH 控制（缺省 off）")
+#: ⭐ 2026-12-07 用户纠正「教原生、收的时候归一」：解析端已容忍三种写残
+#:   （< 可省 / 竖线 1~2 根 / 属性收尾引号可缺），写残不等于丢调用
+#:   ⇒ 教学不再永久回滚，改成开关；缺省必须逐字不变。
+check("5.1 缺省 ⇒ familySkeleton(\"kimi\") 返回 null", r["skeletons"].get("kimi") is None,
       repr(r["skeletons"].get("kimi")))
 kimi_ins = r["instructions"].get("kimi") or ""
-check("5.2 kimi 的完整提示词含 <tool name=", WANT_TOOL_TAG in kimi_ins,
+check("5.2 缺省 ⇒ kimi 提示词含 <tool name=", WANT_TOOL_TAG in kimi_ins,
       repr(kimi_ins[:200]))
 for bad in KIMI_FORBIDDEN:
-    check("5.3 kimi 的完整提示词里没有 %r" % bad, bad not in kimi_ins,
+    check("5.3 缺省 ⇒ kimi 提示词里没有 %r" % bad, bad not in kimi_ins,
           repr(kimi_ins[:200]))
+sk_on = (r.get("skeletons_on") or {}).get("kimi")
+check("5.4 开关 on ⇒ 骨架是官方 XTML（tools/call/argument 全在）",
+      sk_on is not None and all(m in sk_on for m in KIMI_ON_MARKS), repr(sk_on)[:300])
+ins_on = (r.get("instructions_on") or {}).get("kimi") or ""
+check("5.5 开关 on ⇒ 提示词含官方 XTML，且不再教 <tool name=",
+      all(m in ins_on for m in KIMI_ON_MARKS) and WANT_TOOL_TAG not in ins_on,
+      repr(ins_on[:300]))
 
 print()
 if FAILED:

@@ -222,6 +222,23 @@ export function kimiNativeHistoryArm(
   return abFlip === 1 ? "a" : "b";
 }
 
+// ── Kimi 输出侧原生 XTML 教学（2026-12-07）──────────────────────────────
+//
+// ⭐ 用户判断（正确）：**教原生、收的时候归一**。解析端已容忍三种已知写残
+//    （"<" 可省、竖线 1~2 根、属性收尾引号可缺，见 native.ts 的 XTML_MARK_RE /
+//    XTML_SEP_RE / ATTR_LENIENT_RE），另有拒派重发 + 唯一匹配反推兜底
+//    ⇒ 写残不等于丢调用。output 教学若退回 <tool>，就会跟「历史用 XTML 示范」
+//    自相矛盾（示范一套、要求另一套）。
+//
+// ⚠️ 缺省 **off**：生产行为逐字不变；置 on 时 kimi 的骨架变成官方 XTML。
+export function kimiXtmlTeachOn(
+  env: Record<string, string | undefined> = process.env as Record<string, string | undefined>,
+): boolean {
+  const raw = env["POLYMAS_KIMI_XTML_TEACH"];
+  const v = pyLower(pyStrip(raw === undefined || raw === null ? "" : String(raw)));
+  return v === "on" || v === "1" || v === "true" || v === "yes";
+}
+
 // ── 「答复不可用 ⇒ 上游重发一次」（2026-12-07 用户拍板）──────────────────
 
 export type BrokenRetryMode = "off" | "on" | "ab";

@@ -1,0 +1,44 @@
+[
+  {
+    "label": "m1_switch_dead",
+    "file": "src/prompt/switches.ts",
+    "old": "  return v === \"on\" || v === \"1\" || v === \"true\" || v === \"yes\";",
+    "new": "  return false;",
+    "why": "开关恒关 ⇒ 打开也不教原生（[5.4] 必须红）"
+  },
+  {
+    "label": "m2_default_teaches",
+    "file": "src/prompt/family.ts",
+    "old": "  if (family === \"kimi\" && kimiXtmlTeachOn()) {",
+    "new": "  if (family === \"kimi\") {",
+    "why": "缺省就教原生 ⇒ 生产行为被改（[5.1]/[5.3] 必须红）"
+  },
+  {
+    "label": "m3_wrong_tools_tag",
+    "file": "src/prompt/family.ts",
+    "old": "      \"<|open|>tools<|sep|><|open|>call tool=\\\"\" + exName + \"\\\" index=\\\"1\\\"<|sep|>\" +",
+    "new": "      \"<|open|>tool<|sep|><|open|>call tool=\\\"\" + exName + \"\\\" index=\\\"1\\\"<|sep|>\" +",
+    "why": "tools 少了 s（官方是 <|open|>tools）（[5.4] 必须红）"
+  },
+  {
+    "label": "m4_index_zero",
+    "file": "src/prompt/family.ts",
+    "old": "      \"<|open|>tools<|sep|><|open|>call tool=\\\"\" + exName + \"\\\" index=\\\"1\\\"<|sep|>\" +",
+    "new": "      \"<|open|>tools<|sep|><|open|>call tool=\\\"\" + exName + \"\\\" index=\\\"0\\\"<|sep|>\" +",
+    "why": "官方 index 从 1 枚举（[5.4] 必须红）"
+  },
+  {
+    "label": "m5_wrong_arg_type",
+    "file": "src/prompt/family.ts",
+    "old": "      \"<|open|>argument key=\\\"number\\\" type=\\\"string\\\"<|sep|>5<|close|>argument<|sep|>\" +",
+    "new": "      \"<|open|>argument key=\\\"number\\\" type=\\\"str\\\"<|sep|>5<|close|>argument<|sep|>\" +",
+    "why": "官方 type 取值是 string 不是 str（[5.4] 必须红）"
+  },
+  {
+    "label": "m6_glm_argkey",
+    "file": "src/prompt/family.ts",
+    "old": "      \"<\" + \"tool_call>\" + exName + \"<arg_key>number</arg_key><arg_value>5</arg_value></\" + \"tool_call>\\n\" +",
+    "new": "      \"<\" + \"tool_call>\" + exName + \"<arg_key2>number</arg_key2><arg_value>5</arg_value></\" + \"tool_call>\\n\" +",
+    "why": "GLM 官方标签是 arg_key（[3] 必须红）"
+  }
+]
