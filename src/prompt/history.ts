@@ -7,7 +7,8 @@
 //   ③ `m.get("role") or ""` 是 Python 真值（0 / False / "" 都落成 ""）
 //   ④ `str(args)`：arguments 若不是字符串要按 Python repr
 //   ⑤ 裁剪是**消息边界原子**的（不切碎单条），头尾都留 + 报省略字数
-import { PyDict, type PyVal } from "../protocol/pyjson.ts";
+import { PyDict, pyDumps, pyLoads, type PyVal } from "../protocol/pyjson.ts";
+import type { HistCallFmt } from "./family.ts";
 import { contextHeadRatio, histCallArgsChars, histToolChars, questRealUserOn } from "./switches.ts";
 import { pyLen, pyLstrip, pySlice, pyStr, pyStrip, pyTruthy } from "./pystr.ts";
 
@@ -55,6 +56,75 @@ export function toolCallSummary(msg: PyVal): string | null {
     parts.push("调用工具 " + name + "，参数 " + shown);
   }
   return parts.length ? parts.join("；") : null;
+}
+
+// ── 历史里的工具调用：按家族原生信封渲染（2026-12-07）─────────────────
+//
+// ⭐⭐ 为什么要这一段：用户反复强调「看模型下菜」。出向已经按家族教原生信封
+//   （familySkeleton），但历史里 assistant 的工具调用被压成**一句中文散文**
+//   「调用工具 X，参数 {...}」⇒ 模型每轮看到的示范是散文 ⇒ 学散文不学信封。
+//   ⇒ 这里按家族把历史调用渲染成**同一套原生信封**（只渲染调用块；
+//     assistant 正文与工具结果的既有标签一个字节都不动，避免自创格式）。
+//
+// ⛔ 只按官方字节渲染（deepseek-ai/DeepSeek-V4.1-Flash 的 encoding/encoding.py）：
+//   dsml_token = "｜DSML｜"（单竖线）；块名/标签名带前导空格
+//   （" calls" / " invoke" / " parameter"）；参数
+//   <｜DSML｜ parameter name="{k}" string="{is_str}">{value}</｜DSML｜ parameter>
+//   string="true" ⇒ 值是原样文本；string="false" ⇒ 值必须是 JSON 字面量。
+const DSML_TOK = "\uFF5CDSML\uFF5C";
+
+/**
+ * 把一条 assistant 消息上的 tool_calls 渲染成 DSML 调用块。
+ * 返回 null ⇒ **不许硬渲染**（参数不是合法 JSON 对象 / 缺工具名）⇒ 调用方退回散文，
+ * ⛔ 不猜、不编、不吞（纪律③：退回必须留下可观测痕迹，由调用方记 diag）。
+ */
+function dsmlCallsBlock(msg: PyVal): string | null {
+  if (!(msg instanceof PyDict)) return null;
+  const arr = msg.get("tool_calls");
+  if (!Array.isArray(arr) || arr.length === 0) return null;
+  const lines: string[] = ["<" + DSML_TOK + " calls>"];
+  for (const tc of arr) {
+    if (!(tc instanceof PyDict)) return null;
+    const f = tc.get("function");
+    if (!(f instanceof PyDict)) return null;
+    const nameV = f.get("name");
+    const name = pyTruthy(nameV) ? pyStr(nameV as PyVal) : "";
+    if (!name) return null;
+    const argsV = f.get("arguments");
+    const argsRaw = pyTruthy(argsV) ? pyStr(argsV as PyVal) : "";
+    let dict: PyDict | null = null;
+    if (pyStrip(argsRaw) !== "") {
+      const r = pyLoads(pyStrip(argsRaw));
+      if (!r.ok || !(r.value instanceof PyDict)) return null;
+      dict = r.value as PyDict;
+    }
+    lines.push("<" + DSML_TOK + " invoke name=\"" + name + "\">");
+    for (const k of dict ? dict.keys : []) {
+      const v = dict!.map.get(k) as PyVal;
+      const isStr = typeof v === "string";
+      const val = isStr ? (v as string) : pyDumps(v);
+      lines.push(
+        "<" + DSML_TOK + " parameter name=\"" + k + "\" string=\"" +
+          (isStr ? "true" : "false") + "\">" + val + "</" + DSML_TOK + " parameter>",
+      );
+    }
+    lines.push("</" + DSML_TOK + " invoke>");
+  }
+  lines.push("</" + DSML_TOK + " calls>");
+  return lines.join("\n");
+}
+
+/** 渲染一条「助手发起工具调用」：按家族格式走，渲染不出来退回散文（不许丢） */
+function pushCall(parts: string[], m: PyVal, callSummary: string | null, fmt: HistCallFmt): void {
+  if (!callSummary) return;
+  if (fmt === "dsml") {
+    const block = dsmlCallsBlock(m);
+    if (block !== null) {
+      parts.push(block);
+      return;
+    }
+  }
+  parts.push("[助手] " + callSummary);
 }
 
 /**
@@ -140,6 +210,7 @@ export function renderHistoryParts(
   messages: PyVal[],
   lastUser: number,
   forwardSystem: boolean,
+  callFmt: HistCallFmt = "prose",
 ): string[] {
   const parts: string[] = [];
   for (let i = 0; i < messages.length; i++) {
@@ -149,7 +220,7 @@ export function renderHistoryParts(
     const callSummary = toolCallSummary(m);
     if (!t) {
       // assistant 的工具调用没有 content，但要带上
-      if (callSummary) parts.push("[助手] " + callSummary);
+      pushCall(parts, m, callSummary, callFmt);
       continue;
     }
     const roleV = m instanceof PyDict ? m.get("role") : null;
@@ -166,7 +237,7 @@ export function renderHistoryParts(
     parts.push("[" + label + "] " + body);
     // ⭐ 2026-12-06：assistant **同时**有正文和 tool_calls 时，两样都要给模型
     //   （原来只渲染正文，工具调用被静默丢掉）。
-    if (callSummary) parts.push("[助手] " + callSummary);
+    pushCall(parts, m, callSummary, callFmt);
   }
   return parts;
 }

@@ -73,6 +73,8 @@ CORE = [
     "tools/test_ts_gateway_e2e.py",
     # ⭐ 静态闸门：源码里不许有未声明的标识符（TS2304）—— 2026-12-07 生产事故的根因类别
     "tools/check_undeclared.py",
+    # ⭐ 静态闸门：「看模型下菜」必须查表，不许在调用方写 family 字面量（2026-12-07）
+    "tools/check_family_dispatch.py",
     # ⭐ 守卫：真打上游必须显式放行
     "tools/test_live_guard.py",
     # ℹ️ 变异测试（tools/mut_*.py）**不在本清单里**，它们在 tests.yml 的独立
@@ -128,6 +130,7 @@ ZH = {
     "tools/test_smoke_gw_retry.py": "自检：网关启动重试只对瞬时网络错重试、每次都留痕",
     "tools/test_ts_gateway_e2e.py": "端到端：真起 TS 网关（桩上游、端口 0）",
     "tools/check_undeclared.py": "静态闸门：源码里不许有未声明的标识符（TS2304，deno check）——node 直跑 .ts 不做类型检查，这类错只会在运行时炸",
+    "tools/check_family_dispatch.py": "静态闸门：「看模型下菜」必须查表 —— src/prompt 与 src/server 里除 family.ts 外不许出现 family 字面量比较（旧实现写死 kimi ⇒ 只做了一半）",
 }
 
 

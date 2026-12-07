@@ -6,7 +6,7 @@ import { PyDict, type PyVal } from "../protocol/pyjson.ts";
 import { maxContextChars, toolBlockAtHead, toolResultChars } from "./switches.ts";
 import { clipHistory, pickQuest, renderHistoryParts, textOf } from "./history.ts";
 import { toolInstructions } from "./instructions.ts";
-import type { ProtoFamily } from "./family.ts";
+import { hasNativeHistory, histCallFormat, type ProtoFamily } from "./family.ts";
 import { renderKimiNativeHistory, kimiSystemNote } from "./kimixtml.ts";
 import type { ToolSpecs } from "../protocol/tags.ts";
 import { pyLen, pySlice, pyStr, pyTruthy } from "./pystr.ts";
@@ -69,13 +69,15 @@ export function buildAgentQuestion(
   const diag = opts.diag ?? {};
   // ⭐ 2026-12-07 用户要求：kimi 时把**历史**转成原生 XTML（只转历史；工具清单与输出格式不动）
   let native: string[] | null = null;
-  if (opts.kimiNativeHistory === true && family === "kimi" && opts.noHistory !== true) {
+  if (opts.kimiNativeHistory === true && hasNativeHistory(family) && opts.noHistory !== true) {
     native = renderKimiNativeHistory(
       msgs, lastUser, forwardSystem, opts.allowed ?? [], opts.specs ?? new Map(), diag);
     if (native === null && !diag["kimi_hist_fallback"]) diag["kimi_hist_fallback"] = "unknown";
   }
+  // ⭐ 2026-12-07：历史里的工具调用按家族呈现（deepseek ⇒ 官方 DSML 调用块）。
+  //    ⛔ 查表，不许在调用方写 family 字面量（旧实现写死 kimi ⇒ 只做了一半）。
   const parts = (native === null && opts.noHistory !== true)
-    ? renderHistoryParts(msgs, lastUser, forwardSystem) : [];
+    ? renderHistoryParts(msgs, lastUser, forwardSystem, histCallFormat(family)) : [];
 
   let toolTail = false;
   if (msgs.length && opts.noHistory !== true) {

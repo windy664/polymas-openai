@@ -25,6 +25,42 @@
 
 export type ProtoFamily = "" | "deepseek" | "kimi" | "glm" | "qwen";
 
+/**
+ * 历史里的**工具调用**按家族怎么呈现（2026-12-07 修「只做了一半」）。
+ *
+ * ⛔⛔ 为什么必须是查表：用户反复强调「看模型下菜」。旧实现把历史渲染写死成
+ *   `family === "kimi"`（build.ts）⇒ 只给 kimi 开了特例，deepseek 明明教的是
+ *   官方 DSML 信封、历史里却还是中文散文「调用工具 X，参数 {...}」
+ *   ⇒ 模型同时看到两套示范，历史体量更大 ⇒ 学散文不学信封。
+ * ⇒ 现在：出向（familySkeleton）与入向（本表）**都**按家族查表；
+ *   新增一个家族 = 表里加一行，调用方一个字都不用改。
+ * ⚠️ 只放开**有官方依据**的家族（与 familySkeleton 同一条纪律）。
+ */
+export type HistCallFmt = "prose" | "dsml";
+
+/** 家族 → 历史里工具调用的呈现方式；没登记 ⇒ prose（= 现状逐字不变） */
+const HIST_CALL_FMT: Record<string, HistCallFmt> = {
+  // deepseek 出向教的就是官方 DSML（见 familySkeleton）⇒ 历史必须同形，
+  // 否则「教的」和「示范的」两套打架。
+  deepseek: "dsml",
+};
+
+export function histCallFormat(family: ProtoFamily): HistCallFmt {
+  return HIST_CALL_FMT[family] ?? "prose";
+}
+
+/**
+ * 该家族的**历史**是否整段渲染成原生消息块（不是只渲染调用块）。
+ * ⚠️ kimi 走的是整套消息渲染（renderKimiNativeHistory：role/think/tools 全按
+ *    encoding_k3.py）；deepseek 只换调用块（见 histCallFormat），所以**不**在这里登记。
+ * ⛔ 同样是查表：调用方不许写 `family === "…"`（旧实现就是这么漏掉 deepseek 的）。
+ */
+const NATIVE_HIST: Record<string, true> = { kimi: true };
+
+export function hasNativeHistory(family: ProtoFamily): boolean {
+  return NATIVE_HIST[family] === true;
+}
+
 // ⛔ 2026-12-07 用户拍板：**kimi 暂不教原生 XTML**（回滚 955e114 的 kimi 教学分支）。
 //    依据全部来自生产实测，不是猜：
 //    · 教学前 21 小时 / 1129 条 kimi agent 请求里，XTML 出现 **0 次** ⇒ 上游模型不会自发吐信封；
