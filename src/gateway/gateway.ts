@@ -14,7 +14,7 @@
 //    · 图谱课 mapCourse（MapCourse 客户端没搬 ⇒ 抛 NotImplementedUpstreamError）
 //    · 凭证过期自动续期（sidecar）
 import { PyDict, PyNum, type PyVal } from "../protocol/pyjson.ts";
-import { pyLen, pyStr } from "../prompt/pystr.ts";
+import { pyLen, pyStr, pyTruthy } from "../prompt/pystr.ts";
 import { buildChatBody } from "../upstream/body.ts";
 import { timeoutFor, type UpstreamConfig } from "../upstream/config.ts";
 import { DEFAULT_MODEL } from "../upstream/consts.ts";
