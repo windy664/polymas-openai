@@ -46,7 +46,8 @@ function makeStub(state, opts = {}) {
     state.gets.push(u.pathname);
     if (u.pathname.endsWith("getByCourseId")) return jsonResp({ data: { code: "APP1" } });
     if (u.pathname.endsWith("model/properties")) {
-      return jsonResp({ data: { models: [{ modelCode: "glm-5.3", modelName: "GLM" }] } });
+      // ⚠️ 型号清单决定 splitModel 认不认得客户端请求的型号码（认不出 ⇒ 实际走默认模型）
+      return jsonResp({ data: { models: opts.models ?? [{ modelCode: "glm-5.3", modelName: "GLM" }] } });
     }
     return jsonResp({ data: {} });
   };
@@ -263,6 +264,77 @@ async function main() {
     written: existsSync(env.POLYMAS_SPEED_FILE),
     stats: speedStats,
   };
+
+  // ── Kimi 原生历史开关（⭐ 纪律⑤：设备级开关必须端到端验一次，不能只测「函数被调用」）──
+  //    起第二个网关实例：env 开 on、模型 kimi-k3.1-pro、带历史（assistant tool_calls + tool 结果）
+  //    ⇒ 上游真正收到的 question（从 trace 读）必须是原生 XTML 块，且日志里 kimi_hist=on。
+  const kimiDir = mkdtempSync(join(tmpdir(), "polymas-kimi-"));
+  const envK = Object.assign({}, env, {
+    POLYMAS_LOG_FILE: join(kimiDir, "requests.jsonl"),
+    POLYMAS_REQLOG_FILE: join(kimiDir, "requests_in.jsonl"),
+    POLYMAS_SPEED_FILE: join(kimiDir, "speed.json"),
+    POLYMAS_TRACE_DIR: join(kimiDir, "trace"),
+    POLYMAS_KIMI_NATIVE_HISTORY: "on",
+  });
+  const stK = { posts: [], gets: [], streams: 0, failNext: 0,
+    sseChunks: [sse([["ANSWER", "好的"]])] };
+  const gwK = new TsGateway(configFromEnv(envK), {
+    env: envK, upstream: undefined,
+    // ⭐ 桩必须上报 kimi 型号：splitModel 只认上游清单里的型号码，
+    //    认不出时请求实际走默认模型 ⇒ 那时**不该**按 kimi 转历史（判据场景要真实）
+    upstreamOpts: makeStub(stK, { models: [{ modelCode: "kimi-k3.1-pro", modelName: "Kimi" }] }),
+  });
+  await gwK.warmup();
+  const startedK = await startGateway({
+    env: envK, port: 0, host: "127.0.0.1", gateway: gwK, skipCredentials: true,
+  });
+  const baseK = "http://127.0.0.1:" + startedK.server.address().port;
+  const hK = await call(baseK, "/health");
+  const rK = await call(baseK, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: {
+      model: "polymas/测试课/kimi-k3.1-pro",
+      messages: [
+        { role: "user", content: "第一句" },
+        { role: "assistant", content: "", tool_calls: [{ id: "c1", type: "function",
+          function: { name: "read", arguments: '{"filePath":"a.txt"}' } }] },
+        { role: "tool", tool_call_id: "c1", content: "文件内容" },
+        { role: "user", content: "继续" },
+      ],
+      tools: [{ type: "function", function: { name: "read", description: "读文件",
+        parameters: { type: "object", properties: { filePath: { type: "string" } },
+          required: ["filePath"] } } }],
+    },
+  });
+  let kimiQuestion = "";
+  try {
+    const rawT = readFileSync(join(envK.POLYMAS_TRACE_DIR, "upstream.jsonl"), "utf8");
+    for (const line of rawT.split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const d = JSON.parse(line);
+        if (d && d.kind === "question") kimiQuestion = String(d.text || "");
+      } catch { /* 坏行忽略 */ }
+    }
+  } catch { kimiQuestion = ""; }
+  let kimiLog = null;
+  try {
+    const rawL = readFileSync(envK.POLYMAS_LOG_FILE, "utf8");
+    for (const line of rawL.split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const d = JSON.parse(line);
+        if (d && d.event === "request") kimiLog = d;
+      } catch { /* 坏行忽略 */ }
+    }
+  } catch { kimiLog = null; }
+  out.kimi = {
+    health: safeJson(hK.text),
+    status: rK.status,
+    question: kimiQuestion,
+    log: kimiLog,
+  };
+  startedK.server.close();
 
   started.server.close();
   process.stdout.write(JSON.stringify(out) + "\n");

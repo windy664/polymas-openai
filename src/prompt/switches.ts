@@ -188,3 +188,36 @@ export function toolWordingPlain(): boolean {
 export function extraPrompt(): string {
   return pyStrip(rawEnv("POLYMAS_AGENT_EXTRA_PROMPT"));
 }
+
+// ── Kimi 原生历史（2026-12-07 用户要求）──────────────────────────────────
+
+export type KimiHistMode = "off" | "on" | "ab";
+
+/**
+ * POLYMAS_KIMI_NATIVE_HISTORY：off（缺省）/ on / ab（逐请求交替，先 a=原生）。
+ * ⚠️ 缺省 **off** ⇒ 生产行为逐字不变；ab 用来在生产做 A/B（臂记进请求日志 kimi_hist）。
+ */
+export function kimiNativeHistoryModeOf(env: Record<string, string | undefined>): KimiHistMode {
+  const raw = env["POLYMAS_KIMI_NATIVE_HISTORY"];
+  const v = pyLower(pyStrip(raw === undefined || raw === null ? "" : String(raw)));
+  if (v === "on" || v === "1" || v === "true" || v === "yes") return "on";
+  if (v === "ab") return "ab";
+  return "off";
+}
+
+export function kimiNativeHistoryMode(): KimiHistMode {
+  return kimiNativeHistoryModeOf(process.env as Record<string, string | undefined>);
+}
+
+let abFlip = 0;
+
+/** 本次请求走哪条臂：off / on / a（原生历史）/ b（legacy） */
+export function kimiNativeHistoryArm(
+  env: Record<string, string | undefined>,
+): "off" | "on" | "a" | "b" {
+  const m = kimiNativeHistoryModeOf(env);
+  if (m === "on") return "on";
+  if (m === "off") return "off";
+  abFlip = (abFlip + 1) % 2;
+  return abFlip === 1 ? "a" : "b";
+}

@@ -7,6 +7,8 @@ import { maxContextChars, toolBlockAtHead, toolResultChars } from "./switches.ts
 import { clipHistory, pickQuest, renderHistoryParts, textOf } from "./history.ts";
 import { toolInstructions } from "./instructions.ts";
 import type { ProtoFamily } from "./family.ts";
+import { renderKimiNativeHistory, kimiSystemNote } from "./kimixtml.ts";
+import type { ToolSpecs } from "../protocol/tags.ts";
 import { pyLen, pySlice, pyStr, pyTruthy } from "./pystr.ts";
 
 function asMessages(messages: PyVal): PyVal[] {
@@ -39,6 +41,15 @@ export function buildPlainQuestion(
   return out.join("");
 }
 
+export interface AgentBuildOpts {
+  /** true ⇒ 上游是 kimi 时把历史渲染成原生 XTML（缺省 false = 现状逐字不变） */
+  kimiNativeHistory?: boolean;
+  allowed?: string[];
+  specs?: ToolSpecs;
+  /** 原生历史路径的可观测出口（纪律③：退回 legacy 必须留痕） */
+  diag?: Record<string, unknown>;
+}
+
 /** build_agent_question：对话记录 + 当前任务 + 工具清单 + 输出格式 */
 export function buildAgentQuestion(
   messages: PyVal,
@@ -47,10 +58,19 @@ export function buildAgentQuestion(
   forwardSystem: boolean = false,
   envExtra: string = "",
   family: ProtoFamily = "",
+  opts: AgentBuildOpts = {},
 ): string {
   const msgs = asMessages(messages);
   const [lastUser] = pickQuest(msgs, "");
-  const parts = renderHistoryParts(msgs, lastUser, forwardSystem);
+  const diag = opts.diag ?? {};
+  // ⭐ 2026-12-07 用户要求：kimi 时把**历史**转成原生 XTML（只转历史；工具清单与输出格式不动）
+  let native: string[] | null = null;
+  if (opts.kimiNativeHistory === true && family === "kimi") {
+    native = renderKimiNativeHistory(
+      msgs, lastUser, forwardSystem, opts.allowed ?? [], opts.specs ?? new Map(), diag);
+    if (native === null && !diag["kimi_hist_fallback"]) diag["kimi_hist_fallback"] = "unknown";
+  }
+  const parts = native === null ? renderHistoryParts(msgs, lastUser, forwardSystem) : [];
 
   let toolTail = false;
   if (msgs.length) {
@@ -61,7 +81,16 @@ export function buildAgentQuestion(
   }
 
   const out: string[] = [];
-  if (parts.length) {
+  if (native !== null) {
+    // ⭐ 原生路径：每条消息一块（官方形状自带 <|end_of_msg|>），裁剪仍是**消息边界原子**的
+    if (native.length) {
+      const [head2, tail2, omitted2] = clipHistory(native, maxContextChars());
+      const kept2 = head2.slice();
+      if (omitted2) kept2.push(kimiSystemNote("[…中间省略 " + String(omitted2) + " 字…]"));
+      for (const t of tail2) kept2.push(t);
+      out.push(kept2.join(""));
+    }
+  } else if (parts.length) {
     const [head, tail, omitted] = clipHistory(parts, maxContextChars());
     const kept = head.slice();
     if (omitted) kept.push("[…中间省略 " + String(omitted) + " 字…]");
@@ -76,12 +105,15 @@ export function buildAgentQuestion(
     // ⭐ 2026-12-06 用户要求「尊重原生消息」：上一步工具返回**缺省原样**
     //   （原来硬砍 2000 字且**静默**，砍掉的正是最新鲜的上下文）；
     //   要截断用 POLYMAS_TOOL_RESULT_CHARS，且必带「已截断」标记。
-    const rawTail = textOf(msgs[msgs.length - 1]);
-    const tailCap = toolResultChars();
-    const shownTail = tailCap > 0 && pyLen(rawTail) > tailCap
-      ? pySlice(rawTail, 0, tailCap) + "…（已截断，原 " + String(pyLen(rawTail)) + " 字）"
-      : rawTail;
-    out.push("\n\n上一步的工具返回：\n" + shownTail);
+    // ⭐ 原生历史模式下它已经作为 role="tool" 消息块渲染 ⇒ 这里不再重复正文（只留判断指令）
+    if (native === null) {
+      const rawTail = textOf(msgs[msgs.length - 1]);
+      const tailCap = toolResultChars();
+      const shownTail = tailCap > 0 && pyLen(rawTail) > tailCap
+        ? pySlice(rawTail, 0, tailCap) + "…（已截断，原 " + String(pyLen(rawTail)) + " 字）"
+        : rawTail;
+      out.push("\n\n上一步的工具返回：\n" + shownTail);
+    }
     // ⭐ 协议 v2：没有 action=final 这回事了，够了就直接写正文
     const tailFinal = "直接写最终回答";
     out.push(

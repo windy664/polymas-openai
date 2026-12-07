@@ -16,6 +16,7 @@ import { textOf, pickQuest } from "../prompt/history.ts";
 import { buildAgentQuestion, buildPlainQuestion } from "../prompt/build.ts";
 import { stripOldProtocolMessages } from "../prompt/oldproto.ts";
 import { familyOf, type ProtoFamily } from "../prompt/family.ts";
+import { kimiNativeHistoryArm } from "../prompt/switches.ts";
 import { declaredToolNames } from "../prompt/schema.ts";
 import { parseAgentReplySafe, stripProviderDecoration, toolSpecs, type ToolSpecs } from "../protocol/index.ts";
 import { sanitizeReasoning, toolCallsOf } from "../reasoning/gate.ts";
@@ -179,6 +180,10 @@ export interface ChatPrep {
   nativeStripped: number;
   /** ⭐ 本轮提示词教的是哪家的原生信封（"" = 仍教 <tool>） */
   family: ProtoFamily;
+  /** ⭐ 本轮历史走哪条臂：off / on / a（原生 XTML）/ b（legacy） */
+  kimiHist: string;
+  /** ⭐ 原生历史路径的 diag（退回原因 / 转换块数 / 拒派块数；纪律③留痕） */
+  kimiHistDiag: Record<string, unknown>;
 }
 
 export type ChatPrepResult =
@@ -259,6 +264,8 @@ export function prepareChat(
   } catch { /* pass */ }
 
   let family: ProtoFamily = "";
+  let kimiHist = "off";
+  const kimiHistDiag: Record<string, unknown> = {};
   const compactLite = agentMode && compactLiteMode(deps.env) && isCompactionRequest(msgs);
   const protoMode = agentMode && !compactLite;
   const allowed = agentMode ? declaredToolNames(rawTools) : [];
@@ -287,14 +294,25 @@ export function prepareChat(
     }
     // ⭐ 协议家族按**客户端请求的模型码**取：拼提示词时上游型号还没解析完
     //    （resolveAuto 要用 question 的长度），生产泳道关、auto 已死 ⇒ 两者一致。
+    // ⚠️ splitModel 只认**上游模型清单里**的型号码：认不出的型号实际会走默认模型
+    //    ⇒ 此时 family 为空、**不能**按 kimi 转历史（否则会给非 kimi 的上游喂 kimi 信封）。
     let famModel = "";
     try {
       const [, m0] = gw.splitModel(body.has("model") ? pyStr(body.get("model")) : "polymas");
       famModel = m0;
     } catch { famModel = ""; }
     family = familyOf(famModel);
+    // ⭐ 2026-12-07 用户要求：kimi 时把**历史**转成原生 XTML（env 开关，缺省 off；ab 逐请求交替）
+    const arm = kimiNativeHistoryArm(deps.env);
+    kimiHist = arm;
     question = buildAgentQuestion(
-      msgs, rawTools, quest, agentForwardSystem(deps.env), envExtra, family);
+      msgs, rawTools, quest, agentForwardSystem(deps.env), envExtra, family,
+      {
+        kimiNativeHistory: arm === "on" || arm === "a",
+        allowed: allowed,
+        specs: specs,
+        diag: kimiHistDiag,
+      });
     const ex = new PyDict();
     ex.set("agent", true);
     ex.set("tools", pyInt((rawTools as PyVal[]).length));
@@ -384,6 +402,7 @@ export function prepareChat(
     prep: {
       msgs, rawTools, agentMode, cleanTime, compactLite, protoMode, allowed, specs,
       question, model, course, upModel, autoFlag, oldProtoStripped, nativeStripped, family,
+      kimiHist, kimiHistDiag,
       up: upModel || DEFAULT_MODEL,
     },
   };
@@ -484,6 +503,10 @@ export async function handleChatNonStream(
     oldproto_stripped: p.oldProtoStripped,
     native_stripped: p.nativeStripped,
     proto_family: p.family || null,
+    kimi_hist: p.kimiHist,
+    kimi_hist_fallback: p.kimiHistDiag["kimi_hist_fallback"] ?? null,
+    kimi_hist_converted: p.kimiHistDiag["kimi_hist_converted"] ?? 0,
+    kimi_hist_broken: p.kimiHistDiag["kimi_hist_broken"] ?? 0,
     ms: Math.trunc((deps.now() - t0) * 1000),
     status: blank ? 502 : 200, ok: blank ? 0 : 1,
     error: blank ? blankLogErr : null,

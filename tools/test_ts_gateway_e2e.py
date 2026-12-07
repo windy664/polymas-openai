@@ -90,6 +90,24 @@ WANT_SPEED_IN_TMP = True
 WANT_SPEED_WRITTEN = True
 WANT_SPEED_MODEL = "glm-5.3"
 WANT_SPEED_MIN_N = 1
+# ⭐ Kimi 原生历史开关（纪律⑤：端到端验一次，不只测函数）
+WANT_KIMI_HEALTH_MODE = "on"
+WANT_KIMI_DEFAULT_MODE = "off"
+WANT_KIMI_STATUS = 200
+WANT_KIMI_ARM = "on"
+WANT_KIMI_Q_BLOCKS = (
+    '<|open|>message role="user"<|sep|>第一句<|close|>message<|sep|><|end_of_msg|>'
+    '<|open|>message role="assistant"<|sep|>'
+    '<|open|>think<|sep|><|close|>think<|sep|>'
+    '<|open|>response<|sep|><|close|>response<|sep|>'
+    '<|open|>tools<|sep|>'
+    '<|open|>call tool="read" index="1"<|sep|>'
+    '<|open|>argument key="filePath" type="string"<|sep|>a.txt<|close|>argument<|sep|>'
+    '<|close|>call<|sep|><|close|>tools<|sep|>'
+    '<|close|>message<|sep|><|end_of_msg|>'
+    '<|open|>message role="tool" tool="read" index="1"<|sep|>文件内容'
+    '<|close|>message<|sep|><|end_of_msg|>'
+)
 
 fails: list[str] = []
 
@@ -138,6 +156,9 @@ def main() -> int:
     check(bool(hj.get("started_at")),
           "/health 的 started_at 非空",
           "实际 %r" % (hj.get("started_at"),))
+    check(hj.get("kimi_native_history") == WANT_KIMI_DEFAULT_MODE,
+          "/health 的 kimi_native_history 缺省 == %r（生产行为不变）" % WANT_KIMI_DEFAULT_MODE,
+          "实际 %r" % (hj.get("kimi_native_history"),))
     e = r.get("env") or {}
     check(e.get("status") == WANT_ENV_STATUS, "/polymas/env → %d" % WANT_ENV_STATUS,
           "实际 %r" % (e.get("status"),))
@@ -370,6 +391,26 @@ def main() -> int:
     check(isinstance(row, dict) and int(row.get("n") or 0) >= WANT_SPEED_MIN_N,
           "stats[%r].n >= %d" % (WANT_SPEED_MODEL, WANT_SPEED_MIN_N),
           "实际 stats 键=%r 该行=%r" % (sorted(stats)[:6], row))
+
+    print("[10] Kimi 原生历史开关（纪律⑤：端到端）", flush=True)
+    km = r.get("kimi") or {}
+    check((km.get("health") or {}).get("kimi_native_history") == WANT_KIMI_HEALTH_MODE,
+          "/health 的 kimi_native_history == %r" % WANT_KIMI_HEALTH_MODE,
+          "实际 %r" % ((km.get("health") or {}).get("kimi_native_history"),))
+    check(km.get("status") == WANT_KIMI_STATUS,
+          "带历史的 kimi agent 请求 → %d" % WANT_KIMI_STATUS,
+          "实际 %r" % (km.get("status"),))
+    kq = km.get("question") or ""
+    check(WANT_KIMI_Q_BLOCKS in kq,
+          "上游真正收到的 question 含逐字正确的原生 XTML 历史块",
+          "实际 %r" % (kq[:260],))
+    check("<对话记录>" not in kq,
+          "上游收到的 question 里不再有 legacy <对话记录> 外壳",
+          "实际 %r" % (kq[:160],))
+    klog = km.get("log") or {}
+    check(klog.get("kimi_hist") == WANT_KIMI_ARM and klog.get("kimi_hist_fallback") is None,
+          "请求日志 kimi_hist == %r 且没有退回 legacy" % WANT_KIMI_ARM,
+          "实际 kimi_hist=%r fallback=%r" % (klog.get("kimi_hist"), klog.get("kimi_hist_fallback")))
 
     print()
     if fails:

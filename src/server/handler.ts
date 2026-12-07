@@ -10,6 +10,7 @@ import { PyDict, pyLoads, pySorted, type PyVal } from "../protocol/pyjson.ts";
 import { pyDump, encodeUtf8Strict, type DumpVal } from "../openai/pydump.ts";
 import { pyLen, pySlice, pyIntStrict, pyStr, pyTruthy } from "../prompt/pystr.ts";
 import { KG_ASSISTANT_MODELS } from "../gateway/select.ts";
+import { kimiNativeHistoryModeOf } from "../prompt/switches.ts";
 
 export type Headers = [string, string][];
 
@@ -191,6 +192,7 @@ export function handleGet(gw: Gateway, req: Request, deps: Deps): Response {
     d.set("stale_files", f.stale_files);
     d.set("agent_lane_mode", agentLaneMode(deps.env));
     d.set("clean_time_mode", cleanTimeMode(deps.env));
+    d.set("kimi_native_history", kimiNativeHistoryModeOf(deps.env));
     return jsonResponse(200, d);
   }
   if (path === "/v1/models") {
