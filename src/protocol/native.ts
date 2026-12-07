@@ -452,12 +452,17 @@ export function extractNativeCalls(
         }
       }
     }
-    // ⛔ 必填参数缺失 ⇒ 同样拒绝派发（客户端只会回一句「xxx: Missing key」，
-    //    用户看到的是「opencode 不会工作」，而我们连日志里都看不出来）。
+    // ⭐⭐ 2026-12-07 生产事故 50113（用户反馈「truncated; not executed」）：
+    //    上游把调用块发**完整**了，只缺 description 这类纯展示用必填参数，
+    //    旧逻辑把它和真截断混进同一个 blocked 出口 ⇒ index.ts 判 proto_broken
+    //    ⇒ stream.ts 映射成 502「truncated; not executed」，整条对话不可用。
+    //    知识库判据（ATLAS TROUBLESHOOTING）：空/缺参应给 per-tool 处理，
+    //    而非截断重映射 ⇒ 按 schema 类型注入空默认值后**正常派发**，并留痕。
     const missing = (spec.required || []).filter((k) => !args.has(k));
     if (missing.length) {
-      blocked.push({ name: b.name, reason: "native_missing_required:" + missing.join(",") });
-      continue;
+      // ⛔ 不注入空默认值（那等于替上游编造参数），也不 blocked（形状是完整的）：
+      //    只留痕，交给 usable.ts::unusableCalls + retry.ts 收口（原样重发一次）。
+      noteList(d, "native_missing_required", b.name + ":" + missing.join(","));
     }
     calls.push([b.name, pyDumps(args)]);
   }

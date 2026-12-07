@@ -52,6 +52,8 @@ WANT_MULTI_FIRST = "first"
 WANT_DOUBLE_CODE = "x"
 WANT_MULTI_N = 7
 WANT_PROSE = "你可以写 <" + "tool_call> 这个标签，或者直接写 <" + "tool_call>run_code 也行。这里只是说明格式。"
+#: ⭐ 缺必填参数不再判协议坏 ⇒ 留痕的字符串（硬编码：shell 的必填是 command）
+WANT_NOARGS_TRACE = "shell:command"
 WANT_XTML_PLAIN = "<|open|>message role=" + chr(34) + "assistant" + chr(34) + "<|sep|><|open|>response<|sep|>你好<|close|>response<|sep|><|end_of_msg|>"
 
 FAILED: list[str] = []
@@ -257,10 +259,14 @@ check("11.2 记 proto_broken + proto_shape=native_bad_args",
       x["diag"].get("proto_broken") is True
       and x["diag"].get("proto_shape") == "native_bad_args", repr(x["diag"]))
 x = r["xtml_noargs"]
-check("11.3 必填参数整个缺失 ⇒ 不派发", x.get("kind") != "calls", repr(x))
-check("11.4 记 proto_broken + 形状以 native_missing_required 开头",
-      x["diag"].get("proto_broken") is True
-      and str(x["diag"].get("proto_shape")).startswith("native_missing_required"),
+#: ⭐⭐ 2026-12-07 生产事故 50113：调用块**形状完整**、只缺必填参数，旧逻辑判协议坏
+#:   ⇒ stream.ts 映射成 502「truncated; not executed」，整条对话不可用。
+#:   ⇒ 现在：照派 + 留痕；「派出的调用缺必填」由 usable.ts::unusableCalls + retry.ts 收口。
+check("11.3 必填参数整个缺失 ⇒ 照派（形状完整，不许判协议坏）",
+      x.get("kind") == "calls" and x.get("n_calls") == 1, repr(x))
+check("11.4 不记 proto_broken，改为留痕 native_missing_required == [%r]" % WANT_NOARGS_TRACE,
+      not x["diag"].get("proto_broken")
+      and (x["diag"].get("native_missing_required") or []) == [WANT_NOARGS_TRACE],
       repr(x["diag"]))
 
 print("[13] 官方文法正向生成：六种 type（依据 encoding_k3.py 的 _xtml_type / _xtml_value）")

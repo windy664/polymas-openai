@@ -5,7 +5,7 @@
 //    现在只认 <tool name="工具名"> 标签信封 + 自由文本参数（见 tags.ts）。
 //    回滚方式：git revert 换协议那个提交。
 import { PY_S_CLASS, pyStrip, pyRstrip } from "./pyjson.ts";
-import { extractTagCalls, stripSpans, type ToolSpecs } from "./tags.ts";
+import { extractTagCalls, stripSpans, type Call, type ToolSpecs } from "./tags.ts";
 import { extractNativeCalls } from "./native.ts";
 import { recoverBareCalls } from "./bareargs.ts";
 import { repairAnswer } from "./repair.ts";
@@ -80,29 +80,35 @@ export function parseAgentReply(
   const text = fixed.text;
 
   const sp: ToolSpecs = specs !== null ? specs : new Map();
-  const r = extractTagCalls(text, allowed || [], sp, d);
 
-  if (r.calls.length) {
+  // ⭐⭐ 2026-12-07 用户拍板：入向**并联全收** ——
+  //    「上游给你的不论什么协议，你都收，然后根据我们所有的协议库直接解析就行」。
+  //    ⇒ 三个协议库（<tool> 标签 / 各家原生信封 / 裸参数签名反推）**都跑**，
+  //      只要库里解析出可派发的调用就派发；**不因为另一个库认不出或拒派就把整轮判成坏**。
+  //    （旧实现是串行 fallback：<tool> 一有调用就 return，原生信封里的其余调用跟着丢。）
+  const r = extractTagCalls(text, allowed || [], sp, d);
+  const nv = extractNativeCalls(text, allowed || [], sp, d);
+  if (nv.families.length) d["native_family"] = nv.families;
+
+  // 合并去重：同名 + 参数逐字相同 ⇒ 只留一份（模型混写时两边会认出同一个调用）
+  const merged: Call[] = [];
+  const seenKeys = new Set<string>();
+  for (const c of r.calls.concat(nv.calls)) {
+    const key = String(c[0]) + "\u0000" + String(c[1]);
+    if (seenKeys.has(key)) continue;
+    seenKeys.add(key);
+    merged.push(c);
+  }
+  if (merged.length) {
     d["kind"] = "calls";
-    d["tag_calls"] = r.calls.length;
+    if (r.calls.length) d["tag_calls"] = r.calls.length;
+    if (nv.calls.length) d["native_calls"] = nv.calls.length;
     // ⭐⭐ 2026-12-07 用户发现：模型写了结论正文 + 工具块时，原实现把正文**整个丢掉**
     //    （content=null）⇒ 客户端历史里没有「我已经给过结论」⇒ 下一轮它继续跑、永远停不下来。
     //    （实测近 6 小时 42 条请求共丢掉 126081 字模型正文，最大一条 9.4 万字。）
     //    ⇒ 块外正文放进 diag.answer_text，由 server 层原样交给客户端（与 tool_calls 并存）。
-    d["answer_text"] = stripSpans(text, r.spans);
-    return ["calls", r.calls];
-  }
-
-  // ⭐ 原生信封兜底（2026-12-07）：<tool> 一个都没解析出来时，才认各家模型的原生信封
-  //    （DeepSeek DSML / Qwen-GLM <tool_call> / Kimi special token）。
-  //    ⚠️ 顺序不能反：<tool> 是实测五家都听话的主路径，原生信封只是救火。
-  const nv = extractNativeCalls(text, allowed || [], sp, d);
-  if (nv.families.length) d["native_family"] = nv.families;
-  if (nv.calls.length) {
-    d["kind"] = "calls";
-    d["native_calls"] = nv.calls.length;
-    d["answer_text"] = stripSpans(text, nv.spans); // ⭐ 同上：块外正文不许丢
-    return ["calls", nv.calls];
+    d["answer_text"] = stripSpans(text, r.spans.concat(nv.spans));
+    return ["calls", merged];
   }
   if (nv.blocked.length || nv.truncated) {
     // ⛔ 认出了原生信封却派发不了 ⇒ 同样不许静默当正文
