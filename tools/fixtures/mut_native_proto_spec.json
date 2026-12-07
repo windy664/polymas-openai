@@ -1,0 +1,58 @@
+[
+  {
+    "label": "m1_no_abbrev_close",
+    "file": "src/protocol/native.ts",
+    "old": "      if (closing) {\n        if (pOpen && inv) {",
+    "new": "      if (false) {\n        if (pOpen && inv) {",
+    "why": "无名闭合标记不再收口 ⇒ 参数丢失（[18] 必须红）"
+  },
+  {
+    "label": "m2_no_name_inferred",
+    "file": "src/protocol/native.ts",
+    "old": "        if (cands.length === 1) {",
+    "new": "        if (cands.length === 999999) {",
+    "why": "取消唯一匹配反推 ⇒ 无 invoke 形态仍判散文（[19] 必须红）"
+  },
+  {
+    "label": "m3_no_ambiguous_trace",
+    "file": "src/protocol/native.ts",
+    "old": "          noteList(d, \"native_name_ambiguous\", keys.join(\",\") + \"=>\" + (cands.join(\"|\") || \"-\"));",
+    "new": "          void 0;",
+    "why": "不猜的时候不留痕 ⇒ 静默（[19.7] 必须红）"
+  },
+  {
+    "label": "m4_no_abbrev_trace",
+    "file": "src/protocol/native.ts",
+    "old": "  if (sc.abbrev > 0) noteList(d, \"native_abbrev_close\", String(sc.abbrev));",
+    "new": "  void 0;",
+    "why": "容忍残缺却不留痕 ⇒ 静默（[18.6] 必须红）"
+  },
+  {
+    "label": "m5_dsml_single_bar",
+    "file": "src/protocol/native.ts",
+    "old": "const DSML_TAG_RE = /<(\\/?)[｜|]{1,2}\\s*DSML\\s*[｜|]{1,2}\\s*([A-Za-z_][A-Za-z0-9_]*)?([^>]*)>/g;",
+    "new": "const DSML_TAG_RE = /<(\\/?)[｜|]{1,1}\\s*DSML\\s*[｜|]{1,2}\\s*([A-Za-z_][A-Za-z0-9_]*)?([^>]*)>/g;",
+    "why": "分隔符退回只认单竖线 ⇒ 上游实吐的双全角被丢（[1.12]/[1.15] 必须红）"
+  },
+  {
+    "label": "m6_dsml_tag_required",
+    "file": "src/protocol/native.ts",
+    "old": "\\s*([A-Za-z_][A-Za-z0-9_]*)?([^>]*)>/g;",
+    "new": "\\s*([A-Za-z_][A-Za-z0-9_]*)([^>]*)>/g;",
+    "why": "标签名退回必填 ⇒ 无名闭合整条不识别（[18] 必须红）"
+  },
+  {
+    "label": "m7_no_missing_trace",
+    "file": "src/protocol/native.ts",
+    "old": "      noteList(d, \"native_missing_required\", b.name + \":\" + missing.join(\",\"));",
+    "new": "      void 0;",
+    "why": "缺必填参数不留痕（[11] 必须红）"
+  },
+  {
+    "label": "m8_ignore_allowlist",
+    "file": "src/protocol/native.ts",
+    "old": "    if (!allow.includes(b.name)) { blocked.push({ name: b.name, reason: \"name_rejected\" }); continue; }",
+    "new": "    if (false) { blocked.push({ name: b.name, reason: \"name_rejected\" }); continue; }",
+    "why": "白名单失效 ⇒ 任意工具名都派（[5] 必须红）"
+  }
+]
