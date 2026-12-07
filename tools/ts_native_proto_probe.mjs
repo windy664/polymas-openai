@@ -73,6 +73,15 @@ const DSML = "<" + B + "DSML" + B + " calls>\n"
   + "</" + B + "DSML" + B + " invoke>\n</" + B + "DSML" + B + " calls>";
 const DSML_TRUNC = "<" + B + "DSML" + B + " calls>\n<" + B + "DSML" + B + " invoke name=\"run_code\">\n"
   + "<" + B + "DSML" + B + " parameter name=\"code\" string=\"true\">const r = 1;";
+// ⭐⭐ 2026-12-07 生产实证（trace 20:40:55 / 20:53:59）：opencode 侧报
+//    `read: path Missing key. Arguments provided: {}` ⇒ 上游把参数结束标记写成
+//    **无名** `</｜DSML｜>`（省掉 "parameter"），而 invoke 正常闭合。
+//    旧解析器认不出无名标记 ⇒ 参数丢失、块却判「完整」⇒ 派出 arguments:{}。
+const DSML_ABBREV = "<｜DSML｜ calls>\n"
+  + "<｜DSML｜ invoke name=\"shell\">\n"
+  + "<｜DSML｜ parameter name=\"command\" string=\"true\">date</｜DSML｜>\n"
+  + "<｜DSML｜ parameter name=\"timeout\" string=\"true\">600000</｜DSML｜>\n"
+  + "</｜DSML｜ invoke>\n</｜DSML｜ calls>";
 const DSML_REJECTED = "<" + B + "DSML" + B + " calls>\n<" + B + "DSML" + B + " invoke name=\"rm_rf\">\n"
   + "<" + B + "DSML" + B + " parameter name=\"path\" string=\"true\">/</" + B + "DSML" + B + " parameter>\n"
   + "</" + B + "DSML" + B + " invoke>\n</" + B + "DSML" + B + " calls>";
@@ -258,6 +267,7 @@ process.stdout.write(JSON.stringify({
   dsml_curly: parse(CURLY_DSML),
   dsml_trunc: parse(DSML_TRUNC),
   dsml_rejected: parse(DSML_REJECTED),
+  dsml_abbrev: parse(DSML_ABBREV),
   xtml_str: parse(XTML_STR),
   xtml_num: parse(XTML_NUM),
   xtml_json: parse(XTML_JSON),

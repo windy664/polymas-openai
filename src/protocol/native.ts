@@ -40,10 +40,12 @@ interface Scan {
   spans: [number, number][];
   truncated: boolean;
   families: string[];
+  /** ⭐ 上游把闭合标签写成无名 `</｜DSML｜>` 的次数（2026-12-07 生产实证） */
+  abbrev: number;
 }
 
 function newScan(): Scan {
-  return { blocks: [], spans: [], truncated: false, families: [] };
+  return { blocks: [], spans: [], truncated: false, families: [], abbrev: 0 };
 }
 
 function noteFamily(out: Scan, f: string): void {
@@ -114,7 +116,13 @@ function noteList(d: Record<string, any>, key: string, v: string): void {
 // ⚠️ 分隔符**容忍全角/半角混合**：官方是全角 `｜DSML｜`；上游偶尔写半角 `|DSML|`；
 //    修复层把「紧跟 < 或紧接 >」的全角还原成半角 ⇒ 实测会出现 <|DSML｜ calls> 这种混合体。
 //    ⇒ 左右两侧各独立接受 [｜|]，不要求对称。
-const DSML_TAG_RE = /<(\/?)[｜|]{1,2}\s*DSML\s*[｜|]{1,2}\s*([A-Za-z_][A-Za-z0-9_]*)([^>]*)>/g;
+// ⚠️⚠️ 2026-12-07 第二种生产实证（trace 20:40:55 / 20:53:59）：上游还会把
+//    `</｜DSML｜ parameter>` **缩写**成 `</｜DSML｜>` —— 标签名整个省掉。
+//    旧正则要求标签名必填 ⇒ 这个结束标记不被识别 ⇒ parameter 永不闭合 ⇒
+//    参数值丢失，但 invoke 正常闭合 ⇒ 网关判「块完整」（truncated=0 / proto_broken=0）
+//    ⇒ 照派 arguments:{} ⇒ 客户端报 `read: path Missing key. Arguments provided: {}`。
+//    ⇒ 标签名改为**可选**，无名标签按「最近未闭合的标签」收口（见 scanDsml）。
+const DSML_TAG_RE = /<(\/?)[｜|]{1,2}\s*DSML\s*[｜|]{1,2}\s*([A-Za-z_][A-Za-z0-9_]*)?([^>]*)>/g;
 
 function scanDsml(src: string, out: Scan): void {
   DSML_TAG_RE.lastIndex = 0;
@@ -127,9 +135,26 @@ function scanDsml(src: string, out: Scan): void {
   while ((m = DSML_TAG_RE.exec(src)) !== null) {
     seen = true;
     const closing = m[1] === "/";
-    const tag = m[2].toLowerCase();
+    const tag = (m[2] || "").toLowerCase();
     const attrs = m[3] || "";
     const tagEnd = m.index + m[0].length;
+    if (tag === "") {
+      // ⭐ 无名标签（`</｜DSML｜>`）：按最近的未闭合块收口 —— 先 parameter，再 invoke。
+      //   上游实证形态：`<｜DSML｜ parameter name="path" string="true">/…/x.yml</｜DSML｜>`
+      //   ⇒ 这里必须把值收进 kv，否则参数丢失且所有诊断位都是 0（静默）。
+      if (closing) {
+        if (pOpen && inv) {
+          inv.kv.push([pOpen.k, trimTagValue(src.slice(pOpen.start, m.index)), pOpen.strFlag]);
+          pOpen = null;
+          out.abbrev++;
+        } else if (inv) {
+          out.blocks.push({ family: "dsml", name: inv.name || "?", span: [inv.start, tagEnd], args: null, kv: inv.kv, reason: inv.name ? "" : "native_no_name" });
+          inv = null;
+          out.abbrev++;
+        }
+      }
+      continue;
+    }
     if (tag === "calls" || tag === "function_calls") {
       if (!closing) { if (outerStart < 0) outerStart = m.index; }
       else outerEnd = tagEnd;
@@ -482,6 +507,8 @@ export function extractNativeCalls(
     }
     calls.push([b.name, pyDumps(args)]);
   }
+  // 纪律③：容忍了残缺就要留痕（别让「上游写残、我们猜对了」这件事消失）
+  if (sc.abbrev > 0) noteList(d, "native_abbrev_close", String(sc.abbrev));
   return { calls: calls, blocked: blocked, truncated: sc.truncated, spans: spans, families: sc.families };
 }
 

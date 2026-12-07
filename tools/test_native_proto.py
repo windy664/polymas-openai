@@ -54,6 +54,10 @@ WANT_MULTI_N = 7
 WANT_PROSE = "你可以写 <" + "tool_call> 这个标签，或者直接写 <" + "tool_call>run_code 也行。这里只是说明格式。"
 #: ⭐ 缺必填参数不再判协议坏 ⇒ 留痕的字符串（硬编码：shell 的必填是 command）
 WANT_NOARGS_TRACE = "shell:command"
+#: ⭐ 无名闭合标签用例（2026-12-07 opencode 报 read:path Missing key 的原文形态）
+WANT_ABBREV_CMD = "date"
+WANT_ABBREV_TIMEOUT = 600000
+WANT_ABBREV_TRACE = ["2"]
 WANT_XTML_PLAIN = "<|open|>message role=" + chr(34) + "assistant" + chr(34) + "<|sep|><|open|>response<|sep|>你好<|close|>response<|sep|><|end_of_msg|>"
 
 FAILED: list[str] = []
@@ -327,6 +331,21 @@ check("17.1 弯引号属性照样派发 probe_tool", n == WANT_PROBE, repr(x))
 check("17.2 参数表逐字等于 {'message': 'hello'}（键名不许带弯引号）",
       args_of(a) == {"message": "hello"}, repr(a))
 check("17.3 不许记 proto_broken", not x["diag"].get("proto_broken"), repr(x["diag"]))
+
+print("[18] 参数结束标记**省掉标签名**（`</｜DSML｜>`；2026-12-07 opencode 报 read:path Missing key 的原文形态）")
+#: ⭐ trace 原文（20:40:55 / 20:53:59）：上游吐
+#:   `<｜DSML｜ parameter name="path" string="true">/…</｜DSML｜>` 紧跟 `</｜DSML｜ invoke>`
+#:   ⇒ 无名结束标记被旧正则整条忽略 ⇒ 参数丢失、块却判完整 ⇒ 网关派 arguments:{}
+#:   ⇒ 客户端校验失败（read: path Missing key）。期望值硬编码，见上方 WANT_ABBREV_*。
+x = r["dsml_abbrev"]
+n, a = first_call(x)
+d = args_of(a)
+check("18.1 无名闭合标签照样派发 shell", n == WANT_SHELL, repr(x))
+check("18.2 第一个参数（command）逐字等于期望", d.get("command") == WANT_ABBREV_CMD, repr(d))
+check("18.3 第二个参数（timeout）按整数解，不是字符串", d.get("timeout") == WANT_ABBREV_TIMEOUT, repr(d))
+check("18.4 参数表不许是空对象（这就是 opencode 报 Missing key 的直接原因）", d != {}, repr(a))
+check("18.5 不许被判 proto_broken", not x["diag"].get("proto_broken"), repr(x["diag"]))
+check("18.6 容忍残缺要留痕 native_abbrev_close", x["diag"].get("native_abbrev_close") == WANT_ABBREV_TRACE, repr(x["diag"]))
 
 print("[9] 入站历史清洗（只吞 assistant 残片，正文不动）")
 check("9.1 XTML 残片被吞掉", r["strip_xtml"]["n"] >= 1 and r["strip_xtml"]["out"].strip() == "",
