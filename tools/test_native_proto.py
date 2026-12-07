@@ -58,6 +58,11 @@ WANT_NOARGS_TRACE = "shell:command"
 WANT_ABBREV_CMD = "date"
 WANT_ABBREV_TIMEOUT = 600000
 WANT_ABBREV_TRACE = ["2"]
+#: ⭐ 无 invoke 行（工具名丢失）用例：命令逐字、timeout 是整数、留痕写的是反推出的工具名
+WANT_NOINV_CMD = "git status --porcelain" + chr(10) + "echo ---" + chr(10) + "git rev-parse HEAD"
+WANT_NOINV_TIMEOUT = 60
+WANT_NOINV_TRACE = ["implicit:shell"]
+WANT_NOINV_WORKDIR = "/home/user/Projects/polymas-openai"
 WANT_XTML_PLAIN = "<|open|>message role=" + chr(34) + "assistant" + chr(34) + "<|sep|><|open|>response<|sep|>你好<|close|>response<|sep|><|end_of_msg|>"
 
 FAILED: list[str] = []
@@ -346,6 +351,22 @@ check("18.3 第二个参数（timeout）按整数解，不是字符串", d.get("
 check("18.4 参数表不许是空对象（这就是 opencode 报 Missing key 的直接原因）", d != {}, repr(a))
 check("18.5 不许被判 proto_broken", not x["diag"].get("proto_broken"), repr(x["diag"]))
 check("18.6 容忍残缺要留痕 native_abbrev_close", x["diag"].get("native_abbrev_close") == WANT_ABBREV_TRACE, repr(x["diag"]))
+
+print("[19] 上游把 invoke 整行丢掉（参数裸挂在 calls 下；trace 20:49:58 原文形态）")
+#: ⭐ 原文里没有 `<｜DSML｜ invoke name="shell">` ⇒ 工具名彻底缺失。
+#:   期望：按 schema 唯一匹配反推（command/workdir/timeout 恰好只有 shell 全接受），
+#:   且必须留痕；匹配不唯一或不命中时**不许猜**。
+x = r["dsml_noinv"]
+n, a = first_call(x)
+d = args_of(a)
+check("19.1 唯一匹配 ⇒ 反推出 shell 并派发", n == WANT_SHELL, repr(x))
+check("19.2 command 逐字等于期望（换行零转义）", d.get("command") == WANT_NOINV_CMD, repr(d))
+check("19.3 workdir 逐字等于期望", d.get("workdir") == WANT_NOINV_WORKDIR, repr(d))
+check("19.4 timeout 按整数解，不是字符串", d.get("timeout") == WANT_NOINV_TIMEOUT, repr(d))
+check("19.5 必须留痕 native_name_inferred", x["diag"].get("native_name_inferred") == WANT_NOINV_TRACE, repr(x["diag"]))
+y = r["dsml_noinv_bad"]
+check("19.6 键名不属任何工具 ⇒ 不猜、不派调用", y.get("kind") == "text" and y["n_calls"] == 0, repr(y))
+check("19.7 不猜也要留痕 native_name_ambiguous", bool(y["diag"].get("native_name_ambiguous")), repr(y["diag"]))
 
 print("[9] 入站历史清洗（只吞 assistant 残片，正文不动）")
 check("9.1 XTML 残片被吞掉", r["strip_xtml"]["n"] >= 1 and r["strip_xtml"]["out"].strip() == "",

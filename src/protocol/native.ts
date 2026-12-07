@@ -178,6 +178,11 @@ function scanDsml(src: string, out: Scan): void {
     }
     if (tag === "parameter") {
       if (!closing) {
+        // ⭐⭐ 2026-12-07 生产实证（trace 20:49:58）：上游把 `<｜DSML｜ invoke name="shell">`
+        //   **整行**丢了，parameter 直接挂在 calls 下 ⇒ 工具名彻底缺失 ⇒ 整块被判散文
+        //   回给客户端（用户看到一堆 XML）。这里先建**隐式块**把参数收进来，
+        //   工具名留空，由 extractNativeCalls 按 schema 唯一匹配反推（不唯一就不猜）。
+        if (!inv) inv = { name: "", start: m.index, kv: [] };
         pOpen = { k: attrOf(attrs, "name"), strFlag: attrOf(attrs, "string"), start: tagEnd };
       } else if (pOpen && inv) {
         inv.kv.push([pOpen.k, trimTagValue(src.slice(pOpen.start, m.index)), pOpen.strFlag]);
@@ -189,8 +194,13 @@ function scanDsml(src: string, out: Scan): void {
   if (!seen) return;
   noteFamily(out, "dsml");
   if (inv) {
-    out.truncated = true;
-    out.blocks.push({ family: "dsml", name: inv.name || "?", span: [inv.start, src.length], args: null, kv: null, reason: "native_truncated" });
+    if (inv.name) {
+      out.truncated = true;
+      out.blocks.push({ family: "dsml", name: inv.name || "?", span: [inv.start, src.length], args: null, kv: null, reason: "native_truncated" });
+    } else {
+      // 隐式块（压根没有 invoke 行）：不是截断，参数可能已收全 ⇒ 交给唯一匹配反推
+      out.blocks.push({ family: "dsml", name: "?", span: [inv.start, src.length], args: null, kv: inv.kv, reason: "native_no_name" });
+    }
   }
   if (outerStart >= 0) {
     if (outerEnd > outerStart) out.spans.push([outerStart, outerEnd]);
@@ -475,7 +485,48 @@ export function extractNativeCalls(
   const allow = allowed || [];
   for (const b of sc.blocks) {
     spans.push(b.span);
-    if (b.reason) { blocked.push({ name: b.name, reason: b.reason }); continue; }
+    if (b.reason) {
+      // ⭐ 唯一能救的一类残缺：**工具名缺失、参数齐全**（上游丢了 invoke 行）。
+      //   纪律：不许猜。只有「按参数名恰好唯一匹配一个工具」时才派，并留痕；
+      //   0 个或多个候选 ⇒ 保持 blocked（宁可让上游重吐，也不派错的工具）。
+      if (b.reason === "native_no_name" && b.kv && b.kv.length > 0) {
+        const keys = b.kv.map((p) => p[0]);
+        const cands: string[] = [];
+        for (const nm of allow) {
+          const sp = specs.get(nm);
+          if (!sp) continue;
+          if (sp.required.every((r) => keys.includes(r)) && keys.every((k) => sp.props.has(k))) {
+            cands.push(nm);
+          }
+        }
+        if (cands.length === 1) {
+          const nm = cands[0];
+          const sp2 = specs.get(nm)!;
+          const a2 = new PyDict();
+          let bad = false;
+          for (const [k, raw, strFlag] of b.kv) {
+            if (!k) { bad = true; break; }
+            if (strFlag === "false") {
+              const rr = pyLoads(pyStrip(raw));
+              a2.set(k, (rr.ok ? (rr.value as PyVal) : raw) as PyVal);
+            } else {
+              a2.set(k, coerce(raw, sp2.props.get(k) || "any", d, nm + "." + k));
+            }
+          }
+          if (!bad) {
+            const miss = (sp2.required || []).filter((k) => !a2.has(k));
+            if (miss.length) noteList(d, "native_missing_required", nm + ":" + miss.join(","));
+            noteList(d, "native_name_inferred", "implicit:" + nm);
+            calls.push([nm, pyDumps(a2)]);
+            continue;
+          }
+        } else {
+          noteList(d, "native_name_ambiguous", keys.join(",") + "=>" + (cands.join("|") || "-"));
+        }
+      }
+      blocked.push({ name: b.name, reason: b.reason });
+      continue;
+    }
     if (!allow.includes(b.name)) { blocked.push({ name: b.name, reason: "name_rejected" }); continue; }
     const spec = specs.get(b.name) || { props: new Map<string, string>(), required: [] as string[] };
     let args: PyDict;

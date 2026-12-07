@@ -24,7 +24,7 @@ const TOOLS = [
   { type: "function", function: { name: "count_tool", description: "计数",
     parameters: { type: "object", properties: { n: { type: "integer" } }, required: ["n"] } } },
   { type: "function", function: { name: "shell", description: "跑命令",
-    parameters: { type: "object", properties: { command: { type: "string" }, timeout: { type: "integer" } },
+    parameters: { type: "object", properties: { command: { type: "string" }, workdir: { type: "string" }, timeout: { type: "integer" } },
       required: ["command"] } } },
   // ⭐ 官方文法正向样本用：故意不声明 properties/required（走 coerce 的 "any" 分支）
   { type: "function", function: { name: "types_tool", description: "类型覆盖",
@@ -77,6 +77,18 @@ const DSML_TRUNC = "<" + B + "DSML" + B + " calls>\n<" + B + "DSML" + B + " invo
 //    `read: path Missing key. Arguments provided: {}` ⇒ 上游把参数结束标记写成
 //    **无名** `</｜DSML｜>`（省掉 "parameter"），而 invoke 正常闭合。
 //    旧解析器认不出无名标记 ⇒ 参数丢失、块却判「完整」⇒ 派出 arguments:{}。
+// ⭐⭐ 2026-12-07 生产实证（trace 20:49:58）：上游把 `<｜DSML｜ invoke name="shell">`
+//    **整行**丢了，parameter 直接挂在 calls 下 ⇒ 工具名缺失 ⇒ 旧逻辑判散文回给客户端。
+//    期望：按 schema 唯一匹配反推出 shell（参数键恰好只有 shell 全接受）。
+const DSML_NOINV = "<｜DSML｜ calls>\n"
+  + "<｜DSML｜ parameter name=\"command\">git status --porcelain\necho ---\ngit rev-parse HEAD</｜DSML｜ parameter>\n"
+  + "<｜DSML｜ parameter name=\"workdir\">/home/user/Projects/polymas-openai</｜DSML｜>\n"
+  + "<｜DSML｜ parameter name=\"timeout\">60</｜DSML｜>\n"
+  + "</｜DSML｜>\n</｜DSML｜ calls>";
+//: 对照臂：键名不属于任何工具 ⇒ 必须**不猜**（0 候选）
+const DSML_NOINV_BAD = "<｜DSML｜ calls>\n"
+  + "<｜DSML｜ parameter name=\"nonexistent_key\">x</｜DSML｜>\n"
+  + "</｜DSML｜>\n</｜DSML｜ calls>";
 const DSML_ABBREV = "<｜DSML｜ calls>\n"
   + "<｜DSML｜ invoke name=\"shell\">\n"
   + "<｜DSML｜ parameter name=\"command\" string=\"true\">date</｜DSML｜>\n"
@@ -268,6 +280,8 @@ process.stdout.write(JSON.stringify({
   dsml_trunc: parse(DSML_TRUNC),
   dsml_rejected: parse(DSML_REJECTED),
   dsml_abbrev: parse(DSML_ABBREV),
+  dsml_noinv: parse(DSML_NOINV),
+  dsml_noinv_bad: parse(DSML_NOINV_BAD),
   xtml_str: parse(XTML_STR),
   xtml_num: parse(XTML_NUM),
   xtml_json: parse(XTML_JSON),
