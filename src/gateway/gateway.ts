@@ -354,6 +354,19 @@ export class TsGateway implements StreamGateway {
           rsn.push(text);
           yield ["reasoning", text];
         } else {
+          // ⭐⭐ 2026-12-07 生产实证（kimi-k3.1-pro，17:xx 那条 empty_answer 502）：
+          //    上游**只发 out_complete、不发增量 ANSWER** 时，out_complete 里带着**全量**文本
+          //    （含完整的 <tool name="read"> 调用）⇒ 非流式 chatOnce 有兜底
+          //    （src/upstream/sse.ts 的 chatOnce：if (!answer) answer = text），
+          //    但**流式 askStream 没有** ⇒ 流式侧拿到空正文 ⇒ 502 empty_answer
+          //    ⇒ 上游明明给了工具调用，用户却只看到「上游未返回任何内容」。
+          //    ⇒ 这里补上同样的兜底：还没收到任何增量时，把 out_complete 当答案。
+          //    ⚠️ 只在「一个增量都没收到」时用（out_complete 是全量 ⇒ 不能和增量拼）。
+          if (kind === "out_complete" && ans.length === 0 && pyTruthy(text as PyVal)) {
+            ans.push(text as string);
+            yield ["answer", text];
+            continue;
+          }
           // ⭐ 上游的**非答复**事件不许静默丢
           noteStreamEvent(this.tls, kind, text);
         }

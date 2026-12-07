@@ -48,6 +48,8 @@ WANT_OFFICIAL_ARR = [1, 2]
 WANT_ESCAPE_TOOL = "a&b"
 WANT_ESCAPE_KEY = 'k&1"x'
 WANT_MULTI_FIRST = "first"
+#: 双竖线夹具（DOUBLE_DSML）里的 code 值是 "x"；双竖线另一组（DSML_DOUBLE_FULL）用官方那套 code
+WANT_DOUBLE_CODE = "x"
 WANT_MULTI_N = 7
 WANT_PROSE = "你可以写 <" + "tool_call> 这个标签，或者直接写 <" + "tool_call>run_code 也行。这里只是说明格式。"
 WANT_XTML_PLAIN = "<|open|>message role=" + chr(34) + "assistant" + chr(34) + "<|sep|><|open|>response<|sep|>你好<|close|>response<|sep|><|end_of_msg|>"
@@ -136,11 +138,12 @@ check("1.12 ✅ 上游实吐的双全角 ｜｜DSML｜｜ 必须派发 run_code"
       (dbl.get("n_calls") or 0) == 1 and dbl.get("name") == WANT_RUN_CODE,
       repr(dbl))
 check("1.13 ✅ 双全角的 code 参数逐字等于期望",
-      dbld.get("code") == WANT_DSML_CODE, repr(dbld))
+      dbld.get("code") == WANT_DOUBLE_CODE, repr(dbld))
 check("1.14 ✅ 双全角不许被判 proto_broken（不许静默丢）", not dbl.get("proto_broken"), repr(dbl))
 dbl2, dbl2d = dsml_case("dsml_double_full")
 check("1.15 ✅ 双全角（另一组形状）同样必须派发",
-      (dbl2.get("n_calls") or 0) == 1 and dbl2d.get("description") == WANT_DSML_DESC,
+      (dbl2.get("n_calls") or 0) == 1 and dbl2d.get("code") == WANT_DSML_CODE
+      and dbl2d.get("description") == WANT_DSML_DESC,
       repr(dbl2))
 
 #: ③' 上游实吐的混合分隔符 ｜｜DSML｜|（左双全角、右全+半，16:49:25 trace 原文）⇒ **必须派发**

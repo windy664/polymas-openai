@@ -37,6 +37,7 @@ CORE = [
     # ⭐ 裸参数块（外壳丢失）⇒ schema 签名反推工具名重建调用；重建不出来也**不许 502**
     #   （2026-12-07 15:13 生产事故：deepseek 因此完全不可用）
     "tools/test_bareargs.py",
+    "tools/test_out_complete.py",
     # ⭐ 各家原生工具信封的解析兜底（DSML / Kimi K3 XTML / GLM-5.x / Qwen3.8）
     "tools/test_native_proto.py",
     # ⭐ 协议「看模型下菜」：家族映射只认有官方依据的型号 + 按家族教原生信封
@@ -100,6 +101,7 @@ ZH = {
     "tools/test_no_gateway_prose.py": "网关账目不进对话流：协议失败/空答复/上游异常都不许往正文写说明，失败走错误帧",
     "tools/test_native_proto.py": "各家原生工具信封：DeepSeek DSML / Kimi K3 XTML / GLM-5.x arg_key / Qwen3.8 function（认得出就派发，认不出绝不误伤正文）",
     "tools/test_bareargs.py": "裸参数块（外壳丢了）⇒ 用 schema 签名反推工具名重建调用；重建不出来也不许 502（降级留痕 + 剥残片）",
+    "tools/test_out_complete.py": "上游只发 out_complete（不发增量 ANSWER）时，流式侧不许丢内容（kimi 实证：明明有工具调用却报空答复 502）",
     "tools/test_family_prompt.py": "协议看模型下菜：家族映射只认有官方依据的型号（qwen3.7/豆包/GLM-4.5/K2 必须退回 <tool>）+ 按家族教原生信封",
     "tools/test_hybrid_tag.py": "模型混写协议也能救回：<tool> + <argument key> + </parameter>/</invoke>/</function>/</tool_call> 必须派发且参数完整；真截断/参数没收尾/跨块吞必须拒派",
     "tools/test_kimi_native_hist.py": "kimi 历史转原生 XTML：逐字对官方 encoding_k3.py 文法（开/闭标签、属性转义、think/response/tools、参数类型与原始字面量、json 兜底、工具结果重排与名字对齐）+ 解析器 round-trip + 开关关时 legacy 逐字不变 + 坏块不吞并",
