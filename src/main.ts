@@ -19,6 +19,8 @@ import { freshness as freshReport, realFreshIo } from "./fresh.ts";
 import { SpeedRegistry } from "./catalog/speed.ts";
 import { PyDict, PyNum, type PyVal } from "./protocol/pyjson.ts";
 import { request as logRequestEvent, incoming as logIncomingEvent } from "./log/index.ts";
+// ⭐ 响应体转储（ISS-001 观测盲区）：缺省关 ⇒ 生产行为逐字不变
+import { dumpResponse, type DumpFields } from "./log/dump.ts";
 import { pyStr, pyTruthy } from "./prompt/pystr.ts";
 import {
   handleGet, handlePostEarly, jsonResponse, envInt,
@@ -68,7 +70,14 @@ async function readBody(req: IncomingMessage): Promise<Uint8Array> {
   return out;
 }
 
-function writeResponse(res: ServerResponse, r: Response): void {
+/** 转储用的上下文（模型 / 课程 / 是否流式）；缺省为 null ⇒ 不转储 */
+interface DumpCtx {
+  model: string | null;
+  course: string | null;
+  stream: 0 | 1;
+}
+
+function writeResponse(res: ServerResponse, r: Response, dumpCtx?: DumpCtx | null): void {
   if (res.headersSent) {
     try { res.end(); } catch { /* pass */ }
     return;
@@ -76,6 +85,17 @@ function writeResponse(res: ServerResponse, r: Response): void {
   const h: Record<string, string> = {};
   for (const [k, v] of r.headers) h[k] = v;
   res.writeHead(r.status, h);
+  // ⭐ 转储**先取字节再写**：拿到的是**真正发给客户端**的字节（ISS-001 要的就是这个）
+  if (dumpCtx) {
+    const fields: DumpFields = {
+      model: dumpCtx.model,
+      course: dumpCtx.course,
+      stream: dumpCtx.stream,
+      status: r.status,
+      contentType: h["Content-Type"] ?? h["content-type"] ?? null,
+    };
+    dumpResponse(fields, r.body, { now: Date.now() / 1000 });
+  }
   try { res.end(r.body); } catch { /* pass */ }
 }
 
@@ -268,6 +288,8 @@ export async function startGateway(opts: MainOptions = {}) {
       if (pyTruthy(body.get("stream"))) {
         let gone = false;
         res.on("close", () => { gone = true; });
+        // ⭐ 流式转储：把真正写给客户端的字节攒起来，连接关闭时落盘
+        const dumpChunks: Uint8Array[] = [];
         const sink: StreamSink = {
           sendHead: (status, hs) => {
             const h: Record<string, string> = {};
@@ -276,10 +298,28 @@ export async function startGateway(opts: MainOptions = {}) {
           },
           write: (chunk) => {
             if (gone) throw new ClientGoneError("BrokenPipeError", "Broken pipe");
+            dumpChunks.push(chunk);
             res.write(chunk);
           },
           flush: () => { /* node 的 socket 无 flush 概念 */ },
-          closeConnection: () => { try { res.end(); } catch { /* pass */ } },
+          closeConnection: () => {
+            if (dumpChunks.length) {
+              let total = 0;
+              for (const c of dumpChunks) total += c.length;
+              const joined = new Uint8Array(total);
+              let off = 0;
+              for (const c of dumpChunks) { joined.set(c, off); off += c.length; }
+              const fields: DumpFields = {
+                model: String(body.get("model") ?? ""),
+                course: null,
+                stream: 1,
+                status: 200,
+                contentType: "text/event-stream",
+              };
+              dumpResponse(fields, joined, { now: Date.now() / 1000 });
+            }
+            try { res.end(); } catch { /* pass */ }
+          },
         };
         const streamDeps: StreamDeps = {
           ...baseDeps,
@@ -290,10 +330,23 @@ export async function startGateway(opts: MainOptions = {}) {
           withHeartbeat,
         };
         const early = await handleChatStream(gw, body, streamDeps, sink);
-        if (early !== null) writeResponse(res, early);
+        if (early !== null) {
+          writeResponse(res, early, {
+            model: String(body.get("model") ?? ""),
+            course: null,
+            stream: 1,
+          });
+        }
         return;
       }
-      writeResponse(res, await handleChatNonStream(gw, body, chatDeps));
+      {
+        const r = await handleChatNonStream(gw, body, chatDeps);
+        writeResponse(res, r, {
+          model: String(body.get("model") ?? ""),
+          course: null,
+          stream: 0,
+        });
+      }
     } catch (e) {
       writeResponse(res, jsonResponse(500, errObj(
         "网关内部错误：" + String((e as Error).message || e),
