@@ -23,7 +23,7 @@ import {
 } from "../openai/frames.ts";
 import { envInt, streamEmptyGuardOn, fmtStreamEvents, type Response } from "./handler.ts";
 import { brokenRetryArm, retryMaxFirstMs } from "../prompt/switches.ts";
-import { retryTriggerOf, buildRetryQuestion, retryAllowed } from "../prompt/retry.ts";
+import { retryTriggerOf, retryAllowed } from "../prompt/retry.ts";
 import { unusableCalls } from "../protocol/usable.ts";
 import {
   prepareChat, errStr, pyInt,
@@ -137,8 +137,9 @@ export async function handleChatStream(
   //    ReferenceError ⇒ 被 `catch { /* pass */ }` 吞掉 ⇒ 每个流式请求都「不记日志 + 不关连接」
   //    ⇒ opencode 一直挂着（00:24:49 上生产后所有 stream=1 请求全中）。
   let tailErr = "";
-  // ⭐ 2026-12-07 用户拍板：答复不可用（解析层拒派 / 派出的调用缺必填参数）⇒ 让上游重发一次。
-  //    ⚠️ 限 1 次；纠正提示**只进发给上游的 question**，绝不进客户端对话流（纪律⑦）。
+  // ⭐ 2026-12-07 用户拍板：答复不可用（解析层拒派 / 派出的调用缺必填参数）⇒ 把**同一个请求**重发一次。
+  //    ⚠️ 限 1 次；⚠️ **一个字节都不许加**（不追加纠正提示，否则干扰上游上下文）。
+  //    ⭐ 顺序：解析里已经先跑过「自我修复」，修得好就不会走到这里 ⇒ 修不好才重发。
   let retryArm = "off";
   let retried = 0;
   let retryReason: string | null = null;
@@ -190,7 +191,7 @@ export async function handleChatStream(
       // ⭐⭐ agent 流式：上游内容**必须缓冲**（JSON 只有末尾才完整）
       //    ⇒ 但思考过程照样实时推（对客户端有用）
       const t0s = deps.now();
-      let q = p.question;
+      const q = p.question;
       let akind = "text";
       let aval: unknown = "";
       let upEvents: [string, unknown][] | null = null;
@@ -217,7 +218,6 @@ export async function handleChatStream(
         retried = 1;
         retryReason = trig.reason;
         retryFirstMs = firstMs;
-        q = buildRetryQuestion(q, trig);
         try {
           const ex = new PyDict();
           ex.set("agent", true);

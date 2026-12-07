@@ -1,17 +1,20 @@
-// retry.ts —— 「上游答复不可用 ⇒ 网关内重发一次」的**触发判定**与**纠正提示**（纯函数）
+// retry.ts —— 「上游答复不可用 ⇒ 把**同一个请求**重发一次」的**触发判定**（纯函数）
 //
 // ⭐ 2026-12-07 用户拍板：不要让下游停住，实在用不了就**让上游重发一次**。
 //    ⇒ 触发条件收窄到两类（都只判「这一轮能不能用」，不判「模型好不好」）：
 //      ① 解析层拒派（proto_broken 且一个调用都没派出去）；
 //      ② 派得出调用，但**有**调用缺必填参数（键缺失 / 值为空）。
-//    ⚠️ 限 1 次；纠正提示**只进发给上游的 question**，绝不进客户端对话流（纪律⑦）。
+//    ⚠️ 限 1 次。
+//    ⛔⛔ 2026-12-07 用户明确纠正：**不许往 question 里追加任何纠正提示**——
+//       那样会干扰上游的上下文。重发 = 把**逐字相同的请求**再发一次，仅此而已。
+//    ⭐ 顺序：**先修**（src/protocol/repair.ts，在解析里先跑），**修不好才重发**。
 import type { Call, ToolSpecs } from "../protocol/tags.ts";
 import { unusableCalls } from "../protocol/usable.ts";
 
 export interface RetryTrigger {
   /** 机器可读原因（进请求日志 retry_reason） */
   reason: string;
-  /** 给上游看的人话（进纠正提示） */
+  /** 给人看的说明（**只进日志**，绝不进发给上游的 question，也不进客户端流） */
   detail: string;
 }
 
@@ -54,14 +57,5 @@ export function retryAllowed(arm: string, firstMs: number, capMs: number): boole
   return true;
 }
 
-/**
- * 重发用的 question = 原 question + 纠正提示（**只发给上游**）。
- * ⚠️ 不带上一次的答复原文：既省上下文，也避免模型照抄同一段坏块。
- */
-export function buildRetryQuestion(question: string, trig: RetryTrigger): string {
-  return question
-    + "\n\n[上一次答复不能执行] " + trig.detail + "。"
-    + "请重新输出完整的工具调用块：每个 <tool name=\"…\"> 必须以 </tool> 收尾，"
-    + "每个必填参数都要给出非空的值。"
-    + "不要解释、不要重复上一次的正文，直接重写调用块。";
-}
+// ⛔ 2026-12-07 用户明确纠正：原来这里有个 buildRetryQuestion（往 question 尾部追加纠正提示）
+//    —— 已删除。重发就是**原样再发一次**，一个字节都不许加。

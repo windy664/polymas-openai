@@ -64,12 +64,8 @@ WANT_CAP = {"缺省": 300000, "0": 0, "60000": 60000, "非法值": 300000}
 WANT_ARMS = ["a", "b", "a", "b"]
 WANT_ARM_ON = "on"
 WANT_ARM_OFF = "off"
-# 纠正提示必须含的东西（发给上游，不进客户端流）
-WANT_RETRY_MARK = "[上一次答复不能执行]"
-WANT_RETRY_CLOSE = "</tool>"
-WANT_RETRY_REQUIRED = "必填参数"
-WANT_RETRY_DETAIL_REFUSED = "工具调用块没写完整（truncated_tag）"
-WANT_RETRY_DETAIL_MISSING = "write 的必填参数 content 缺失"
+# ⛔ 2026-12-07 用户明确纠正：重发 = 原样再发一次，**不许**再出现「往 question 追加纠正提示」
+WANT_NO_APPEND_FN = False
 # 真解析器 → 触发
 WANT_PARSED = {
     "参数没收尾": {"kind": "text", "n_calls": 0, "diag_broken": True,
@@ -120,23 +116,11 @@ def main() -> int:
         want = WANT_TRIGGER.get(row["label"])
         check(row["got"] == want, "「%s」→ %r" % (row["label"], want), "实际 %r" % (row["got"],))
 
-    print("[3] buildRetryQuestion（纠正提示只发给上游）", flush=True)
-    rq = r.get("retryQuestion") or {}
-    base_len = int(rq.get("base_len") or 0)
-    refused = str(rq.get("refused") or "")
-    missing = str(rq.get("missing") or "")
-    check(len(refused) > base_len, "重发 question 比原 question 长（原样保留 + 追加纠正）",
-          "原 %d 现 %d" % (base_len, len(refused)))
-    check(refused.startswith("当前任务：把 a.txt 读出来"),
-          "原 question 前缀逐字保留", "实际 %r" % refused[:40])
-    check(WANT_RETRY_MARK in refused and WANT_RETRY_MARK in missing,
-          "含 %r 标记" % WANT_RETRY_MARK)
-    check(WANT_RETRY_CLOSE in refused, "要求块必须以 %r 收尾" % WANT_RETRY_CLOSE)
-    check(WANT_RETRY_REQUIRED in refused, "要求必填参数非空（含 %r）" % WANT_RETRY_REQUIRED)
-    check(WANT_RETRY_DETAIL_REFUSED in refused, "拒派提示带上具体形状",
-          "实际 %r" % refused[-120:])
-    check(WANT_RETRY_DETAIL_MISSING in missing, "缺参提示带上工具名与参数名",
-          "实际 %r" % missing[-120:])
+    print("[3] ⛔ 不许再有「往 question 追加纠正提示」的函数", flush=True)
+    na = r.get("no_append") or {}
+    check(na.get("has_build_retry_question") is WANT_NO_APPEND_FN,
+          "retry.ts 不再导出 buildRetryQuestion（重发必须原样）",
+          "实际 %r" % (na.get("has_build_retry_question"),))
 
     print("[4] retryAllowed（臂 + 耗时上限）", flush=True)
     for row in r.get("allowed") or []:

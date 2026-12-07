@@ -53,6 +53,15 @@ function makeStub(state, opts = {}) {
   };
   const stream = async (req) => {
     state.streams += 1;
+    // ⭐ 记录**真正发给上游的 question**（判据纪律⑥：不能只看网关自己记的变量）
+    try {
+      if (req && req.body) {
+        const d = JSON.parse(dec.decode(req.body));
+        if (typeof d.question === "string") {
+          (state.questions = state.questions || []).push(d.question);
+        }
+      }
+    } catch { /* 拿不到就留空，判据会红 */ }
     if (state.failNext > 0) {
       state.failNext -= 1;
       throw new Error("桩上游故意失败");
@@ -414,12 +423,14 @@ async function main() {
     }
   } catch { /* 没写日志也算信息，判据会红 */ }
   const traceRetry = [];
+  const traceQuestion = [];
   try {
     for (const line of readFileSync(join(envR.POLYMAS_TRACE_DIR, "upstream.jsonl"), "utf8").split("\n")) {
       if (!line.trim()) continue;
       try {
         const d = JSON.parse(line);
         if (d && d.kind === "retry") traceRetry.push(String(d.text || ""));
+        if (d && d.kind === "question") traceQuestion.push(String(d.text || ""));
       } catch { /* 坏行忽略 */ }
     }
   } catch { /* 同上 */ }
@@ -431,6 +442,9 @@ async function main() {
     missing: { status: rR3.status, json: safeJson(rR3.text), streams: streamsC },
     log: logR,
     trace_retry: traceRetry,
+    trace_question: traceQuestion,
+    // ⭐ 真正发给上游的 question（三次请求 × 2 次 = 6 条）
+    questions: stR.questions || [],
   };
   startedR.server.close();
 

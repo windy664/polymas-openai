@@ -17,7 +17,7 @@ import { buildAgentQuestion, buildPlainQuestion } from "../prompt/build.ts";
 import { stripOldProtocolMessages } from "../prompt/oldproto.ts";
 import { familyOf, type ProtoFamily } from "../prompt/family.ts";
 import { kimiNativeHistoryArm, brokenRetryArm, retryMaxFirstMs, protoRepairArm } from "../prompt/switches.ts";
-import { retryTriggerOf, buildRetryQuestion, retryAllowed } from "../prompt/retry.ts";
+import { retryTriggerOf, retryAllowed } from "../prompt/retry.ts";
 import { unusableCalls } from "../protocol/usable.ts";
 import { declaredToolNames } from "../prompt/schema.ts";
 import { parseAgentReplySafe, stripProviderDecoration, toolSpecs, type ToolSpecs } from "../protocol/index.ts";
@@ -430,9 +430,10 @@ export async function handleChatNonStream(
   const t0 = deps.now();
   let answer = "";
   let reasoning = "";
-  // ⭐ 2026-12-07 用户拍板：答复不可用（解析层拒派 / 派出的调用缺必填参数）⇒ 让上游重发一次。
-  //    ⚠️ 限 1 次；纠正提示**只进发给上游的 question**，绝不进客户端对话流（纪律⑦）。
-  let q = p.question;
+  // ⭐ 2026-12-07 用户拍板：答复不可用（解析层拒派 / 派出的调用缺必填参数）⇒ 把**同一个请求**重发一次。
+  //    ⚠️ 限 1 次；⚠️ **一个字节都不许加**（不追加纠正提示，否则干扰上游上下文）。
+  //    ⭐ 顺序：解析里已经先跑过「自我修复」，修得好就不会走到这里 ⇒ 修不好才重发。
+  const q = p.question;
   let retryArm = "off";
   let retried = 0;
   let retryReason: string | null = null;
@@ -478,7 +479,6 @@ export async function handleChatNonStream(
           retried = 1;
           retryReason = trig.reason;
           retryFirstMs = firstMs;
-          q = buildRetryQuestion(q, trig);
           try {
             const ex = new PyDict();
             ex.set("agent", true);

@@ -124,6 +124,7 @@ WANT_RETRY_ARM = "on"
 WANT_RETRY_REASON = "refused:truncated_tag"
 WANT_RETRY_OK = 1
 WANT_RETRY_TRACE_N = 3
+WANT_RETRY_QUESTIONS = 6
 WANT_RETRY_MARK = "[上一次答复不能执行]"
 WANT_RETRY_MISS_REASON = "missing_required:write"
 WANT_RETRY_MISS_TOOL = "write"
@@ -502,9 +503,24 @@ def main() -> int:
               "实际 %r" % (logs[2].get("retry_reason"),))
 
     tr = rt.get("trace_retry") or []
-    check(len(tr) == WANT_RETRY_TRACE_N and all(WANT_RETRY_MARK in t for t in tr),
-          "trace 里有 %d 条重发记录且都带纠正标记" % WANT_RETRY_TRACE_N,
+    tq = rt.get("trace_question") or []
+    check(len(tr) == WANT_RETRY_TRACE_N, "trace 里有 %d 条重发记录" % WANT_RETRY_TRACE_N,
           "实际 %d 条" % len(tr))
+    check(all(WANT_RETRY_MARK not in t for t in tr),
+          "⭐ 重发的 question 里**没有任何纠正文字**（不干扰上游上下文）",
+          "实际 %r" % ([t[-80:] for t in tr[:1]],))
+    # ⭐⭐ 纪律⑥：判据打在**真正发给上游的请求**上（不是网关自己记的变量）
+    qs = rt.get("questions") or []
+    check(len(qs) == WANT_RETRY_QUESTIONS,
+          "三次请求各打上游 2 次 ⇒ 抓到 %d 条真实 question" % WANT_RETRY_QUESTIONS,
+          "实际 %d 条" % len(qs))
+    check(all(WANT_RETRY_MARK not in q for q in qs),
+          "⭐ 真正发给上游的 question 里**没有任何纠正文字**（不干扰上游上下文）",
+          "实际 %r" % ([q[-80:] for q in qs[:1]],))
+    check(len(qs) == WANT_RETRY_QUESTIONS
+          and qs[0] == qs[1] and qs[2] == qs[3] and qs[4] == qs[5],
+          "⭐ 重发的那次与第一次**逐字相同**（原样重发，不追加任何东西）",
+          "实际前两对是否相同：%r" % ([qs[i] == qs[i + 1] for i in (0, 2, 4)],))
 
     print("[11b] 开关缺省 off ⇒ 不许重发（生产行为不变）", flush=True)
     of = r.get("retry_off") or {}

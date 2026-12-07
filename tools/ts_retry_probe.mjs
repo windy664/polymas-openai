@@ -4,7 +4,8 @@
 // ⚠️ 期望值全部硬编码在 py 判据里（纪律①），这里只负责跑。
 // ⚠️ 本文件是 .mjs ⇒ 不许写 TS 语法（node 不做类型剥离）。
 import { unusableCalls } from "../src/protocol/usable.ts";
-import { retryTriggerOf, buildRetryQuestion, retryAllowed } from "../src/prompt/retry.ts";
+import { retryTriggerOf, retryAllowed } from "../src/prompt/retry.ts";
+import * as retryMod from "../src/prompt/retry.ts";
 import { brokenRetryModeOf, brokenRetryArm, retryMaxFirstMs } from "../src/prompt/switches.ts";
 import { parseAgentReplySafe } from "../src/protocol/index.ts";
 
@@ -44,14 +45,9 @@ out.trigger = [
   ["坏 diag + 缺必填调用", { proto_broken: true, proto_shape: "truncated_tag" }, [["write", '{"path":"a"}']]],
 ].map(([label, diag, calls]) => ({ label: label, got: retryTriggerOf(diag, calls, specs) }));
 
-// ── C. buildRetryQuestion ──
-const baseQ = "当前任务：把 a.txt 读出来\n\n## 输出格式\n要调工具 ⇒ 只输出标签块";
-const trigRefused = { reason: "refused:truncated_tag", detail: "工具调用块没写完整（truncated_tag）" };
-const trigMissing = { reason: "missing_required:write", detail: "write 的必填参数 content 缺失" };
-out.retryQuestion = {
-  base_len: baseQ.length,
-  refused: buildRetryQuestion(baseQ, trigRefused),
-  missing: buildRetryQuestion(baseQ, trigMissing),
+// ── C. ⛔ 不许再有「往 question 追加纠正提示」的东西（2026-12-07 用户明确纠正）──
+out.no_append = {
+  has_build_retry_question: typeof retryMod.buildRetryQuestion === "function",
 };
 
 // ── D. retryAllowed ──
