@@ -126,6 +126,19 @@ function orphanValueOf(text: string, o: Orphan): { key: string | null; span: [nu
 }
 
 /**
+ * 尾部「裸 </tool>」区间（开标签早就丢了）。只在 matched 时由调用方采用 ⇒
+ * 正文里正常提到 </tool> 的不会被剥（那边 matched=false）。
+ */
+function tailToolSpan(text: string): [number, number] | null {
+  const m = /<\/tool\s*>[ \t\r\n]*$/.exec(text);
+  if (!m) return null;
+  const start = m.index;
+  // 开标签存在（<tool …> 在它前面）⇒ 不是裸的，不动
+  if (/<tool\b[^>]*>/i.test(text.slice(0, start))) return null;
+  return [start, start + m[0].length];
+}
+
+/**
  * 裸参数块 ⇒ 重建调用。
  * @param allowed 客户端这轮允许的工具名
  * @param specs   工具名 → 参数规格（来自 incoming.tools）
@@ -201,11 +214,15 @@ export function recoverBareCalls(
     out.calls = [[name, pyDumps(args)]];
     out.spans = scan.args.map((a) => a.span);
     if (orphanKey && orphan.span) out.spans.push(orphan.span);
+    const tailTool = tailToolSpan(text);
+    if (tailTool) out.spans.push(tailTool);
     return out;
   }
   if (hits.length > 1 || loose.length > 1) {
     out.reason = "ambiguous";
     if (orphan.span) out.spans.push(orphan.span);
+    const tt1 = tailToolSpan(text);
+    if (tt1) out.spans.push(tt1);
     // ambiguous 也确认是调用意图 ⇒ 区间照给（剥掉残片，别把标签喂回历史）
     out.spans = scan.args.map((a) => a.span);
     return out;
@@ -214,6 +231,8 @@ export function recoverBareCalls(
     // 参数名对得上某个工具，但它的必填参数没给全 ⇒ 半截命令不许执行
     out.reason = "missing_required";
     if (orphan.span) out.spans.push(orphan.span);
+    const tt2 = tailToolSpan(text);
+    if (tt2) out.spans.push(tt2);
     out.spans = scan.args.map((a) => a.span);
     return out;
   }

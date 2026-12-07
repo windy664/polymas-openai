@@ -89,7 +89,7 @@ def main() -> int:
     #: ⭐ 原文形状：<tool name="shell"> 与 <arg name="command"> 都没了，
     #:   只剩「裸命令 + </arg>」+ 两个完整 arg + </tool>。
     #:   期望 command **只有命令**（空行之前的正文被切掉），残片全剥。
-    WANT_ORPHAN_CMD = ("LC_ALL=C pacman -Qi omarchy hyprgraphics xdg-desktop-portal-hyprgraphics "
+    WANT_ORPHAN_CMD = ("LC_ALL=C pacman -Qi omarchy hyprgraphics xdg-desktop-portal-hyprland "
                        "2>&1 | grep -E '^(Name|Version|Repository|Depends On|Provides|Install Date)'")
     WANT_ORPHAN_WORKDIR = "/home/user"
     WANT_ORPHAN_TIMEOUT = 60000

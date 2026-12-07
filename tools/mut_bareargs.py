@@ -36,8 +36,8 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(REPO, "tools", "fixtures", "mut_bareargs_spec.json")
 CHECK = os.path.join(REPO, "tools", "test_bareargs.py")
-PASS_MARK = "ALL OK"
-FAIL_MARK = "FAILED"
+PASS_MARK = "✅ 裸参数重建判据全部通过"
+FAIL_MARK = "❌ 裸参数重建判据失败"
 CRASH_MARK = "探针崩了"
 
 
