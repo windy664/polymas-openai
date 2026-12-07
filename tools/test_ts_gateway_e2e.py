@@ -126,6 +126,8 @@ WANT_RETRY_OK = 1
 WANT_RETRY_TRACE_N = 3
 WANT_RETRY_QUESTIONS = 6
 WANT_RETRY_MARK = "[上一次答复不能执行]"
+#: 原样重发 ⇒ 三次请求各打上游 2 次，6 条 question 应两两逐字相同
+WANT_RETRY_PAIRS = [True, True, True]
 WANT_RETRY_MISS_REASON = "missing_required:write"
 WANT_RETRY_MISS_TOOL = "write"
 WANT_RETRY_MISS_ARGS = '{"path": "a.txt", "content": "hi"}'
@@ -550,10 +552,14 @@ def main() -> int:
     check(all(WANT_RETRY_MARK not in q for q in qs),
           "⭐ 真正发给上游的 question 里**没有任何纠正文字**（不干扰上游上下文）",
           "实际 %r" % ([q[-80:] for q in qs[:1]],))
-    check(len(qs) == WANT_RETRY_QUESTIONS
-          and qs[0] == qs[1] and qs[2] == qs[3] and qs[4] == qs[5],
+    # ⚠️ 2026-12-07 变异测试抓到（m_body_empty / u_courses_empty）：原来 detail 里直接
+    #    `qs[4]`——而 check() 的 detail 参数**先求值**，qs 不足 5 条时抛 IndexError
+    #    ⇒ 判据崩（变异脚本按「崩溃」算，不算红）。detail 一律改切片，长度不足让 cond 自己 False。
+    _qpairs = ([qs[i] == qs[i + 1] for i in range(0, min(len(qs) - 1, 5), 2)]
+               if len(qs) > 1 else [])
+    check(len(qs) == WANT_RETRY_QUESTIONS and _qpairs == WANT_RETRY_PAIRS,
           "⭐ 重发的那次与第一次**逐字相同**（原样重发，不追加任何东西）",
-          "实际前两对是否相同：%r" % ([qs[i] == qs[i + 1] for i in (0, 2, 4)],))
+          "实际每对是否相同：%r" % (_qpairs,))
 
     print("[11e] 上游零字节（静默关流）⇒ 必须纳入重发（纪律⑤：端到端）", flush=True)
     em = r.get("retry_empty") or {}
