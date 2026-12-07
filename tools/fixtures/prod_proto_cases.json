@@ -1,394 +1,1585 @@
 {
-  "note": "生产真实片段（严格按 模型+课程+时间窗 关联 trace）。已脱敏：正文一律换成 X（保留换行），属性值只保留 name/key/tool/type/index。",
-  "allowed_tools": [
-    "edit",
-    "glob",
-    "grep",
-    "question",
-    "read",
-    "shell",
-    "skill",
-    "subagent",
-    "todowrite",
-    "webfetch",
-    "websearch",
-    "write",
-    "execute"
-  ],
+  "note": "生产真实片段（tools/gen_prod_cases.py 生成）。只取「网关 200 下发 + 零工具调用 + 上游原文带工具痕迹」的请求；原文逐字保留（仓库私有），工具定义只留 name + parameters。",
+  "generated_by": "tools/gen_prod_cases.py",
+  "tool_sets": {
+    "6a3f2f47b7": [
+      {
+        "type": "function",
+        "function": {
+          "name": "edit",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "File to edit"
+              },
+              "oldString": {
+                "type": "string",
+                "description": "Exact text to find and replace"
+              },
+              "newString": {
+                "type": "string",
+                "description": "Text to replace oldString with (must differ from oldString)"
+              },
+              "replaceAll": {
+                "type": "boolean",
+                "description": "Whether to replace every occurrence of oldString. When false, oldString must match exactly once. Defaults to false."
+              }
+            },
+            "required": [
+              "path",
+              "oldString",
+              "newString"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "glob",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "Glob pattern to match files against"
+              },
+              "path": {
+                "type": "string",
+                "description": "Directory to search. Defaults to the current working directory."
+              },
+              "hidden": {
+                "type": "boolean",
+                "description": "Include hidden files and directories (default: false)."
+              },
+              "limit": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "description": "Maximum number of matching files to return (default: 100)"
+              }
+            },
+            "required": [
+              "pattern"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "grep",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Regular expression or literal text to match in file contents."
+              },
+              "path": {
+                "type": "string",
+                "description": "File or directory to search. Defaults to the current working directory."
+              },
+              "include": {
+                "type": "string",
+                "description": "Glob pattern to filter files (for example, \"*.js\" or \"*.{ts,tsx}\")"
+              },
+              "literal": {
+                "type": "boolean",
+                "description": "Treat `pattern` as exact text instead of a regular expression (default: false)."
+              },
+              "caseSensitive": {
+                "type": "boolean",
+                "description": "Use case-sensitive matching (default: true)."
+              },
+              "limit": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "description": "Maximum number of matching lines to return (default: 100)"
+              }
+            },
+            "required": [
+              "pattern"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "question",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "questions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "question": {
+                      "type": "string",
+                      "description": "Complete question"
+                    },
+                    "header": {
+                      "type": "string",
+                      "description": "Very short label (max 30 chars)"
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "description": "Display text (1-5 words, concise)"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "Explanation of choice"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "description"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Available choices"
+                    },
+                    "multiple": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "question",
+                    "header",
+                    "options"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "description": "Questions to ask"
+              }
+            },
+            "required": [
+              "questions"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "File or directory to read"
+              },
+              "offset": {
+                "type": "integer",
+                "description": "The line or directory entry to start reading from (1-based)"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The maximum number of lines or directory entries to read (defaults to and capped at 2000)"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "shell",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string",
+                "description": "Shell command string to execute"
+              },
+              "workdir": {
+                "type": "string",
+                "description": "Working directory to execute the command in. Defaults to the current working directory. When possible, avoid changing directories in the command and set the working directory here instead."
+              },
+              "timeout": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Optional timeout in milliseconds (default 120000). When it expires, a foreground command moves to the background and a background command is stopped."
+              },
+              "background": {
+                "type": "boolean",
+                "description": "Run the command in the background and return immediately (useful for dev servers and long-running builds). You do not need to use '&' at the end of the command when using this parameter. You will be notified when it completes. DO NOT poll for completion."
+              }
+            },
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "skill",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The ID of an available skill or a skill explicitly referenced by the user"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "subagent",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "string",
+                "description": "The type of specialized agent to use for this task. If the user asks for a subagent by a name that is not one of the available subagents, they most likely mean a model: pick a suitable agent and pass the name through the model parameter instead."
+              },
+              "description": {
+                "type": "string",
+                "description": "A short 3-5 word label for the task, displayed to the user"
+              },
+              "prompt": {
+                "type": "string",
+                "description": "The task for the subagent to perform"
+              },
+              "model": {
+                "type": "string",
+                "description": "NEVER set this unless the user explicitly asks for a particular model or variant. It must be a chat model; image and decision models can't run subagents. The value is written as \"providerID/modelID\", or \"providerID/modelID#variant\" to include a variant. Do not guess the ID: look the model up with the models tool, filtering to your own provider first."
+              },
+              "sessionID": {
+                "type": "string",
+                "pattern": "^ses",
+                "description": "Send a follow-up to an existing subagent, running or finished. Omit to start a new one."
+              }
+            },
+            "required": [
+              "agent",
+              "description",
+              "prompt"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "todowrite",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "todos": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "string",
+                      "description": "Brief description of the task"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "in_progress",
+                        "completed",
+                        "cancelled"
+                      ],
+                      "description": "Current status of the task: pending, in_progress, completed, cancelled"
+                    }
+                  },
+                  "required": [
+                    "content",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "The updated todo list"
+              }
+            },
+            "required": [
+              "todos"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "webfetch",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "The HTTP or HTTPS URL to fetch content from"
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "markdown",
+                  "html"
+                ],
+                "description": "The format to return the content in. Defaults to markdown."
+              },
+              "timeout": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 120,
+                "description": "Optional timeout in seconds (maximum: 120)"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "websearch",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Websearch query"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Path to the file to write to"
+              },
+              "content": {
+                "type": "string",
+                "description": "Content to write to the file"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "execute",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "6deb1c3d38": [
+      {
+        "type": "function",
+        "function": {
+          "name": "run_code",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "code",
+              "description"
+            ],
+            "properties": {
+              "code": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "description": {
+                "minLength": 1,
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "timeout_ms": {
+                "description": "Wall clock for this program in milliseconds. It is an argument of run_code itself, next to code and description, separate from the timeout_ms of a tools.bash call; e.g. 600000 = 10 minutes. Default 120000; at most 3600000 (larger values use 3600000). Several run_code calls in one response share one deadline from the first call. A foreground tools.bash call without timeout_ms gets the program's remaining time; a bash timeout_ms is capped by it.",
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "skill",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "description": "Exact skill name from the catalog, a skill-availability update, or the user, without a leading slash; preserve any plugin prefix.",
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "ask_user",
+          "parameters": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "steps"
+            ],
+            "properties": {
+              "mode": {
+                "const": "questionnaire",
+                "type": "string"
+              },
+              "async": {
+                "description": "Set on every call. false: wait for the user's reply and receive it as the tool result; use it when your next step depends on the answer. true: show the questions and return immediately, and any answer arrives later as a new message; use it when independent work remains. Omitted behaves like false. User settings may override this value; the tool result is authoritative.",
+                "type": "boolean"
+              },
+              "title": {
+                "description": "Optional plain-text questionnaire title; do not use Markdown or HTML formatting.",
+                "type": "string"
+              },
+              "steps": {
+                "minItems": 1,
+                "maxItems": 4,
+                "description": "One to four questions covering unresolved decisions the user must make.\n\n- Use the fewest questions needed; each answer must materially change execution or the result. Do not repeat supplied information.\n- Cover blocking inputs, outcome, scope, constraints, and risk before preferences about tone, style, or length.\n- Final-action confirmation requires exactly one step.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "question",
+                    "options"
+                  ],
+                  "properties": {
+                    "id": {
+                      "description": "Stable step id; generated when omitted.",
+                      "type": "string"
+                    },
+                    "header": {
+                      "description": "Short plain-text section label for this question.",
+                      "type": "string"
+                    },
+                    "question": {
+                      "description": "A specific, directly answerable question in the user's language.\n\n- Ask about one concrete decision; avoid compound or vague questions.\n- Use plain text only, without Markdown or HTML formatting. This question is displayed directly as the panel heading.\n- Include the context and consequences needed to decide. This field is guaranteed to be visible; title, header, and descriptions may be hidden.\n- Ask explicitly for a missing subject or input, such as a product, destination, or source file; do not substitute a category preference.\n- For final-action confirmation, state the exact action, site, account, content or recipients, file names, visibility, and other material settings. The card must stand alone without surrounding assistant prose.",
+                      "type": "string"
+                    },
+                    "description": {
+                      "description": "Optional supporting context. May be hidden in some question UIs.",
+                      "type": "string"
+                    },
+                    "image": {
+                      "type": "object",
+                      "required": [
+                        "src"
+                      ],
+                      "properties": {
+                        "src": {
+                          "description": "HTTPS URL or local /mavis/api/... path for an image shown in the question UI.",
+                          "type": "string"
+                        },
+                        "alt": {
+                          "description": "Accessible alt text for the image.",
+                          "type": "string"
+                        },
+                        "caption": {
+                          "description": "Optional image caption.",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "options": {
+                      "minItems": 2,
+                      "maxItems": 4,
+                      "description": "Provide 2-4 realistic choices as a JSON array, without an object wrapper.\n\n- Answer only this question at a consistent level of detail; do not mix a category with a product in it or encode a second decision.\n- Single-choice options must be mutually exclusive; multiple-choice options must allow meaningful combinations.\n- Put a reasonable, safe default first when one exists.\n- For open-ended values, offer likely values as options; the user can type a custom answer in the Other field, so never add an Other option.\n- Final-action confirmation requires exactly two options: confirm the exact action, or leave state unchanged.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "label"
+                        ],
+                        "properties": {
+                          "id": {
+                            "description": "Stable option id; generated when omitted.",
+                            "type": "string"
+                          },
+                          "label": {
+                            "description": "Short, self-contained choice or action and its outcome, written in the user's language. This field is guaranteed to be visible; do not rely on the optional description for essential meaning. Do not write a recommendation marker such as (Recommended) or （推荐） in the label; use `recommended` instead.",
+                            "type": "string"
+                          },
+                          "description": {
+                            "description": "Optional explanation of the outcome or tradeoff. May be hidden in some question UIs.",
+                            "type": "string"
+                          },
+                          "image": {
+                            "type": "object",
+                            "required": [
+                              "src"
+                            ],
+                            "properties": {
+                              "src": {
+                                "description": "HTTPS URL or local /mavis/api/... path for an image shown in the question UI.",
+                                "type": "string"
+                              },
+                              "alt": {
+                                "description": "Accessible alt text for the image.",
+                                "type": "string"
+                              },
+                              "caption": {
+                                "description": "Optional image caption.",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "recommended": {
+                            "description": "Machine-readable recommendation highlighted in the question UI. Mark at most one option per question; outside Goal mode the runtime never selects it on the user's behalf. In Goal mode, if the user does not answer within 60 seconds, this option (or the first option if none is marked) may be selected automatically, so mark the safest reasonable choice; for a final-action confirmation, recommend leaving state unchanged.",
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "selectionMode": {
+                      "description": "Defaults to single. Use multiple only when the user may select a combination of options. For final-action confirmation, explicitly set single.",
+                      "anyOf": [
+                        {
+                          "const": "single",
+                          "type": "string"
+                        },
+                        {
+                          "const": "multiple",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "request_feature_enable",
+          "parameters": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "featureKey"
+            ],
+            "properties": {
+              "featureKey": {
+                "minLength": 1,
+                "description": "Product feature key supplied verbatim by a trusted system reminder.",
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "task",
+          "parameters": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "description",
+              "prompt",
+              "agent_name"
+            ],
+            "properties": {
+              "description": {
+                "minLength": 1,
+                "description": "Short child Session title shown to the user, separate from the execution prompt. Write it in the user's language, matching your replies; keep identifiers verbatim.",
+                "type": "string"
+              },
+              "prompt": {
+                "description": "Self-contained first user message: objective and why, relevant facts and ruled-out paths, scope and file ownership, constraints and out-of-scope actions, deliverable, acceptance criteria, and desired response format and length.",
+                "type": "string"
+              },
+              "agent_name": {
+                "description": "Use explore, worker, or verifier for built-in work. For a known custom Agent, use its stable `requestRef`. Use `agent:<stable-name>` to select the exact manual/custom Agent when its name collides with a reserved role or primary alias; ordinary custom names use their raw stable name.",
+                "type": "string"
+              },
+              "model": {
+                "minLength": 1,
+                "description": "Set only when the user explicitly specifies a model; otherwise omit to use the target Agent or inherited model. Do not choose or guess a model or send an empty string. Use an exact source-qualified model key (<provider>/<model>). Naming the parent Session model keeps its effort; naming any other model resets inherited effort and also needs effort when that model offers effort levels. An unusable model fails the task; ask the user instead of trying another model.",
+                "type": "string"
+              },
+              "effort": {
+                "minLength": 1,
+                "description": "Set when the user explicitly specifies an effort level. Also required with a model other than the parent Session model when that model offers effort levels; if the user did not say which one, ask the user instead of guessing. Otherwise omit to keep the inherited effort. Do not infer effort from task complexity, or send an empty string. The value must be supported by the resolved model (MiniMax M3: on/off); do not assume high is supported. May be supplied alone to override inherited effort. A missing required or unsupported effort fails the task; ask the user for the exact model and effort instead of retrying with a guess.",
+                "type": "string"
+              },
+              "run_in_background": {
+                "description": "Optional; defaults to background execution when native task_output is available. Omit it when starting several children in parallel. Set false only to wait for a single child's final result. True requires native task_output and returns a task_id.",
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "task_append",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "task_id",
+              "content"
+            ],
+            "properties": {
+              "task_id": {
+                "description": "The local task id to continue, as returned by task, task_append or task_query.",
+                "type": "string"
+              },
+              "content": {
+                "description": "Self-contained follow-up briefing for the child Agent. It keeps its own context from the task so far, but not yours.",
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "website_deploy",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "path",
+              "project_name",
+              "source_path"
+            ],
+            "properties": {
+              "node_id": {
+                "minLength": 1,
+                "description": "Optional exact string ID of an existing website drive node. Omit for a first publish. Pass it only after the user has explicitly chosen to update that existing site in place — doing so replaces the live site content wholesale while keeping its URLs. When present, website_deploy updates that node in place; never convert node IDs to numbers.",
+                "type": "string"
+              },
+              "path": {
+                "description": "Workspace-relative or absolute path to the **built** static-site root directory (bundler dist/ output). Must contain index.html.",
+                "type": "string"
+              },
+              "project_name": {
+                "description": "Used as the display name of the drive node and the HTML <title> tag when missing from the source. Pick a short human-readable name.",
+                "type": "string"
+              },
+              "source_path": {
+                "description": "Required workspace-relative or absolute path to the project source root. It is always uploaded to private cloud storage separately from the public built site; do not include secrets. It must be a real directory. A self-contained static site may use the same directory as path. If the build path is inside it, the build directory is excluded from the source archive. A source path inside the build path is rejected.",
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_goal",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "description": "Which single operation this call performs. Always set this field. `status`: propose a terminal status; every field other than `status` and `summary` is ignored. `token_budget`: update the goal limits; every field other than `token_budget`, `request_limit`, `active_seconds_limit`, `expected_goal_id`, and `expected_updated_at` is ignored.",
+                "anyOf": [
+                  {
+                    "const": "status",
+                    "type": "string"
+                  },
+                  {
+                    "const": "token_budget",
+                    "type": "string"
+                  }
+                ]
+              },
+              "status": {
+                "description": "Terminal mode only. Set to `complete` only when the objective is achieved and no required work remains. When all executable work is finished and only a passive wait for the user's next arbitrary message remains, treat the wait as a stop condition and set `complete`. An explicit safety or policy refusal may be set to `blocked` immediately and does not require the three-turn threshold. For every other blocker, set to `blocked` only after the same blocking condition has recurred for at least three consecutive goal turns and the agent is at an impasse. After a previously blocked goal is resumed, a safety/policy refusal remains immediate; every other blocker starts a fresh blocked audit.",
+                "anyOf": [
+                  {
+                    "const": "complete",
+                    "type": "string"
+                  },
+                  {
+                    "const": "blocked",
+                    "type": "string"
+                  }
+                ]
+              },
+              "summary": {
+                "maxLength": 2000,
+                "description": "Recommended when status is `complete`: briefly state what was accomplished and where the evidence lives. The host passes this claim to an independent verifier as untrusted data; it is not shown to the user and does not replace the final reply.",
+                "type": "string"
+              },
+              "token_budget": {
+                "anyOf": [
+                  {
+                    "minimum": 1,
+                    "description": "Budget mode only. New positive integer token cap. Convert the explicit user request to an integer before calling; use null to clear the cap.",
+                    "type": "integer"
+                  },
+                  {
+                    "description": "Budget mode only. Clear the current token cap.",
+                    "type": "null"
+                  }
+                ]
+              },
+              "request_limit": {
+                "anyOf": [
+                  {
+                    "minimum": 1,
+                    "description": "Budget mode only. New positive integer cap on the goal's model requests (each model call counts as one, wrap-up included); use null to clear it.",
+                    "type": "integer"
+                  },
+                  {
+                    "description": "Budget mode only. Clear the goal's own request limit.",
+                    "type": "null"
+                  }
+                ]
+              },
+              "active_seconds_limit": {
+                "anyOf": [
+                  {
+                    "minimum": 1,
+                    "description": "Budget mode only. New positive integer cap on the goal's execution time, in seconds (for example 7200 for two hours); use null to clear it.",
+                    "type": "integer"
+                  },
+                  {
+                    "description": "Budget mode only. Clear the goal's own time limit.",
+                    "type": "null"
+                  }
+                ]
+              },
+              "expected_goal_id": {
+                "minLength": 1,
+                "description": "Budget mode only. Exact goalId returned by the immediately preceding get_goal call.",
+                "type": "string"
+              },
+              "expected_updated_at": {
+                "minimum": 0,
+                "description": "Budget mode only. Exact updatedAt returned by the immediately preceding get_goal call.",
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_goal",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "tool_search",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "maxLength": 512,
+                "description": "Keyword search (BM25, supports Chinese) over tool name/description/params, or \"mcp__<server>\" to list one server's tools.",
+                "type": "string"
+              },
+              "regex": {
+                "maxLength": 256,
+                "description": "Regex filter over tool name/description/schema text (case-insensitive).",
+                "type": "string"
+              },
+              "namespace": {
+                "maxLength": 128,
+                "description": "Namespace of builtin tools: a value with a dot matches that group exactly (`sidebar.project`), a value without one matches every group below it (`sidebar`). Pass it alone to list a whole group.",
+                "type": "string"
+              },
+              "top_k": {
+                "minimum": 1,
+                "maximum": 20,
+                "description": "Max results per page (default 5, max 20; a namespace query or an \"mcp__<server>\" listing defaults to 20).",
+                "type": "integer"
+              },
+              "offset": {
+                "minimum": 0,
+                "description": "Skip this many results. Pass `next_offset` from the previous response to read the next page.",
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
   "cases": [
     {
-      "label": "prod_12-07_0105_silent",
-      "prod_ts": "12-07 01:05",
-      "prod_shape": null,
-      "prod_proto_broken": 0,
-      "prod_status": 200,
+      "label": "prod_12-07_010626_native_truncated",
+      "ts": "01:06:26",
+      "model": "kimi-k3.1-pro",
       "prod_kind": "text",
-      "prod_family": "kimi",
-      "delivered": true,
-      "fragment": "XXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX<成员>XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX"
-    },
-    {
-      "label": "prod_12-07_0106_native_truncated",
-      "prod_ts": "12-07 01:06",
       "prod_shape": "native_truncated",
       "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX\n\n<V>XXXXX<V><V>XXXXXXXXXXXX<V><V>XXXXXXXXXXXX<V>XXXXXXXXXXXX\nXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX<V>"
+      "expect": "not_silent",
+      "why": "原生信封 / <tools><call> 包装",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "shell"
+      ],
+      "names_allowed": true,
+      "fragment": "T4 会话在 01:00 掉了（`No active sessions found on server`），所以\"卡到手\"已过期；同时刚才那轮只读探查把生死题答清了：**5 个数据集都在、远端鉴权 rc=0、`train.py/dataset.py/model_utils.py` 在 `cxr-ft520-assets` 里、总量只有 ~7.8GB** ⇒ Colab 轨真的能自己下载起跑，不必从本机搬 47G。现在重抢 T4 并把 `entry.py` 直接送上去后台跑（配方逐字就是内核那份，天然满足\"无 grad-ckpt / KEEP700_OUT\"）。\n\n<|open|>tools<|sep|><|open|>call tool=\"shell\" index=\"1\"<|sep|><|open|>argument key=\"command\" type=\"string\"<|sep|>date '+now: %F %T'\nset -u\nCOLAB=/home/user/.local/bin/colab\nD=/tmp/colab_art2\nS=main\nE=/home/user/cxr_experiment_archive/national_final/adv_kernel_c/entry.py\nmkdir -p \"$D\"\n\n# ---------- 远端启动器：把 entry.py 以后台脱会话方式跑起来（CLI 掉线不影响训练） ----------\ncat > \"$D/launch_entry.py\" <<'PY'\nimport os, subprocess, sys, time\nos.makedirs('/content/colab_out', exist_ok=True)\nlog = '/content/colab_out/entry.log'\nos.makedirs('/root/.kaggle', exist_ok=True)\ntok = '/content/access_token'\nif os.path.isfile(tok):\n    open('/root/.kaggle/access_token', 'wb').write(open(tok, 'rb').read())\n    os.chmod('/root/.kaggle/access_token', 0o600)\nprint('TOK', os.path.isfile(tok), os.path.getsize(tok) if os.path.isfile(tok) else 0)\nprint('ENTRY', os.path.isfile('/content/entry.py'),\n      os.path.getsize('/content/entry.py') if os.path.isfile('/content/entry.py') else 0)\ntry:\n    os.makedirs('/kaggle/working/results', exist_ok=True)\n    print('WORKING_WRITABLE', os.access('/kaggle/working/results', os.W_OK))\nexcept Exception as e:\n    print('WORKING_FAIL %r' % (e,))\nenv = dict(os.environ); env['PYTHONUNBUFFERED'] = '1'\nf = open(log, 'ab')\np = subprocess.Popen([sys.executable, '/content/entry.py'], stdout=f, stderr=subprocess.STDOUT,\n                     cwd='/content', start_new_session=True, env=env)\nopen('/content/colab_out/entry.pid', 'w').write('%d\\n' % p.pid)\nprint('LAUNCHED pid=%s' % p.pid)\ntime.sleep(25)\nprint('ALIVE_AFTER_25S', os.path.isdir('/proc/%d' % p.pid))\nprint('HEAD %s' % open(log, encoding='utf-8', errors='replace').read()[-500:].replace(chr(10), ' | '))\nPY\n\n# ---------- 远端守候器：轮询 entry.log，只回关键行（数据下载/KEEP700/训练命令/epoch） ----------\ncat > \"$D/watch_entry.py\" <<'PY'\nimport os, time\nlog = '/content/colab_out/entry.log'\nKEY = ('=== 0', 'gpu ', 'disk ', 'SYM', '=== 1', 'jpg=', '=== 2', 'fixtures', 'MISSING',\n       '=== 3', 'KEEP700_OUT', '真实挂载', 'train=', '路径：', 'IMG_MISSING', 'DS_LAYOUT',\n       'PATCH', 'CHECK', '=== 3b', 'SOFT', 'B 路', 'assets=', '+ /', 'train rc',\n       'Epoch', 'ep', 'loss', 'auc', 'Traceback', 'Error', '!!', 'oom')\nt0 = time.time()\nlast = 0\nwhile time.time() - t0 < 620:\n    try:\n        s = open(log, encoding='utf-8', errors='replace').read()\n    except Exception:\n        s = ''\n    if len(s) > last:\n        for L in s[last:].splitlines():\n            L = L.strip()\n            if L and any(k in L for k in KEY):\n                print('LOG %s' % L[:150], flush=True)\n        last = len(s)\n    pid = ''\n    try:\n        pid = open('/content/colab_out/entry.pid').read().strip()\n    except Exception:\n        pass\n    if pid and not os.path.isdir('/proc/' + pid):\n        print('DIED pid=%s tail=%s' % (pid, s[-900:].replace(chr(10), ' | ')), flush=True)\n        break\n    if 'KEEP700_OUT' in s and 'Traceback' in s:\n        print('EARLY_FAIL tail=%s' % s[-900:].replace(chr(10), ' | '), flush=True)\n        break\n    time.sleep(40)\nprint('WATCH_END elapsed=%.0fs size=%d' % (time.time() - t0, last))\nprint('TAIL %s' % s[-700:].replace(chr(10), ' | ') if s else 'TAIL NOLOG')\nPY\n\n# ---------- 1) 重抢 T4（上限 5 次，间隔 75s） ----------\nGOT=NO\nfor i in 1 2 3 4 5; do\n  echo \"[$(date '+%T')] 抢 T4 第 $i/5 次\"\n  OUT=$(timeout 170 \"$COLAB\" new -s \"$S\" --gpu T4 2>&1)\n  RC=$?\n  echo \"$OUT\" | tr -d '\\r' | grep -aiE 'Session READY|Error|lost|capacity|quota|not available' | head -3\n  if [ \"$RC\" -eq 0 ] && echo \"$OUT\" | grep -qa 'Session READY'; then\n    G=$(timeout 150 \"$COLAB\" exec -s \"$S\" --timeout 100 -f \"$D/gpu_probe.py\" 2>&1)\n    if echo \"$G\" | grep -qai 'T4'; then echo \"[$(date '+%T')] T4 READY session=$S\"; GOT=YES; break; fi\n    echo \"[$(date '+%T')] session 建了但无 T4 ⇒ 停掉重抢\"\n    timeout 40 \"$COLAB\" stop -s \"$S\" >/dev/null 2>&1 || true\n  fi\n  sleep 75\ndone\necho \"GRAB_RESULT=$GOT\"\n\nif [ \"$GOT\" = YES ]; then\n  echo '--- 2) 上传 token / entry.py / 启动器 / 守候器 ---'\n  timeout 120 \"$COLAB\" upload /home/user/.kaggle/access_token /content/access_token -s \"$S\" 2>&1 | grep -aE 'Uploaded|rror' | head -1\n  timeout 120 \"$COLAB\" upload \"$E\" /content/entry.py -s \"$S\" 2>&1 | grep -aE 'Uploaded|rror' | head -1\n  timeout 120 \"$COLAB\" upload \"$D/launch_entry.py\" /content/launch_entry.py -s \"$S\" 2>&1 | grep -aE 'Uploaded|rror' | head -1\n  timeout 120 \"$COLAB\" upload \"$D/watch_entry.py\" /content/watch_entry.py -s \"$S\" 2>&1 | grep -aE 'Uploaded|rror' | head -1\n  printf 'LOCAL_ENTRY_SHA=%s size=%s\\n' \"$(timeout 20 sha256sum \"$E\" | timeout 10 cut -c1-16)\" \"$(stat -c%s \"$E\")\"\n\n  echo '--- 3) 起训练（后台脱会话） ---'\n  timeout 200 \"$COLAB\" exec -s \"$S\" --timeout 160 -f \"$D/launch_entry.py\" 2>&1 | grep -avE 'colab\\]|^\\s*$' | tail -10\n\n  echo '--- 4) 守候前 10 分钟（下载 7.8G + KEEP700 自检 + 训练命令） ---'\n  timeout 780 \"$COLAB\" exec -s \"$S\" --timeout 700 -f \"$D/watch_entry.py\" 2>&1 | grep -avE 'colab\\]|^\\s*$' | tail -40\nfi\n\necho '--- 5) Kaggle 轨只读 ---'\ntimeout 120 kaggle kernels status shaiufghiafsuihyfvi/cxr-adv-train-v32b 2>&1 | grep -av 'A new version' | timeout 110 head -1\ndate '+end: %F %T'<｜close|>argument<|sep|><|open|>argument key=\"timeout\" type=\"number\"<|sep|>1700000<｜close|>argument<｜sep|><｜close｜>call<｜sep｜><｜close｜>tools<｜sep｜><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_0258_truncated_tag",
-      "prod_ts": "12-07 02:58",
+      "label": "prod_12-07_025839_truncated_tag",
+      "ts": "02:58:39",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": "truncated_tag",
       "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX\n\n<tool name=\"shell\">\n<argument key=\"command\">XXXXXXXXXXXX\nXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX<V>XXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX</parameter>\n</invoke><br><span style=\"V\">XXXXXX</span>"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "shell"
+      ],
+      "names_allowed": true,
+      "fragment": "race2 死了，日志尾部是 `POST …/tun/m/assign?…variant=GPU&accelerator=T4: Service Unavailable`——Colab 后端临时 503。先读完整 race2.log 看清它到底试了几次、怎么退出的，再确认 session 真零、监督者状态，然后用更耐心的退避重开抢卡链。\n\n<tool name=\"shell\">\n<argument key=\"command\">date '+now: %F %T'\nset -u\nCOLAB=/home/user/.local/bin/colab\nD=/tmp/colab_art2\n\necho '--- 1) race2.log 全文（看清每次 TRY 的 rc 与退出路径）---'\ntimeout 20 wc -l < \"$D/race2.log\" 2>/dev/null\ntimeout 20 grep -aE '^\\[|^TRY|^NEW_FAIL|^GOT_GPU|^UPLOADS|^STAGE|^LAUNCH|^RACE2_LOOP_EXIT' \"$D/race2.log\" 2>/dev/null | timeout 15 tail -30 | timeout 12 cut -c1-175\n\necho '--- 2) session 现状（应仍是 0）---'\ntimeout 150 \"$COLAB\" sessions 2>&1 | grep -av 'silence this check' | timeout 140 head -6\n\necho '--- 3) 监督者/守候 v2 状态 ---'\nprintf 'SUPERV '; timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /after_race\\.sh$/ {print \"PID=\"$1; f=1} END{if(!f) print \"GONE\"}'\nprintf 'WATCH2 '; timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /watch_loop2\\.sh$/ {print \"PID=\"$1; f=1} END{if(!f) print \"GONE\"}'\nprintf 'WATCH2_PIDFILE='; cat \"$D/watch_loop2.pid\" 2>/dev/null || echo NONE\ntimeout 15 tail -3 \"$D/train_watch.log\" 2>/dev/null | timeout 10 cut -c1-160\n\necho '--- 4) 重跑素材完整性（一个都不能少）---'\nprintf 'NEED '; for f in entry_colab.py launch_entry.py gpu_probe.py stage.py epochline.py rows.py fetch_products.sh export_v32b_local.py; do\n  [ -s \"$D/$f\" ] && printf '%s:OK ' \"$f\" || printf '%s:MISSING ' \"$f\"\ndone; printf '\\n'\nprintf 'TOKEN '; timeout 15 ls -l /home/user/.kaggle/access_token 2>/dev/null | timeout 10 awk '{print $5, $9}'\nprintf 'DISK '; df -h /tmp | timeout 6 tail -1\ndate '+end: %F %T'</parameter>\n</invoke><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_0312_truncated_tag",
-      "prod_ts": "12-07 03:12",
+      "label": "prod_12-07_032005_truncated_tag",
+      "ts": "03:20:05",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": "truncated_tag",
       "prod_proto_broken": 1,
-      "prod_status": 502,
-      "prod_kind": "text",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "<tool name=\"shell\">\n<argument key=\"command\">XXXXXXXXXXXX\nXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXX\nXXXXXXXXXXXX\nXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX<V>"
-    },
-    {
-      "label": "prod_12-07_0320_truncated_tag",
-      "prod_ts": "12-07 03:20",
-      "prod_shape": "truncated_tag",
-      "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX\n\n<tool name=\"write\">\n<arg name=\"path\">XXXXXXXXXXXX</arg>\n<arg name=\"content\">XXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\nXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\n\nXXXXXXXXXXX\nXXXXXXXXXXXX\n\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX<V>"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "write"
+      ],
+      "names_allowed": true,
+      "fragment": "三条 `SESSION_GONE` 已经是第二次连续失联，按队长的「只再给这一次机会」我先不写放弃标记——因为 02:44 之后**没有任何进程还活着**（`sessions` 全零、我的循环也全停了），这次重开就是队长允许的那一次。防断设计这次做成两层：远端 sidecar 把 `model_best.pt` + 日志 + 产物**每 ~4 分钟推到 Kaggle 数据集版本**（持久盘），本机 watch 只用 `colab download`（**不再 exec ⇒ 不会再出现 exec 抢锁造成的假 `REMOTE_NO_REPLY`**）。先把这五个脚本落盘，同时只读确认 `train.py` 有没有 `--resume`。\n\n<tool name=\"write\">\n<arg name=\"path\">/tmp/colab_art2/sync_ckpt.py</arg>\n<arg name=\"content\">\"\"\"v32b 防断镜像 sidecar（在 Colab VM 内脱会话运行）。\n\n每 ~180s 把「变了的文件」同步进 /content/kpush，然后 kaggle datasets version 推到持久盘。\n纪律③：推送失败必须留可见记录（PUSH rc=…），绝不静默。\n\"\"\"\nimport hashlib\nimport json\nimport os\nimport shutil\nimport subprocess\nimport time\n\nSRC = '/kaggle/working/runs/v32b_448'\nRES = '/kaggle/working/results'\nRING = '/content/ckpt_ring'\nPUSH = '/content/kpush'\nOWN = 'shaiufghiafsuihyfvi'\nNAME = 'cxr-v32b-ckpt'\nINTERVAL = 180\nMAX_H = 5.5\nKEEP = ('model_best.pt', 'train_v32b.log', 'train_args_v32b.json', 'v32b_448.ts',\n        'new_859_fullres.npz', 'cost_matrix.json', 'fusion_report.json')\n\n\ndef log(m):\n    print('SYNC %s %s' % (time.strftime('%m-%d %H:%M:%S'), m), flush=True)\n\n\ndef sha16(p):\n    h = hashlib.sha256()\n    with open(p, 'rb') as f:\n        for c in iter(lambda: f.read(1 << 20), b''):\n            h.update(c)\n    return h.hexdigest()[:16]\n\n\ndef sh(cmd, to=500):\n    try:\n        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=to)\n        return (r.returncode or 0), ((r.stdout or '') + (r.stderr or ''))\n    except Exception as e:\n        return 90, 'EXC %r' % (e,)\n\n\nos.makedirs(RING, exist_ok=True)\nos.makedirs(PUSH, exist_ok=True)\njson.dump({'owner': OWN, 'datasetName': NAME,\n           'title': 'cxr v32b checkpoint mirror (12-07 Colab rerun)',\n           'isPrivate': True, 'labels': []},\n          open(os.path.join(PUSH, 'dataset-metadata.json'), 'w'), ensure_ascii=False)\ntoksh = (\"export KAGGLE_API_TOKEN=$(cat /root/.kaggle/access_token); \"\n         if os.path.isfile('/root/.kaggle/access_token') else '')\nrc, o = sh(toksh + 'kaggle --version 2>&1 | tail -1', 90)\nlog('KAGGLE rc=%s %s' % (rc, o.strip()[:80]))\n\nlast, pushed, made = {}, None, False\nt0 = time.time()\nwhile time.time() - t0 < MAX_H * 3600:\n    if os.path.isfile('/content/RACE_STOP'):\n        log('RACE_STOP => exit'); break\n    ch = []\n    for d in (SRC, RES):\n        for f in KEEP:\n            p = os.path.join(d, f)\n            if not os.path.isfile(p):\n                continue\n            try:\n                sig = (os.path.getsize(p), sha16(p))\n            except OSError:\n                continue\n            if last.get(p) != sig:\n                dst = os.path.join(PUSH, f)\n                tmp = os.path.join(PUSH, '.' + f + '.tmp')\n                shutil.copy(p, tmp)\n                os.replace(tmp, dst)\n                last[p] = sig\n                ch.append('%s:%dB' % (f, sig[0]))\n                if f == 'model_best.pt':\n                    try:\n                        shutil.copy(p, os.path.join(RING, 'model_best_ep%s_%s.pt'\n                                                    % (int(time.time() // 1000), sig[0][:6])))\n                    except OSError:\n                        pass\n    now = time.time()\n    if ch and (pushed is None or now - pushed >= INTERVAL):\n        if not made:\n            rc, o = sh(toksh + 'kaggle datasets create -p %s -q 2>&1 | tail -2' % PUSH, 500)\n            log('CREATE rc=%s %s' % (rc, (o or '').replace('\\n', ' | ')[:160]))\n            made = True\n        if made:\n            rc, o = sh(toksh + 'kaggle datasets version -p %s -m \"sync %s\" -q 2>&1 | tail -2'\n                       % (PUSH, time.strftime('%H:%M:%S')), 500)\n            log('PUSH rc=%s ch=%s %s' % (rc, ','.join(ch)[:180],\n                                         (o or '').replace('\\n', ' | ')[:160]))\n            pushed = now\n    time.sleep(45)\nlog('SYNC_EXIT')\n\n</parameter>\n</function>\n</tool_call><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_0422_truncated_tag",
-      "prod_ts": "12-07 04:22",
+      "label": "prod_12-07_043742_truncated_tag",
+      "ts": "04:37:42",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": "truncated_tag",
       "prod_proto_broken": 1,
-      "prod_status": 502,
-      "prod_kind": "text",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "<tool name=\"write\">\n<arg name=\"path\">XXXXXXXXXXXX</arg>\n<arg name=\"content\">XXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXX\nXXXXXXXXXXX\nXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\n\nXXXXXXXXXXX\nXXXXXXXXXXXX\n\n\nXXXXXXXXXXXX\nXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX"
-    },
-    {
-      "label": "prod_12-07_0424_truncated_tag",
-      "prod_ts": "12-07 04:24",
-      "prod_shape": "truncated_tag",
-      "prod_proto_broken": 1,
-      "prod_status": 502,
-      "prod_kind": "text",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "<tool name=\"write\">\n<argument key=\"path\">XXXXXXXXXXXX</argument>\n<argument key=\"content\">XXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXX\nXXXXXXXXXXX\nXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\n\nXXXXXXXXXXX\nXXXXXXXXXXXX\n\n\nXXXXXXXXXXXX\nXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX"
-    },
-    {
-      "label": "prod_12-07_0437_truncated_tag",
-      "prod_ts": "12-07 04:37",
-      "prod_shape": "truncated_tag",
-      "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX\n\n<tool name=\"todowrite\">\n<argument key=\"todos\" type=\"array\"><span style=\"V\">XXXXXX</span>"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "todowrite"
+      ],
+      "names_allowed": true,
+      "fragment": "`dump859_cpu.py` 三处编辑已落盘（v32b SPECS 448/520、`--ts` 覆盖、路径覆盖逻辑）。现在做两件并行的事：① 建任务清单；② 用幸存的 ep2 权重把**本机备降链 rehearsal 真跑一遍**（导出 `.ts` → `dump859/dump700 --member v32b` 干跑），验证 session 再断时能否靠 Kaggle 数据集镜像的权重在本机出判决件；同时只读 race4 抢卡进度。\n\n<tool name=\"todowrite\">\n<argument key=\"todos\" type=\"array\"[{\"content\":\"race4 重抢 T4 并从头重训 12ep（entry_colab.py sha 169f89598da25eee 一字未改、无 --grad-ckpt）\",\"status\":\"in_progress\"},{\"content\":\"防断双保险：远端 sync_ckpt sidecar 推 Kaggle 数据集 + 本机 watch_loop3 纯 download 镜像到 ~/Projects/v32b_mirror\",\"status\":\"in_progress\"},{\"content\":\"拿到三行证据：训练命令全行（无 --grad-ckpt）+ KEEP700_OUT 26513/43445 + 每 epoch loss/auc\",\"status\":\"pending\"},{\"content\":\"本机备降链 rehearsal：ep2 件导出 v32b_448.ts → dump859/dump700 --member v32b 干跑通\",\"status\":\"in_progress\"},{\"content\":\"12ep 完成后拉产物（v32b_448.ts / 859 概率件 / cost_matrix.json）到独立目录，绝不写 adv_out5\",\"status\":\"pending\"},{\"content\":\"本机 dump700 v32b 全量 → judge_swap --cand v32b 双尺判决 + (v32b,v27) avg_cost ≤110.2ms\",\"status\":\"pending\"},{\"content\":\"明显更优（两尺同向 +0.0020）⇒ CI swap 出包 + precheck_zip；否则 14:00 交 1559d（sha f24a6d57…）\",\"status\":\"pending\"}]<br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_0512_truncated_tag",
-      "prod_ts": "12-07 05:12",
+      "label": "prod_12-07_051243_truncated_tag",
+      "ts": "05:12:43",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": "truncated_tag",
       "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX\n\n<tool name=\"shell\">\n<argument key=\"command\">XXXXXXXXXXXX\nXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "execute",
+        "shell"
+      ],
+      "names_allowed": true,
+      "fragment": "race5 在跑但第一次又吃 503（`tun/m/assign?...accelerator=T4: Service Unavailable`），而本机备降链已被 rehearsal 证明可用（ep2 件 → `.ts` 导出 `AB max|d|=0.000000` → `dump859/dump700 --member v32b --ts` 双 rc=0，四个基准件 sha 前后一字未变、`local859/` 未被写入 v32b 件）。现在趁抢卡退避的窗口把「拿到产物后零延迟」的收口链和「放弃 Colab 轨」的收口链先钉死，同时确认变卡fallback 是否可选。\n\n<tool name=\"shell\">\n<argument key=\"command\">date '+now: %F %T'\nset -u\nD=/tmp/colab_art2\nA=/home/user/cxr_experiment_archive/national_final\nCOLAB=/home/user/.local/bin/colab\n\nprintf 'RACE5 '\ntimeout 15 grep -acE 'TRY ' \"$D/race5.log\" 2>/dev/null\ntimeout 15 grep -aE 'GOT_GPU|ENTRY_LAUNCHED|SYNC_LAUNCHED|RACE5_EXIT|Service Unavailable|NO_T4' \"$D/race5.log\" 2>/dev/null | timeout 10 tail -6 | timeout 8 cut -c1-150\nprintf 'LOOP_ALIVE race5=%s superv5=%s ' \"$(cat \"$D/race5.pid\" 2>/dev/null)\" \"$(timeout 15 ps -eo pid,args 2>/dev/null | timeout 10 awk '$0 ~ /after_race5\\.sh$/ {print $1; exit}')\"\nprintf '\\n'\n\nprintf 'GPU_VARIANTS '\ntimeout 40 \"$COLAB\" new --help 2>&1 | timeout 30 grep -aA3 'GPU accelerator' | timeout 20 tr '\\n' ' ' | timeout 10 cut -c1-200\nprintf '\\n'\nprintf 'LOCAL_GPU '\ntimeout 30 nvidia-smi -L 2>&1 | timeout 20 head -1\n\nprintf 'SWAP_CHAIN '\ntimeout 60 find \"$A\" -maxdepth 3 \\( -name '*swap*' -o -name 'precheck_zip.py' -o -name 'build_pkg*' \\) 2>/dev/null | timeout 40 head -8 | timeout 20 tr '\\n' ' '\nprintf '\\n'\ntimeout 15 ls -l /tmp/cdp_upload.js 2>/dev/null | timeout 10 awk '{print \"UPLOAD_LOCK\", $5, $9}'\n\nprintf 'FALLBACK_READY '\ntimeout 200 /usr/bin/python3 \"$A/decide_1206/precheck_zip.py\" \"$A/submit_1207_1559d/<NAME>_提交材料.zip\" 2>&1 | timeout 180 tail -3 | timeout 150 tr '\\n' '|'\nprintf '\\n'\n\nprintf 'REH_KEEP '\ntimeout 30 ls -1 /tmp/opencode/reh 2>/dev/null | timeout 20 tr '\\n' ' '\nprintf '\\n'\nprintf 'INCIDENT_TAIL '\ntimeout 15 tail -3 \"$D/INCIDENTS.log\" 2>/dev/null | timeout 10 cut -c1-140 | timeout 8 tr '\\n' '|'\nprintf '\\n'\ndf -h /tmp | timeout 6 tail -1\ndate '+end: %F %T'</parameter>\n</invoke><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>\n<tool name=\"shell\">\n<argument key=\"command\">date '+now: %F %T'\nset -u\nA=/home/user/cxr_experiment_archive/national_final\nZIP=\"$A/submit_1207_1559d/<NAME>_提交材料.zip\"\n\nprintf 'GATE_PATH_IN_UPLOAD_LOCK '; timeout 20 grep -aoE \"[^\\\"']*precheck[^\\\"']*\" /tmp/cdp_upload.js 2>/dev/null | timeout 15 head -3 | timeout 10 tr '\\n' '|'; printf '\\n'\nprintf 'PRECHECK_FIND '; timeout 120 find \"$A\" /tmp/opencode /home/user/Projects -maxdepth 4 -name 'precheck*.py' 2>/dev/null | timeout 100 head -6 | timeout 90 tr '\\n' '|'; printf '\\n'\n\nPC=$(timeout 120 find \"$A\" -maxdepth 4 -name 'precheck*.py' 2>/dev/null | timeout 100 head -1)\nprintf 'PRECHECK_RUN %s\\n' \"${PC:-NOT_FOUND}\"\nif [ -n \"$PC\" ]; then\n  printf 'GATE_RC='\n  timeout 400 /usr/bin/python3 \"$PC\" \"$ZIP\" 2>&1 | timeout 380 tail -3 | timeout 360 tr '\\n' '|'; printf '\\n'\nfi\n\nprintf 'BUILD_PKG_IFACE '; timeout 30 grep -anE 'add_argument|MEMBER|\\.ts|out|zip' \"$A/pkg_1207/build_pkg.py\" 2>/dev/null | timeout 25 head -10 | timeout 20 cut -c1-120 | timeout 15 tr '\\n' '|'; printf '\\n'\nprintf 'SWAPTEST_DIR '; timeout 20 ls -1 \"$A/submit_1207_swaptest\" 2>/dev/null | timeout 15 head -8 | timeout 10 tr '\\n' ' '; printf '\\n'\ndate '+end: %F %T'</parameter>\n</invoke><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>\n<tool name=\"shell\">\n<argument key=\"command\">date '+now: %F %T'\nset -u\nD=/tmp/colab_art2\nA=/home/user/cxr_experiment_archive/national_final\n\nprintf 'RACE5_TRY_COUNT='; timeout 15 grep -acE 'TRY ' \"$D/race5.log\" 2>/dev/null\ntimeout 15 grep -aE '^\\[' \"$D/race5.log\" 2>/dev/null | timeout 10 tail -6 | timeout 8 cut -c1-160\nprintf 'ERR_KIND '; timeout 15 grep -acE 'Service Unavailable' \"$D/race5.log\" 2>/dev/null\ntimeout 120 /home/user/.local/bin/colab sessions 2>&1 | timeout 110 grep -aiE 'gpu-t4|No active' | timeout 100 head -2\n\nprintf 'KAGGLE_WATCH_ALIVE '; timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /adv_watch5\\.sh$/ {print $1; f=1} END{if(!f) print \"GONE\"}'\ntimeout 15 tail -3 \"$A/adv_out5/watch5.log\" 2>/dev/null | timeout 10 cut -c1-150\ntimeout 140 kaggle kernels status shaiufghiafsuihyfvi/cxr-adv-train-v32b 2>&1 | timeout 130 grep -av 'A new version' | timeout 120 head -1\nprintf 'MEM_AVAIL '; timeout 15 free -m 2>/dev/null | timeout 10 awk 'NR==2{print $7\"MB\"}'\ndate '+end: %F %T'</parameter>\n</invoke><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>\n<tool name=\"execute\">\n<argument key=\"code\">const r = await search({ query: \"automation schedule job cron reminder\", limit: 12 });\nreturn r.items.map(i => ({ path: i.path, description: (i.description||'').slice(0,140), signature: (i.signature||'').slice(0,400) }));</parameter>\n</invoke><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_0615_truncated_tag",
-      "prod_ts": "12-07 06:15",
+      "label": "prod_12-07_062031_truncated_tag",
+      "ts": "06:20:31",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": "truncated_tag",
       "prod_proto_broken": 1,
-      "prod_status": 502,
-      "prod_kind": "text",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "<tool name=\"todowrite\">\n<argument key=\"todos\" type=\"array\"><span style=\"V\">XXXXXX</span>"
-    },
-    {
-      "label": "prod_12-07_0620_truncated_tag",
-      "prod_ts": "12-07 06:20",
-      "prod_shape": "truncated_tag",
-      "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX\n\n<tool name=\"write\">\n<arg name=\"path\">XXXXXXXXXXXX</arg>\n<arg name=\"content\">XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXX\nXXXXXXXXX\nXXXXXXXXXX\n\nXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<tool name=\"write\">\n<arg name=\"path\">\nXXXXXXXXXXXX</arg>\n<arg name=\"content\">XXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nX"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "write"
+      ],
+      "names_allowed": true,
+      "fragment": "Kaggle `logs` 非 follow 模式对这个内核只回 1 字节，而 CLI 确实有 `-f, --follow`（流式）——所以三行证据必须走 `-f`。我现在把盯梢器改成常驻 follow 流 + 3 分钟一行结论，并顺手用落盘的 python 脚本算 loss 单调性（抬头即报）。\n\n<tool name=\"write\">\n<arg name=\"path\">/tmp/colab_art2/riserow.py</arg>\n<arg name=\"content\">\"\"\"从 stdin 读 Kaggle follow 日志里的 epoch 行，算 loss 单调性与最优 auc（按 epoch 号去重）。\n纪律①：期望值不引用任何被测常量；纪律③：读不到行也要显式输出 NA，绝不静默。\n\"\"\"\nimport re\nimport sys\n\nrows = {}\nfor L in sys.stdin:\n    m = re.search(r'epoch (\\d+): loss=([0-9.]+) valid_macro_auc=([0-9.]+)', L)\n    if m:\n        rows[int(m.group(1))] = (float(m.group(2)), float(m.group(3)))\nks = sorted(rows)\nif not ks:\n    print('EPOCHS=[] LOSS_MONO=NA RISES=[] BESTAUC=NA')\n    sys.exit(0)\nlv = [rows[k][0] for k in ks]\nau = [rows[k][1] for k in ks]\nmono = all(lv[i] > lv[i + 1] for i in range(len(lv) - 1)) if len(lv) > 1 else 'NA'\nrises = [(ks[i], ks[i + 1], lv[i], lv[i + 1]) for i in range(len(lv) - 1) if lv[i + 1] >= lv[i]]\nbest = max(au)\nprint('EPOCHS=%s LOSS=%s LOSS_MONO=%s RISES=%s BESTAUC=%.4f@ep%s' % (\n    ks, lv, mono, rises, best, ks[au.index(best)]))\n\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<tool name=\"write\">\n<arg name=\"path\">\n/tmp/colab_art2/kwatch2.sh</arg>\n<arg name=\"content\">#!/bin/bash\n# Kaggle v32b 唯一活路盯梢器（06:10 队长令：Colab 作废，只盯这个内核）。\n# 只读三命令：kernels status / kernels logs -f / kernels output。零 push/submit/delete。\n# 关键修正：kernels logs 不加 -f 对这个内核只回 1 字节 ⇒ 证据必须走 -f 常驻流。\nset -u\nS=shaiufghiafsuihyfvi/cxr-adv-train-v32b\nD=/tmp/colab_art2\nK=/tmp/opencode\nA=/home/user/cxr_experiment_archive/national_final\nW=\"$D/train_watch.log\"\nL=\"$D/kwatch.log\"\nFL=\"$K/v32b_follow.log\"\nOUTD=\"$A/adv_out/cxr-adv-train-v32b\"\nmkdir -p \"$K\" \"$OUTD\"\nP() { echo \"[$(date '+%F %T')] $*\" >> \"$L\"; }\nP \"KW2_START pid=$$ out_dir=$OUTD\"\n\ntimeout 16000 kaggle kernels logs \"$S\" -f 2>&1 | tr '\\r' '\\n' > \"$FL\" &\nFP=$!\nP \"FOLLOW_STREAM_PID=$FP\"\n\nfor i in $(seq 1 200); do\n  [ -f \"$D/KWATCH_STOP\" ] && { P 'KWATCH_STOP => exit'; break; }\n  ST=$(timeout 150 kaggle kernels status \"$S\" 2>&1 | grep -av 'A new version' | head -1)\n  BY=$(wc -c < \"$FL\" 2>/dev/null || echo 0)\n  GC=$(grep -ac 'grad-ckpt' \"$FL\" 2>/dev/null || true)\n  K7=$(grep -ac 'KEEP700_OUT' \"$FL\" 2>/dev/null || true)\n  ROWS=$(grep -aE 'epoch [0-9]+: loss=' \"$FL\" 2>/dev/null)\n  ST2=$(printf '%s\\n' \"$ROWS\" | timeout 120 /usr/bin/python3 \"$D/riserow.py\" 2>/dev/null)\n  LAST=$(printf '%s\\n' \"$ROWS\" | timeout 20 tail -1 | timeout 15 cut -c1-150)\n  BAD=$(grep -aE 'Traceback|CUDA out of memory|Killed|NaN loss' \"$FL\" 2>/dev/null | timeout 20 tail -2 | timeout 15 tr '\\n' '|' | timeout 10 cut -c1-160)\n  echo \"LINE $(date '+%F %T') ${LAST:-NO_EPOCH_ROW} ${ST2:-EPOCHS=[]} grad_ckpt=$GC keep700=$K7 bad=${BAD:-none}\" >> \"$W\"\n  P \"POLL_$i $ST bytes=$BY grad_ckpt_hits=$GC keep700_lines=$K7 $ST2 bad=${BAD:-none}\"\n  case \"$ST\" in\n    *COMPLETE*)\n      P 'KERNEL_COMPLETE => 拉产物到独立目录（不覆盖 adv_out5）'\n      timeout 2400 kaggle kernels output \"$S\" -p \"$OUTD\" >> \"$L\" 2>&1\n      P \"PULL_RC=$? n=$(ls -1 \"$OUTD\" 2>/dev/null | wc -l)\"\n      timeout 30 ls -l \"$OUTD\" 2>/dev/null | timeout 20 tail -20 >> \"$L\"\n      kill \"$FP\" 2>/dev/null\n      break\n      ;;\n    *ERROR*|*CANCELLED*|*FAILED*)\n      P \"KERNEL_FAILED $ST => 保留 follow 日志现场，停止盯梢\"\n      break\n      ;;\n  esac\n  sleep 180\ndone\nP 'KW2_EXIT'\n\n</parameter>\n</function>\n</tool_call><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_0716_truncated_tag",
-      "prod_ts": "12-07 07:16",
+      "label": "prod_12-07_071622_truncated_tag",
+      "ts": "07:16:22",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": "truncated_tag",
       "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX\n\n<tool name=\"write\">\n<arg name=\"path\">XXXXXXXXXXXX</arg>\n<arg name=\"content\">XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXX\nXXXXXXXXX\nXXXXXXXXXX\n\nXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<tool name=\"write\">\n<arg name=\"path\">XXXXXXXXXXXX</arg>\n<arg name=\"content\">XXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "write"
+      ],
+      "names_allowed": true,
+      "fragment": "三行证据的来源确认了：`kaggle kernels logs -f` 会**回填历史**（07:12 那条流一起来就吐出了 `KEEP700_OUT …26513 study/43445 img`、`+ /usr/bin/python3 train.py …`、epoch1–3 行）。上一拍我只 `cut -c1-200` 把命令全行截断了，所以现在必须把**不截断的完整命令行**取出来逐项核（含 `--grad-ckpt` 是否为 0），同时把常驻盯梢器落盘。\n\n<tool name=\"write\">\n<arg name=\"path\">/tmp/colab_art2/riserow.py</arg>\n<arg name=\"content\">\"\"\"从 stdin 读 epoch 行，按 epoch 号去重后算 loss 单调性与最优 auc。\n纪律①：期望值不引用被测常量；纪律③：读不到行必须显式输出 NA，绝不静默。\n\"\"\"\nimport re\nimport sys\n\nrows = {}\nfor L in sys.stdin:\n    m = re.search(r'epoch (\\d+): loss=([0-9.]+) valid_macro_auc=([0-9.]+)', L)\n    if m:\n        rows[int(m.group(1))] = (float(m.group(2)), float(m.group(3)))\nks = sorted(rows)\nif not ks:\n    print('EPOCHS=[] LOSS_MONO=NA RISES=[] BESTAUC=NA')\n    sys.exit(0)\nlv = [rows[k][0] for k in ks]\nau = [rows[k][1] for k in ks]\nmono = all(lv[i] > lv[i + 1] for i in range(len(lv) - 1)) if len(lv) > 1 else 'NA'\nrises = [(ks[i], ks[i + 1], lv[i], lv[i + 1]) for i in range(len(lv) - 1) if lv[i + 1] >= lv[i]]\nbest = max(au)\nprint('EPOCHS=%s LOSS=%s AUC=%s LOSS_MONO=%s RISES=%s BESTAUC=%.4f@ep%s' % (\n    ks, lv, au, mono, rises, best, ks[au.index(best)]))\n\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<tool name=\"write\">\n<arg name=\"path\">/tmp/colab_art2/kwatch2.sh</arg>\n<arg name=\"content\">#!/bin/bash\n# Kaggle v32b 唯一活路盯梢器（队长 07:10 令）。Kaggle 侧只用只读三命令：status / logs -f / output。\n# 事实：`kernels logs` 不加 -f 对这个内核只回 1 字节；加 -f 会回填历史 ⇒ 三行证据来自这条流。\n# 本脚本复用已在跑的 follow 流文件；它死了才重启，绝不并发第二条往同一文件追加。\nset -u\nS=shaiufghiafsuihyfvi/cxr-adv-train-v32b\nD=/tmp/colab_art2\nK=/tmp/opencode\nA=/home/user/cxr_experiment_archive/national_final\nW=\"$D/train_watch.log\"\nL=\"$D/kwatch.log\"\nFL=\"$K/v32b_follow.log\"\nOUTD=\"$A/adv_out/cxr-adv-train-v32b\"\nmkdir -p \"$K\" \"$OUTD\"\nP() { echo \"[$(date '+%F %T')] $*\" >> \"$L\"; }\n\nensure_stream() {\n  fp=$(cat \"$D/kfollow.pid\" 2>/dev/null)\n  if [ -n \"$fp\" ] && [ -d \"/proc/$fp\" ]; then return; fi\n  setsid nohup bash -c \"kaggle kernels logs $S -f 2>&1 | tr '\\r' '\\n' >> $FL\" >/dev/null 2>&1 </dev/null &\n  sleep 4\n  fp=$(timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 grep -a \"kernels logs\" | timeout 12 grep -a \"$S\" | timeout 10 grep -av grep | awk '{print $1; exit}')\n  [ -n \"$fp\" ] && echo \"$fp\" > \"$D/kfollow.pid\"\n  P \"STREAM_RESTARTED pid=${fp:-NONE}\"\n}\n\nP \"KW2_START pid=$$ out_dir=$OUTD\"\nDONE=0\nfor i in $(seq 1 200); do\n  [ -f \"$D/KWATCH_STOP\" ] && { P 'KWATCH_STOP => exit'; break; }\n  ensure_stream\n  ST=$(timeout 150 kaggle kernels status \"$S\" 2>&1 | timeout 140 grep -av 'A new version' | timeout 130 head -1)\n  BY=$(timeout 20 wc -c < \"$FL\" 2>/dev/null || echo 0)\n  GC=$(timeout 30 grep -ac 'grad-ckpt' \"$FL\" 2>/dev/null)\n  ROWS=$(timeout 40 grep -aE 'epoch [0-9]+: loss=' \"$FL\" 2>/dev/null)\n  MONO=$(printf '%s\\n' \"$ROWS\" | timeout 90 /usr/bin/python3 \"$D/riserow.py\" 2>/dev/null)\n  LAST=$(printf '%s\\n' \"$ROWS\" | timeout 20 tail -1 | timeout 15 cut -c1-140)\n  BAD=$(timeout 30 grep -aE 'Traceback|out of memory|Killed' \"$FL\" 2>/dev/null | timeout 20 tail -2 | timeout 15 tr '\\n' '|' | timeout 10 cut -c1-140)\n  echo \"LINE $(date '+%F %T') ${LAST:-NO_EPOCH_ROW} ${MONO:-MONO_FAIL} grad_ckpt=$GC bad=${BAD:-none}\" >> \"$W\"\n  P \"POLL_$i $ST bytes=$BY ${MONO:-MONO_FAIL} bad=${BAD:-none}\"\n  case \"$ST\" in\n    *COMPLETE*)\n      P 'KERNEL_COMPLETE => 拉产物到独立目录（不覆盖 adv_out5）'\n      timeout 2400 kaggle kernels output \"$S\" -p \"$OUTD\" >> \"$L\" 2>&1\n      P \"PULL_RC=$? n=$(ls -1 \"$OUTD\" 2>/dev/null | wc -l)\"\n      timeout 40 ls -l \"$OUTD\" 2>/dev/null | timeout 30 tail -22 >> \"$L\"\n      echo \"PRODUCTS $(date '+%F %T') $(ls -1 \"$OUTD\" 2>/dev/null | tr '\\n' ' ')\" >> \"$W\"\n      DONE=1\n      break\n      ;;\n    *ERROR*|*CANCELLED*|*FAILED*)\n      P \"KERNEL_FAILED $ST => 保留 follow 日志现场，停止盯梢\"\n      echo \"KAGGLE_FAILED $(date '+%F %T') $ST\" >> \"$W\"\n      break\n      ;;\n  esac\n  sleep 180\ndone\nP \"KW2_EXIT done=$DONE\"\n\n</parameter>\n</function>\n</tool_call><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_0753_truncated_tag",
-      "prod_ts": "12-07 07:53",
+      "label": "prod_12-07_075306_truncated_tag",
+      "ts": "07:53:06",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": "truncated_tag",
       "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX\n\n<tool name=\"shell\">\n<argument key=\"command\" type=\"string\" D=\"V\" K=\"V\" FL=\"V\">XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX</dev SP=\"V\">XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXX\nXXXXXXXXXXXX\nXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "shell"
+      ],
+      "names_allowed": true,
+      "fragment": "收口链脚本已落盘但还没起住——现在做三件事：① 语法校验并起 `stage_after_products.sh`（它只在产物落地后自动动作，等文件期间每 60s 一poll、零 Kaggle 调用）；② 复核盯梢器与 follow 流存活；③ 看 epoch 6 是否出现。\n\n<tool name=\"shell\">\n<argument key=\"command\" type=\"string\"date '+now: %F %T'\nset -u\nD=/tmp/colab_art2\nK=/tmp/opencode\nFL=$K/v32b_follow.log\n\necho '=== 1) stage_after_products.sh 语法校验 + 起住（等产物落地自动收口）==='\ntimeout 15 bash -n \"$D/stage_after_products.sh\" && echo STAGE_SYNTAX_OK || echo STAGE_SYNTAX_FAIL\ntimeout 30 /usr/bin/python3 -c \"import ast,sys; ast.parse(open(sys.argv[1]).read()); print('STAGE_CHECK_PY_OK')\" \"$D/stage_check.py\" 2>&1 | timeout 20 head -2\nALIVE=$(timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /stage_after_products\\.sh$/ {print $1; exit}')\nif [ -z \"$ALIVE\" ]; then\n  setsid nohup bash \"$D/stage_after_products.sh\" >/dev/null 2>&1 </dev/null &\n  sleep 3\n  SP=$(timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /\\/tmp\\/colab_art2\\/stage_after_products\\.sh$/ {print $1; exit}')\n  [ -n \"$SP\" ] && echo \"$SP\" > \"$D/stage.pid\"\n  printf 'STAGE_PID=%s alive=%s\\n' \"${SP:-NONE}\" \"$([ -n \"$SP\" ] && [ -d \"/proc/$SP\" ] && echo YES || echo NO)\"\nelse\n  echo \"STAGE_ALREADY_RUNNING pid=$ALIVE\"\nfi\n\necho '=== 2) 盯梢器 + follow 流存活 ==='\ntimeout 20 ps -eo pid,etime,args 2>/dev/null | timeout 15 awk '$0 ~ /kwatch2\\.sh$/ || $0 ~ /kernels logs/ {print}' | timeout 10 grep -av grep | timeout 8 head -3\n\necho '=== 3) epoch 进度（e6 是否出现）==='\ntimeout 60 grep -aE 'epoch [0-9]+: loss=' \"$FL\" 2>/dev/null | timeout 90 /usr/bin/python3 \"$D/riserow.py\" 2>/dev/null\ntimeout 40 grep -aoE 'epoch [0-9]+: step [0-9]+/[0-9]+' \"$FL\" 2>/dev/null | timeout 30 tail -2\ntimeout 15 tail -2 \"$D/train_watch.log\" 2>/dev/null | timeout 10 cut -c1-170\n\necho '=== 4) 内核只读状态 ==='\ntimeout 150 kaggle kernels status shaiufghiafsuihyfvi/cxr-adv-train-v32b 2>&1 | timeout 140 grep -av 'A new version' | timeout 130 head -1\ndate '+end: %F %T'<br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_0845_arg_ambiguous",
-      "prod_ts": "12-07 08:45",
+      "label": "prod_12-07_084501_arg_ambiguous",
+      "ts": "08:45:01",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": "arg_ambiguous",
       "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX\n\n<tool name=\"write\">\n<parameter name=\"path\">XXXXXXXXXXXX</parameter>\n<parameter name=\"content\">XXXXXXXXXXXX\nXXXXXXXXXXXX\nX\nXXXXXXXXXXXX\nXXXXXXXXXXXX<V>XXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nX\nXXXXXXXXX"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "write"
+      ],
+      "names_allowed": true,
+      "fragment": "判决+出包这一步的守护进程现在落地：`stage2.sh`（等产物 → judge_swap 判决 → verdict.py 留证 → 硬门控 → 才 gh CI → precheck → FINAL_ANSWER.txt），外加队长裁决口令文件 `C1_WAIVER` 的放行支路（因为 C1 那格内核压根没测，见下）。\n\n<tool name=\"write\">\n<parameter name=\"path\">/tmp/colab_art2/stage2.sh</parameter>\n<parameter name=\"content\">#!/usr/bin/env bash\n# stage2.sh — 收口链后半段的守护进程（队长 08:30 令：判决+出包必须能自己活）\n#\n# 流程：等 local859/v32b_700_fullres.npz → 本地判决(judge_swap + decide_1206/verdict.py)\n#       → 硬门控(两把尺同向 >= +0.0020 且 成员数=2 且 cost_matrix 里真有 (v27,v32b) 那格且 <=110.209ms)\n#       → 才 git add -f npz + push + gh workflow run + 下 artifact + precheck_zip\n#       → 写 /tmp/colab_art2/FINAL_ANSWER.txt（交哪个文件/绝对路径/完整 sha256/判决数字）\n# 任一条不满足、或 12:30 到点、或产物等不到 ⇒ 写 FALLBACK_1559d + 真实理由，绝不硬凑。\n#\n# ⚠ 启动方式必须是 setsid nohup … </dev/null &，外层绝不套 timeout（上次就是这么死的）。\n# ⚠ 本进程零 Kaggle 调用（Kaggle 侧只读由 kwatch2 负责）；平台上传一律不碰（队长自己交）。\n# ⚠ 08:28 实测钉死：内核 time3.py:146 的 CFGS 只有 32+27/32+27+new/32+new/new ⇒\n#   (v32b,v27) 那格不存在 ⇒ C1 无法从产物核。本脚本按「缺计时拦」处理，\n#   不拿 32+new 顶替；只有队长写了 /tmp/colab_art2/C1_WAIVER 才走放行支路。\nset -u\n\nD=/tmp/colab_art2\nA=/home/user/cxr_experiment_archive/national_final\nL=\"$A/local859\"\nR=/home/user/Projects/cxr_challenge\nK=/tmp/opencode\nPYV=/home/user/cxr_experiment_archive/verify_venv/bin/python\nOUTD=\"$A/adv_out/cxr-adv-train-v32b\"\nNPZ700=\"$L/v32b_700_fullres.npz\"\nNPZ859=\"$L/v32b_859_fullres.npz\"\nCM=\"$OUTD/cost_matrix.json\"\nJS=\"$D/judge_swap_v32b.json\"\nLOG=\"$D/stage2.log\"\nFIN=\"$D/FINAL_ANSWER.txt\"\nWV=\"$D/C1_WAIVER\"\nPOLL=60\nMAXWAIT=$((3 * 3600))\nDEADLINE=$(date -d '2026-12-07 12:30' +%s)\nFALLBACK=\"$A/submit_1207_1559d/<NAME>_提交材料.zip\"\n\nlog() { printf '%s %s\\n' \"$(date '+%F %T')\" \"$*\" >> \"$LOG\"; }\n\nfinish() {   # $1=DECISION 标签  $2..=正文行\n  local tag=\"$1\"; shift\n  if [ -e \"$FIN\" ]; then log \"FINAL_ALREADY_EXISTS ⇒ 不覆盖（本次想写 $tag）\"; return 0; fi\n  {\n    printf 'DECISION: %s\\n' \"$tag\"\n    printf 'TIME: %s\\n' \"$(date '+%F %T')\"\n    printf 'STAGE2_PID: %s\\n' \"$$\"\n    for line in \"$@\"; do printf '%s\\n' \"$line\"; done\n    printf 'FALLBACK_FILE: %s\\n' \"$FALLBACK\"\n    if [ -s \"$FALLBACK\" ]; then\n      printf 'FALLBACK_SHA256: %s\\n' \"$(sha256sum \"$FALLBACK\" | cut -d' ' -f1)\"\n    fi\n    printf 'PLATFORM_UPLOAD: 未执行（队长自己提交；本进程零 Kaggle 写、零提交、零撤销）\\n'\n  } > \"$FIN\"\n  log \"FINAL $tag 已写入 $FIN\"\n}\n\nlog \"STAGE2_START pid=$$ wait=$NPZ700 deadline=12:30 maxwait=${MAXWAIT}s\"\n\n# ---- 1) 等 700 产物（同时盯上游链有没有死掉：链死且件没来 ⇒ 早停，别白等 3 小时）----\nwaited=0\nchain_gone_since=0\nwhile [ ! -s \"$NPZ700\" ]; do\n  if [ -e \"$D/STAGE2_STOP\" ]; then log \"STOP 口令文件存在\"; finish 'FALLBACK_1559d' 'REASON: 人工/队长停链（STAGE2_STOP）'; exit 0; fi\n  now=$(date +%s)\n  if [ \"$now\" -ge \"$DEADLINE\" ]; then\n    log \"12:30 到点仍未见 700 产物\"\n    finish 'FALLBACK_1559d' 'REASON: PRODUCTS_NEVER_ARRIVED —— 12:30 前 v32b_700_fullres.npz 没出现' \\\n           'EVIDENCE: 见 stage.log / kwatch.log / stage2.log 尾部'\n    exit 0\n  fi\n  if ! ps -eo pid,args | grep -aq 'stage_after_products.sh$' ; then\n    [ \"$chain_gone_since\" -eq 0 ] && chain_gone_since=$now\n    if [ $((now - chain_gone_since)) -gt 300 ]; then\n      log \"上游收口链已退出 >5min 且 700 件未出现\"\n      finish 'FALLBACK_1559d' 'REASON: STAGE_CHAIN_DIED —— stage_after_products.sh 结束但没产出 700 件（多半形状自检停链或 dump700 失败）' \\\n             'EVIDENCE: tail -40 /tmp/colab_art2/stage.log'\n      exit 0\n    fi\n  else\n    chain_gone_since=0\n  fi\n  sleep \"$POLL\"\n  waited=$((waited + POLL))\n  if [ \"$waited\" -ge \"$MAXWAIT\" ]; then\n    log \"等满 3 小时无产物\"\n    finish 'FALLBACK_1559d' 'REASON: PRODUCTS_NEVER_ARRIVED（等满 3h）'\n    exit 0\n  fi\ndone\nlog \"PRODUCT_SEEN size=$(stat -c%s \"$NPZ700\") waited=${waited}s\"\nsleep 120\ns1=$(stat -c%s \"$NPZ700\" 2>/dev/null || echo 0)\nsleep 30\ns2=$(stat -c%s \"$NPZ700\" 2>/dev/null || echo 0)\n[ \"$s1\" != \"$s2\" ] && { log \"产物大小仍在变 s1=$s1 s2=$s2\"; finish 'FALLBACK_1559d' \"REASON: UNSTABLE_PRODUCT size $s1 -> $s2\"; exit 0; }\nlog \"PRODUCT_STABLE size=$s2\"\nif [ ! -s \"$NPZ859\" ]; then\n  finish 'FALLBACK_1559d' \"REASON: MISSING_859 —— $NPZ859 不在（判决要 1559=859+700 两段）\"\n  exit 0\nfi\n\n# ---- 2) 本地判决（口径全在 judge_swap.py 内，不改判据）----\nsha256sum \"$L\"/v32_859_fullres.npz \"$L\"/v27_859_fullres.npz \"$L\"/v32_700_fullres.npz \"$L\"/v27_700_fullres.npz 2>/dev/null | awk '{printf \"BASELINE_KEEP %s %s\\n\", substr($1,1,16), $2}' >> \"$LOG\"\ntimeout 2400 \"$PYV\" \"$L/judge_swap.py\" --base v32 --b2 v27 --cand v32b \\\n  --cand859 \"$NPZ859\" --cand700 \"$NPZ700\" --json \"$JS\" >> \"$LOG\" 2>&1\nJR=$?\nlog \"JUDGE_SWAP_RC=$JR\"\nif [ \"$JR\" -ne 0 ]; then\n  finish 'FALLBACK_1559d' \"REASON: JUDGE_CRASH judge_swap rc=$JR（尾部见 stage2.log；基准件 SHA 未变则多半是候选件形状/对齐问题）\"\n  exit 0\nfi\n\n# 队长令：判决也要用 decide_1206/verdict.py 留一份独立读数（它按目录里的 *_859_fullres.npz 自己算）\ntimeout 1200 \"$PYV\" \"$A/decide_1206/verdict.py\" \"$OUTD\" > \"$D/verdict_out.txt\" 2>&1\nVR=$?\nlog \"VERDICT_PY_RC=$VR out=$D/verdict_out.txt（informational，门控仍以 judge_swap+gate 为准）\"\n\n# ---- 3) 硬门控（两把尺 + 成员数 + C1 真格）----\ntimeout 300 \"$PYV\" \"$D/stage2_gate.py\" \"$JS\" \"$CM\" > \"$D/gate.txt\" 2>&1\nGR=$?\nlog \"GATE_RC=$GR\"\ncat \"$D/gate.txt\" >> \"$LOG\"\nif [ \"$GR\" -eq 10 ]; then\n  if grep -q 'C1_NO_CELL' \"$D/gate.txt\" && ! grep -qE 'GATE_FAIL|ANCHOR_NOT_OK|N_MEMBERS|MEMBERS_ORDER' \"$D/gate.txt\"; then\n    log \"唯一拦点是 C1_NO_CELL ⇒ 等队长 waiver（$WV），到 12:30 为止\"\n    while [ ! -e \"$WV\" ]; do\n      now=$(date +%s)\n      [ \"$now\" -ge \"$DEADLINE\" ] && { finish 'FALLBACK_1559d' 'REASON: C1_NOT_VERIFIED —— cost_matrix.json 没有 (v27,v32b) 计时格（time3.py:146 CFGS 只测 32+27/32+27+new/32+new/new），且 12:30 前没有 C1_WAIVER；两把尺读数见 gate.txt' ; exit 0; }\n      sleep \"$POLL\"\n    done\n    log \"C1_WAIVED_BY_CAPTAIN（见 $WV）⇒ 按队长授权进 CI\"\n  else\n    finish 'FALLBACK_1559d' \"REASON: GATE_NOGO —— 判决未过或成员数/锚点不对，详见 $D/gate.txt 与 stage2.log 尾部\" \\\n           \"GATE_HEAD: $(grep -aE 'DELTA_|ANCHOR=|MEMBERS|C1|VERDICT=' \"$D/gate.txt\" | tr '\\n' ' | ')\"\n    exit 0\n  fi\nelif [ \"$GR\" -ne 0 ]; then\n  finish 'FALLBACK_1559d' \"REASON: GATE_CRASH rc=$GR（见 gate.txt）\"\n  exit 0\nfi\n\n# ---- 4) 出 1559 口径 npz（搬运+硬校验 judge_swap 内的 cand.sum1_fit1559.w1559，不 fork 口径）----\nNOWPZ=\"$R/tools/finals_single/pkg/weights/w_sum1_1559_v32b_v27.npz\"\ntimeout 300 \"$PYV\" \"$D/make_npz1559.py\" --mode 1559 \"$JS\" \"$NOWPZ\" >> \"$LOG\" 2>&1\nMR=$?\nif [ \"$MR\" -ne 0 ]; then\n  finish 'FALLBACK_1559d' \"REASON: NPZ_MAKE_FAILED rc=$MR（见 stage2.log；多为锚点未过或权重不合约束）\"\n  exit 0\nfi\nNPZNAME=w_sum1_1559_v32b_v27.npz\n\n# ---- 5) CI：push npz + workflow run + 下 artifact + precheck ----\nnow=$(date +%s)\nif [ \"$now\" -ge $((DEADLINE - 1800)) ]; then\n  finish 'FALLBACK_1559d' \"REASON: TOO_LATE_FOR_CI —— 判决已过但距 12:30 不足 30 分钟，不再赌 CI 时长\"\n  exit 0\nfi\nBR=$(git -C \"$R\" rev-parse --abbrev-ref HEAD 2>/dev/null)\n[ -z \"$BR\" ] && BR=master\ngit -C \"$R\" add -f \"tools/finals_single/pkg/weights/$NPZNAME\" 2>>\"$LOG\"\ngit -C \"$R\" commit -m \"finals 1207: (v32b,v27) sum1@1559 refit npz（stage2 判决通过件）\" >> \"$LOG\" 2>&1\ngit -C \"$R\" push origin \"HEAD:$BR\" >> \"$LOG\" 2>&1\nPR=$?\nlog \"GIT_PUSH_RC=$PR branch=$BR\"\nif [ \"$PR\" -ne 0 ]; then\n  finish 'FALLBACK_1559d' \"REASON: GIT_PUSH_FAILED rc=$PR（npz 已在本地 $NOWPZ；见 stage2.log）\"\n  exit 0\nfi\ntimeout 180 gh workflow run build-package.yml -R windy664/cxr-challenge --ref \"$BR\" \\\n  -f swap=v32b -f new_member_source=kernel -f kernel_slug=cxr-adv-train-v32b \\\n  -f new_member_ts=v32b_448.ts -f new_member_dest=v32.ts \\\n  -f fit_set=1559 -f npz=\"$NPZNAME\" >> \"$LOG\" 2>&1\nWR=$?\nlog \"WORKFLOW_RUN_RC=$WR（⚠ build-package.yml:13 写「换成员时必须 859」，队长令 fit_set=1559，冲突已按队长令执行）\"\nif [ \"$WR\" -ne 0 ]; then\n  finish 'FALLBACK_1559d' 'REASON: WORKFLOW_TRIGGER_FAILED ⇒ 见 stage2.log（fit_set 口径冲突也在这里）'\n  exit 0\nfi\nsleep 45\nRID=$(timeout 120 gh run list -R windy664/cxr-challenge --workflow build-package.yml --limit 1 --json databaseId -q '.[0].databaseId' 2>/dev/null | tr -d '\"')\nlog \"RUN_ID=$RID\"\n[ -z \"$RID\" ] && { finish 'FALLBACK_1559d' 'REASON: RUN_ID_NOT_FOUND'; exit 0; }\nwhile :; do\n  now=$(date +%s)\n  if [ \"$now\" -ge \"$DEADLINE\" ]; then\n    finish 'FALLBACK_1559d' \"REASON: CI_TIMEOUT —— run $RID 到 12:30 未完成（gh run view $RID -R windy664/cxr-challenge）\"\n    exit 0\n  fi\n  ST=$(timeout 120 gh run view \"$RID\" -R windy664/cxr-challenge --json status,conclusion -q '.status + \" \" + .conclusion' 2>/dev/null | tr -d '\"')\n  log \"RUN $RID $ST\"\n  case \"$ST\" in\n    completed*success*) break ;;\n    completed*) finish 'FALLBACK_1559d' \"REASON: CI_FAILED —— run $RID 结论 $ST（gh run view $RID -R windy664/cxr-challenge --log）\"; exit 0 ;;\n  esac\n  sleep \"$POLL\"\ndone\nrm -rf \"$D/ci_pkg\"\ntimeout 300 gh run download \"$RID\" -R windy664/cxr-challenge -n submission-package -D \"$D/ci_pkg\" >> \"$LOG\" 2>&1\nDR=$?\nZIP=$(find \"$D/ci_pkg\" -name '*.zip' 2>/dev/null | head -1)\nif [ \"$DR\" -ne 0 ] || [ -z \"$ZIP\" ]; then\n  finish 'FALLBACK_1559d' \"REASON: ARTIFACT_MISSING rc=$DR（run $RID 的 submission-package）\"\n  exit 0\nfi\ntimeout 600 /usr/bin/python3 \"$R/tools/finals_single/pkg/precheck_zip.py\" \"$ZIP\" > \"$D/precheck.txt\" 2>&1\nPC=$?\nSHA=$(sha256sum \"$ZIP\" | cut -d' ' -f1)\nlog \"PRECHECK_RC=$PC zip=$ZIP sha256=$SHA\"\nif [ \"$PC\" -ne 0 ]; then\n  finish 'FALLBACK_1559d' \"REASON: PRECHECK_FAILED rc=$PC（见 $D/precheck.txt）—— 闸门不过，宁交 1559d\"\n  exit 0\nfi\n{\n  printf 'DECISION: SUBMIT_SWAP_PACKAGE\\n'\n  printf 'TIME: %s\\n' \"$(date '+%F %T')\"\n  printf 'STAGE2_PID: %s\\n' \"$$\"\n  printf 'SUBMIT_FILE: %s\\n' \"$(readlink -f \"$ZIP\")\"\n  printf 'SUBMIT_SHA256: %s\\n' \"$SHA\"\n  printf 'SUBMIT_SIZE: %s B\\n' \"$(stat -c%s \"$ZIP\")\"\n  printf 'GATE: 两把尺同向过 +0.0020；成员数=2；C1=%s\\n' \"$(grep -aoE 'C1=OK 27\\+new avg_cost=[0-9.]+ms|C1_WAIVED_BY_CAPTAIN' \"$LOG\" | tail -1)\"\n  printf 'VERDICT_NUMBERS: %s\\n' \"$(grep -aE 'DELTA_700_HOLDOUT|DELTA_FOLD_OOS_SUM1' \"$D/gate.txt\" | tr '\\n' ' ')\"\n  printf 'CI_RUN: https://github.com/windy664/cxr-challenge/actions/runs/%s (artifact submission-package)\\n' \"$RID\"\n  printf 'NPZ_COMMIT: tools/finals_single/pkg/weights/%s (fit_set=1559)\\n' \"$NPZNAME\"\n  printf 'PRECHECK: %s\\n' \"$(tail -1 \"$D/precheck.txt\")\"\n  printf 'PLATFORM_UPLOAD: 未执行（队长自己提交）\\n'\n} > \"$FIN\"\nlog \"FINAL SUBMIT_SWAP_PACKAGE $ZIP\"\nexit 0\n\n</parameter>\n</tool>\n<tool name=\"write\">\n<parameter name=\"path\">\n</parameter>\n</tool><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_0922_arg_unclosed",
-      "prod_ts": "12-07 09:22",
+      "label": "prod_12-07_092257_arg_unclosed",
+      "ts": "09:22:57",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": "arg_unclosed",
       "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX\n\n<tool name=\"shell\" index=\"1\" index=\"2\"><arg key=\"command\" type=\"string\" type=\"string\">\n<arg key=\"timeout\" type=\"number\">\n<arg key=\"workdir\" type=\"string\">\n</tool>\n</invoke><br><span style=\"V\">XXXXXX</span>"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "shell"
+      ],
+      "names_allowed": true,
+      "fragment": "导出脚本与 SPECS 都齐了，直接导出并起 dump。\n\n<tool name=\"shell\" index=\"1\" index=\"2\" ><arg key=\"command\" type=\"string\" type=\"string\" |</arg>\n<arg key=\"timeout\" type=\"number\" |</arg>\n<arg key=\"workdir\" type=\"string\" |</arg>\n</tool>\n</invoke><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_0959_silent",
-      "prod_ts": "12-07 09:59",
+      "label": "prod_12-07_095905_silent",
+      "ts": "09:59:05",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": null,
       "prod_proto_broken": 0,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX<tool name=\"run_code\">\n<arg name=\"description\">XXXXXXXXXXXX</arg>\n<arg name=\"code\">XXXXXXXXXXXX<V>\n</tool><br><span style=\"V\">XXXXXX</span>"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6deb1c3d38",
+      "allowed": [
+        "run_code",
+        "skill",
+        "ask_user",
+        "request_feature_enable",
+        "task",
+        "task_append",
+        "website_deploy",
+        "update_goal",
+        "get_goal",
+        "tool_search"
+      ],
+      "tool_names": [
+        "run_code"
+      ],
+      "names_allowed": true,
+      "fragment": "判据已绿（7/7 全过）。现在把它注册进离线门槛，并顺便确认 e2e 是否已有「正文+tool_calls 并存」的用例。<tool name=\"run_code\">\n<arg name=\"description\">注册新判据进 ci_offline.py，并查 e2e 现有用例清单</arg>\n<arg name=\"code\">const cmd = String.raw`cd /home/user/Projects/polymas-openai && python3 - <<'PYEOF'\nimport io\np = \"tools/ci_offline.py\"\ns = open(p, encoding=\"utf-8\").read()\n\nanchor1 = '    \"tools/test_proto_repair.py\",\\n    # ⭐ 网关账目不许进客户端对话流'\nnew1 = '    \"tools/test_proto_repair.py\",\\n    # ⭐ 有工具调用时块外正文不许丢（2026-12-07「出了结论却还在跑」的根因：content=null 把结论吞了）\\n    \"tools/test_calls_keep_text.py\",\\n    # ⭐ 网关账目不许进客户端对话流'\nassert s.count(anchor1) == 1, (\"anchor1\", s.count(anchor1))\ns = s.replace(anchor1, new1)\n\nanchor2 = '两条真实生产答复\",\\n    \"tools/test_desc_trigger.py\"'\nnew2 = '两条真实生产答复\",\\n    \"tools/test_calls_keep_text.py\": \"有工具调用时块外正文不许丢：正文+tool_calls 并存（tag/原生信封路径都进 diag.answer_text）+ 纯正文/坏块不受影响\",\\n    \"tools/test_desc_trigger.py\"'\nassert s.count(anchor2) == 1, (\"anchor2\", s.count(anchor2))\ns = s.replace(anchor2, new2)\n\nopen(p, \"w\", encoding=\"utf-8\").write(s)\nprint(\"EDIT_OK\")\nPYEOF\necho \"--- VERIFY ---\"\ngrep -n \"test_calls_keep_text\" tools/ci_offline.py\necho \"--- E2E CASES ---\"\ngrep -n \"^\\s*\\[1[0-9]\\]\\|def main\\|CASES\\s*=\" tools/test_ts_gateway_e2e.py | head -30`;\nconst r = await tools.bash({ command: cmd, timeout_ms: 60000 });\nreturn { isError: r.isError, out: (r.output || \"\").slice(0, 6000) };</arg>\n</tool><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_1009_truncated_tag",
-      "prod_ts": "12-07 10:09",
-      "prod_shape": "truncated_tag",
-      "prod_proto_broken": 1,
-      "prod_status": 502,
-      "prod_kind": "text",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "<tool name=\"shell\">\n<argument key=\"command\" type=\"string\" D=\"V\" L=\"V\" A=\"V\" PYV=\"V\" doraise=\"V\">XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX<br><span style=\"V\">XXXXXX</span>"
-    },
-    {
-      "label": "prod_12-07_1023_truncated_tag",
-      "prod_ts": "12-07 10:23",
-      "prod_shape": "truncated_tag",
-      "prod_proto_broken": 1,
-      "prod_status": 502,
-      "prod_kind": "text",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "<tool name=\"shell\">\n<argument key=\"command\" type=\"string\">XX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX<br><span style=\"V\">XXXXXX</span>"
-    },
-    {
-      "label": "prod_12-07_1039_silent",
-      "prod_ts": "12-07 10:39",
-      "prod_shape": null,
-      "prod_proto_broken": 0,
-      "prod_status": 499,
+      "label": "prod_12-07_102252_silent",
+      "ts": "10:22:52",
+      "model": "kimi-k3.1-pro",
       "prod_kind": "",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "XXXXXXXXXXXX\n\n<tool name=\"run_code\">\n<arg name=\"description\">XXXXXXXXXXXX</arg>\n<arg name=\"code\">XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXX\nXXXXXXXXXXXX\nXXXXXXXXX<V>"
-    },
-    {
-      "label": "prod_12-07_1048_silent",
-      "prod_ts": "12-07 10:48",
       "prod_shape": null,
       "prod_proto_broken": 0,
-      "prod_status": 200,
+      "delivered": true,
+      "expect": "text_untouched",
+      "why": "正文里提到 <tool>（无参数标签跟随）",
+      "tool_set": null,
+      "allowed": [],
+      "tool_names": [
+        "..."
+      ],
+      "names_allowed": false,
+      "fragment": "## Goal\n\n在 `/home/user/Projects/polymas-openai`（上游平台/Polymas → OpenAI 兼容反代网关，分支 `refactor/ts`，生产 8402）继续修生产问题。主线成果（协议容错先修后重发、思考不截断、正文保留修复）已全部上生产。当前任务：\n\n1. **补充、更新相关文档**（本轮最新任务，进行中）。\n2. **更新 `README.md`**：用户明确**不要通篇全文重写**，写一个正常体量的 README 即可，把 README 里的内容也更新到文档里。\n\n后续排队：生产 A/B 结论、凭证自愈链路、`61740e5` 误提交文件的 force-push 决策、输出协议是否切回原生 XTML。\n\n## Constraints & Preferences\n\n- 中文回答；讲人话、认账；交付物给绝对路径 Markdown 链接；用户要快。\n- ⭐⭐ 依据必须来自官方源 / 生产实证，不许猜。\n- ⭐ 主代理推进，不派 worker 子代理；只 push 到 `refactor/ts`，**不打 tag、不发 Release**。\n- ⭐ 判据纪律①~⑧：期望值硬编码；离线自检隔离设备会写的每个文件；静默失败不许静默；先确认坏在哪一层；设备级开关端到端验一次；判据打在用户可见结果上；网关账目不进客户端对话流；每写判据先确认能红（变异测试）。\n- ⚠️ 真打上游会在课代表账号留删不掉的会话；生产 8402 正被真人用；用户允许直接重启生产。\n- ⚠️ `git add -A` 会误提交用户文件——只 add 明确路径；**绝不能碰** `src/upstream/consts.ts`（M）与 `src/upstream/kgcrypto.ts`（??）。\n- ⚠️ 用户明确纠正：重发 = 同一个请求逐字原样再发；先修、修不好才重发；README 不要通篇全文重写。\n- ⚠️ 必须用真正的工具调用执行，不要把 `<tool name=...>` 印在回复里；用户喊停时立刻停。\n- ⚠️ run_code 坑：JS 双引号字符串不能有真实换行（用 `String.raw` 反引号）；模板字面量里不能有裸反引号或裸 `${`（用数组 join）；`.mjs` 探针不能写 TS 语法；`/tmp` 探针必须绝对路径 import 仓库 `.ts`；写已存在文件前必须先 read；变异用 python 精确替换 + assert 锚点唯一；看退出码。\n\n## Completed Work\n\n### A~F（此前各轮，均已上生产）\n\n- **kimi 历史转原生 XTML**（`fd635f8`/`836dc50`/`67dbb7d`）：`src/prompt/kimixtml.ts` + `POLYMAS_KIMI_NATIVE_HISTORY`（off/on/ab）+ 判据 20 组 + 15 变异全红；生产 08:25:43 切 `ab`。\n- **`<parameter name=…>` 开标签拒派修复**（`8588dd7`）：`src/protocol/tags.ts` 容忍 `<arg…>`/`<argument…>`/`<parameter …>`，收尾不放宽；生产 08:54:27 重启。\n- **取证**：kimi 拒派真实比例 **13/104 = 12.5%**；用新解析器重放 13 条 ⇒ 8 条已能派、5 条真截断（2 条正文空走 502）。早前「199 次 2 次缺必填」是脚本假阳性。\n- **协议自我修复 + 思考不截断**（`ec258b6`）：新 `src/protocol/repair.ts`（A 类全角 token 还原总做；B1/B2/B3 有证据才补收尾；C 类不修）；`POLYMAS_PROTO_REPAIR` off/on/ab；`src/reasoning/gate.ts` 封顶 40000 → **0（不截断）**，回滚 `POLYMAS_MAX_REASONING_CHARS`；生产 09:20:52 重启。\n- **先修、修不好才原样重发**（`5f57944`）：新 `src/protocol/usable.ts`（只看 required 判可用）+ `src/prompt/retry.ts`（`retryTriggerOf`，**删除** `buildRetryQuestion`）；`POLYMAS_BROKEN_RETRY` + `POLYMAS_RETRY_MAX_FIRST_MS=300000`；生产 09:25:21 开两个 on。\n- **「出了结论却还在跑」根因修复**（`bbe5ee6`，10:12:23 已重启生产）：根因是解析出工具调用时设 `content=null` 吞掉块外正文（近 6 小时丢 126,081 字，最大单条 9.4 万字）。改投递侧三处：`src/protocol/index.ts`（tag/native 两路写 `diag.answer_text = stripSpans(...)`）、`src/server/chat.ts`（calls 时 content=块外正文，与 tool_calls 并存）、`src/server/stream.ts`（先发正文 chunk 再发 tool_call 帧）。判据 7/7 + e2e `[13]`（非流式+流式按 index 归并）；变异 6 个全红（M4/M5/M6 由 e2e 兜住）；离线 21/21 绿；未碰提示词层（`git diff --name-only 5f57944..bbe5ee6 -- src/prompt/ src/upstream/` 为空）。\n\n### G. 文档任务的前期侦察（本轮已开始，未产出）\n\n- 已跑 `git log --oneline -12`、`ls docs/`、`head README.md`、`wc -l README.md docs/*.md` 摸清文档清单。\n- 已并行读入四份底稿全文：`README.md`、`docs/env开关清单-2026-12-05.md`、`src/prompt/switches.ts`、`AGENTS.md`（分段 0-120 / 120-320 行）。\n- 已跑结构化提取脚本：README 标题结构（`#{1,3} ` 行号清单）+ `src/` 全量 `POLYMAS_[A-Z0-9_]+` 开关统计（含出现次数与首次出现文件）——**输出在压缩前已返回但正文未落盘到回复**，需重跑或从快照读取。\n- 已确认文档约定：`docs/env开关清单-2026-12-05.md` 是 env 开关的既有台账格式；`AGENTS.md` 1049 行，含各轮修复记录章节，是写文档的主要素材源。\n- **注意**：一次 grep 调用因 JS 语法错（`pattern\":` 多引号）失败，已用结构化 python 脚本替代成功。\n\n## Current State\n\n- **git**：`refactor/ts` 最新已推 `bbe5ee6`（其上 `5f57944` → `ec258b6` → `7633350` → `8588dd7` → `67dbb7d` → `836dc50` → `fd635f8` → `8b90a44` → `faba793` → …）。工作区干净（本次修复已全部提交）；用户未提交的 `src/upstream/consts.ts`（M）、`src/upstream/kgcrypto.ts`（??）仍在，不得碰。\n- **生产 8402**：跑 `bbe5ee6`（10:12:23 重启，`code_fresh: true`，`stale_files: []`）；`kimi_native_history: ab`、`proto_repair: on`、`broken_retry: on`；思考缺省不截断。重启后 45 秒内无新请求，正文保留修复尚无真实流量佐证。\n- **CI**：`7633350` success；`ec258b6` / `5f57944` / `bbe5ee6` 的 CI 结果未读。\n- **A/B**：守候任务 `bg_78791b23-...`（两臂各 30 条或 6 小时）在跑；统计需按 08:54:27 / 09:20:52 / 09:25:21 / 10:12:23 重启时刻切段。\n- **凭证自愈三文件**：仍在 `stash@{0}`（备份 `/tmp/cred_backup/`）。\n- **本轮任务进度**：文档侦察完成度约 60%，尚未写/改任何文档文件；README 改写未开始。\n\n## Blockers\n\n- ⛔ **文档更新 + README 改写（当前任务）**：侦察数据需重新整理（README 标题清单、POLYMAS 开关全表），然后动笔。需决定：README 保留哪些既有章节就地更新（而非重写）、新增哪些章节（本轮各修复：正文保留、先修后重发、自我修复、思考不截断、原生历史 A/B）、env 开关清单文档补 12-06/12-07 新开关。\n- ⛔ `ec258b6` / `5f57944` / `bbe5ee6` 的 CI 结果未读。\n- ⛔ 生产 `retry` / `proto_repaired` 等字段真实触发数据未观察；正文保留修复无真实流量佐证。\n- ⛔ A/B 未满 30 条/臂；凭证自愈未验证；`61740e5` force-push 待拍板。\n- ⚠️ 上游保真无法外部证明；kimi 长上下文单条 170~370s，opencode 会 499 断开，重发可能翻倍（300s 上限兜底）。\n\n## Key Decisions\n\n- ⭐ 用户拍板（最新）：**先补充更新相关文档，再更新 README.md；README 不要通篇全文重写，写个正常的就行**；README 里的东西也更新到文档里。\n- ⭐ 用户拍板：生产开 `POLYMAS_PROTO_REPAIR=on` + `POLYMAS_BROKEN_RETRY=on`；重发=逐字原样、先修后重发；思考不截断；10:12:23 重启让 `bbe5ee6` 生效。\n- ⭐ 用户拍板（早先）：kimi 原生历史生产 A/B（a=原生/b=legacy，各 30 条）；输出协议与 tool-declare 本轮不动；env 开关缺省关；只 add 明确路径；不打 tag 不发 Release。\n- ⭐ 技术决策：自我修复只修有证据的形状问题；有工具调用时块外正文不许丢（content 与 tool_calls 并存）；只改投递侧不往提示词掺水；官方会抛异常的情形不抛、退回 legacy 留痕；开标签容忍只按实证、收尾不放宽。\n\n## Pending User Asks\n\n1. **（当前）补充更新相关文档 + 写一个正常的 README.md**（不全文重写）。\n2. 观察并汇报生产 `retry` / `retry_reason` / `retry_ok` / `proto_repaired` / `proto_normalized` 真实触发频率与重发成功率。\n3. A/B 各满 30 条后给混写/拒派率对比 + 「要不要动输出侧」结论（按重启时刻切段）。\n4. 凭证自愈：补离线判据 → 提交 → 重启生产 → 验证（`stash@{0}` 三文件）。\n5. 是否 force-push 清掉 `61740e5` 里误提交的两个文件历史。\n6. （下一轮）输出协议是否切回原生 XTML + 官方 tool-declare。\n\n## Critical Context & Relevant Files\n\n```bash\n# ── 生产与回滚 ──\nsystemctl --user show polymas-openai.service -p ActiveState -p MainPID -p ExecMainStartTimestamp\ncurl -s -m 8 http://127.0.0.1:8402/health   # code_fresh / stale_files / kimi_native_history / proto_repair / broken_retry\nsystemctl --user restart polymas-openai.service   # env 与 cookie 启动时读 ⇒ 改完必须重启\n# 生产 env：~/.config/systemd/user/polymas-openai.service.d/10-ts-gateway.conf\n#   POLYMAS_KIMI_NATIVE_HISTORY=ab / POLYMAS_PROTO_REPAIR=on / POLYMAS_BROKEN_RETRY=on\n#   回滚 = 删行 + daemon-reload + restart\n# 生产凭证/端口：EnvironmentFile=/home/user/.config/polymas-openai/env（600）\n#   含 POLYMAS_MAX_CONTEXT_CHARS=600000、POLYMAS_CONTEXT_HEAD_RATIO=0.5\n# 代码回滚链：bbe5ee6 → 5f57944 → ec258b6 → 7633350 → 8588dd7 → 67dbb7d → 836dc50 → fd635f8 → 8b90a44 → faba793\n# ⚠️ 绝不能 git add -A；用户未提交：src/upstream/consts.ts（M）、src/upstream/kgcrypto.ts（??）\n# ⚠️ 凭证自愈三文件在 stash@{0}，备份 /tmp/cred_backup/\n```\n\n```bash\n# ── 判据本地跑（纯函数探针，不碰网关/日志）──\ncd /home/user/Projects/polymas-openai\npython3 tools/test_kimi_native_hist.py        # 原生历史 20 组\npython3 tools/test_hybrid_tag.py              # 混写协议\npython3 tools/test_proto_repair.py            # 协议自我修复（A/B 类 + 真实 fixture）\npython3 tools/test_reasoning_cap.py            # 思考不截断\npython3 tools/test_calls_keep_text.py          # 正文保留（7/7 绿）\npython3 tools/test_broken_retry.py             # 重试触发 + 无 buildRetryQuestion 回归闸门\npython3 tools/test_native_proto.py             # 四家原生信封\npython3 tools/test_family_prompt.py            # 家族映射\npython3 tools/check_undeclared.py              # deno check 只认 TS2304\npython3 -u tools/ci_offline.py                 # 全套离线（当前 21/21 绿）\npython3 -u tools/test_ts_gateway_e2e.py        # 真 HTTP + 桩上游（[10][11][11b][12][13]）\n# 本轮正文保留变异脚本：/tmp/mut_keep.py（6 变异 + 对照）\n```\n\n```bash\n# ── A/B 只读统计 ──\npython3 -u tools/ab_kimi_hist.py --since 1796603143     # 08:25:43 切 ab\npython3 -u tools/ab_kimi_mix.py  --since 1796603143     # 混写率（trace 配对）\n# 守候：bg_78791b23-f922-46ef-a72d-aab52a26b27e（两臂各 30 条或 6 小时）\n```\n\n```bash\n# ── 取证：只读生产日志 / trace ──\n# requests.jsonl：~/.local/share/polymas-openai/requests.jsonl\n#   字段：ts model course upstream agent stream ct oldproto_stripped native_stripped\n#   proto_family proto_shape proto_broken truncated stripped tool_calls finish ms answer_chars error\n#   kimi_hist* prompt_chars retry retry_reason retry_first_ms retry_ok\n#   proto_repair proto_normalized proto_repaired\n# trace：~/.local/share/polymas-openai/trace/upstream.jsonl(.1)\n#   kind=question（len/text/agent/tools/messages）/ kind=answer / kind=incoming（扁平）\n#   配对：prompt_chars == trace question.len\n```\n\n```text\n# ── 文档任务素材（本轮已读）──\nREADME.md                                   # 待就地更新（不全文重写）\ndocs/env开关清单-2026-12-05.md               # env 台账既有格式，需补 12-06/12-07 开关\nsrc/prompt/switches.ts                      # 真实开关名与缺省值（写文档必须以它为准）\nAGENTS.md（1049 行）                         # 各轮修复记录，写文档主要素材\ndocs/（共 N 份，数量与清单待重跑 ls 确认）\n```\n\n```text\n# ── 改动/新增文件（均已提交 bbe5ee6 及更早）──\nsrc/protocol/repair.ts / usable.ts / tags.ts / index.ts   自我修复 / 可用性判定 / 开标签容忍 / answer_text\nsrc/prompt/retry.ts / kimixtml.ts / switches.ts / build.ts  原样重发 / 原生历史 / 开关 / 装配\nsrc/reasoning/gate.ts                                      思考不截断\nsrc/server/chat.ts / stream.ts / handler.ts                正文保留 / 流式 / health\ntools/test_{kimi_native_hist,hybrid_tag,proto_repair,reasoning_cap,calls_keep_text,broken_retry,native_proto,family_prompt}.py\ntools/ts_{kimi_hist,repair,reasoning_cap,calls_text,retry}_probe.mjs\ntools/test_ts_gateway_e2e.py + .mjs（[10][11][11b][12][13]）\ntools/ci_offline.py（CORE 21/21）\ntools/fixtures/proto_repair/*.txt、tools/fixtures/hybrid_tag/*.txt\n```\n\n```text\n# ── 官方源（HF，实抓可用）──\nhttps://huggingface.co/moonshotai/Kimi-K3.1-Pro/raw/main/encoding_k3.py\nhttps://huggingface.co/moonshotai/Kimi-K3.1-Pro/raw/main/tokenizer_config.json\nhttps://huggingface.co/moonshotai/Kimi-K3.1-Pro/raw/main/kimi_k3_processor.py\n```\n\n```text\n# ── 试过并失败的路子（别重试）──\n# · run_code 双引号多行 bash ⇒ 必须 String.raw 反引号；模板字面量裸反引号/裸 ${ ⇒ 整个程序语法错\n# · /tmp .mjs 相对 import ⇒ ERR_MODULE_NOT_FOUND；写已存在文件不先 read ⇒ PTC_TOOL_FAILED\n# · test_hybrid_tag.py want_args = 每个调用一个 dict（不是每参数一个）\n# · 变异只删 d.set(\"tool\",…) 不删 name 对齐 ⇒ 假绿；期望值引用被测常量表 ⇒ 假绿\n# · e2e 只验网关 trace 变量 ⇒ 假绿；必须验桩上游真正收到的请求体 question\n# · 流式 tool_call 每调用两帧（name/arguments）⇒ 按 index 归并再断言\n# · 纯函数判据抓不到 chat.ts/stream.ts 层 ⇒ 靠 e2e [13]\n# · web_search 需 /login ⇒ 用 web_fetch 抓 HF raw\n# · 官方仓库没有解析器、没有 chat_template ⇒ 别再找\n# · 一次 grep 调用 JS 语法错（pattern\": 多引号）⇒ 用 python 结构化提取替代\n# · 「信封散文」那轮 trace 里无本会话 question ⇒ 那轮没打到网关，别再追查\n# · 把工具调用当文本敲进回复 ⇒ 必须用真正的工具调用\n```\n\nFiles from before this compaction:\n- Full conversation history before each compaction, one JSONL file per compaction (the highest g<generation> is the latest): /home/user/.minimax/v2/sessions/2026/11/30/03-46-27-193-session_bXZzXzhmNmYwMzFmNDdlYzQwMWY4OTk4ZjhmNWIyYmI5NjM4/snapshots\n- Tool images and oversized tool outputs: /home/user/.minimax/v2/sessions/2026/11/30/03-46-27-193-session_bXZzXzhmNmYwMzFmNDdlYzQwMWY4OTk4ZjhmNWIyYmI5NjM4/reports/tool-outputs<br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
+    },
+    {
+      "label": "prod_12-07_104859_silent",
+      "ts": "10:48:59",
+      "model": "kimi-k3.1-pro",
       "prod_kind": "summary",
-      "prod_family": null,
+      "prod_shape": null,
+      "prod_proto_broken": 0,
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX</dev"
+      "expect": "text_untouched",
+      "why": "正文里提到 <tool>（无参数标签跟随）",
+      "tool_set": "6deb1c3d38",
+      "allowed": [
+        "run_code",
+        "skill",
+        "ask_user",
+        "request_feature_enable",
+        "task",
+        "task_append",
+        "website_deploy",
+        "update_goal",
+        "get_goal",
+        "tool_search"
+      ],
+      "tool_names": [
+        "..."
+      ],
+      "names_allowed": false,
+      "fragment": "## Objective\n- Beat 59.76 by retraining **v32b-nodistill** (recipe A) after the v32b judge came back NOGO, then judge/package before ~21:00 2026-12-07; fallback `1559d` is already verified and submit-ready.\n- Immediate deliverable the captain is waiting on: start the self-surviving two-track card-grabbing daemon `/tmp/colab_art2/racer2.sh` and reply with its pid + log path + both tracks' status.\n\n## Requirements\n- Kaggle read-only (`status`/`logs -f`/`output`); **only one new slug push allowed ever** (never the deleted `v27′` slug); no platform upload (captain submits), never revoke a scored submission, no editing judge criteria, no overwriting the four baseline npz, no forbidden artefacts (`w_3member_859.npz`, `v32_vf.npz`, `v27_vf.npz`).\n- Red lines unchanged: members = 2; 1559 two-member sum1 **refit** (may not reuse `w_sum1_1559.npz`); 700 holdout; labels in npz row order; \"clearly better\" = both rulers same-direction past $+0.0020$; **avg_cost ≤ 110.2 ms must be really measured this time** (`cost_matrix.json` — its absence was why C1 was unverifiable last round); sole gate `tools/finals_single/pkg/precheck_zip.py`.\n- Captain 10:17/10:20/10:40: daemons only via `setsid nohup bash racer2.sh >/tmp/colab_art2/racer2.log 2>&1 </dev/null &`, **never wrap in `timeout`**; loop every 90 s writing one line (time / Kaggle status / Colab result); on card acquired, stage data **and start training inside the same command** (no \"let me look first\" steps — that wasted the 00:35 T4); **不写台账** (skip `PROGRESS.md` updates this phase).\n- Recipe A (priority 1): EffNetV2-S@448 / bs32 / lr3e-4 / bce / mixup 0 / EMA 0.999 / wd1e-4 / seed32 / **12 epochs** / **no `--soft-labels`, no `--distill-alpha`, no `--distill-T`** / **absolutely no `--grad-ckpt`** / KEEP700_OUT → 26513 study / 43445 img (self-check ~1357 step/epoch).\n- Recipe B (priority 2, only if A loses or no card): `convnext_base.dinov3_lvd1689m@384`, v27 config, 16 epochs, no distill, no grad-ckpt, KEEP700_OUT. Sequential, not parallel.\n- Local CPU dumps and Colab GPU dumps are not mixable (measured mean|dP| = 0.0696); a Colab track counts only if it re-dumps all four members consistently.\n\n## Decisions\n- v32b judged NOGO and the reason was diagnosed (captain): soft labels cover only the old 18513 studies, the added 8000 have hard labels only ⇒ distillation diluted on the new population; corroborating sign — v32b `best valid macro AUC 0.8125` identical to v32's. ⇒ train the **distillation-free** version instead of giving up.\n- Captain retracted the 12:30/13:00/14:00 deadlines (scoring is ~15 min, not 5–15 h): only one submission per day and once scored the day is locked ⇒ **don't submit early**; latest 21:00 ready / 21:30 submit; training must start by **16:00**; \"lose the first candidate ⇒ switch to the next, don't stop\".\n- Colab is the main track (00:35 got T4 on the first try), Kaggle (9 h queue typical) is backup only.\n- Reuse `colab_v32b_driver.sh`'s request+verify blocks verbatim rather than rewriting CLI usage; Kaggle source = copy `adv_kernel_c/entry.py` to a new dir, delete only the `soft_ok` block appending the three distill args, push once.\n- Packaging path: local run of the repo's own deterministic `build_pkg.py` + `verify_pkg.py` + `precheck_zip.py` (CI `new_member_source=kernel` is impossible — kernel output has no `.ts`).\n- 1559d remains the accepted fallback at any stall.\n\n## Work State\n### Completed\n- v32b post_train work fully redone locally: `products/v32b_448.ts` (82,556,716 B, sha16 `e2491e8f71373cbe`), CPU dumps `local859/v32b_859_fullres.npz` (859,10) and `v32b_700_fullres.npz` (700,10), dry-run products isolated in `/tmp/colab_art2/dry`.\n- Judgement chain finished 10:01:58 (pid 3163350, exited): `judge_swap.py` rc=0, three anchors PASS (`equal_700=0.609339`, `shipw_700=0.604858`, `sum1_859_700=0.612933`, dev `+0.000000`), `DELTA_700_HOLDOUT=-0.006019`, `DELTA_FOLD_OOS_SUM1=-0.007194`, `DELTA_MIXED_50_50=-0.008783` ⇒ `VERDICT=NOGO`; `FINAL_ANSWER.txt` = `FALLBACK_1559d`.\n- Fallback verified: `submit_1207_1559d/<NAME>_提交材料.zip` sha256 `f24a6d57d3347f813c89e511f1e96aa2b6ccd61e6d3f77431853c8708c34faa5`, `precheck_zip.py` rc=0 (10:10 closure run).\n- Red-line audit clean: baseline four npz shas unchanged (`acfe612e…`/`321da5bc…`/`a9ec0cc9…`/`4a102e5c…`), zero Kaggle writes/push/submit, forbidden artefacts absent, `stage2.sh` contains no executable `gh`/`git` lines (only comments).\n- Both self-written criteria repaired and back-tested against known-good products: `npz_sane.py` `EXPECT={'859':859,'700':700}` (rc=0 on cand859/cand700/good859); `verify_ts.py` truncated to 65 lines, compiles, `TS_VERIFY=OK` rc=0 (`(1,10)`/`(2,10)`, logits like delivered `v32.ts`, `same_sigmoid_pos=True`).\n- CLI/interface facts pinned: `colab new -s main --gpu T4`, `colab exec -s main --timeout 60 -f <py>`, `colab stop -s main`, `colab sessions` (10:42: empty); `gpu_probe.py` prints `nvidia-smi -L`; `race_loop.sh` pattern `timeout 150 kaggle kernels status <slug>`; `train.py` flags `--data-dir --out --backbone --img-size --batch-size --epochs --lr --loss --mixup --ema --save-topk --weight-decay --workers --seed` + optional `--soft-labels --distill-alpha --distill-T`.\n\n### Active\n- Reading the existing scripts to build `racer2.sh` (done: driver, race_loop, gpu_probe, `colab --help`, `adv_kernel_c/` listing) — racer2 itself is **not yet written and not yet running**; no new Kaggle slug exists.\n- `kaggle kernels list --mine` (10:35) shows only `lab-train`, `cxr-adv-train-v32b` (COMPLETE, 12-06 21:54), `cxr-ft-train-v53`, `cxr-ft-train`, `cxr-ft520-train` ⇒ nodistill/v27b slug still to be created and pushed once.\n\n### Blocked\n- `build_pkg.py` local build is broken for a fresh output dir: smoke run (baseline npz, `--swap none`) died with `FileNotFoundError: '/tmp/pkg_build_1207/model/w_v32v27.npz'` (staging `model/` subdir never created) ⇒ `verify_pkg.py` rc=1, `precheck_zip.py` rc=2. Environment is fine (`precheck_zip.py` rc=0 on the fallback zip), but this must be fixed before any swap package can be built locally.\n- No card available right now: Colab sessions empty, no new Kaggle slug ⇒ the whole A/B attempt depends on racer2 winning a T4 (or the queued kernel) before 16:00.\n- `cost_matrix.json` was never produced for v32b (post_train crashed before timing) ⇒ the new attempt must actually measure it this time; `time3.py:146 CFGS` has no `(v27,v32b)` cell and no T4 exists locally (`torch 2.10.0+cpu`, `CUDA_AVAIL=False`).\n- Unresolved `fit_set` conflict: captain orders 1559, `build-package.yml:13` says 859 for member swaps.\n\n## Next Move\n1. Write `/tmp/colab_art2/racer2.sh` by copying `colab_v32b_driver.sh`'s request/verify/stop段 verbatim (no `timeout` wrapper), 90 s loop, hard stop at 16:00 writing `RACE_LOST`, and start it with `setsid nohup bash racer2.sh >/tmp/colab_art2/racer2.log 2>&1 </dev/null &`.\n2. In the same round, prepare track 2 once: copy `adv_kernel_c/entry.py` (+`kernel-metadata.json`) to a new slug dir, delete only the `soft_ok` block adding `--soft-labels/--distill-alpha/--distill-T` and any `--grad-ckpt`, single `kaggle kernels push`, then racer2 only polls `kaggle kernels status`.\n3. On card win: write `RACE_WON`, stop the other track, and in one command stage data + launch recipe A (12 epochs, seed32, bs32, lr3e-4, bce, mixup0, EMA0.999, wd1e-4, no distill args, no `--grad-ckpt`, KEEP700_OUT ⇒ expect 26513 study / 43445 img / ~1357 step/epoch).\n4. Reply the captain's demanded single line: `racer2` pid + log path + per-track status.\n5. Fix `build_pkg.py`'s missing staging `model/` creation (or pre-create dirs) and re-run the three-stage local package smoke before any real swap build.\n6. After training: export `.ts`, CPU dump 859+700 (threads=8, write to `local859`, never overwrite baselines), measure `cost_matrix.json` for `(new,v27)` ≤110.2 ms, run `judge_swap.py` (unmodified criteria) + gate, then package or switch to recipe B if NOGO.\n\n## Relevant Files\n- `/tmp/colab_art2/colab_v32b_driver.sh`: the proven T4-grabbing/verification block to reuse verbatim in racer2.\n- `/tmp/colab_art2/racer2.sh` (to create) + `/tmp/colab_art2/racer2.log`: the required daemon and its per-round log.\n- `/tmp/colab_art2/gpu_probe.py`, `/tmp/colab_art2/heartbeat.py`, `/tmp/colab_art2/race_loop.sh`: existing probe/heartbeat/status patterns.\n- `/home/user/cxr_experiment_archive/national_final/adv_kernel_c/`: `entry.py`, `kernel-metadata.json`, `make_entry.py`, `push_retry.sh` — template for the single new Kaggle slug (delete distill args).\n- `/home/user/Projects/cxr_challenge/tools/finals_single/colab_v32b_entry.py`: KEEP700_OUT logic at 131/137, distill args at 223–227 (lines to remove).\n- `/home/user/Projects/cxr_challenge/train.py`: canonical arg list; `--soft-labels`/`--mixup>0` are mutually exclusive (`train.py:207`).\n- `/home/user/Projects/cxr_challenge/tools/finals_single/pkg/`: `build_pkg.py` (broken staging mkdir), `verify_pkg.py`, `precheck_zip.py`, `template/`, `weights/w_sum1_1559.npz`.\n- `/tmp/colab_art2/judge_swap_v32b.json`, `/tmp/colab_art2/gate.txt`, `/tmp/colab_art2/FINAL_ANSWER.txt`, `/tmp/colab_art2/stage2.sh`, `/tmp/colab_art2/stage2_gate.py`, `/tmp/colab_art2/npz_sane.py`, `/tmp/colab_art2/verify_ts.py`, `/tmp/colab_art2/PROGRESS.md`, `/tmp/colab_art2/STATE.md`: v32b round evidence and the reusable judgement/packaging chain.\n- `/home/user/cxr_experiment_archive/national_final/local859/`: `judge_swap.py`, `dump859_cpu.py`, `dump700_cpu.py`, four baseline npz, `v32b_*fullres.npz`.\n- `/home/user/cxr_experiment_archive/national_final/pkg_1206_final/model/`: `v32.ts`, `v27.ts`, `w_v32v27.npz` (judge fixtures + `.ts` contract reference).\n- `/home/user/cxr_experiment_archive/national_final/submit_1207_1559d/<NAME>_提交材料.zip`: accepted fallback.\n\n## Important Context\n- Now ~10:46 2026-12-07. Platform deadline 23:59; scoring ~15 min; one submission/day and locked after scoring ⇒ submit only the best, ~21:30.\n- Time budget: train ≈3.5 h, dump ≈10 min (8 threads), judge 15 min, package 20 min, precheck 10 min ⇒ must be training by 16:00. Colab got T4 on attempt 1 at 00:35 but then nothing for 3 h; Kaggle queue typically 9 h.\n- Expected value: 1559d ≈0.6086 vs current 59.76-scoring 0.6025 ⇒ ~59.9–60.5, below the 60.89 third-prize line ⇒ a medal needs a real member improvement; fold noise 0.0135 means sub-noise gaps are indistinguishable.\n- `gate.txt` prints `ANCHOR=True（三把锚点尺没校上…）` — label bug only; the anchors actually PASSed and no `NOGO_REASON` mentions them.\n- Local shell pitfalls repeatedly hit: the write tool sometimes injects stray `</parameter>`/`<tool name=...>` lines into files (always `bash -n`/`py_compile` + grep for `^<` after writing); `cmd | tail` swallows the exit code; `grep -n '---------- 5)'` needs `-e`; use `printf '%s\\n'` not bare dashes.\n- Repo `windy664/cxr-challenge`, branch `决赛` synced 0/0, nothing pushed this session; `/tmp` is a 16 G tmpfs (~8.9 G free); `nproc=8`.\n- `build_pkg.py` usage confirmed: `--base <template|zip> --npz --fit-set {859,1559} --out --swap {none,v27b,v32b,v32b_v27b} --model-v27 --model-v32 --evidence --model-dir`; `verify_pkg.py <zip> --base ... --swapped`.<br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_1128_silent",
-      "prod_ts": "12-07 11:28",
+      "label": "prod_12-07_112832_silent",
+      "ts": "11:28:32",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": null,
       "prod_proto_broken": 0,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX<tool name=\"run_code\">\n<arg name=\"description\">XXXXXXXXXXXX</arg>\n<arg name=\"timeout_ms\">XXXXXX</argument>\n<arg name=\"code\">XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX</arg>\n</tool><br><span style=\"V\">XXXXXX</span>"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6deb1c3d38",
+      "allowed": [
+        "run_code",
+        "skill",
+        "ask_user",
+        "request_feature_enable",
+        "task",
+        "task_append",
+        "website_deploy",
+        "update_goal",
+        "get_goal",
+        "tool_search"
+      ],
+      "tool_names": [
+        "run_code"
+      ],
+      "names_allowed": true,
+      "fragment": "继续救火实现阶段。诊断已闭环：上游对长上下文偶发静默 180s 关流，而这类「零内容空答复」不在 `retryTriggerOf` 触发条件里，`broken_retry=on` 完全兜不住。现在按判据纪律开工：先读全重发触发与空答复记录点的现行代码，再先写判据验红，后实现。<tool name=\"run_code\">\n<arg name=\"description\">读重发触发条件全文 + empty_answer 记录点 + retryTriggerOf 调用点，为修复设计取全现行代码</arg>\n<arg name=\"timeout_ms\">180000</argument>\n<arg name=\"code\">const [retry, emptyAt, trigUse, streamEnd] = await Promise.all([\n  tools.read({ path: \"/home/user/Projects/polymas-openai/src/prompt/retry.ts\" }),\n  tools.bash({ command: String.raw`cd /home/user/Projects/polymas-openai && grep -rn -B12 -A20 \"empty_answer\" src/ | head -120`, timeout_ms: 30000 }),\n  tools.bash({ command: String.raw`cd /home/user/Projects/polymas-openai && grep -rn \"retryTriggerOf\" src/ tools/ | head -20`, timeout_ms: 30000 }),\n  tools.read({ path: \"/home/user/Projects/polymas-openai/src/server/stream.ts\", offset: 240, limit: 130 })\n]);\nconst RC = (r, n) => r && !r.isError && r.data && r.data.content !== undefined ? String(r.data.content).slice(0, n) : (r && r.isError ? \"[TOOL_ERR] \" + (r.error && r.error.message ? r.error.message : JSON.stringify(r.error)) : \"[EMPTY]\");\nconst RB = (r, n) => r && !r.isError ? String(r.output || \"\").slice(0, n) : (r && r.isError ? \"[TOOL_ERR] \" + (r.error && r.error.message) : \"[EMPTY]\");\nreturn { retry: RC(retry, 8000), emptyAt: RB(emptyAt, 6500), trigUse: RB(trigUse, 1500), streamEnd: RC(streamEnd, 6200) };</arg>\n</tool><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_1131_silent",
-      "prod_ts": "12-07 11:31",
+      "label": "prod_12-07_113138_silent",
+      "ts": "11:31:38",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": null,
       "prod_proto_broken": 0,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX<tool name=\"shell\">\n<argument key=\"command\" type=\"string\" D=\"V\">XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX<V>XXXXXX\nXXXXXXXXXXXX</dev>XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX<br><span style=\"V\">XXXXXX</span>"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "shell"
+      ],
+      "names_allowed": true,
+      "fragment": "racer2 活着、Kaggle 轨 RUNNING，但轨 2 被我之前的 sed `&` 事故写瞎了（每轮 `KAGGLE NO_REPLY` 是假值）——winhook 虽在补偿查询，但 racer2.log 里那行必须是真的。现在杀掉 racer2、修脚本、按队长原命令重启，一次做完。<tool name=\"shell\">\n<argument key=\"command\" type=\"string\"date '+now: %F %T'\nset -u\nD=/tmp/colab_art2\n\nkill \"$(cat \"$D/racer2.pid\" 2>/dev/null)\" 2>/dev/null\npkill -f 'racer2\\.sh$' 2>/dev/null\nsleep 2\npkill -f 'colab new -s main' 2>/dev/null || true\n\nprintf '%s\\n' '1) 坏行（修复前，完整不截断）'\ngrep -n 'kernels status' \"$D/racer2.sh\"\n\nprintf '%s\\n' '2) 修复：吃掉 2>shaiufghiafsuihyfvi... 整段坏重定向，换回 2>&1'\nsed -i '/kernels status/ s/2>shaiufghiafsuihyfvi[^|]*/2>\\&1 /' \"$D/racer2.sh\"\ngrep -n 'kernels status' \"$D/racer2.sh\"\nprintf 'INJECT_LINES='; grep -c '^<' \"$D/racer2.sh\"\nbash -n \"$D/racer2.sh\" && echo SYNTAX_OK || echo SYNTAX_BAD\n\nprintf '%s\\n' '3) 按队长 11:10 原命令逐字重启（> 覆盖日志）'\nsetsid nohup bash /tmp/colab_art2/racer2.sh >/tmp/colab_art2/racer2.log 2>&1 </dev/null &\necho $! > \"$D/racer2.pid\"\nprintf 'RACER2_PID=%s\\n' \"$(cat \"$D/racer2.pid\")\"\nsleep 120\nprintf 'ALIVE='; kill -0 \"$(cat \"$D/racer2.pid\")\" 2>/dev/null && echo YES || echo NO\ntail -12 \"$D/racer2.log\" | cut -c1-165\nprintf 'WINHOOK_ALIVE='; kill -0 \"$(cat \"$D/winhook.pid\")\" 2>/dev/null && echo YES || echo NO\ntimeout 60 \"$HOME/.local/bin/colab\" sessions 2>&1 | grep -av 'new version\\|colab update\\|silence' | tail -2\ndate '+end: %F %T'<br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_1132_silent",
-      "prod_ts": "12-07 11:32",
-      "prod_shape": null,
-      "prod_proto_broken": 0,
-      "prod_status": 499,
-      "prod_kind": "",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "XXXXXXXXXXXX\n\n<tool name=\"run_code\">\n<arg name=\"description\">XXXXXXXXXXXX</arg>\n<arg name=\"timeout_ms\">XXXXXX</arg>\n<arg name=\"code\">XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX</arg>\n</tool><br><span style=\"V\">XXXXXX</span>"
-    },
-    {
-      "label": "prod_12-07_1137_silent",
-      "prod_ts": "12-07 11:37",
-      "prod_shape": null,
-      "prod_proto_broken": 0,
-      "prod_status": 499,
-      "prod_kind": "",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "XXXXXXXXXXXX\n\nXXXXXXXXX\n\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX<tool>XXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX"
-    },
-    {
-      "label": "prod_12-07_1157_truncated_tag",
-      "prod_ts": "12-07 11:57",
-      "prod_shape": "truncated_tag",
-      "prod_proto_broken": 1,
-      "prod_status": 502,
+      "label": "prod_12-07_131555_native_truncated",
+      "ts": "13:15:55",
+      "model": "kimi-k3.1-pro",
       "prod_kind": "text",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "<tool name=\"shell\">\n<argument key=\"command\" type=\"string\" S=\"V\">XXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX<br><span style=\"V\">XXXXXX</span>"
-    },
-    {
-      "label": "prod_12-07_1200_silent",
-      "prod_ts": "12-07 12:00",
-      "prod_shape": null,
-      "prod_proto_broken": 0,
-      "prod_status": 499,
-      "prod_kind": "",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "XXXXXXXXXXXX<tool name=\"run_code\">\n<argument key=\"description\" type=\"string\" type=\"string\" type=\"string\" type=\"string\" type=\"string\" type=\"string\" type=\"st"
-    },
-    {
-      "label": "prod_12-07_1218_silent",
-      "prod_ts": "12-07 12:18",
-      "prod_shape": null,
-      "prod_proto_broken": 0,
-      "prod_status": 499,
-      "prod_kind": "",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "XXXXXXXXXXXX<V>XXXXXXXXXX\n<tools>\n<call tool=\"run_code\">\n<argument key=\"description\" type=\"string\" type=\"string\" type=\"string\" type=\"string\" type=\"string\" type=\"string\" type=\"st"
-    },
-    {
-      "label": "prod_12-07_1225_silent",
-      "prod_ts": "12-07 12:25",
-      "prod_shape": null,
-      "prod_proto_broken": 0,
-      "prod_status": 502,
-      "prod_kind": "",
-      "prod_family": "kimi",
-      "delivered": false,
-      "fragment": "<tool name=\"run_code\">\n<arg name=\"description\">XXXXXXXXXXXX</arg>\n<arg name=\"timeout_ms\">XXXXXX</arg>\n<arg name=\"code\">XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXX\nXXXXXXXXXXXX</arg>\n</tool><br><span style=\"V\">XXXXXX</span>"
-    },
-    {
-      "label": "prod_12-07_1317_native_truncated",
-      "prod_ts": "12-07 13:17",
       "prod_shape": "native_truncated",
       "prod_proto_broken": 1,
-      "prod_status": 200,
+      "delivered": true,
+      "expect": "not_silent",
+      "why": "原生信封 / <tools><call> 包装",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "write"
+      ],
+      "names_allowed": true,
+      "fragment": "`v27b` 已进第 2 槽（QUEUED），导出链命门已验死（`verify_venv` 有 torch，`_build_model` 吃 `state_dict`，冒烟导出 82.5MB 并重载成功）。现在把收口链三件套 + Colab 种子变体一次写齐，同时给 dump 注册表补上 Colab 轨成员名。<|close|>response<|sep|><|open|>tools<|sep|><|open|>call tool=\"write\" index=\"1\"<|sep|><|open|>argument key=\"path\" type=\"string\"<|sep|>/tmp/colab_art2/export_ts_local.py<|close|>argument key=\"content\" type=\"string\"<|sep|>#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n\"\"\"本机 .ts 导出（队长 12:55 收口链第 1 环）：从内核/Colab 拉回的 checkpoint 导出 TorchScript。\n用法: export_ts_local.py <model_best.pt> <out.ts> <img_size>\n几何：EffNet 票 448，ConvNeXt 票 384（interp 只在 dump 期用，导出只管 size）。\n自检：eager vs traced 多 batch A/B（<1e-3）+ jit.load 重载前向（10 维输出）。\n解释器必须用 verify_venv（/usr/bin/python3 没有 torch）。\n\"\"\"\nimport hashlib\nimport os\nimport sys\n\nimport torch\n\nsys.path.insert(0, '/home/user/cxr_experiment_archive/national_final/ts_export_local')\nfrom pac_timm import _build_model, NUM_CLASSES  # noqa: E402\n\nckpt, out_ts, size_s = sys.argv[1], sys.argv[2], sys.argv[3]\nsize = int(size_s)\nck = torch.load(ckpt, map_location='cpu', weights_only=False)\nm = _build_model(ck, NUM_CLASSES, img_size=size).eval()\nwith torch.no_grad():\n    traced = torch.jit.trace(m, torch.rand(1, 3, size, size))\n    traced.eval()\n    worst = 0.0\n    for bs in (1, 2, 4, 8):\n        x = torch.rand(bs, 3, size, size)\n        d = (m(x) - traced(x)).abs().max().item()\n        worst = max(worst, d)\nassert worst < 1e-3, 'A/B 超差 %.3e' % worst\nos.makedirs(os.path.dirname(out_ts), exist_ok=True)\ntraced.save(out_ts)\nr = torch.jit.load(out_ts, map_location='cpu').eval()\nwith torch.no_grad():\n    o = r(torch.rand(2, 3, size, size))\nassert o.dim() == 2 and o.shape[1] == 10, '输出维异常 %s' % (o.shape,)\nh = hashlib.sha256()\nwith open(out_ts, 'rb') as f:\n    for b in iter(lambda: f.read(1 << 20), b''):\n        h.update(b)\nprint('EXPORT_OK %s size=%d bytes=%d sha256=%s worstAB=%.3e'\n      % (out_ts, size, os.path.getsize(out_ts), h.hexdigest(), worst))\n<br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
+    },
+    {
+      "label": "prod_12-07_131744_native_truncated",
+      "ts": "13:17:44",
+      "model": "kimi-k3.1-pro",
       "prod_kind": "text",
-      "prod_family": "kimi",
+      "prod_shape": "native_truncated",
+      "prod_proto_broken": 1,
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX<V>XXXXXXXXXXXX<V><V>XXXXX<V><V>XXXXXXXXXXXX<V><V>XXXXXXXXXXXX<V>XXXXXXXXXXXX<V>XXXXXXXX<V><V>XXXXXXXXXXXX<V>XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXX\nXXXXXXXXXXXX\nXXXXXXXXX\nXXXXXXXXXX\n\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXX"
+      "expect": "not_silent",
+      "why": "原生信封 / <tools><call> 包装",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "write"
+      ],
+      "names_allowed": true,
+      "fragment": "彩票内核 4/4 自检通过、导出链冒烟真跑成功（`probe_448.ts` 82.5MB 可重载）、T1 已推送进槽。现在写收口链的导出器，并抓 `judge_swap` 的判决输出结构（stage3 的门控要解析它）。<|close|>response|>tools<|sep|><|open|>tools<|sep|><|open|>call tool=\"write\" index=\"1\"<|sep|><|open|>argument key=\"path\" type=\"string\"<|sep|>/tmp/colab_art2/export_one.py<|close|>argument<|sep|><|open|>argument key=\"content\" type=\"string\"<|sep|>#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n\"\"\"stage3 本机导出器（队长 12:40/12:55 收口链第 2 环）。\n\n内核 post_train 崩在 `from model_utils import build_model` ⇒ 产物里没有 .ts。\n本脚本从内核 output 拉回来的 results/model_best.pt 本地重建 + torch.jit.trace：\n  重建口径逐字复用 12-04 已验证的 ts_export_local/pac_timm.py:_build_model\n  （吃 ck[\"backbone\"]/ck[\"state_dict\"]，LabelCoupling 自动透传）；\n  自检 = jit.load 回读 + 2x3xSxS 前向 + 输出必须是 (2,10)（10 维 sigmoid  logit 空间）。\n2026-12-07 13:04 已用崩轨 v32b 的 model_best.pt 冒烟：SAVED 82549933B / RELOAD_OUT (2,10)。\n\n只新增产物，绝不写任何基准件/交付件目录。\n\"\"\"\nimport argparse\nimport os\nimport sys\n\nimport torch\n\nsys.path.insert(0, '/home/user/cxr_experiment_archive/national_final/ts_export_local')\nfrom pac_timm import NUM_CLASSES, _build_model  # noqa: E402\n\nap = argparse.ArgumentParser()\nap.add_argument('--ckpt', required=True, help='内核 output 里的 results/model_best.pt')\nap.add_argument('--out', required=True, help='导出 .ts 落点（绝对路径）')\nap.add_argument('--img-size', type=int, required=True)\na = ap.parse_args()\n\nck = torch.load(a.ckpt, map_location='cpu', weights_only=False)\nassert isinstance(ck, dict) and 'state_dict' in ck, 'checkpoint 键不符: %s' % sorted(ck)[:8]\nm = _build_model(ck, NUM_CLASSES, img_size=a.img_size).eval()\nwith torch.no_grad():\n    tr = torch.jit.trace(m, torch.rand(1, 3, a.img_size, a.img_size))\nos.makedirs(os.path.dirname(a.out), exist_ok=True)\ntr.save(a.out)\nr = torch.jit.load(a.out, map_location='cpu').eval()\nwith torch.no_grad():\n    o = r(torch.rand(2, 3, a.img_size, a.img_size))\nassert tuple(o.shape) == (2, NUM_CLASSES), '回读形状错: %s' % (tuple(o.shape),)\nprint('EXPORT_OK out=%s bytes=%d reload_shape=%s range=(%.3f,%.3f)' % (\n    a.out, os.path.getsize(a.out), tuple(o.shape), float(o.min()), float(o.max())))\n<br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_1342_silent",
-      "prod_ts": "12-07 13:42",
-      "prod_shape": null,
-      "prod_proto_broken": 0,
-      "prod_status": 200,
-      "prod_kind": "summary",
-      "prod_family": null,
-      "delivered": true,
-      "fragment": "XXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX<V>XXXXXXXXXXXX<slug>XXXXXXXXXXXX"
-    },
-    {
-      "label": "prod_12-07_1353_arg_ambiguous",
-      "prod_ts": "12-07 13:53",
+      "label": "prod_12-07_135308_arg_ambiguous",
+      "ts": "13:53:08",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": "arg_ambiguous",
       "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX<file>XXXXXXXXXXXX\n\n<tool name=\"edit\">\n<path>XXXXXXXXXXXX</path>\n<oldString>XXXXXXXXXXXX</oldString>\n<newString>XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX</newString>\n</tool><br><span style=\"V\">XXXXXX</span>"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "edit"
+      ],
+      "names_allowed": true,
+      "fragment": "`winhook.sh` 的 Colab 起训语法拿到了（`exec -s main --timeout N -f <file>` + `gpu_probe.py`/`tok_writer.py`/entry 三件套），`export_one.py` 已落盘。判决 json 里 `cand.sum1_fit1559.w1559` 可直接读出 1559 权重——不用改 `judge_swap.py`，顺带把 `fit_set` 冲突解掉。现在写两个 daemon 并给 `make_tickets.py` 加 T5+ 生成入口（预注册池名已进 SPECS）。\n\n<tool name=\"edit\">\n<path>/tmp/colab_art2/make_tickets.py</path>\n<oldString>src = open(os.path.join(SRC_DIR, 'entry.py'), encoding='utf-8').read()</oldString>\n<newString>for spec in os.environ.get('EXTRA', '').split():\n    # 队长 13:20 T5+：tag:seed 形式从同一份已验证的 nd 源派生（自检逻辑同样生效）。\n    # v27b* ⇒ convnext@384 cap16；v32bndN ⇒ effnet@448 cap12。slug/run 与 dumpSPECS 预注册名一致。\n    tag, seed = spec.split(':')\n    if tag.startswith('v27b'):\n        TICKETS.append(dict(tag=tag, slug='cxr-adv-train-' + tag, run=tag + '_384',\n                            backbone=CNX, size='384', epochs='16', seed=seed,\n                            geo=('384', '441')))\n    else:\n        n = tag.replace('v32bnd', '')\n        TICKETS.append(dict(tag=tag, slug='cxr-adv-train-v32b-nd' + n, run=tag + '_448',\n                            backbone=EFF, size='448', epochs='12', seed=seed,\n                            geo=('448', '520')))\n\nsrc = open(os.path.join(SRC_DIR, 'entry.py'), encoding='utf-8').read()</newString>\n</tool><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_1402_truncated_tag",
-      "prod_ts": "12-07 14:02",
+      "label": "prod_12-07_140118_truncated_tag",
+      "ts": "14:01:18",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": "truncated_tag",
       "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX\n\n<tool name=\"run_code\">\n<argument key=\"description\" type=\"string\"><span style=\"V\">XXXXXX</span>"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6deb1c3d38",
+      "allowed": [
+        "run_code",
+        "skill",
+        "ask_user",
+        "request_feature_enable",
+        "task",
+        "task_append",
+        "website_deploy",
+        "update_goal",
+        "get_goal",
+        "tool_search"
+      ],
+      "tool_names": [
+        "run_code"
+      ],
+      "names_allowed": true,
+      "fragment": "两件事一起办：① 把网关 CI 红的根因挖出来（重试确实发生了、但 4 个日志字段没记上——现在读两个调用点的重试块全文，看零字节走的是哪条岔路）；② 查那条 Colab 训练线为什么断（搜落盘证据）。\n\n<tool name=\"run_code\">\n<argument key=\"description\" type=\"string\">读 chat/stream 重试块全文 + mjs [11e] 段 + py 摘要行断言 + 上游客户端「再打一次」块；并行搜 Colab 线证据<br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_1404_arg_ambiguous",
-      "prod_ts": "12-07 14:04",
+      "label": "prod_12-07_140203_truncated_tag",
+      "ts": "14:02:03",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
+      "prod_shape": "truncated_tag",
+      "prod_proto_broken": 1,
+      "delivered": true,
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6deb1c3d38",
+      "allowed": [
+        "run_code",
+        "skill",
+        "ask_user",
+        "request_feature_enable",
+        "task",
+        "task_append",
+        "website_deploy",
+        "update_goal",
+        "get_goal",
+        "tool_search"
+      ],
+      "tool_names": [
+        "run_code"
+      ],
+      "names_allowed": true,
+      "fragment": "两件事分开查：① Colab 训练线到底断在哪（找 winhook.sh / make_tickets.py / export_one.py 落盘状态和最近改动）；② 网关 CI 红的 [11e] 实际值（上轮 read 参数名写错没读到源码，这轮用 `path` 重读）。\n\n<tool name=\"run_code\">\n<argument key=\"description\" type=\"string\"并行侦察：Colab 线文件落盘状态 + 网关 CI [11e] 失败实际值与源码重读<br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
+    },
+    {
+      "label": "prod_12-07_140406_arg_ambiguous",
+      "ts": "14:04:06",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "text",
       "prod_shape": "arg_ambiguous",
       "prod_proto_broken": 1,
-      "prod_status": 200,
-      "prod_kind": "text",
-      "prod_family": "kimi",
       "delivered": true,
-      "fragment": "XXXXXXXXXXXX<file>XXXXXXXXXXXX\n\n<tool name=\"edit\">\n<path>XXXXXXXXXXXX</path>\n<oldString>XXXXXXXXXXXX</oldString>\n<newString>XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXXXXX</newString>\n</tool>\n<br><span style=\"V\">XXXXXX</span>"
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "edit"
+      ],
+      "names_allowed": true,
+      "fragment": "`winhook.sh` 的 Colab 起训语法拿到了（`exec -s main --timeout N -f <file>` + `gpu_probe.py`/`tok_writer.py`/entry 三件套），`export_one.py` 已落盘。判决 json 里 `cand.sum1_fit1559.w1559` 可直接读出 1559 权重——不用改 `judge_swap.py`，顺带把 `fit_set` 冲突解掉。现在写两个 daemon 并给 `make_tickets.py` 加 T5+ 生成入口（预注册池名已进 SPECS）。\n\n<tool name=\"edit\">\n<path>/tmp/colab_art2/make_tickets.py</path>\n<oldString>src = open(os.path.join(SRC_DIR, 'entry.py'), encoding='utf-8').read()</oldString>\n<newString>for spec in os.environ.get('EXTRA', '').split():\n    # 队长 13:20 T5+：tag:seed 形式从同一份已验证的 nd 源派生（自检逻辑同样生效）。\n    # v27b* ⇒ convnext@384 cap16；v32bndN ⇒ effnet@448 cap12。slug/run 与 dumpSPECS 预注册名一致。\n    tag, seed = spec.split(':')\n    if tag.startswith('v27b'):\n        TICKETS.append(dict(tag=tag, slug='cxr-adv-train-' + tag, run=tag + '_384',\n                            backbone=CNX, size='384', epochs='16', seed=seed,\n                            geo=('384', '441')))\n    else:\n        n = tag.replace('v32bnd', '')\n        TICKETS.append(dict(tag=tag, slug='cxr-adv-train-v32b-nd' + n, run=tag + '_448',\n                            backbone=EFF, size='448', epochs='12', seed=seed,\n                            geo=('448', '520')))\n\nsrc = open(os.path.join(SRC_DIR, 'entry.py'), encoding='utf-8').read()</newString>\n</tool>\n<br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     },
     {
-      "label": "prod_12-07_1413_silent",
-      "prod_ts": "12-07 14:13",
+      "label": "prod_12-07_142005_silent",
+      "ts": "14:20:05",
+      "model": "kimi-k3.1-pro",
+      "prod_kind": "summary",
       "prod_shape": null,
       "prod_proto_broken": 0,
-      "prod_status": 502,
-      "prod_kind": "summary",
-      "prod_family": null,
-      "delivered": false,
-      "fragment": "<tool name=\"read\">\n<arg name=\"path\">XXXXXXXXXXXX</arg>\n<arg name=\"offset\">XXX</arg>\n<arg name=\"limit\">XX</arg>\n</tool>\n<tool name=\"write\">\n<arg name=\"path\">XXXXXXXXXXXX</arg>\n<arg name=\"content\">XXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX<V>XXXXXXXXXXX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\n\nXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXX\nX\n\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXXXXXXXXXX\nXXXX"
+      "delivered": true,
+      "expect": "not_silent",
+      "why": "有 <tool> 块",
+      "tool_set": "6a3f2f47b7",
+      "allowed": [
+        "edit",
+        "glob",
+        "grep",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "todowrite",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "tool_names": [
+        "write"
+      ],
+      "names_allowed": true,
+      "fragment": "<tool name=\"write\">\n<path>/tmp/colab_art2/parse_verdict.py</path>\n<content>#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n\"\"\"解析 judge_swap 的 json ⇒ 判决行 + 把 1559 口径 sum1 权重另存新件（绝不覆盖基准件）。\n\n用法: parse_verdict.py <tag> <json> <b2name> <npz_out|-> <verdict_txt>\n门限/尺子逐字沿用 judge_swap：d700≥0.002 且 doos≥0.002 且 dmix≥0（队长 C2 口径，本脚本不改它）。\nconvnext 族因 judge_swap 只能换第 0 列 ⇒ 用 --base v27 --b2 v32 交换调用，此时\nshipw/sum1 两把锚按 (v32,v27) 权重乘反序列 ⇒ 必然 FAIL，属工具固有形态，不是对齐坏了；\n故 convnext 族只以 equal_700 锚验标签对齐，另两锚记 N/A 并写清「需队长点头」。\n\"\"\"\nimport json\nimport sys\n\nimport numpy as np\n\ntag, pj, b2name, npz_out, vtxt = sys.argv[1:6]\nd = json.load(open(pj, encoding='utf-8'))\ndd = d['delta_cand_minus_base']\nan = d['anchor_selfcheck']\ngot, exp, tol = an['got'], an['expect'], an['tol']\neq_ok = abs(got['equal_700'] - exp['equal_700']) <= tol\nship_ok = abs(got['shipw_700'] - exp['shipw_700']) <= tol\ns1_ok = abs(got['sum1_859_700'] - exp['sum1_859_700']) <= tol\nconv = tag.startswith('v27b')\nalign_ok = eq_ok if conv else (eq_ok and ship_ok and s1_ok)\ngate = (dd['700_holdout'] >= 0.0020 and dd['fold_oos_sum1'] >= 0.0020\n        and dd['mixed_50_50'] >= 0)\nverdict = 'PASS' if (gate and align_ok) else ('NOGO' if gate else 'FAIL')\n\nif conv:\n    align_note = 'equal锚=%s（shipw/sum1 两锚在交换列序下不适用，固有形态）' % eq_ok\nelse:\n    align_note = '三锚全=%s（equal=%s shipw=%s sum1=%s）' % (align_ok, eq_ok, ship_ok, s1_ok)\n\nw = d['cand']['sum1_fit1559']['w1559']\nif npz_out != '-':\n    np.savez(npz_out, weights=np.asarray(w, dtype=np.float32),\n             members=np.array([tag, b2name]), fit_mode=np.array('sum1'))\n\nlines = [\n    'TAG %s pair=[%s,%s] vs base=[%s,%s]' % (tag, tag, b2name, 'v27' if conv else 'v32', 'v32' if conv else 'v27'),\n    'DELTA 700holdout=%+.6f foldOOS=%+.6f mixed=%+.6f 859insample=%+.6f' % (\n        dd['700_holdout'], dd['fold_oos_sum1'], dd['mixed_50_50'], dd['859_insample']),\n    'GATE(>=+0.0020 双尺同向 且 mixed>=0)=%s' % gate,\n    'ALIGN %s' % align_note,\n    'REFIT_DEV vs盘上w_sum1_859=%.4f' % an['refit_vs_w_sum1_859_mean_abs_dev'],\n    'VERDICT %s' % verdict,\n    'NOTE CPU口径偏移≈-0.010 折噪0.0135 ⇒ 只当相对尺用；C1 计时=推断非实测',\n]\nopen(vtxt, 'w', encoding='utf-8').write('\\n'.join(lines) + '\\n')\nprint('%s %s %s' % (tag, verdict, ' | '.join(lines[1:4])))\nsys.exit(0 if verdict == 'PASS' else 1)\n\n</content>\n</tool>\n<tool name=\"write\">\n<path>/tmp/colab_art2/stage3.sh</path>\n<content>#!/usr/bin/env bash\n# stage3.sh — 每张彩票完赛后的本机收口链（队长 12-07 13:20 第四节）。\n#   轮询 → 拉产物 → 本机导出 .ts → dump859/700（先 5 步空跑）→ 原样 judge_swap → 1559 权重另存新件。\n#   每票一个后台链，dump 全局串行（一把 CPU 只跑一份 8 线程）；人工停：touch /tmp/colab_art2/STAGE3_STOP\nset -u\nD=/tmp/colab_art2\nA=/home/user/cxr_experiment_archive/national_final\nL=\"$A/local859\"\nV=/home/user/cxr_experiment_archive/verify_venv/bin/python\nPY=/usr/bin/python3\nOWNER=shaiufghiafsuihyfvi\nS3=\"$D/stage3\"\nWN=\"$A/weights_new\"\nLOG=\"$D/stage3.log\"\nmkdir -p \"$S3\" \"$WN\"\nsay() { echo \"[$(date '+%F %T')] $*\" >> \"$LOG\"; }\n\nslug_of() { case \"$1\" in\n  v32bnd)  echo cxr-adv-train-v32b-nd;;\n  v32bnd*) echo \"cxr-adv-train-v32b-nd${1#v32bnd}\";;\n  *)       echo \"cxr-adv-train-$1\";; esac; }\nts_of()   { case \"$1\" in\n  v32bnd)  echo \"$A/adv_out/cxr-adv-train-v32b-nd/results/v32bnd_448.ts\";;\n  v32bnd*) echo \"$A/adv_out/cxr-adv-train-v32b-nd${1#v32bnd}/results/${1}_448.ts\";;\n  *)       echo \"$A/adv_out/cxr-adv-train-$1/results/${1}_384.ts\";; esac; }\nsize_of() { case \"$1\" in v27b*) echo 384;; *) echo 448;; esac; }\nst_of()   { echo \"$S3/state_$1\"; }\n\ntags_now() {\n  local t\n  echo v32bnd\n  for f in \"$D\"/STARTED_v* ; do [ -e \"$f\" ] || continue; t=\"${f##*STARTED_}\"; echo \"$t\"; done\n}\n\nwait_dump() {  # 全局 dump 锁：拿到才跑（mkdir 原子）\n  local tag=\"$1\"\n  while ! mkdir \"$S3/DUMP_LOCK\" 2>/dev/null; do\n    say \"[$tag] dump 锁被占，等 60s\"\n    sleep 60\n  done\n}\nrelease_dump() { rmdir \"$S3/DUMP_LOCK\" 2>/dev/null; }\n\nchain() {\n  local tag=\"$1\" slug ck ts sz st n859 n700 base b2 rc\n  st=$(st_of \"$tag\"); [ -f \"$st.DONE\" ] && return 0\n  slug=$(slug_of \"$tag\"); ts=$(ts_of \"$tag\"); sz=$(size_of \"$tag\")\n  ck=\"$A/adv_out/$slug/results/model_best.pt\"\n  if [ ! -f \"$st.PULLED\" ]; then\n    if [ \"$tag\" = v32bnd ]; then\n      [ -f \"$ck\" ] && touch \"$st.PULLED\"  # 崩轨产物已在盘上（只读复用，不重拉）\n    else\n      local kst; kst=$(timeout 90 kaggle kernels status \"$OWNER/$slug\" 2>&1 | tr -d '\\r' | grep -av 'A new version' | head -1)\n      say \"[$tag] $kst\"\n      printf '%s\\n' \"$kst\" | grep -qi COMPLETE || return 0\n      timeout 2400 kaggle kernels output \"$OWNER/$slug\" -p \"$A/adv_out/$slug\" >> \"$LOG\" 2>&1; rc=$?\n      say \"[$tag] output rc=$rc\"\n      [ -f \"$ck\" ] || { say \"[$tag] 完赛但没有 model_best.pt ⇒ 判废\"; touch \"$st.DONE\"; return 0; }\n      touch \"$st.PULLED\"\n    fi\n  fi\n  if [ ! -f \"$st.TS\" ]; then\n    timeout 900 \"$V\" \"$D/export_one.py\" \"$ck\" \"$ts\" \"$sz\" >> \"$LOG\" 2>&1; rc=$?\n    if [ \"$rc\" -ne 0 ] || [ ! -f \"$ts\" ]; then say \"[$tag] EXPORT 失败 rc=$rc\"; return 0; fi\n    say \"[$tag] $(grep -ao 'EXPORT_OK.*' \"$LOG\" | tail -1 | cut -c1-150)\"\n    touch \"$st.TS\"\n  fi\n  n859=\"$L/${tag}_859_fullres.npz\"; n700=\"$L/${tag}_700_fullres.npz\"\n  if [ ! -f \"$st.DUMP\" ]; then\n    wait_dump \"$tag\"\n    timeout 900 \"$V\" \"$L/dump859_cpu.py\" --member \"$tag\" --limit 5 --threads 8 > \"$S3/dry859_$tag.txt\" 2>&1; rc=$?\n    say \"[$tag] 859 空跑 rc=$rc $(tail -1 \"$S3/dry859_$tag.txt\" | cut -c1-120)\"\n    timeout 900 \"$V\" \"$L/dump700_cpu.py\" --member \"$tag\" --limit 5 --threads 8 > \"$S3/dry700_$tag.txt\" 2>&1; rc=$?\n    say \"[$tag] 700 空跑 rc=$rc $(tail -1 \"$S3/dry700_$tag.txt\" | cut -c1-120)\"\n    rm -f \"$n859\" \"$n700\"   # 空跑件必须删干净，否则 dump700 的防覆盖护栏会拦全量跑\n    timeout 3600 \"$V\" \"$L/dump859_cpu.py\" --member \"$tag\" --threads 8 >> \"$LOG\" 2>&1; rc=$?\n    say \"[$tag] 859 全量 rc=$rc\"\n    if [ \"$rc\" -eq 0 ]; then\n      timeout 3600 \"$V\" \"$L/dump700_cpu.py\" --member \"$tag\" --threads 8 >> \"$LOG\" 2>&1; rc=$?\n      say \"[$tag] 700 全量 rc=$rc\"\n    fi\n    release_dump\n    [ \"$rc\" -ne 0 ] && { say \"[$tag] dump 失败 ⇒ 下轮重试\"; return 0; }\n    [ -f \"$n859\" ] && [ -f \"$n700\" ] || { say \"[$tag] dump 后 npz 不在 ⇒ 下轮重试\"; return 0; }\n    touch \"$st.DUMP\"\n  fi\n  if [ ! -f \"$st.JUDGED\" ]; then\n    if [ \"$tag\" = v32bnd ]; then\n      # 崩轨 v32b 与 v32 同配方同 seed ⇒ 只验收口链，不占门（真正的 nd 完赛件若晚到会自动覆盖）\n      base=v32; b2=v27\n    elif printf '%s' \"$tag\" | grep -q '^v27b'; then base=v27; b2=v32\n    else base=v32; b2=v27; fi\n    timeout 1800 \"$V\" \"$L/judge_swap.py\" --base \"$base\" --b2 \"$b2\" --cand \"$tag\" \\\n      --cand859 \"$n859\" --cand700 \"$n700\" --json \"$S3/judge_$tag.json\" > \"$S3/judge_$tag.txt\" 2>&1; rc=$?\n    say \"[$tag] judge rc=$rc $(tail -2 \"$S3/judge_$tag.txt\" | tr '\\n' ' ' | cut -c1-150)\"\n    timeout 300 \"$V\" \"$D/parse_verdict.py\" \"$tag\" \"$S3/judge_$tag.json\" \"$b2\" \"$WN/w_sum1_1559_$tag.npz\" \"$S3/verdict_$tag.txt\" > \"$S3/parse_$tag.txt\" 2>&1; rc=$?\n    say \"[$tag] $(cat \"$S3/parse_$tag.txt\")\"\n    touch \"$st.JUDGED\" \"$st.DONE\"\n    cat \"$S3\"/verdict_*.txt > \"$S3/ALL_VERDICTS.txt\" 2>/dev/null\n  fi\n}\n\nsay \"=== stage3 启动 pid=$$ ===\"\nR=0\nwhile :; do\n  [ -f \"$D/STAGE3_STOP\" ] && { say 'STAGE3_STOP ⇒ 退出'; exit 0; }\n  R=$((R + 1))\n  for t in $(tags_now); do\n    case \"$t\" in v*) ;; *) continue;; esac\n    [ -f \"$(st_of \"$t\").DONE\" ] && continue\n    mkdir -p \"$(dirname \"$(st_of \"$t\")\")\"\n    if mkdir \"$S3/run_$t\" 2>/dev/null; then\n      ( chain \"$t\"; rmdir \"$S3/run_$t\" ) >> \"$LOG\" 2>&1 &\n    fi\n  done\n  [ $((R % 10)) -eq 0 ] && say \"心跳 R$R started=$(ls \"$D\"/STARTED_v* 2>/dev/null | wc -l) done=$(ls \"$S3\"/state_*.DONE 2>/dev/null | wc -l) locks=$(ls -d \"$S3\"/run_v* 2>/dev/null | wc -l)\"\n  sleep 60\ndone\n\n</content>\n</tool><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
+    },
+    {
+      "label": "prod_12-07_144208_silent",
+      "ts": "14:42:08",
+      "model": "deepseek-v4.1-flash",
+      "prod_kind": "text",
+      "prod_shape": null,
+      "prod_proto_broken": 0,
+      "delivered": true,
+      "expect": "not_silent",
+      "why": "deepseek 半 DSML：裸 <arg> 配对收尾，外壳丢了",
+      "tool_set": "6deb1c3d38",
+      "allowed": [
+        "run_code",
+        "skill",
+        "ask_user",
+        "request_feature_enable",
+        "task",
+        "task_append",
+        "website_deploy",
+        "update_goal",
+        "get_goal",
+        "tool_search"
+      ],
+      "tool_names": [],
+      "names_allowed": false,
+      "fragment": "先摸清现场：工作区止血态、`tags.ts` 现在的规则、7.2 老判据的输入，以及 fixture 与判据文件的真实形状。\n\n<arg key=\"description\" string=\"true\">读取工作区状态、tags.ts 当前规则、7.2 老判据、fixture 与 test_prod_cases.py 现状</arg>\n<arg key=\"timeout_ms\" string=\"true\">300000</arg>\n<arg key=\"code\" string=\"true\">const REPO = \"/home/user/Projects/polymas-openai\";\nfunction RB(r, n) {\n  if (!r) return \"[EMPTY]\";\n  if (r.isError) return \"[TOOL_ERR] \" + String(r.error && r.error.message ? r.error.message : JSON.stringify(r.error)).slice(0, 200);\n  return String(r.output || \"\").slice(0, n);\n}\nfunction RC(r, n) {\n  if (!r) return \"[EMPTY]\";\n  if (r.isError) return \"[TOOL_ERR] \" + String(r.error && r.error.message ? r.error.message : JSON.stringify(r.error)).slice(0, 200);\n  const v = (r.data && r.data.content !== undefined) ? r.data.content : (r.output || \"\");\n  return String(v).slice(0, n);\n}\nconst [status, tagsSrc, proto72, fixtureHead, prodTest, ciOffline] = await Promise.all([\n  tools.bash({ command: \"cd \" + REPO + \" && git status --porcelain && echo '---LOG---' && git log --oneline -4\", timeout_ms: 40000 }),\n  tools.grep({ path: REPO + \"/src/protocol/tags.ts\", pattern: \"OPEN_SRC|isBlockOpen|nextBlockOpen|<tool\", output_mode: \"content\" }),\n  tools.bash({ command: \"cd \" + REPO + \" && grep -n -B4 -A40 'prose_mention' tools/test_tag_proto.py | head -90\", timeout_ms: 40000 }),\n  tools.bash({ command: \"cd \" + REPO + \" && python3 -c \\\"import json;d=json.load(open('tools/fixtures/prod_proto_cases.json'));print(type(d));print(len(d) if isinstance(d,list) else list(d)[:8]);import sys;x=d[0] if isinstance(d,list) else d[list(d)[0]];print(json.dumps(x,ensure_ascii=False)[:1200])\\\"\", timeout_ms: 40000 }),\n  tools.bash({ command: \"cd \" + REPO + \" && wc -l tools/test_prod_cases.py && grep -n 'WANT_CASES\\\\|def main\\\\|silent\\\\|has_marker\\\\|delivered' tools/test_prod_cases.py | head -40\", timeout_ms: 40000 }),\n  tools.bash({ command: \"cd \" + REPO + \" && grep -n 'test_prod_cases\\\\|test_tag_proto\\\\|ts_prod_probe' tools/ci_offline.py\", timeout_ms: 40000 })\n]);\nreturn {\n  status: RB(status, 1200),\n  tagsSrc: RC(tagsSrc, 3000),\n  proto72: RB(proto72, 4500),\n  fixture: RB(fixtureHead, 2600),\n  prodTest: RB(prodTest, 2000),\n  ciOffline: RB(ciOffline, 900)\n};</arg><br/><span style=\"color: #C9CDD4;\">（AI生成）</span>"
     }
   ]
 }

@@ -121,8 +121,54 @@ export function parseAgentReply(
     return ["text", stripSpans(text, r.spans)];
   }
 
+  // ⭐⭐ 2026-12-07 转换层兜底（用户指出 deepseek 信封没转成 openai）：
+  //    认不出任何调用、也没有 blocked/truncated，但答复里**确实有配对的参数标签**
+  //    （<arg…>…</arg…> / <parameter …>…</parameter>）⇒ 模型是想调工具、只是外壳丢了
+  //    （生产实证 12-07 14:42:08 deepseek-v4.1-flash：裸 <arg key="…" string="true">…</arg>）
+  //    ⇒ 判协议坏（走「不下发 + 原样重发」），**绝不许静默当正文**。
+  //    ⛔ 三条硬条件防止误伤正文里的「提到」：
+  //       ① 必须有配对收尾；② 属性值必须是真实标识符（<parameter name=…> 这种带省略号的不算）；
+  //       ③ 不能落在反引号里（摘要里写 `<parameter name=…>` 是提及，不是调用）。
+  const trace = traceTagOf(text);
+  if (trace !== "") {
+    d["proto_broken"] = true;
+    d["proto_shape"] = "trace_no_call";
+    d["proto_trace"] = trace;
+    return ["text", text];
+  }
+
   // 没有任何 <tool> 标签 ⇒ 整段就是回答正文
   return ["text", text];
+}
+
+const TRACE_OPEN_RE = new RegExp("<(arg[a-z]*|parameter)\\b([^>]*)>", "gi");
+const TRACE_ATTR_RE = /\b(?:name|key)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
+const TRACE_IDENT_RE = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
+
+/**
+ * 找到一处「真调用意图」的参数**开**标签 ⇒ 返回标签名；没有 ⇒ ""
+ * ⛔ 三条硬条件（防止误伤正文里的「提到」）：
+ *   ① 标签名必须是 arg… / parameter（收尾标签不算）；
+ *   ② 属性 name/key 的值必须是**真实标识符**（name=… 这种带省略号的不算）；
+ *   ③ 不能落在反引号里（摘要里把标签写在反引号内 = 提及，不是调用）。
+ * ⭐ 不要求配对收尾：生产实证 12-07 11:31:38 的参数根本没闭合，也必须判坏（不许静默）。
+ */
+export function traceTagOf(text: string): string {
+  if (!text) return "";
+  TRACE_OPEN_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = TRACE_OPEN_RE.exec(text)) !== null) {
+    const attrs = m[2] || "";
+    const am = TRACE_ATTR_RE.exec(attrs);
+    if (am === null) continue;
+    const val = am[1] !== undefined ? am[1] : (am[2] !== undefined ? am[2] : (am[3] || ""));
+    if (!TRACE_IDENT_RE.test(val)) continue;
+    let ticks = 0;
+    for (let i = 0; i < m.index; i++) if (text[i] === "\u0060") ticks += 1;
+    if (ticks % 2 === 1) continue;
+    return String(m[1]).toLowerCase();
+  }
+  return "";
 }
 
 /** parse_agent_reply_safe：兜底不许伪装成功（剥掉残片 + 记 diag；⛔ 不再往正文拼网关说明） */

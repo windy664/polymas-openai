@@ -2,25 +2,35 @@
 // 逐条喂给 parseAgentReplySafe，把结果吐成 JSON（期望值全在 tools/test_prod_cases.py 里硬编码）。
 // ⚠️ 本文件是 .mjs ⇒ 不许写 TS 语法（node 不做类型剥离）。
 import { readFileSync } from "node:fs";
-import { parseAgentReplySafe } from "../src/protocol/index.ts";
+import { parseAgentReplySafe, toolSpecs, pyLoads } from "../src/protocol/index.ts";
 
 const FIX = new URL("./fixtures/prod_proto_cases.json", import.meta.url);
 const data = JSON.parse(readFileSync(FIX, "utf8"));
-// ⭐ 白名单照抄生产 trace 里 opencode 下发的工具名（run_code 等不在里面 ⇒ 必须被拒派，不许静默）
-const allowed = data.allowed_tools || [];
+const sets = data.tool_sets || {};
 const out = [];
 for (const c of data.cases || []) {
+  const tools = c.tool_set ? (sets[c.tool_set] || []) : [];
+  let specs = new Map();
+  if (tools.length) {
+    const pr = pyLoads(JSON.stringify(tools));
+    if (pr.ok) specs = toolSpecs(pr.value);
+  }
   const d = {};
-  const [kind, val] = parseAgentReplySafe(c.fragment, allowed, d, new Map(), true);
+  const [kind, val] = parseAgentReplySafe(c.fragment, c.allowed || [], d, specs, true);
+  const text = kind === "text" ? String(val === null || val === undefined ? "" : val) : "";
   out.push({
     label: c.label,
+    expect: c.expect,
     prod_proto_broken: c.prod_proto_broken,
-    delivered: c.delivered,
+    prod_shape: c.prod_shape,
     kind: kind,
     n_calls: kind === "calls" ? val.length : 0,
     proto_broken: d["proto_broken"] ? 1 : 0,
     proto_shape: d["proto_shape"] ?? null,
-    answer_text_len: kind === "text" ? String(val === null || val === undefined ? "" : val).length : 0,
+    proto_trace: d["proto_trace"] ?? null,
+    frag_len: c.fragment.length,
+    answer_text_len: text.length,
+    text: text.length > 20000 ? text.slice(0, 20000) : text,
   });
 }
 process.stdout.write(JSON.stringify(out) + "\n");

@@ -394,6 +394,8 @@ export async function handleChatStream(
       model: p.model, course: p.course, upstream: p.up,
       agent: p.agentMode ? 1 : 0, stream: 1, auto: p.autoFlag,
       ct: p.cleanTime ? 1 : 0,
+      idle_reset: p.idleReset ? 1 : 0,
+      idle_gap_s: p.idleGapSec,
       oldproto_stripped: p.oldProtoStripped,
       native_stripped: p.nativeStripped,
       proto_family: p.family || null,

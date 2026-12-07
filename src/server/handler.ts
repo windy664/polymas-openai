@@ -11,6 +11,7 @@ import { pyDump, encodeUtf8Strict, type DumpVal } from "../openai/pydump.ts";
 import { pyLen, pySlice, pyIntStrict, pyStr, pyTruthy } from "../prompt/pystr.ts";
 import { KG_ASSISTANT_MODELS } from "../gateway/select.ts";
 import { kimiNativeHistoryModeOf, brokenRetryModeOf, protoRepairModeOf } from "../prompt/switches.ts";
+import { idleResetMinutesOf } from "./idle.ts";
 
 export type Headers = [string, string][];
 
@@ -192,6 +193,7 @@ export function handleGet(gw: Gateway, req: Request, deps: Deps): Response {
     d.set("stale_files", f.stale_files);
     d.set("agent_lane_mode", agentLaneMode(deps.env));
     d.set("clean_time_mode", cleanTimeMode(deps.env));
+    d.set("idle_reset_minutes", idleResetMinutesOf(deps.env));
     d.set("kimi_native_history", kimiNativeHistoryModeOf(deps.env));
     d.set("broken_retry", brokenRetryModeOf(deps.env));
     d.set("proto_repair", protoRepairModeOf(deps.env));

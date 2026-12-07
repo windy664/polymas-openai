@@ -23,10 +23,12 @@ export function buildPlainQuestion(
   messages: PyVal,
   quest: string,
   forwardSystem: boolean = false,
+  noHistory: boolean = false,
 ): string {
   const msgs = asMessages(messages);
   const [lastUser] = pickQuest(msgs, "");
-  const parts = renderHistoryParts(msgs, lastUser, forwardSystem);
+  // ⭐ 空闲清历史（2026-12-07）：这一轮不渲染对话记录，只发当前任务
+  const parts = noHistory ? [] : renderHistoryParts(msgs, lastUser, forwardSystem);
 
   const NL = "\n";
   const out: string[] = [];
@@ -48,6 +50,8 @@ export interface AgentBuildOpts {
   specs?: ToolSpecs;
   /** 原生历史路径的可观测出口（纪律③：退回 legacy 必须留痕） */
   diag?: Record<string, unknown>;
+  /** ⭐ 空闲清历史（2026-12-07）：true ⇒ 这一轮不渲染任何历史（含原生 XTML 与上一步工具返回） */
+  noHistory?: boolean;
 }
 
 /** build_agent_question：对话记录 + 当前任务 + 工具清单 + 输出格式 */
@@ -65,15 +69,16 @@ export function buildAgentQuestion(
   const diag = opts.diag ?? {};
   // ⭐ 2026-12-07 用户要求：kimi 时把**历史**转成原生 XTML（只转历史；工具清单与输出格式不动）
   let native: string[] | null = null;
-  if (opts.kimiNativeHistory === true && family === "kimi") {
+  if (opts.kimiNativeHistory === true && family === "kimi" && opts.noHistory !== true) {
     native = renderKimiNativeHistory(
       msgs, lastUser, forwardSystem, opts.allowed ?? [], opts.specs ?? new Map(), diag);
     if (native === null && !diag["kimi_hist_fallback"]) diag["kimi_hist_fallback"] = "unknown";
   }
-  const parts = native === null ? renderHistoryParts(msgs, lastUser, forwardSystem) : [];
+  const parts = (native === null && opts.noHistory !== true)
+    ? renderHistoryParts(msgs, lastUser, forwardSystem) : [];
 
   let toolTail = false;
-  if (msgs.length) {
+  if (msgs.length && opts.noHistory !== true) {
     const last = msgs[msgs.length - 1];
     const roleV = last instanceof PyDict ? last.get("role") : null;
     const role = pyTruthy(roleV) ? pyStr(roleV as PyVal) : "";

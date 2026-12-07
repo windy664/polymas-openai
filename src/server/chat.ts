@@ -26,6 +26,7 @@ import {
   jsonResponse, envInt, cleanTimeMode, agentLaneMode,
   type Response, type Gateway,
 } from "./handler.ts";
+import { idleResetMinutesOf, sessionKeyOf, decideIdleReset, idleStore } from "./idle.ts";
 
 export const DEFAULT_MODEL = "deepseek-v4.1-flash";
 export const COMPACT_MARK =
@@ -187,6 +188,9 @@ export interface ChatPrep {
   kimiHistDiag: Record<string, unknown>;
   /** ⭐ 协议自我修复走哪条臂：off / on / a（补收尾）/ b（不补） */
   protoRepair: string;
+  /** ⭐ 空闲清历史（2026-12-07）：这一轮是否清了历史；gapSec = 距上次同指纹请求的秒数（首次 null） */
+  idleReset: boolean;
+  idleGapSec: number | null;
 }
 
 export type ChatPrepResult =
@@ -217,8 +221,26 @@ export function prepareChat(
   const rawTools = body.get("tools");
   const agentMode = Array.isArray(rawTools) && rawTools.length > 0;
 
+  // ⭐ 空闲清历史（2026-12-07 用户拍板）：按会话指纹（课程+模型+首条 user）各自计时；
+  //    空闲 ≥ POLYMAS_IDLE_RESET_MINUTES ⇒ 这一轮不渲染历史 + 给上游打 cleanTime。
+  //    ⚠️ 首次见到的指纹不清（网关重启不该打断进行中的会话）。
+  let firstUser = "";
+  for (const m of msgs) {
+    if (roleOf(m) !== "user") continue;
+    const t = textOf(m);
+    if (t) { firstUser = t; break; }
+  }
+  let idleKey = "";
+  try {
+    const [c0, m0] = gw.splitModel(body.has("model") ? pyStr(body.get("model")) : "polymas");
+    idleKey = sessionKeyOf(c0, m0, firstUser);
+  } catch { idleKey = sessionKeyOf("", "", firstUser); }
+  const idleDec = decideIdleReset(idleStore, idleKey, deps.now(), idleResetMinutesOf(deps.env));
+  const idleReset = idleDec.reset;
+  const idleGapSec = idleDec.gapSec;
+
   const ctMode = cleanTimeMode(deps.env);
-  const cleanTime = (ctMode === "always" || (ctMode === "agent" && agentMode))
+  const cleanTime = (idleReset || ctMode === "always" || (ctMode === "agent" && agentMode))
     ? nowStamp(deps.now) : "";
   try { gw.setCleanTime(cleanTime); } catch { /* Python: except Exception: pass */ }
   try { deps.logIncoming(body, agentMode ? 1 : 0); } catch { /* pass */ }
@@ -318,6 +340,7 @@ export function prepareChat(
         allowed: allowed,
         specs: specs,
         diag: kimiHistDiag,
+        noHistory: idleReset,
       });
     const ex = new PyDict();
     ex.set("agent", true);
@@ -326,7 +349,7 @@ export function prepareChat(
     gw.trace("question", question, ex);
   } else if (compactLite) {
     const quest = pickQuest(msgs, question)[1];
-    question = buildPlainQuestion(msgs, quest, agentForwardSystem(deps.env));
+    question = buildPlainQuestion(msgs, quest, agentForwardSystem(deps.env), idleReset);
     const ex = new PyDict();
     ex.set("agent", true);
     ex.set("compact_lite", true);
@@ -408,7 +431,7 @@ export function prepareChat(
     prep: {
       msgs, rawTools, agentMode, cleanTime, compactLite, protoMode, allowed, specs,
       question, model, course, upModel, autoFlag, oldProtoStripped, nativeStripped, family,
-      kimiHist, kimiHistDiag, protoRepair,
+      kimiHist, kimiHistDiag, protoRepair, idleReset, idleGapSec,
       up: upModel || DEFAULT_MODEL,
     },
   };
@@ -572,6 +595,9 @@ export async function handleChatNonStream(
     model: p.model, course: p.course, upstream: p.up,
     agent: p.agentMode ? 1 : 0, stream: 0, auto: p.autoFlag,
     ct: p.cleanTime ? 1 : 0,
+    // ⭐ 空闲清历史留痕（纪律③）：没清就是 0，首次/关闭时 gap 为 null
+    idle_reset: p.idleReset ? 1 : 0,
+    idle_gap_s: p.idleGapSec,
     oldproto_stripped: p.oldProtoStripped,
     native_stripped: p.nativeStripped,
     proto_family: p.family || null,

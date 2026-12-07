@@ -32,6 +32,8 @@ CORE = [
     "tools/test_tag_proto.py",
     # ⭐ 生产真实片段（已脱敏）：含工具痕迹的答复**绝不许静默当正文**（2026-12-07 生产实证）
     "tools/test_prod_cases.py",
+    # ⭐ 空闲 15 分钟清历史（按会话指纹计时；两层都清：不渲染历史 + 打 cleanTime）
+    "tools/test_idle_reset.py",
     # ⭐ 各家原生工具信封的解析兜底（DSML / Kimi K3 XTML / GLM-5.x / Qwen3.8）
     "tools/test_native_proto.py",
     # ⭐ 协议「看模型下菜」：家族映射只认有官方依据的型号 + 按家族教原生信封
@@ -90,7 +92,8 @@ LOCAL_ONLY: list[str] = []
 ZH = {
     # ── 提示词 / 工具协议层 ──
     "tools/test_tag_proto.py": "工具协议 v2：<tool> 标签 + 自由文本参数（单参/多参/类型转换/未闭合拦截/不吃正文）",
-    "tools/test_prod_cases.py": "生产真实片段（34 条，已脱敏）：含工具痕迹的答复绝不许静默当正文——要么派得出调用，要么 proto_broken=1 让网关拒绝下发",
+    "tools/test_prod_cases.py": "生产真实片段（23 条，原文）：含工具痕迹的答复绝不许静默当正文（派得出调用 或 proto_broken=1）；正文里只是「提到」标签的必须原样返回；deepseek 半 DSML 必须被兜底抓住",
+    "tools/test_idle_reset.py": "空闲清历史：开关解析、会话指纹（课程+模型+首条 user）、首次不清/到阈值才清、清历史那轮真的不渲染对话记录",
     "tools/test_no_gateway_prose.py": "网关账目不进对话流：协议失败/空答复/上游异常都不许往正文写说明，失败走错误帧",
     "tools/test_native_proto.py": "各家原生工具信封：DeepSeek DSML / Kimi K3 XTML / GLM-5.x arg_key / Qwen3.8 function（认得出就派发，认不出绝不误伤正文）",
     "tools/test_family_prompt.py": "协议看模型下菜：家族映射只认有官方依据的型号（qwen3.7/豆包/GLM-4.5/K2 必须退回 <tool>）+ 按家族教原生信封",
