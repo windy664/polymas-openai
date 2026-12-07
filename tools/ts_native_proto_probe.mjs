@@ -91,6 +91,14 @@ const DOUBLE_DSML = "<｜｜DSML｜｜ calls>\n"
   + "</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>";
 // ⭐⭐ 生产实证（deepseek-v4.1-flash 2026-12-07 16:02 那批）：模型把 <tool name=…> 外壳
 //    与 DSML 参数标签**混着写** ⇒ 两边都认不出 ⇒ arg_ambiguous 拒派 ⇒ 用户看到「说一半停住了」
+// ⭐⭐ 2026-12-07 协议转换冒烟（真上游 deepseek-v4.1-flash）实证：
+//    上游把 DSML 参数的引号写成了**弯引号** —— name=“message” string=“true”
+//    ⇒ 旧解析把 “message” 整串当参数名 ⇒ 参数不合 schema（冒烟 args='{"“message”": "hello"}'）。
+//    ⇒ 解析侧必须剥掉首尾弯引号；本用例钉住它。
+const CURLY_DSML = "<｜DSML｜ calls>\n"
+  + "<｜DSML｜ invoke name=\"probe_tool\">\n"
+  + "<｜DSML｜ parameter name=“message” string=“true”>hello</｜DSML｜ parameter>\n"
+  + "</｜DSML｜ invoke>\n</｜DSML｜ calls>";
 const MIXED_DSML = "<tool name=\"run_code\">\n"
   + "<｜DSML｜ parameter name=\"description\" string=\"true\">读取</｜DSML｜ parameter>\n"
   + "<｜DSML｜ parameter name=\"code\" string=\"true\">const r = 1;\nreturn r;</｜DSML｜ parameter>\n"
@@ -247,6 +255,7 @@ process.stdout.write(JSON.stringify({
   dsml_double_full: parse(DSML_DOUBLE_FULL),
   dsml_mixed_bars: parse(DSML_MIXED_BARS),
   dsml_mixed: parse(MIXED_DSML),
+  dsml_curly: parse(CURLY_DSML),
   dsml_trunc: parse(DSML_TRUNC),
   dsml_rejected: parse(DSML_REJECTED),
   xtml_str: parse(XTML_STR),

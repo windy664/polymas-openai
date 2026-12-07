@@ -317,6 +317,17 @@ if len(v) == 2:
           args_of(v[0][1]).get("message") == WANT_MULTI_FIRST
           and args_of(v[1][1]).get("n") == WANT_MULTI_N, repr(v))
 
+print("[17] 属性引号写成**弯引号**（2026-12-07 协议转换冒烟 · 真上游 deepseek-v4.1-flash）")
+#: ⭐ 冒烟原文：上游吐的是 name=“message” string=“true”（弯引号 U+201C/U+201D）。
+#:   旧解析把 “message” 整串当参数名 ⇒ 派出的调用参数键带引号 ⇒ 不合 schema
+#:   （冒烟实测 args='{"“message”": "hello"}'）。⇒ 解析侧必须剥掉首尾弯引号。
+x = r["dsml_curly"]
+n, a = first_call(x)
+check("17.1 弯引号属性照样派发 probe_tool", n == WANT_PROBE, repr(x))
+check("17.2 参数表逐字等于 {'message': 'hello'}（键名不许带弯引号）",
+      args_of(a) == {"message": "hello"}, repr(a))
+check("17.3 不许记 proto_broken", not x["diag"].get("proto_broken"), repr(x["diag"]))
+
 print("[9] 入站历史清洗（只吞 assistant 残片，正文不动）")
 check("9.1 XTML 残片被吞掉", r["strip_xtml"]["n"] >= 1 and r["strip_xtml"]["out"].strip() == "",
       repr(r["strip_xtml"]))

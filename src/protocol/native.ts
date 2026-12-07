@@ -52,11 +52,25 @@ function noteFamily(out: Scan, f: string): void {
 
 const ATTR_RE = /([A-Za-z_][A-Za-z0-9_.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
 
+// ⭐⭐ 2026-12-07 协议转换冒烟（真上游 deepseek-v4.1-flash）抓到的实证：
+//    上游把 DSML 参数的引号写成**弯引号** —— name=“message” string=“true”。
+//    旧正则只认 ASCII 的 " 和 ' ⇒ 无引号分支把 “message” 整串当键名
+//    ⇒ 派出的调用参数键是 “message” ⇒ 不合 schema（客户端/冒烟都判参数错）。
+//    ⇒ 取值时把首尾的弯引号一并剥掉（直引号本来就被正则那两个分支吃掉了）。
+const CURLY_Q_RE = /^[\u201c\u201d\u2018\u2019]+|[\u201c\u201d\u2018\u2019]+$/g;
+function unquote(v: string): string {
+  if (!v) return v;
+  if (!/[\u201c\u201d\u2018\u2019]/.test(v)) return v;
+  return v.replace(CURLY_Q_RE, "");
+}
+
 function attrOf(s: string, key: string): string {
   ATTR_RE.lastIndex = 0;
   let m: RegExpExecArray | null;
   while ((m = ATTR_RE.exec(s)) !== null) {
-    if (m[1] === key) return m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : (m[4] || ""));
+    if (m[1] === key) {
+      return unquote(m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : (m[4] || "")));
+    }
   }
   return "";
 }
@@ -209,7 +223,9 @@ function attrOfLenient(s: string, key: string): string {
   ATTR_LENIENT_RE.lastIndex = 0;
   let m: RegExpExecArray | null;
   while ((m = ATTR_LENIENT_RE.exec(s)) !== null) {
-    if (m[1] === key) return m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : (m[4] || ""));
+    if (m[1] === key) {
+      return unquote(m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : (m[4] || "")));
+    }
   }
   return "";
 }
