@@ -60,6 +60,12 @@ WANT_CALLS = {
         [{"path": "/tmp/colab_art2/riserow.py"},
          {"path": "/tmp/colab_art2/kwatch2.sh"}],
     ),
+    # ⭐ 2026-12-07 08:45:01 生产实证：参数**开标签**写成 <parameter name="k">（Qwen 味）
+    "parameter_open_tags.txt": (
+        ["write"],
+        [{"path": "/tmp/colab_art2/stage2.sh",
+          "content_has": "D=/tmp/colab_art2"}],
+    ),
     # ⭐ 4 个块，块间夹平台「（AI生成）」装饰
     "four_blocks_with_decoration.txt": (
         ["shell", "shell", "shell", "execute"],
@@ -79,6 +85,8 @@ WANT_REFUSE = {
     "must_refuse_arg_unclosed_block_closed.txt": "块有 </tool> 收尾，但最后一个参数没收尾",
     "must_refuse_arg_unclosed_foreign_close.txt": "块用 </invoke> 收尾，但参数没收尾",
     "must_refuse_first_block_truncated_second_ok.txt": "第一个块断了、第二个块完整 ⇒ 不许跨块吞",
+    # ⭐ 开标签认 <parameter> 之后，收尾仍必须存在（半截参数不许执行）
+    "must_refuse_parameter_unclosed.txt": "参数开标签是 <parameter>，但最后一个参数没有 </parameter> 收尾",
 }
 
 #: 必须拒派（工具不在白名单）且**正文不许漏残片**

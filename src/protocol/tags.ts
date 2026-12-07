@@ -82,7 +82,8 @@ const ATTR_RE = new RegExp(
 // ⭐ 2026-12-07 生产实证（kimi-k3.1-pro，00:16:39）：同一会话里它把参数标签从
 //    <arg name="k"> 漂移成 <argument key="k">（XTML 味的属性名）⇒ 开标签必须容忍
 //    <arg 后面跟任意小写字母；属性名 name / key 都认。
-const ARG_OPEN_RE = new RegExp("<arg[a-z]*\\b([^>]*)>", "gi");
+// ⚠️ 2026-12-07 08:45 又实证一种：参数**开标签**直接写成 <parameter name="k">（Qwen 味）
+//    ⇒ 完整规则见下方 ARG_OPEN_ANY_RE（必须定义在 ZW 之后）。
 // ⭐ 结束标签**容忍变体**（2026-12-06 full 冒烟 run 47653172287 抓到）：
 //    真上游把 </arg> 写成了 </argument> ⇒ 严格匹配判 arg_unclosed、整次调用被丢，
 //    客户端只拿到那句 36 字的说明（顾问扣分就来自这一条）。
@@ -107,6 +108,14 @@ const ZW = "[\\u200b-\\u200d\\ufeff]*";
 const FOREIGN_BLOCK_CLOSE_RE = new RegExp(
   "</" + ZW + "(?:invoke|function|tool_call)" + ZW + "\\s*>", "i");
 const FOREIGN_ARG_CLOSE_RE = new RegExp("</" + ZW + "parameter" + ZW + "\\s*>", "i");
+// ⭐⭐ 2026-12-07 08:45:01 生产实证（kimi-k3.1-pro，A/B 的 a 臂）：模型写的是
+//    <tool name="write"> + <parameter name="path">…</parameter> + <parameter name="content">…</parameter>
+//    旧规则只认 <arg…> ⇒ 参数表解析成空 ⇒ arg_ambiguous **拒派** ⇒ 客户端只拿到 161 字正文
+//    ⇒ 用户看到「opencode 又说一半停住了」（上游给了完整调用，是投递层丢的）。
+//    ⇒ 容忍范围**只按实证**：<arg…> / <argument…> / <parameter …>；属性名仍是 name / key。
+//    ⛔ 不放宽收尾：参数仍必须以 </arg…> 或 </parameter> 收尾，否则 arg_unclosed 拒派。
+const ARG_OPEN_ANY_RE = new RegExp(
+  "<(?:" + ZW + "arg[a-z]*|" + ZW + "parameter)\\b([^>]*)>", "gi");
 //: 块收尾之后紧跟的外来标签残片（</function> / </tool_call> / <tool_call> …）⇒ 一并剥掉
 const JUNK_RE = new RegExp(
   "(?:\\s*</?" + ZW + "(?:tool_call|function_call|function|invoke|calls|parameter|argument|arg)\\b[^>\\n]*>"
@@ -246,9 +255,9 @@ export function extractTagCalls(
 
     // ② <arg name="k">…</arg>（覆盖同名属性）
     let bad = "";
-    ARG_OPEN_RE.lastIndex = 0;
+    ARG_OPEN_ANY_RE.lastIndex = 0;
     let am: RegExpExecArray | null;
-    while ((am = ARG_OPEN_RE.exec(body)) !== null) {
+    while ((am = ARG_OPEN_ANY_RE.exec(body)) !== null) {
       const k = attrName(am[1] || "");
       const after = body.slice(am.index + am[0].length);
       let ac = ARG_CLOSE_RE.exec(after);

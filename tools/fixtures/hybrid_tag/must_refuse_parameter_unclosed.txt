@@ -1,0 +1,8 @@
+我先把脚本写出来。
+
+<tool name="write">
+<parameter name="path">/tmp/colab_art2/stage2.sh</parameter>
+<parameter name="content">#!/usr/bin/env bash
+set -u
+D=/tmp/colab_art2
+</tool>

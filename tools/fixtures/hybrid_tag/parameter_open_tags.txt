@@ -1,0 +1,11 @@
+判决+出包这一步的守护进程现在落地：`stage2.sh`。
+
+<tool name="write">
+<parameter name="path">/tmp/colab_art2/stage2.sh</parameter>
+<parameter name="content">#!/usr/bin/env bash
+# stage2.sh — 收口链后半段的守护进程
+set -u
+D=/tmp/colab_art2
+POLL=60
+</parameter>
+</tool>
