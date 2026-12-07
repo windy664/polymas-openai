@@ -170,17 +170,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - name: Mutation: smoke_tier
+      - name: "Mutation: smoke_tier"
         continue-on-error: true
         run: |
           set -o pipefail
           python3 -u tools/mut_smoke_tier.py 2>&1 | tee mut_smoke_tier.log
-      - name: Mutation: ts_gateway
+      - name: "Mutation: ts_gateway"
         continue-on-error: true
         run: |
           set -o pipefail
           python3 -u tools/mut_ts_gateway.py 2>&1 | tee mut_ts_gateway.log
-      - name: Mutation: hist_oldproto
+      - name: "Mutation: hist_oldproto"
         continue-on-error: true
         run: |
           set -o pipefail
