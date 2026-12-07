@@ -7,6 +7,7 @@
 import { PY_S_CLASS, pyStrip, pyRstrip } from "./pyjson.ts";
 import { extractTagCalls, stripSpans, type ToolSpecs } from "./tags.ts";
 import { extractNativeCalls } from "./native.ts";
+import { repairAnswer } from "./repair.ts";
 
 export * from "./pyjson.ts";
 export * from "./tags.ts";
@@ -49,19 +50,33 @@ function setDefault(d: Record<string, any>, k: string, v: any): void {
 /**
  * parseAgentReply：解析上游答复 ⇒ ("calls", [(name, args_json)…]) 或 ("text", 文本)
  * diag 是可观测出口；specs 是「工具名 → 参数类型」，用于把自由文本参数转成正确类型。
+ *
+ * @param repair 是否允许 B 类「补收尾」（A 类官方 token 全角还原**总是**做，不受此参数影响）
  */
 export function parseAgentReply(
   answer: string,
   allowed: string[],
   diag: Record<string, any> | null = null,
   specs: ToolSpecs | null = null,
+  repair: boolean = false,
 ): [string, any] {
-  const text = pyStrip(stripProviderDecoration(answer || ""));
+  const raw = pyStrip(stripProviderDecoration(answer || ""));
   const d: Record<string, any> = diag !== null ? diag : {};
   setDefault(d, "kind", "text");
   setDefault(d, "proto_broken", false);
   setDefault(d, "truncated", false);
   setDefault(d, "stripped", false);
+
+  // ⭐ 2026-12-07 用户要求：协议自我修复（只修有证据的形状问题，见 repair.ts）
+  //    ⚠️ 纪律③：修过必须留痕。
+  const fixed = repairAnswer(raw, repair);
+  if (fixed.normalized > 0) d["proto_normalized"] = fixed.normalized;
+  if (fixed.fixedTags > 0 || fixed.closedArgs > 0 || fixed.closedBlocks > 0) {
+    d["proto_repaired"] = {
+      tags: fixed.fixedTags, args: fixed.closedArgs, blocks: fixed.closedBlocks,
+    };
+  }
+  const text = fixed.text;
 
   const sp: ToolSpecs = specs !== null ? specs : new Map();
   const r = extractTagCalls(text, allowed || [], sp, d);
@@ -110,9 +125,10 @@ export function parseAgentReplySafe(
   allowed: string[],
   diag: Record<string, any> | null = null,
   specs: ToolSpecs | null = null,
+  repair: boolean = false,
 ): [string, any] {
   const d: Record<string, any> = diag !== null ? diag : {};
-  const [kind, val] = parseAgentReply(answer, allowed, d, specs);
+  const [kind, val] = parseAgentReply(answer, allowed, d, specs, repair);
   if (kind === "calls") return [kind, val];
   const text = typeof val === "string" ? val : "";
   if (d["proto_broken"]) {

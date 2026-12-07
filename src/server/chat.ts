@@ -16,7 +16,7 @@ import { textOf, pickQuest } from "../prompt/history.ts";
 import { buildAgentQuestion, buildPlainQuestion } from "../prompt/build.ts";
 import { stripOldProtocolMessages } from "../prompt/oldproto.ts";
 import { familyOf, type ProtoFamily } from "../prompt/family.ts";
-import { kimiNativeHistoryArm, brokenRetryArm, retryMaxFirstMs } from "../prompt/switches.ts";
+import { kimiNativeHistoryArm, brokenRetryArm, retryMaxFirstMs, protoRepairArm } from "../prompt/switches.ts";
 import { retryTriggerOf, buildRetryQuestion, retryAllowed } from "../prompt/retry.ts";
 import { unusableCalls } from "../protocol/usable.ts";
 import { declaredToolNames } from "../prompt/schema.ts";
@@ -186,6 +186,8 @@ export interface ChatPrep {
   kimiHist: string;
   /** ⭐ 原生历史路径的 diag（退回原因 / 转换块数 / 拒派块数；纪律③留痕） */
   kimiHistDiag: Record<string, unknown>;
+  /** ⭐ 协议自我修复走哪条臂：off / on / a（补收尾）/ b（不补） */
+  protoRepair: string;
 }
 
 export type ChatPrepResult =
@@ -267,6 +269,7 @@ export function prepareChat(
 
   let family: ProtoFamily = "";
   let kimiHist = "off";
+  let protoRepair = "off";
   const kimiHistDiag: Record<string, unknown> = {};
   const compactLite = agentMode && compactLiteMode(deps.env) && isCompactionRequest(msgs);
   const protoMode = agentMode && !compactLite;
@@ -307,6 +310,8 @@ export function prepareChat(
     // ⭐ 2026-12-07 用户要求：kimi 时把**历史**转成原生 XTML（env 开关，缺省 off；ab 逐请求交替）
     const arm = kimiNativeHistoryArm(deps.env);
     kimiHist = arm;
+    // ⭐ 协议自我修复的臂也只在 agent 协议模式消耗（与 kimi 历史同一条纪律）
+    protoRepair = protoRepairArm(deps.env);
     question = buildAgentQuestion(
       msgs, rawTools, quest, agentForwardSystem(deps.env), envExtra, family,
       {
@@ -404,7 +409,7 @@ export function prepareChat(
     prep: {
       msgs, rawTools, agentMode, cleanTime, compactLite, protoMode, allowed, specs,
       question, model, course, upModel, autoFlag, oldProtoStripped, nativeStripped, family,
-      kimiHist, kimiHistDiag,
+      kimiHist, kimiHistDiag, protoRepair,
       up: upModel || DEFAULT_MODEL,
     },
   };
@@ -439,7 +444,9 @@ export async function handleChatNonStream(
 
   const parseNow = (): void => {
     if (p.protoMode) {
-      const [k, v] = parseAgentReplySafe(answer, p.allowed, diag, p.specs);
+      const [k, v] = parseAgentReplySafe(
+        answer, p.allowed, diag, p.specs,
+        p.protoRepair === "on" || p.protoRepair === "a");
       kind = k;
       val = v;
     } else {
@@ -574,6 +581,10 @@ export async function handleChatNonStream(
     tool_names: diag["tool_names"] ?? null,
     json_keys: diag["json_keys"] ?? null,
     loose_json: diag["loose_json"] ? 1 : 0,
+    // ⭐ 协议自我修复留痕（纪律③）：没修就是 null
+    proto_repair: p.protoRepair,
+    proto_normalized: diag["proto_normalized"] ?? null,
+    proto_repaired: diag["proto_repaired"] ?? null,
     // ⭐ 重试留痕（纪律③）：没重试就是 0 / null，不许靠猜
     retry: retried,
     retry_arm: retryArm,

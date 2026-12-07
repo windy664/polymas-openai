@@ -477,6 +477,48 @@ async function main() {
   };
   startedO.server.close();
 
+  // ── [12] 上游思考缺省不截断（⭐ 纪律⑤：行为变更必须端到端验一次）──
+  const rDir = mkdtempSync(join(tmpdir(), "polymas-reason-"));
+  const envL = Object.assign({}, env, {
+    POLYMAS_LOG_FILE: join(rDir, "requests.jsonl"),
+    POLYMAS_REQLOG_FILE: join(rDir, "requests_in.jsonl"),
+    POLYMAS_SPEED_FILE: join(rDir, "speed.json"),
+  });
+  const stL = { posts: [], gets: [], streams: 0, failNext: 0,
+    sseChunks: [sse([["REASONING", "思".repeat(50000)], ["ANSWER", "好"]])] };
+  const gwL = new TsGateway(configFromEnv(envL), {
+    env: envL, upstream: undefined, upstreamOpts: makeStub(stL),
+  });
+  await gwL.warmup();
+  const startedL = await startGateway({
+    env: envL, port: 0, host: "127.0.0.1", gateway: gwL, skipCredentials: true,
+  });
+  const baseL = "http://127.0.0.1:" + startedL.server.address().port;
+  const rL = await call(baseL, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", stream: true,
+      messages: [{ role: "user", content: "你好" }] },
+  });
+  let reasoningChars = 0;
+  for (const line of (rL.text || "").split("\n")) {
+    if (!line.startsWith("data: ")) continue;
+    const body = line.slice(6).trim();
+    if (body === "[DONE]") continue;
+    try {
+      const d = JSON.parse(body);
+      const delta = ((d.choices || [])[0] || {}).delta || {};
+      if (typeof delta.reasoning_content === "string") {
+        reasoningChars += delta.reasoning_content.length;
+      }
+    } catch { /* 非 JSON 帧忽略 */ }
+  }
+  out.reasoning_long = {
+    status: rL.status,
+    reasoning_chars: reasoningChars,
+    hasDone: (rL.text || "").indexOf("data: [DONE]") >= 0,
+  };
+  startedL.server.close();
+
   started.server.close();
   process.stdout.write(JSON.stringify(out) + "\n");
 }

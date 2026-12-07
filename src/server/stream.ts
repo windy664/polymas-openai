@@ -198,7 +198,9 @@ export async function handleChatStream(
         const once = await runOnce(q);
         upEvents = once.events;
         const d2: Record<string, unknown> = {};
-        const [k2, v2] = parseAgentReplySafe(once.full, p.allowed, d2, p.specs);
+        const [k2, v2] = parseAgentReplySafe(
+          once.full, p.allowed, d2, p.specs,
+          p.protoRepair === "on" || p.protoRepair === "a");
         akind = k2;
         aval = v2;
         // ⭐ 只留**最后一轮**的 diag（第一轮的拒派形状不许进日志）
@@ -397,6 +399,10 @@ export async function handleChatStream(
       tool_names: sDiag["tool_names"] ?? null,
       json_keys: sDiag["json_keys"] ?? null,
       loose_json: sDiag["loose_json"] ? 1 : 0,
+      // ⭐ 协议自我修复留痕（纪律③）：没修就是 null
+      proto_repair: p.protoRepair,
+      proto_normalized: sDiag["proto_normalized"] ?? null,
+      proto_repaired: sDiag["proto_repaired"] ?? null,
       // ⭐ 重试留痕（纪律③）：没重试就是 0 / null，不许靠猜
       retry: retried,
       retry_arm: retryArm,

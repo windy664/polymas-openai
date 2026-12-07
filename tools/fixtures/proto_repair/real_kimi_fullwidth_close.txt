@@ -1,0 +1,111 @@
+T4 会话在 01:00 掉了（`No active sessions found on server`），所以"卡到手"已过期；同时刚才那轮只读探查把生死题答清了：**5 个数据集都在、远端鉴权 rc=0、`train.py/dataset.py/model_utils.py` 在 `cxr-ft520-assets` 里、总量只有 ~7.8GB** ⇒ Colab 轨真的能自己下载起跑，不必从本机搬 47G。现在重抢 T4 并把 `entry.py` 直接送上去后台跑（配方逐字就是内核那份，天然满足"无 grad-ckpt / KEEP700_OUT"）。
+
+<|open|>tools<|sep|><|open|>call tool="shell" index="1"<|sep|><|open|>argument key="command" type="string"<|sep|>date '+now: %F %T'
+set -u
+COLAB=/home/user/.local/bin/colab
+D=/tmp/colab_art2
+S=main
+E=/home/user/cxr_experiment_archive/national_final/adv_kernel_c/entry.py
+mkdir -p "$D"
+
+# ---------- 远端启动器：把 entry.py 以后台脱会话方式跑起来（CLI 掉线不影响训练） ----------
+cat > "$D/launch_entry.py" <<'PY'
+import os, subprocess, sys, time
+os.makedirs('/content/colab_out', exist_ok=True)
+log = '/content/colab_out/entry.log'
+os.makedirs('/root/.kaggle', exist_ok=True)
+tok = '/content/access_token'
+if os.path.isfile(tok):
+    open('/root/.kaggle/access_token', 'wb').write(open(tok, 'rb').read())
+    os.chmod('/root/.kaggle/access_token', 0o600)
+print('TOK', os.path.isfile(tok), os.path.getsize(tok) if os.path.isfile(tok) else 0)
+print('ENTRY', os.path.isfile('/content/entry.py'),
+      os.path.getsize('/content/entry.py') if os.path.isfile('/content/entry.py') else 0)
+try:
+    os.makedirs('/kaggle/working/results', exist_ok=True)
+    print('WORKING_WRITABLE', os.access('/kaggle/working/results', os.W_OK))
+except Exception as e:
+    print('WORKING_FAIL %r' % (e,))
+env = dict(os.environ); env['PYTHONUNBUFFERED'] = '1'
+f = open(log, 'ab')
+p = subprocess.Popen([sys.executable, '/content/entry.py'], stdout=f, stderr=subprocess.STDOUT,
+                     cwd='/content', start_new_session=True, env=env)
+open('/content/colab_out/entry.pid', 'w').write('%d\n' % p.pid)
+print('LAUNCHED pid=%s' % p.pid)
+time.sleep(25)
+print('ALIVE_AFTER_25S', os.path.isdir('/proc/%d' % p.pid))
+print('HEAD %s' % open(log, encoding='utf-8', errors='replace').read()[-500:].replace(chr(10), ' | '))
+PY
+
+# ---------- 远端守候器：轮询 entry.log，只回关键行（数据下载/KEEP700/训练命令/epoch） ----------
+cat > "$D/watch_entry.py" <<'PY'
+import os, time
+log = '/content/colab_out/entry.log'
+KEY = ('=== 0', 'gpu ', 'disk ', 'SYM', '=== 1', 'jpg=', '=== 2', 'fixtures', 'MISSING',
+       '=== 3', 'KEEP700_OUT', '真实挂载', 'train=', '路径：', 'IMG_MISSING', 'DS_LAYOUT',
+       'PATCH', 'CHECK', '=== 3b', 'SOFT', 'B 路', 'assets=', '+ /', 'train rc',
+       'Epoch', 'ep', 'loss', 'auc', 'Traceback', 'Error', '!!', 'oom')
+t0 = time.time()
+last = 0
+while time.time() - t0 < 620:
+    try:
+        s = open(log, encoding='utf-8', errors='replace').read()
+    except Exception:
+        s = ''
+    if len(s) > last:
+        for L in s[last:].splitlines():
+            L = L.strip()
+            if L and any(k in L for k in KEY):
+                print('LOG %s' % L[:150], flush=True)
+        last = len(s)
+    pid = ''
+    try:
+        pid = open('/content/colab_out/entry.pid').read().strip()
+    except Exception:
+        pass
+    if pid and not os.path.isdir('/proc/' + pid):
+        print('DIED pid=%s tail=%s' % (pid, s[-900:].replace(chr(10), ' | ')), flush=True)
+        break
+    if 'KEEP700_OUT' in s and 'Traceback' in s:
+        print('EARLY_FAIL tail=%s' % s[-900:].replace(chr(10), ' | '), flush=True)
+        break
+    time.sleep(40)
+print('WATCH_END elapsed=%.0fs size=%d' % (time.time() - t0, last))
+print('TAIL %s' % s[-700:].replace(chr(10), ' | ') if s else 'TAIL NOLOG')
+PY
+
+# ---------- 1) 重抢 T4（上限 5 次，间隔 75s） ----------
+GOT=NO
+for i in 1 2 3 4 5; do
+  echo "[$(date '+%T')] 抢 T4 第 $i/5 次"
+  OUT=$(timeout 170 "$COLAB" new -s "$S" --gpu T4 2>&1)
+  RC=$?
+  echo "$OUT" | tr -d '\r' | grep -aiE 'Session READY|Error|lost|capacity|quota|not available' | head -3
+  if [ "$RC" -eq 0 ] && echo "$OUT" | grep -qa 'Session READY'; then
+    G=$(timeout 150 "$COLAB" exec -s "$S" --timeout 100 -f "$D/gpu_probe.py" 2>&1)
+    if echo "$G" | grep -qai 'T4'; then echo "[$(date '+%T')] T4 READY session=$S"; GOT=YES; break; fi
+    echo "[$(date '+%T')] session 建了但无 T4 ⇒ 停掉重抢"
+    timeout 40 "$COLAB" stop -s "$S" >/dev/null 2>&1 || true
+  fi
+  sleep 75
+done
+echo "GRAB_RESULT=$GOT"
+
+if [ "$GOT" = YES ]; then
+  echo '--- 2) 上传 token / entry.py / 启动器 / 守候器 ---'
+  timeout 120 "$COLAB" upload /home/user/.kaggle/access_token /content/access_token -s "$S" 2>&1 | grep -aE 'Uploaded|rror' | head -1
+  timeout 120 "$COLAB" upload "$E" /content/entry.py -s "$S" 2>&1 | grep -aE 'Uploaded|rror' | head -1
+  timeout 120 "$COLAB" upload "$D/launch_entry.py" /content/launch_entry.py -s "$S" 2>&1 | grep -aE 'Uploaded|rror' | head -1
+  timeout 120 "$COLAB" upload "$D/watch_entry.py" /content/watch_entry.py -s "$S" 2>&1 | grep -aE 'Uploaded|rror' | head -1
+  printf 'LOCAL_ENTRY_SHA=%s size=%s\n' "$(timeout 20 sha256sum "$E" | timeout 10 cut -c1-16)" "$(stat -c%s "$E")"
+
+  echo '--- 3) 起训练（后台脱会话） ---'
+  timeout 200 "$COLAB" exec -s "$S" --timeout 160 -f "$D/launch_entry.py" 2>&1 | grep -avE 'colab\]|^\s*$' | tail -10
+
+  echo '--- 4) 守候前 10 分钟（下载 7.8G + KEEP700 自检 + 训练命令） ---'
+  timeout 780 "$COLAB" exec -s "$S" --timeout 700 -f "$D/watch_entry.py" 2>&1 | grep -avE 'colab\]|^\s*$' | tail -40
+fi
+
+echo '--- 5) Kaggle 轨只读 ---'
+timeout 120 kaggle kernels status shaiufghiafsuihyfvi/cxr-adv-train-v32b 2>&1 | grep -av 'A new version' | timeout 110 head -1
+date '+end: %F %T'<｜close|>argument<|sep|><|open|>argument key="timeout" type="number"<|sep|>1700000<｜close|>argument<｜sep|><｜close｜>call<｜sep｜><｜close｜>tools<｜sep｜><br/><span style="color: #C9CDD4;">（AI生成）</span>

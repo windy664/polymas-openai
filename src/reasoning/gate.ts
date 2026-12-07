@@ -7,10 +7,28 @@
 //   · **长度与截断**（cap / hold=32 / sent）⇒ **码点**（pyLen / pySlice），
 //     必须与 Python 的 len() / s[:n] 逐字一致。
 import { PyDict, pyRstrip } from "../protocol/pyjson.ts";
-import { pyLen, pySlice } from "../prompt/pystr.ts";
+import { pyLen, pySlice, pyIntStrict } from "../prompt/pystr.ts";
 
 export const REASONING_DRAFT_MARKER = "\n…（此处是上游的 JSON 草稿，已隐藏）\n";
-export const DEFAULT_MAX_REASONING_CHARS = 40000;
+// ⭐ 2026-12-07 用户要求：协议早已不逼 JSON（现在是 <tool> 标签 + 自由文本参数），
+//    当年「雷霆大思考」是逼 JSON 造成的 JSON 内耗，不是思考本身太长 ⇒
+//    **缺省不再截断**上游给的思考（0 = 不封顶）。要回滚用 POLYMAS_MAX_REASONING_CHARS。
+export const DEFAULT_MAX_REASONING_CHARS = 0;
+
+/**
+ * 思考封顶字数（码点）；0 = 不截断（缺省）。
+ * ⚠️ 每次调用读 env（与 prompt/switches.ts 同一条纪律）。
+ */
+export function maxReasoningChars(): number {
+  const v = process.env["POLYMAS_MAX_REASONING_CHARS"];
+  const s = v === undefined || v === null ? "" : String(v).trim();
+  if (!s) return DEFAULT_MAX_REASONING_CHARS;
+  try {
+    return pyIntStrict(s);
+  } catch {
+    return DEFAULT_MAX_REASONING_CHARS;
+  }
+}
 /** 跨块余量：REASONING_JSON_RE 的最短匹配是 16 字节 ⇒ 取 32 */
 export const GATE_HOLD = 32;
 
@@ -53,7 +71,7 @@ export function sanitizeReasoning(
   info?: Record<string, unknown> | null,
 ): string {
   if (!text) return "";
-  const limit = cap === undefined || cap === null ? DEFAULT_MAX_REASONING_CHARS : cap;
+  const limit = cap === undefined || cap === null ? maxReasoningChars() : cap;
   let s = stripReasoningDrafts(text).out;
   const cutAtCap = Boolean(limit) && pyLen(s) > limit;
   if (cutAtCap) s = pySlice(s, 0, limit);
@@ -78,7 +96,7 @@ export class ReasoningGate {
   pending = false;
 
   constructor(cap?: number | null) {
-    this.cap = cap === undefined || cap === null ? DEFAULT_MAX_REASONING_CHARS : cap;
+    this.cap = cap === undefined || cap === null ? maxReasoningChars() : cap;
   }
 
   /** ⇒ 该转发出去的部分（空串 = 不转发） */

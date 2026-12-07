@@ -255,6 +255,36 @@ export function brokenRetryArm(
   return retryFlip === 1 ? "a" : "b";
 }
 
+// ── 协议自我修复（2026-12-07 用户要求）──────────────────────────────────
+
+export type ProtoRepairMode = "off" | "on" | "ab";
+
+/**
+ * POLYMAS_PROTO_REPAIR：off（缺省）/ on / ab（逐请求交替，先 a=开）。
+ * ⚠️ 缺省 **off**：A 类（官方 token 全角还原）**不受开关影响、总是做**；
+ *    这个开关只管 B 类「补收尾」（会把原来拒派的块变成派发 ⇒ 必须能 A/B）。
+ */
+export function protoRepairModeOf(env: Record<string, string | undefined>): ProtoRepairMode {
+  const raw = env["POLYMAS_PROTO_REPAIR"];
+  const v = pyLower(pyStrip(raw === undefined || raw === null ? "" : String(raw)));
+  if (v === "on" || v === "1" || v === "true" || v === "yes") return "on";
+  if (v === "ab") return "ab";
+  return "off";
+}
+
+let repairFlip2 = 0;
+
+/** 本次请求走哪条臂：off / on / a（开）/ b（关） */
+export function protoRepairArm(
+  env: Record<string, string | undefined>,
+): "off" | "on" | "a" | "b" {
+  const m = protoRepairModeOf(env);
+  if (m === "on") return "on";
+  if (m === "off") return "off";
+  repairFlip2 = (repairFlip2 + 1) % 2;
+  return repairFlip2 === 1 ? "a" : "b";
+}
+
 /**
  * 第一轮耗时超过它就不重发（毫秒）；0 = 不限。
  * ⚠️ 缺省 300000（5 分钟）：kimi 长上下文单条 170~370s，再翻倍 opencode 会自己断开（499）。

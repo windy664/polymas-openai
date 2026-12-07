@@ -59,8 +59,9 @@ WANT_STREAM_STATUS = 200
 WANT_STREAM_LOG_RECORDS = 1
 WANT_STREAM_LOG_STATUS = 200
 WANT_STREAM_LOG_OK = 1
-# ⚠️ 2026-12-07：加了「流式重试」用例（[11b]）⇒ 整个进程里 stream=1 的摘要行变成 2 行
-WANT_STREAM_HUMAN_LINES = 2
+# ⚠️ 2026-12-07：加了「流式重试」用例（[11b]）与「思考不截断」用例（[12]）
+#    ⇒ 整个进程里 stream=1 的摘要行变成 3 行
+WANT_STREAM_HUMAN_LINES = 3
 WANT_AGENT_STATUS = 200
 WANT_AGENT_FINISH = "tool_calls"
 WANT_AGENT_TOOL = "read"
@@ -131,6 +132,9 @@ WANT_OFF_STATUS = 502
 WANT_OFF_STREAMS = 1
 WANT_OFF_LOG_RETRY = 0
 WANT_OFF_MARK = "上游工具调用不完整，已拒绝执行"
+# ⭐ 上游思考缺省不截断（2026-12-07 用户要求；纪律⑤：行为变更端到端验一次）
+WANT_REASONING_LONG = 50000
+WANT_REASONING_LONG_STATUS = 200
 
 fails: list[str] = []
 
@@ -516,6 +520,15 @@ def main() -> int:
     check((of.get("log") or {}).get("retry") == WANT_OFF_LOG_RETRY,
           "日志 retry == %d" % WANT_OFF_LOG_RETRY,
           "实际 %r" % ((of.get("log") or {}).get("retry"),))
+
+    print("[12] 上游思考缺省不截断（纪律⑤：端到端）", flush=True)
+    rl = r.get("reasoning_long") or {}
+    check(rl.get("status") == WANT_REASONING_LONG_STATUS,
+          "流式请求 → %d" % WANT_REASONING_LONG_STATUS, "实际 %r" % (rl.get("status"),))
+    check(rl.get("reasoning_chars") == WANT_REASONING_LONG,
+          "客户端拿到的思考 == %d 字（一字不截）" % WANT_REASONING_LONG,
+          "实际 %r" % (rl.get("reasoning_chars"),))
+    check(rl.get("hasDone") is True, "收到 data: [DONE]")
 
     print()
     if fails:
