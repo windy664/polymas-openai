@@ -5,7 +5,16 @@
 //     ⚠️ 2026-12-07：**教学已回滚**（见下方 KIMI_XTML_ENABLED）；映射与解析侧不变。
 //   · glm   = arg_key   ← zai-org/GLM-5.3 / GLM-5.2 / GLM-5.3-Flash 的 chat_template.jinja
 //   · qwen  = function  ← Qwen/Qwen3.8-2.4T-A95B / Qwen3.8-Flash-Next / Qwen3.8-27B 的 chat_template.jinja
-//   · deepseek = DSML   ← 生产实测字节（trace 2026-12-06 23:34:03，deepseek-v4.1-flash 自发吐的形状）
+//   · deepseek = DSML   ← deepseek-ai/DeepSeek-V4.1-Flash 的 chat_template.jinja + encoding/encoding.py
+//     ⛔⛔ 2026-12-07 用户纠正「怎么一直都是搞错的」：**这一行以前写的是「生产实测字节」**
+//        ⇒ 那是**我们自己教出来的**形状（教它 <｜｜DSML｜｜ 双竖线，它照抄后又混着写），
+//        拿它当依据 = 自证型假绿。官方原文（encoding/encoding.py）：
+//          dsml_token = "｜DSML｜"            ← **单竖线**（我们以前教的是双竖线 ‖）
+//          tool_calls_block_name = " calls"    ← **带前导空格**（V4 是 <｜DSML｜tool_calls> 无空格）
+//          tool_call_tag_name    = " invoke"
+//          tool_parameter_tag_name= " parameter"
+//          参数渲染：'<｜DSML｜ parameter name="{key}" string="{is_str}">{value}</｜DSML｜ parameter>'
+//          string="true" ⇒ 值是**原样文本**；string="false" ⇒ 值必须是 JSON 字面量
 //   ⛔ 没官方源的一律不教，继续用 <tool name="…">：
 //     · qwen3.7-*（HF 上没有官方开源仓库，只有社区衍生版）
 //     · Doubao-Seed-2.x（ByteDance-Seed 只有 Seed-OSS / UI-TARS / Seed-Coder，没有豆包 2.x 权重）
@@ -52,12 +61,14 @@ export function familySkeleton(family: ProtoFamily, exName: string, where: strin
   const more = "· 工具的参数**不止一个**时，每个参数各写一个";
   if (family === "deepseek") {
     return head +
-      "<｜｜DSML｜｜ calls>\n" +
-      "<｜｜DSML｜｜ invoke name=\"" + exName + "\">\n" +
-      "<｜｜DSML｜｜ parameter name=\"number\" string=\"true\">5</｜｜DSML｜｜ parameter>\n" +
-      "</｜｜DSML｜｜ invoke>\n" +
-      "</｜｜DSML｜｜ calls>\n" +
-      more + " <｜｜DSML｜｜ parameter name=\"参数名\" string=\"true\">值</｜｜DSML｜｜ parameter>；\n" +
+      "<｜DSML｜ calls>\n" +
+      "<｜DSML｜ invoke name=\"" + exName + "\">\n" +
+      "<｜DSML｜ parameter name=\"参数名\" string=\"true\">值</｜DSML｜ parameter>\n" +
+      "</｜DSML｜ invoke>\n" +
+      "</｜DSML｜ calls>\n" +
+      more + " <｜DSML｜ parameter name=\"参数名\" string=\"true\">值</｜DSML｜ parameter>；\n" +
+      "· **字符串**参数：string=\"true\"，值照抄原文（换行、引号、反斜杠都不用转义）。\n" +
+      "· **数字/布尔/数组/对象**参数：string=\"false\"，值写成 JSON（如 5 / true / [1,2] / {\"k\":1}）。\n" +
       "· 工具名换成" + where + "清单里的真实工具名。\n" +
       COMMON_TAIL;
   }

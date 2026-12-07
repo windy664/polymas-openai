@@ -42,12 +42,33 @@ export interface RepairResult {
 }
 
 /** A 类：官方 token 的全角竖线还原（<｜ → <| ，｜> → |>）；其余全角竖线不动 */
+/**
+ * 位置 i 的全角竖线是不是**官方 DSML 分隔符**的一部分？
+ * ⭐ 官方原文：dsml_token = "｜DSML｜"（全角竖线，encoding/encoding.py）
+ * ⇒ <｜DSML｜ …> 的两个 ｜ 都必须**原样保留**。
+ */
+function isOfficialDsmlSeparator(text: string, i: number): boolean {
+  // 向前找 "｜DSML｜"：text[i] 是左竖线 ⇒ 右竖线在 i+6（｜DSML｜ 共 6 个字符）
+  if (i + 6 <= text.length && text.slice(i, i + 6) === "｜DSML｜") return true;
+  // text[i] 是右竖线 ⇒ 左竖线在 i-5
+  if (i >= 5 && text.slice(i - 5, i + 1) === "｜DSML｜") return true;
+  return false;
+}
+
 export function normalizeProtoTokens(text: string): { text: string; n: number } {
   let n = 0;
   let out = "";
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     if (ch === FULLWIDTH_BAR) {
+      // ⭐⭐ 2026-12-07：官方 DeepSeek DSML 的分隔符**本身就是全角**
+      //    （dsml_token = "｜DSML｜"，encoding/encoding.py 原文）
+      //    ⇒ A 类还原**不许碰它**（改了就把官方字节改坏，解析侧反而认不出）。
+      //    实测：<｜DSML｜ calls> 被改成 <|DSML｜ calls> ⇒ 正则不匹配 ⇒ 静默丢调用。
+      if (isOfficialDsmlSeparator(text, i)) {
+        out += ch;
+        continue;
+      }
       const prev = i > 0 ? text[i - 1] : "";
       const next = i + 1 < text.length ? text[i + 1] : "";
       if (prev === "<" || next === ">") {

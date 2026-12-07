@@ -105,17 +105,27 @@ const CLOSE_RE = new RegExp("</tool\\s*>", "i");
 //    ⛔ 仍然拒派：一个参数都收不了尾（真截断）/ 块完全没有收尾 / 参数开标签写坏
 //       （半截命令不许执行）。
 const ZW = "[\\u200b-\\u200d\\ufeff]*";
+// ⭐⭐ 2026-12-07 生产实证（deepseek-v4.1-flash，16:02 那批）：模型把 <tool name="run_code">
+//    与 DSML 参数标签**混着写** ⇒ <｜DSML｜ parameter name="description">…</｜DSML｜ parameter>
+//    ⇒ 参数表认不出来 ⇒ arg_ambiguous 拒派 ⇒ 用户看到「说一半停住了」。
+// ⇒ 参数开/闭标签允许 **DSML 前缀**。
+// ⚠️ 分隔符只认官方**单竖线** `｜DSML｜`（dsml_token = "｜DSML｜"）：
+//    双竖线是我们**教错过**的形状（用户指示：历史不用管，清空一次上下文）⇒ 不兼容。
+const DSMLP = "(?:｜\\s*DSML\\s*｜\\s*)?";
 const FOREIGN_BLOCK_CLOSE_RE = new RegExp(
   "</" + ZW + "(?:invoke|function|tool_call)" + ZW + "\\s*>", "i");
-const FOREIGN_ARG_CLOSE_RE = new RegExp("</" + ZW + "parameter" + ZW + "\\s*>", "i");
+//: ⛔ 只按实证放宽：DSML 前缀（官方单竖线）+ 零宽字符。
+const FOREIGN_ARG_CLOSE_RE = new RegExp(
+  "</" + ZW + "(?:" + DSMLP + "parameter|parameter)" + ZW + "\\s*>", "i");
 // ⭐⭐ 2026-12-07 08:45:01 生产实证（kimi-k3.1-pro，A/B 的 a 臂）：模型写的是
 //    <tool name="write"> + <parameter name="path">…</parameter> + <parameter name="content">…</parameter>
 //    旧规则只认 <arg…> ⇒ 参数表解析成空 ⇒ arg_ambiguous **拒派** ⇒ 客户端只拿到 161 字正文
 //    ⇒ 用户看到「opencode 又说一半停住了」（上游给了完整调用，是投递层丢的）。
 //    ⇒ 容忍范围**只按实证**：<arg…> / <argument…> / <parameter …>；属性名仍是 name / key。
 //    ⛔ 不放宽收尾：参数仍必须以 </arg…> 或 </parameter> 收尾，否则 arg_unclosed 拒派。
+
 const ARG_OPEN_ANY_RE = new RegExp(
-  "<(?:" + ZW + "arg[a-z]*|" + ZW + "parameter)\\b([^>]*)>", "gi");
+  "<(?:" + ZW + "arg[a-z]*|" + ZW + "parameter|" + DSMLP + "(?:arg[a-z]*|parameter))\\b([^>]*)>", "gi");
 //: 块收尾之后紧跟的外来标签残片（</function> / </tool_call> / <tool_call> …）⇒ 一并剥掉
 const JUNK_RE = new RegExp(
   "(?:\\s*</?" + ZW + "(?:tool_call|function_call|function|invoke|calls|parameter|argument|arg)\\b[^>\\n]*>"

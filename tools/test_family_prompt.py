@@ -10,6 +10,12 @@
    映射 familyOf 仍是 "kimi"（解析侧四家全认，不受影响）。
 ⚠️ 期望值全部硬编码在本文件（纪律①）；形状依据写在 src/prompt/family.ts 头部。
 
+⭐⭐ 2026-12-07 用户纠正「怎么一直都是搞错的」：deepseek 的形状**以前只查了 "DSML" 子串**
+   ⇒ 双竖线 ‖ 的错法也能过这条判据 ⇒ 判据自己漏了错。
+   现在 [6] 用**官方字节**钉死（deepseek-ai/DeepSeek-V4.1-Flash 的 chat_template.jinja
+   + encoding/encoding.py：dsml_token="｜DSML｜"、标签名带前导空格 " calls"/" invoke"/" parameter"）。
+   ⇒ 双竖线写法现在**必红**。
+
 跑法：python3 tools/test_family_prompt.py
 """
 from __future__ import annotations
@@ -41,7 +47,7 @@ WANT_MAPPING = {
 }
 #: 每个家族骨架里**必须**出现的标记（kimi 已回滚教学 ⇒ 不在这里，见 [5]）
 WANT_MARK = {
-    "deepseek": ["DSML", "invoke name=", "parameter name=", 'string="true"'],
+    "deepseek": ["｜DSML｜ calls>", "｜DSML｜ invoke name=", "｜DSML｜ parameter name=", 'string="true"'],
     "glm": ["<" + "tool_call>", "<arg_key>", "<arg_value>", "</" + "tool_call>"],
     "qwen": ["<" + "tool_call>", "<function=", "<parameter=", "</function>"],
 }
@@ -84,6 +90,31 @@ for fam, marks in WANT_MARK.items():
         check("2.1 %s 骨架含 %r" % (fam, mk), mk in sk, repr(sk[:160]))
     check("2.2 %s 骨架里不许混进 <tool name=…>" % fam, WANT_TOOL_TAG not in sk,
           repr(sk[:160]))
+
+print("[6] ⭐ deepseek 骨架必须是官方 V4.1 字节（钉死单竖线 + 前导空格）")
+#: 依据：deepseek-ai/DeepSeek-V4.1-Flash/chat_template.jinja + encoding/encoding.py
+#:   dsml_token = "｜DSML｜"        ← 单竖线
+#:   tool_calls_block_name = " calls"  / " invoke" / " parameter"  ← 带前导空格
+#:   参数模板：'<｜DSML｜ parameter name="{key}" string="{is_str}">{value}</｜DSML｜ parameter>'
+DSML_TOKEN = "｜DSML｜"
+ds_sk = r["skeletons"].get("deepseek") or ""
+check("6.1 骨架含官方块首 <｜DSML｜ calls>", ("<" + DSML_TOKEN + " calls>") in ds_sk,
+      repr(ds_sk[:200]))
+check("6.2 骨架含官方调用 <｜DSML｜ invoke name=", ("<" + DSML_TOKEN + " invoke name=") in ds_sk,
+      repr(ds_sk[:200]))
+check("6.3 骨架含官方参数 <｜DSML｜ parameter name=", ("<" + DSML_TOKEN + " parameter name=") in ds_sk,
+      repr(ds_sk[:200]))
+check("6.4 骨架含官方收尾 </｜DSML｜ invoke>", ("</" + DSML_TOKEN + " invoke>") in ds_sk,
+      repr(ds_sk[:200]))
+#: ⛔ 双竖线是我们**教错过**的写法（生产反推 ≠ 官方）⇒ 现在必须判它不在
+DOUBLE_PIPE = "｜｜DSML｜｜"
+check("6.5 骨架里不许有双竖线写法 ‖DSML‖（教错过的）", DOUBLE_PIPE not in ds_sk,
+      repr(ds_sk[:200]))
+#: ⛔ 也钉住官方标签名的前导空格（V4.1 相对 V4 的关键差别）
+check("6.6 官方标签名带前导空格（V4.1 的 calls/invoke/parameter）",
+      ("<" + DSML_TOKEN + " calls>") in ds_sk and ("<" + DSML_TOKEN + " invoke ") in ds_sk
+      and ("<" + DSML_TOKEN + " parameter ") in ds_sk,
+      repr(ds_sk[:200]))
 
 print("[3] 没依据的家族逐字退回 <tool> 骨架")
 check("3.1 familySkeleton(\"\") 返回 null", r["skeletons"].get("") is None,

@@ -2,6 +2,9 @@
 # -*- coding: utf-8 -*-
 """tools/test_native_proto.py —— 各家**原生工具调用信封**的离线判据。
 
+⭐⭐ 2026-12-07 用户纠正「怎么一直都是搞错的」：deepseek 的官方信封是
+   deepseek-ai/DeepSeek-V4.1-Flash 的 dsml_token = "｜DSML｜"（**全角**，前导空格标签名）；
+   以前这里用的是**双竖线**（我们自己教错的）⇒ 判据自己钉错了标准。
 ⭐ 覆盖 2026-12-07 上线的解析侧兜底：
    DeepSeek DSML / Kimi K3 XTML / GLM-5.x arg_key / Qwen3.8 function-parameter。
 ⚠️ 期望值全部硬编码在本文件（纪律①）；判据必须能做变异测试（纪律⑧）。
@@ -82,7 +85,7 @@ def args_of(s: str) -> dict:
     return d if isinstance(d, dict) else {}
 
 
-print("[1] DeepSeek DSML（生产实测形状）")
+print("[1] DeepSeek DSML（⭐ 官方 V4.1 字节：单竖线 + 前导空格）")
 n, a = first_call(r["dsml"])
 d = args_of(a)
 check("1.1 派发 run_code", n == WANT_RUN_CODE, repr(r["dsml"]))
@@ -90,6 +93,59 @@ check("1.2 code 逐字等于期望（换行零转义）", d.get("code") == WANT_
 check("1.3 description 逐字等于期望", d.get("description") == WANT_DSML_DESC, repr(d))
 check("1.4 记 native_family=dsml", r["dsml"]["diag"].get("native_family") == ["dsml"],
       repr(r["dsml"]["diag"]))
+
+#: ⛔ 2026-12-07 用户指示「历史不用管，清空一次上下文」⇒ 双竖线**不再被接受**。
+#:   以前这条判据拿双竖线当输入 ⇒ 等于把我们教错的形状钉成「标准」（自证型假绿）。
+#:
+#: ⭐⭐ 2026-12-07 用户纠正「怎么一直都是搞错的」后重查官方源（deepseek-ai/DeepSeek-V4.1-Flash
+#:   的 chat_template.jinja + encoding/encoding.py）⇒ 官方分隔符 dsml_token = "｜DSML｜"（**全角**）。
+#:   而**修复层**（repair.ts 的 A 类全角还原）会把「紧跟 < 或紧接 >」的 ｜ 改成半角
+#:   ⇒ 官方字节 <｜DSML｜ calls> 被改成 <|DSML｜ calls>（混合体）⇒ 解析认不出 ⇒ **静默丢调用**。
+#:   ⇒ 本段判据钉死四种形态的真实行为（期望值全部硬编码，不引用被测常量）：
+
+def dsml_case(key):
+    c = r.get(key) or {}
+    return c, args_of(c.get("args"))
+
+#: ① 官方全角字节 ⇒ 必须派发（这是修复后的正例）
+off, offd = dsml_case("dsml_official")
+check("1.5 ✅ 官方全角 ｜DSML｜ 能派发 run_code",
+      (off.get("n_calls") or 0) == 1 and off.get("name") == WANT_RUN_CODE,
+      repr(off))
+check("1.6 ✅ 官方字节的 code 参数逐字等于期望（换行零转义）",
+      offd.get("code") == WANT_DSML_CODE, repr(offd))
+check("1.7 ✅ 官方字节的 description 参数逐字等于期望",
+      offd.get("description") == WANT_DSML_DESC, repr(offd))
+check("1.8 ✅ 官方字节记 native_family=dsml",
+      (off.get("diag") or {}).get("native_family") == ["dsml"], repr(off))
+check("1.9 ✅ 官方字节不许被判 proto_broken", not off.get("proto_broken"), repr(off))
+
+#: ② 半角 |DSML| ⇒ 必须派发（上游偶尔写半角）
+half, halfd = dsml_case("dsml_half")
+check("1.10 ✅ 半角 |DSML| 能派发 run_code",
+      (half.get("n_calls") or 0) == 1 and half.get("name") == WANT_RUN_CODE,
+      repr(half))
+check("1.11 ✅ 半角字节的 code 参数逐字等于期望",
+      halfd.get("code") == WANT_DSML_CODE, repr(halfd))
+
+#: ③ ⛔ 双竖线（我们教错过的形状）⇒ **不许**派发
+dbl = r.get("dsml_double") or {}
+check("1.12 ⛔ 双竖线写法不再被接受（教错过的形状）",
+      (dbl.get("n_calls") or 0) == 0, repr(dbl))
+check("1.13 ⛔ 双竖线不许被记成 native_family=dsml",
+      "dsml" not in ((dbl.get("diag") or {}).get("native_family") or []),
+      repr(dbl.get("diag")))
+dbl2 = r.get("dsml_double_full") or {}
+check("1.14 ⛔ 双竖线（连写两段）同样不许被接受",
+      (dbl2.get("n_calls") or 0) == 0, repr(dbl2))
+
+#: ④ ⭐⭐ 生产混合体（<tool name=…> + DSML 参数标签）⇒ 必须能派发（2026-12-07 16:02 实证）
+mix, mixd = dsml_case("dsml_mixed")
+check("1.15 ✅ 混合体（<tool> + DSML parameter）能派发 run_code",
+      (mix.get("n_calls") or 0) == 1 and mix.get("name") == WANT_RUN_CODE,
+      repr(mix))
+check("1.16 ✅ 混合体的 code 参数逐字等于期望", mixd.get("code") == WANT_DSML_CODE, repr(mixd))
+check("1.17 ✅ 混合体的 description 参数逐字等于期望", mixd.get("description") == WANT_DSML_DESC, repr(mixd))
 
 print("[2] Kimi K3 XTML（官方 encoding_k3.py）")
 n, a = first_call(r["xtml_str"])

@@ -3,7 +3,9 @@
 // **期望值全部硬编码在 py 判据里**（纪律①），这里只负责喂输入、吐 JSON。
 //
 // 形状依据（不许凭印象改）：
-//   · DSML      ← 生产实测字节（trace 2026-12-06 23:34:03，deepseek-v4.1-flash 自发吐的）
+//   · DSML      ← deepseek-ai/DeepSeek-V4.1-Flash 的 chat_template.jinja + encoding/encoding.py
+//                 （dsml_token="｜DSML｜" 单竖线；标签名带前导空格 " calls"/" invoke"/" parameter"）
+//                 ⚠️ 以前写的是「生产实测字节」＝**我们自己教出来的双竖线** ⇒ 依据是错的，已纠正
 //   · Kimi XTML ← moonshotai/Kimi-K3.1-Pro 的 encoding_k3.py（渲染规则）+ tokenizer_config.json
 //                 （<|open|>/<|close|>/<|sep|> 的 special 都是 **false** ⇒ 生成侧是普通文本，
 //                  模型可能写残 ⇒ 解析必须容忍；官方仓库**没有**解析器，规则得我们自己按文法写）
@@ -32,7 +34,30 @@ const TOOLS = [
 ];
 const ALLOWED = ["run_code", "probe_tool", "count_tool", "shell", "types_tool", "a&b"];
 
-const B = "\uFF5C\uFF5C";
+// ⭐⭐ 官方字节（deepseek-ai/DeepSeek-V4.1-Flash）：dsml_token="｜DSML｜"（**单竖线**），
+//    标签名带前导空格：" calls" / " invoke" / " parameter"。
+//    ⚠️ 2026-12-07 用户纠正：以前这里用的是**双竖线** ‖DSML‖ ⇒ 那是**我们自己教错的**形状
+//    （拿生产反推当依据 = 自证型假绿）⇒ 现在一律按官方单竖线。
+const B = "\uFF5C";
+const HALF = "|";
+//: 四种形态（实测口径，判据照此比对）：
+//:   ① 官方全角 ｜DSML｜  ⇒ 必须派发
+//:   ② 半角 |DSML|      ⇒ 必须派发（上游偶尔写半角）
+//:   ③ 双竖线 ‖DSML‖    ⇒ **不许**派发（教错过的形状；用户：历史不用管）
+//:   ④ 混合体 <tool name=…> + DSML 参数标签 ⇒ 必须派发（16:02 生产实证）
+function dsmlOf(sep) {
+  return "<" + sep + "DSML" + sep + " calls>\n"
+    + "<" + sep + "DSML" + sep + " invoke name=\"run_code\">\n"
+    + "<" + sep + "DSML" + sep + " parameter name=\"code\" string=\"true\">const r = 1;\nreturn r;</" + sep + "DSML" + sep + " parameter>\n"
+    + "<" + sep + "DSML" + sep + " parameter name=\"description\" string=\"true\">读取</" + sep + "DSML" + sep + " parameter>\n"
+    + "</" + sep + "DSML" + sep + " invoke>\n</" + sep + "DSML" + sep + " calls>";
+}
+const DSML_HALF = dsmlOf(HALF);
+const DSML_DOUBLE_FULL = dsmlOf(B + B);
+const DSML_MIXED = "<tool name=\"run_code\">\n"
+  + "<" + B + "DSML" + B + " parameter name=\"description\" string=\"true\">读取</" + B + "DSML" + B + " parameter>\n"
+  + "<" + B + "DSML" + B + " parameter name=\"code\" string=\"true\">const r = 1;\nreturn r;</" + B + "DSML" + B + " parameter>\n"
+  + "</tool>";
 const DSML = "<" + B + "DSML" + B + " calls>\n"
   + "<" + B + "DSML" + B + " invoke name=\"run_code\">\n"
   + "<" + B + "DSML" + B + " parameter name=\"code\" string=\"true\">const r = 1;\nreturn r;</" + B + "DSML" + B + " parameter>\n"
@@ -43,6 +68,24 @@ const DSML_TRUNC = "<" + B + "DSML" + B + " calls>\n<" + B + "DSML" + B + " invo
 const DSML_REJECTED = "<" + B + "DSML" + B + " calls>\n<" + B + "DSML" + B + " invoke name=\"rm_rf\">\n"
   + "<" + B + "DSML" + B + " parameter name=\"path\" string=\"true\">/</" + B + "DSML" + B + " parameter>\n"
   + "</" + B + "DSML" + B + " invoke>\n</" + B + "DSML" + B + " calls>";
+
+// ⭐⭐ 官方字节**显式再写一份**（不靠拼接，避免改 B 时连正例一起变 ⇒ 判据自己会红）
+const OFFICIAL_DSML = "<｜DSML｜ calls>\n"
+  + "<｜DSML｜ invoke name=\"run_code\">\n"
+  + "<｜DSML｜ parameter name=\"code\" string=\"true\">const r = 1;\nreturn r;</｜DSML｜ parameter>\n"
+  + "<｜DSML｜ parameter name=\"description\" string=\"true\">读取</｜DSML｜ parameter>\n"
+  + "</｜DSML｜ invoke>\n</｜DSML｜ calls>";
+// ⛔ 双竖线（我们**教错过**的形状）：现在**必须认不出**（用户：历史不用管，清空一次上下文）
+const DOUBLE_DSML = "<｜｜DSML｜｜ calls>\n"
+  + "<｜｜DSML｜｜ invoke name=\"run_code\">\n"
+  + "<｜｜DSML｜｜ parameter name=\"code\" string=\"true\">x</｜｜DSML｜｜ parameter>\n"
+  + "</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>";
+// ⭐⭐ 生产实证（deepseek-v4.1-flash 2026-12-07 16:02 那批）：模型把 <tool name=…> 外壳
+//    与 DSML 参数标签**混着写** ⇒ 两边都认不出 ⇒ arg_ambiguous 拒派 ⇒ 用户看到「说一半停住了」
+const MIXED_DSML = "<tool name=\"run_code\">\n"
+  + "<｜DSML｜ parameter name=\"description\" string=\"true\">读取</｜DSML｜ parameter>\n"
+  + "<｜DSML｜ parameter name=\"code\" string=\"true\">const r = 1;\nreturn r;</｜DSML｜ parameter>\n"
+  + "</tool>";
 
 const O = "<|open|>", C = "<|close|>", S = "<|sep|>";
 const XTML_STR = O + "tools" + S + O + "call tool=\"probe_tool\" index=\"1\"" + S
@@ -181,6 +224,11 @@ function strip(text) {
 
 process.stdout.write(JSON.stringify({
   dsml: parse(DSML),
+  dsml_official: parse(OFFICIAL_DSML),
+  dsml_half: parse(DSML_HALF),
+  dsml_double: parse(DOUBLE_DSML),
+  dsml_double_full: parse(DSML_DOUBLE_FULL),
+  dsml_mixed: parse(MIXED_DSML),
   dsml_trunc: parse(DSML_TRUNC),
   dsml_rejected: parse(DSML_REJECTED),
   xtml_str: parse(XTML_STR),

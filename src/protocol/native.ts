@@ -1,8 +1,8 @@
 // native.ts —— 各家模型的**原生工具调用信封**兜底识别（2026-12-07）
 //
 // ⭐ 为什么需要（真实事故取证）：
-//    2026-12-06 23:34:03 deepseek-v4.1-flash 自发吐了 DeepSeek 原生 DSML 信封
-//    （<｜｜DSML｜｜ calls> / invoke name=… / parameter name=… string="true"），
+//    DeepSeek 原生 DSML 信封（官方字节：<｜DSML｜ calls> / <｜DSML｜ invoke name=…> /
+//    <｜DSML｜ parameter name=… string="true">…</｜DSML｜ parameter>），
 //    网关只认 <tool name="…"> ⇒ 判成纯文本（tool_calls=0、proto_broken=0，静默）
 //    ⇒ 原样回给客户端 ⇒ 客户端存进历史 ⇒ 下一轮作为 [助手] 再喂回上游
 //    （trace 23:34:04 / 23:35:30 两条 question 里都有它）⇒ 自我强化。
@@ -79,14 +79,26 @@ function noteList(d: Record<string, any>, key: string, v: string): void {
 
 // ── ① DeepSeek DSML ─────────────────────────────────────────────────────
 //
-// 实测字节（trace 2026-12-06 23:34:03）：
-//   <｜｜DSML｜｜ calls>
-//   <｜｜DSML｜｜ invoke name="run_code">
-//   <｜｜DSML｜｜ parameter name="code" string="true">…</｜｜DSML｜｜ parameter>
-//   </｜｜DSML｜｜ invoke>
-//   </｜｜DSML｜｜ calls>
-// 同时容忍官方的单竖线写法 <｜DSML｜function_calls> / <｜DSML｜invoke …>。
-const DSML_TAG_RE = /<(\/?)[｜|]{1,2}\s*DSML\s*[｜|]{1,2}\s*([A-Za-z_][A-Za-z0-9_]*)([^>]*)>/g;
+// ⭐⭐ 官方依据（2026-12-07 用户纠正「怎么一直都是搞错的」后重新查实）：
+//   deepseek-ai/DeepSeek-V4.1-Flash 的 chat_template.jinja + encoding/encoding.py：
+//     dsml_token              = "｜DSML｜"      ← **单竖线**
+//     tool_calls_block_name  = " calls"        ← **带前导空格**（V4 是 <｜DSML｜tool_calls> 无空格）
+//     tool_call_tag_name     = " invoke"
+//     tool_parameter_tag_name= " parameter"
+//     参数模板：'<｜DSML｜ parameter name="{key}" string="{is_str}">{value}</｜DSML｜ parameter>'
+//     string="true" ⇒ 值是**原样文本**；string="false" ⇒ 值必须是 **JSON 字面量**
+//   ⚠️ 以前这里写的是「实测字节 <｜｜DSML｜｜ …>」⇒ **双竖线是我们自己教错的**
+//      （生产吐双竖线是因为我们教了双竖线 ⇒ 拿它当依据 = 自证型假绿）。
+//   ⇒ 现在**只认官方单竖线**（用户指示：历史不用管，清空一次上下文即可）。
+//   ⇒ V4 的无空格写法 <｜DSML｜tool_calls> / <｜DSML｜invoke …> 也一并容忍（同为单竖线）。
+// ⭐ 官方 DSML 分隔符是**单竖线** `｜DSML｜`（dsml_token = "｜DSML｜"）。
+//    ⚠️ 2026-12-07 用户指示「历史不用管，清空一次上下文」⇒ **不再兼容双竖线**
+//    （双竖线是我们自己教错的形状，留着只会让错误继续活着）。
+//    标签名允许前导空格（官方 V4.1 的 " calls" / " invoke" / " parameter"）。
+// ⚠️ 分隔符**容忍全角/半角混合**：官方是全角 `｜DSML｜`；上游偶尔写半角 `|DSML|`；
+//    修复层把「紧跟 < 或紧接 >」的全角还原成半角 ⇒ 实测会出现 <|DSML｜ calls> 这种混合体。
+//    ⇒ 左右两侧各独立接受 [｜|]，不要求对称。
+const DSML_TAG_RE = /<(\/?)[｜|]\s*DSML\s*[｜|]\s*([A-Za-z_][A-Za-z0-9_]*)([^>]*)>/g;
 
 function scanDsml(src: string, out: Scan): void {
   DSML_TAG_RE.lastIndex = 0;
