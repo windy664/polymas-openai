@@ -85,6 +85,38 @@ def main() -> int:
     check(n.get("same_text") is True, "no_hit 正文逐字不变", "实际 %r" % (n.get("same_text"),))
     check(n.get("proto_broken") == 1, "no_hit 仍然记 proto_broken（留痕，不静默）", "实际 %r" % (n.get("proto_broken"),))
 
+    print("[B5] 孤儿闭合：首参开标签整行丢掉（2026-12-08 生产实证）", flush=True)
+    #: ⭐ 原文形状：<tool name="shell"> 与 <arg name="command"> 都没了，
+    #:   只剩「裸命令 + </arg>」+ 两个完整 arg + </tool>。
+    #:   期望 command **只有命令**（空行之前的正文被切掉），残片全剥。
+    WANT_ORPHAN_CMD = ("LC_ALL=C pacman -Qi omarchy hyprgraphics xdg-desktop-portal-hyprgraphics "
+                       "2>&1 | grep -E '^(Name|Version|Repository|Depends On|Provides|Install Date)'")
+    WANT_ORPHAN_WORKDIR = "/home/user"
+    WANT_ORPHAN_TIMEOUT = 60000
+    WANT_ORPHAN_TRACE = ["shell.command"]
+    o = got.get("orphan") or {}
+    oargs = {}
+    if o.get("args"):
+        try:
+            oargs = json.loads(o["args"][0])
+        except ValueError:
+            oargs = {}
+    check(o.get("kind") == "calls" and o.get("names") == ["shell"],
+          "[B5.1] 孤儿闭合 ⇒ 重建出 shell 调用", repr(o)[:300])
+    check(oargs.get("command") == WANT_ORPHAN_CMD,
+          "[B5.2] command 逐字等于期望（正文已被空行切掉）", repr(oargs.get("command"))[:300])
+    check(oargs.get("workdir") == WANT_ORPHAN_WORKDIR,
+          "[B5.3] workdir 逐字等于期望", repr(oargs.get("workdir")))
+    check(oargs.get("timeout") == WANT_ORPHAN_TIMEOUT,
+          "[B5.4] timeout 是整数 60000", repr(oargs.get("timeout")))
+    check(o.get("proto_recovered") == "bare_args",
+          "[B5.5] 记 proto_recovered=bare_args", repr(o.get("proto_recovered")))
+    check(o.get("bare_orphan") == WANT_ORPHAN_TRACE,
+          "[B5.6] 留痕 bare_orphan=shell.command", repr(o.get("bare_orphan")))
+    otext = o.get("text") or ""
+    check("先把" in otext and "</arg>" not in otext and "</tool>" not in otext,
+          "[B5.7] 正文保留、残片已剥（不许把 </arg>/</tool> 喂回历史）", repr(otext[:200]))
+
     print()
     if fails:
         print("❌ 裸参数重建判据失败 %d 项：%s" % (len(fails), "、".join(fails)))

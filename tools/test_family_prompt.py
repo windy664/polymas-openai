@@ -48,7 +48,9 @@ WANT_MAPPING = {
 #: 每个家族骨架里**必须**出现的标记（kimi 已回滚教学 ⇒ 不在这里，见 [5]）
 WANT_MARK = {
     "deepseek": ["｜DSML｜ calls>", "｜DSML｜ invoke name=", "｜DSML｜ parameter name=", 'string="true"'],
-    "glm": ["<" + "tool_call>", "<arg_key>", "<arg_value>", "</" + "tool_call>"],
+    #: ⚠️ 加示例级组合：说明行里也有 <arg_key>，只查孤立标记会逃逸（同上）
+    "glm": ["<" + "tool_call>", "<arg_key>", "<arg_value>", "</" + "tool_call>",
+            "<arg_key>number</arg_key><arg_value>5</arg_value>"],
     "qwen": ["<" + "tool_call>", "<function=", "<parameter=", "</function>"],
 }
 #: [4] 公共约束要覆盖的全部家族（含已回滚的 kimi 与默认）
@@ -58,8 +60,10 @@ WANT_COMMON = ["不用转义", "直接写回答正文"]
 #: 缺省(off)时 kimi 提示词里**绝不许**出现的原生标记
 KIMI_FORBIDDEN = ["<|open|>", "<|sep|>", "<|close|>"]
 #: 开关 on 时骨架/提示词里**必须**出现的官方 XTML 标记（encoding_k3.py 的文法）
-KIMI_ON_MARKS = ["<|open|>tools<|sep|>", "<|open|>call tool=", 'index="1"',
-                 "<|open|>argument key=", 'type="string"',
+#: ⚠️ 用示例行的**组合**做断言：说明行里也出现 type="string"，
+#:   只查孤立标记的话「把示例的类型改坏」会逃逸（2026-12-07 变异测试抓到）。
+KIMI_ON_MARKS = ["<|open|>tools<|sep|>", '<|open|>call tool="probe_tool" index="1"',
+                 '<|open|>argument key="number" type="string"<|sep|>5',
                  "<|close|>call<|sep|>", "<|close|>tools<|sep|>"]
 
 FAILED: list[str] = []

@@ -32,6 +32,7 @@ function run(text, allowed, specs) {
     proto_rescue: d["proto_rescue"] ?? null,
     proto_degraded: d["proto_degraded"] ? 1 : 0,
     bare_keys: d["bare_keys"] ?? null,
+    bare_orphan: d["bare_orphan_arg"] ?? null,
   };
 }
 
@@ -114,5 +115,18 @@ out.single = run(
   ["write"],
   specsOf(only),
 );
+
+
+// ── ⑦ 孤儿闭合（2026-12-08 生产实证）：<tool name="shell"> 与首个 <arg name="command"> **整行丢失**，
+//    只剩裸命令 + </arg> + 后两个完整 arg + </tool>。空行之前是正文，空行之后是命令。
+const shellTools = [{ type: "function", function: { name: "shell", description: "跑命令",
+  parameters: { type: "object", properties: { command: { type: "string" }, workdir: { type: "string" }, timeout: { type: "integer" } }, required: ["command"] } } }];
+const ORPHAN_CMD = "LC_ALL=C pacman -Qi omarchy hyprgraphics xdg-desktop-portal-hyprland 2>&1 | grep -E '^(Name|Version|Repository|Depends On|Provides|Install Date)'";
+const orphanSrc = "先把「上游到底修没修」这条线查清楚——这决定了是继续等，还是仓库里已经有新包能直接用。\n\n"
+  + ORPHAN_CMD + "</arg>\n"
+  + "<arg name=\"workdir\">/home/user</arg>\n"
+  + "<arg name=\"timeout\">60000</arg>\n"
+  + "</tool>";
+out.orphan = run(orphanSrc, ["shell"], specsOf(shellTools));
 
 process.stdout.write(JSON.stringify(out) + "\n");

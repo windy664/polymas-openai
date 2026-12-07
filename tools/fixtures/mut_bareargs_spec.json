@@ -1,0 +1,44 @@
+[
+  {
+    "label": "m1_no_orphan_scan",
+    "file": "src/protocol/bareargs.ts",
+    "old": "    if (!consumed.has(c2.index)) orphans.push({ start: c2.index, end: c2.index + c2[0].length });",
+    "new": "    if (false) orphans.push({ start: c2.index, end: c2.index + c2[0].length });",
+    "why": "孤儿闭合不再收集 ⇒ 首参永远缺（[B5.1] 必须红）"
+  },
+  {
+    "label": "m2_no_orphan_fill",
+    "file": "src/protocol/bareargs.ts",
+    "old": "  if (hits.length === 0 && loose.length === 1 && orphan.key !== null) {",
+    "new": "  if (false) {",
+    "why": "不拿孤儿值补必填 ⇒ 重建不出来（[B5.1] 必须红）"
+  },
+  {
+    "label": "m3_cut_from_zero",
+    "file": "src/protocol/bareargs.ts",
+    "old": "  const from = cut >= 0 ? cut + 2 : 0;",
+    "new": "  const from = 0;",
+    "why": "不从空行切 ⇒ 把正文当命令（[B5.2] 必须红）"
+  },
+  {
+    "label": "m4_no_orphan_trace",
+    "file": "src/protocol/bareargs.ts",
+    "old": "      noteOrphan(d, name, orphanKey);",
+    "new": "      void 0;",
+    "why": "补了孤儿参数却不留痕（[B5.6] 必须红，纪律③）"
+  },
+  {
+    "label": "m5_no_orphan_span",
+    "file": "src/protocol/bareargs.ts",
+    "old": "    if (orphanKey && orphan.span) out.spans.push(orphan.span);",
+    "new": "    void 0;",
+    "why": "孤儿残片不剥 ⇒ 喂回历史（[B5.7] 必须红）"
+  },
+  {
+    "label": "m6_no_tail_tool",
+    "file": "src/protocol/bareargs.ts",
+    "old": "  if (tail) end = o.end + tail[0].length;",
+    "new": "  if (false) end = o.end + tail[0].length;",
+    "why": "裸 </tool> 不剥（[B5.7] 必须红）"
+  }
+]
