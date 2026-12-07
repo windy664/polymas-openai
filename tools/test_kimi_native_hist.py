@@ -136,9 +136,13 @@ check("[4] 空参数与缺参数 ⇒ 没有 argument 也没有 json 子块",
       '<|open|>call tool="shell" index="1"<|sep|><|close|>call<|sep|>' in j
       and '<|open|>call tool="probe_tool" index="2"<|sep|><|close|>call<|sep|>' in j
       and "argument key=" not in j and "<|open|>json" not in j, j[:220])
-check("[4b] round-trip：必填缺失必须拒派（不许派发空参数调用）",
-      [x["reason"] for x in C["empty_args"]["roundtrip"]["blocked"]]
-      == ["native_missing_required:command", "native_missing_required:message"],
+#: ⭐⭐ 2026-12-07 生产事故 50113 后语义变更：调用块**形状完整**、只缺必填参数 ⇒ **照派**，
+#:   不再判协议坏（旧行为直接 502「truncated; not executed」，用户整条对话不可用）。
+#:   「派出的调用缺必填」由 usable.ts::unusableCalls + retry.ts 收口（原样重发一次）。
+#:   ⛔ 真截断 / 参数没收尾 / 非法参数 仍必须拒派（见 [3b]）。
+check("[4b] round-trip：必填缺失照派（形状完整不许判坏），拒派列表必须为空",
+      C["empty_args"]["roundtrip"]["blocked"] == []
+      and [c[0] for c in C["empty_args"]["roundtrip"]["calls"]] == ["shell", "probe_tool"],
       json.dumps(C["empty_args"]["roundtrip"], ensure_ascii=False))
 
 # ── [5] 工具结果乱序 ⇒ 按 tool_call_id 匹配位置重排 + 名字对齐 ───────────
