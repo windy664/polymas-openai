@@ -71,10 +71,32 @@ export function toolSpecs(tools: PyVal): ToolSpecs {
 
 // ── 标签识别（容忍大小写 / 引号有无 / 属性顺序）────────────────────────
 
-// ⚠️ 开标签必须在**行首**（前导只允许空白）⇒ 正文里「提到」标签不会被误判成调用，
-//    也就不会把正常回答整段吃掉（2026-12-06 本地自检抓到的真问题）。
-const OPEN_SRC = "^[ \\t]*<tool\\b([^>]*)>";
+// ⚠️ 原来要求开标签必须在**行首**（前导只允许空白）⇒ 正文里「提到」标签不会被误判成调用
+//    （2026-12-06 本地自检抓到的真问题）。
+// ⭐⭐ 2026-12-07 生产实证推翻了其中一半：kimi 把正文和工具块写在**同一行**
+//    （「…正文…<tool name="run_code">…」）⇒ 行首规则匹配不到 ⇒ 整段被当正文**静默下发**
+//    （proto_broken=0、tool_calls=0；生产 09:59 / 11:28 / 11:31 三条都是 200 下发给客户端）。
+//    ⇒ 现在允许行中开标签，但**必须带 name=**（行中没写 name 的 <tool> 仍当正文，不误吃）。
+const OPEN_SRC = "(?:^[ \\t]*)?<tool\\b([^>]*)>";
 const OPEN_RE = new RegExp(OPEN_SRC, "gim");
+
+/** 这个开标签算不算一次调用：行首（前导只有空白）⇒ 算；行中 ⇒ 必须写了 name= */
+function isBlockOpen(src: string, m: RegExpExecArray): boolean {
+  const lineStart = src.lastIndexOf("\n", m.index - 1) + 1;
+  if (/^[ \t]*$/.test(src.slice(lineStart, m.index))) return true;
+  return /\bname\s*=/.test(m[1] || "");
+}
+
+/** 从 from 起，下一个**算数**的开标签位置（没有 ⇒ -1） */
+function nextBlockOpen(src: string, from: number): number {
+  const re = new RegExp(OPEN_SRC, "gim");
+  re.lastIndex = from;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(src)) !== null) {
+    if (isBlockOpen(src, m)) return m.index;
+  }
+  return -1;
+}
 const ATTR_RE = new RegExp(
   "([A-Za-z_][A-Za-z0-9_.-]*)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))",
   "g",
@@ -206,6 +228,7 @@ export function extractTagCalls(
   OPEN_RE.lastIndex = 0;
   let m: RegExpExecArray | null;
   while ((m = OPEN_RE.exec(src)) !== null) {
+    if (!isBlockOpen(src, m)) continue; // 行中且没写 name ⇒ 是正文，不当调用
     const openStart = m.index;
     const openEnd = m.index + m[0].length;
     const tagAttrs = attrsOf(m[1] || "");
@@ -218,8 +241,8 @@ export function extractTagCalls(
     if (!cm) {
       // ⭐ 2026-12-07：</tool> 缺失时认外来收尾（</invoke> / </function> / </tool_call>），
       //    且只在**下一个 <tool 开标签之前**找（不许跨块吞）
-      const nx = new RegExp(OPEN_SRC, "gim").exec(rest);
-      const scoped = nx ? rest.slice(0, nx.index) : rest;
+      const nxAbs = nextBlockOpen(src, openEnd);
+      const scoped = nxAbs >= 0 ? rest.slice(0, nxAbs - openEnd) : rest;
       cm = FOREIGN_BLOCK_CLOSE_RE.exec(scoped);
     }
     if (!cm) {
