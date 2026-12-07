@@ -16,7 +16,9 @@ import { textOf, pickQuest } from "../prompt/history.ts";
 import { buildAgentQuestion, buildPlainQuestion } from "../prompt/build.ts";
 import { stripOldProtocolMessages } from "../prompt/oldproto.ts";
 import { familyOf, type ProtoFamily } from "../prompt/family.ts";
-import { kimiNativeHistoryArm } from "../prompt/switches.ts";
+import { kimiNativeHistoryArm, brokenRetryArm, retryMaxFirstMs } from "../prompt/switches.ts";
+import { retryTriggerOf, buildRetryQuestion, retryAllowed } from "../prompt/retry.ts";
+import { unusableCalls } from "../protocol/usable.ts";
 import { declaredToolNames } from "../prompt/schema.ts";
 import { parseAgentReplySafe, stripProviderDecoration, toolSpecs, type ToolSpecs } from "../protocol/index.ts";
 import { sanitizeReasoning, toolCallsOf } from "../reasoning/gate.ts";
@@ -423,8 +425,69 @@ export async function handleChatNonStream(
   const t0 = deps.now();
   let answer = "";
   let reasoning = "";
+  // ⭐ 2026-12-07 用户拍板：答复不可用（解析层拒派 / 派出的调用缺必填参数）⇒ 让上游重发一次。
+  //    ⚠️ 限 1 次；纠正提示**只进发给上游的 question**，绝不进客户端对话流（纪律⑦）。
+  let q = p.question;
+  let retryArm = "off";
+  let retried = 0;
+  let retryReason: string | null = null;
+  let retryFirstMs: number | null = null;
+  let retryOk: number | null = null;
+  const diag: Record<string, unknown> = {};
+  let kind = "text";
+  let val: unknown = "";
+
+  const parseNow = (): void => {
+    if (p.protoMode) {
+      const [k, v] = parseAgentReplySafe(answer, p.allowed, diag, p.specs);
+      kind = k;
+      val = v;
+    } else {
+      kind = "text";
+      val = stripProviderDecoration(answer);
+    }
+  };
+  // ⚠️ 位置不能挪：原来就是「解析完立刻 speedRecord」，时钟消耗顺序必须保持
+  const recordNow = (): void => {
+    deps.speedRecord(p.up, deps.now() - t0, {
+      ok: kind === "calls" || String(val === null || val === undefined ? "" : val).trim() !== "",
+      toolOk: kind === "calls",
+      promptChars: pyLen(p.question),
+    });
+  };
+
   try {
-    [answer, reasoning] = await gw.ask(p.course || "", p.question, p.up);
+    [answer, reasoning] = await gw.ask(p.course || "", q, p.up);
+    parseNow();
+    recordNow();
+    if (p.protoMode) {
+      const trig = retryTriggerOf(
+        diag, kind === "calls" ? (val as [string, string][]) : [], p.specs);
+      if (trig !== null) {
+        // ⚠️ 只在真要重发时才读时钟（不重发的路径时钟消耗与原来逐字一致）
+        const firstMs = Math.trunc((deps.now() - t0) * 1000);
+        retryArm = brokenRetryArm(deps.env);
+        if (retryAllowed(retryArm, firstMs, retryMaxFirstMs(deps.env))) {
+          retried = 1;
+          retryReason = trig.reason;
+          retryFirstMs = firstMs;
+          q = buildRetryQuestion(q, trig);
+          try {
+            const ex = new PyDict();
+            ex.set("agent", true);
+            ex.set("reason", trig.reason);
+            gw.trace("retry", q, ex);
+          } catch { /* 留痕失败不许影响主流程 */ }
+          [answer, reasoning] = await gw.ask(p.course || "", q, p.up);
+          // ⭐ 第二轮的 diag 才是最终结果（第一轮的拒派形状不许留在日志里）
+          for (const k of Object.keys(diag)) delete diag[k];
+          parseNow();
+          recordNow();
+          retryOk = (kind === "calls"
+            && unusableCalls(val as [string, string][], p.specs).length === 0) ? 1 : 0;
+        }
+      }
+    }
   } catch (e) {
     // ⚠️ Python 这里读了**两次**时钟：record 一次、ms 一次
     deps.speedRecord(p.up, deps.now() - t0, { ok: false });
@@ -441,15 +504,8 @@ export async function handleChatNonStream(
   msg.set("role", "assistant");
   msg.set("content", stripProviderDecoration(answer));
   let finish = "stop";
-  const diag: Record<string, unknown> = {};
 
   if (p.protoMode) {
-    const [kind, val] = parseAgentReplySafe(answer, p.allowed, diag, p.specs);
-    deps.speedRecord(p.up, deps.now() - t0, {
-      ok: kind === "calls" || String(val === null || val === undefined ? "" : val).trim() !== "",
-      toolOk: kind === "calls",
-      promptChars: pyLen(p.question),
-    });
     if (kind === "calls") {
       msg = new PyDict();
       msg.set("role", "assistant");
@@ -459,13 +515,6 @@ export async function handleChatNonStream(
     } else {
       msg.set("content", stripProviderDecoration(val as string));
     }
-  } else {
-    const c = msg.get("content");
-    deps.speedRecord(p.up, deps.now() - t0, {
-      ok: String(c === null || c === undefined ? "" : c).trim() !== "",
-      toolOk: false,
-      promptChars: pyLen(p.question),
-    });
   }
 
   if (reasoning) {
@@ -525,6 +574,12 @@ export async function handleChatNonStream(
     tool_names: diag["tool_names"] ?? null,
     json_keys: diag["json_keys"] ?? null,
     loose_json: diag["loose_json"] ? 1 : 0,
+    // ⭐ 重试留痕（纪律③）：没重试就是 0 / null，不许靠猜
+    retry: retried,
+    retry_arm: retryArm,
+    retry_reason: retryReason,
+    retry_first_ms: retryFirstMs,
+    retry_ok: retryOk,
   });
 
   if (blank) return jsonResponse(502, errObj(blankMsg, "upstream_error"));

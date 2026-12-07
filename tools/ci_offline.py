@@ -38,6 +38,8 @@ CORE = [
     "tools/test_hybrid_tag.py",
     # ⭐ kimi 时把**历史**转成 Kimi K3 原生 XTML（官方 encoding_k3.py 文法；开关缺省关）
     "tools/test_kimi_native_hist.py",
+    # ⭐ 答复不可用（拒派 / 缺必填参数）⇒ 上游重发一次（开关缺省关；纠正提示只发给上游）
+    "tools/test_broken_retry.py",
     # ⭐ 网关账目不许进客户端对话流（2026-12-06 用户要求：会污染 agent 上下文）
     "tools/test_no_gateway_prose.py",
     "tools/test_desc_trigger.py",
@@ -85,6 +87,7 @@ ZH = {
     "tools/test_family_prompt.py": "协议看模型下菜：家族映射只认有官方依据的型号（qwen3.7/豆包/GLM-4.5/K2 必须退回 <tool>）+ 按家族教原生信封",
     "tools/test_hybrid_tag.py": "模型混写协议也能救回：<tool> + <argument key> + </parameter>/</invoke>/</function>/</tool_call> 必须派发且参数完整；真截断/参数没收尾/跨块吞必须拒派",
     "tools/test_kimi_native_hist.py": "kimi 历史转原生 XTML：逐字对官方 encoding_k3.py 文法（开/闭标签、属性转义、think/response/tools、参数类型与原始字面量、json 兜底、工具结果重排与名字对齐）+ 解析器 round-trip + 开关关时 legacy 逐字不变 + 坏块不吞并",
+    "tools/test_broken_retry.py": "答复不可用 ⇒ 上游重发一次：派发前判必填参数缺键/空值、触发条件（拒派/缺参）、纠正提示只发给上游、开关缺省 off、耗时上限缺省 300000",
     "tools/test_desc_trigger.py": "压缩后保底补回「什么时候该用」触发句",
     "tools/test_hist_tool.py": "历史里的工具结果逐条截断",
     "tools/test_hist_oldproto.py": "入站旧协议外壳被吞掉，且绝不误伤普通 JSON（裸 JSON / ```json 围栏原样）",

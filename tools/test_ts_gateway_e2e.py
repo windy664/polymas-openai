@@ -59,7 +59,8 @@ WANT_STREAM_STATUS = 200
 WANT_STREAM_LOG_RECORDS = 1
 WANT_STREAM_LOG_STATUS = 200
 WANT_STREAM_LOG_OK = 1
-WANT_STREAM_HUMAN_LINES = 1
+# ⚠️ 2026-12-07：加了「流式重试」用例（[11b]）⇒ 整个进程里 stream=1 的摘要行变成 2 行
+WANT_STREAM_HUMAN_LINES = 2
 WANT_AGENT_STATUS = 200
 WANT_AGENT_FINISH = "tool_calls"
 WANT_AGENT_TOOL = "read"
@@ -108,6 +109,28 @@ WANT_KIMI_Q_BLOCKS = (
     '<|open|>message role="tool" tool="read" index="1"<|sep|>文件内容'
     '<|close|>message<|sep|><|end_of_msg|>'
 )
+
+# ⭐ 重试（2026-12-07 用户拍板；纪律⑤：设备级开关必须端到端验一次）
+WANT_RETRY_HEALTH = "on"
+WANT_RETRY_OFF_HEALTH = "off"
+WANT_RETRY_STATUS = 200
+WANT_RETRY_STREAMS = 2
+WANT_RETRY_FINISH = "tool_calls"
+WANT_RETRY_TOOL = "read"
+WANT_RETRY_ARGS = '{"filePath": "a.txt"}'
+WANT_RETRY_LOG_RETRY = 1
+WANT_RETRY_ARM = "on"
+WANT_RETRY_REASON = "refused:truncated_tag"
+WANT_RETRY_OK = 1
+WANT_RETRY_TRACE_N = 3
+WANT_RETRY_MARK = "[上一次答复不能执行]"
+WANT_RETRY_MISS_REASON = "missing_required:write"
+WANT_RETRY_MISS_TOOL = "write"
+WANT_RETRY_MISS_ARGS = '{"path": "a.txt", "content": "hi"}'
+WANT_OFF_STATUS = 502
+WANT_OFF_STREAMS = 1
+WANT_OFF_LOG_RETRY = 0
+WANT_OFF_MARK = "上游工具调用不完整，已拒绝执行"
 
 fails: list[str] = []
 
@@ -411,6 +434,88 @@ def main() -> int:
     check(klog.get("kimi_hist") == WANT_KIMI_ARM and klog.get("kimi_hist_fallback") is None,
           "请求日志 kimi_hist == %r 且没有退回 legacy" % WANT_KIMI_ARM,
           "实际 kimi_hist=%r fallback=%r" % (klog.get("kimi_hist"), klog.get("kimi_hist_fallback")))
+
+    print("[11] 答复不可用 ⇒ 上游重发一次（纪律⑤：端到端）", flush=True)
+    rt = r.get("retry") or {}
+    check((rt.get("health") or {}).get("broken_retry") == WANT_RETRY_HEALTH,
+          "/health 的 broken_retry == %r" % WANT_RETRY_HEALTH,
+          "实际 %r" % ((rt.get("health") or {}).get("broken_retry"),))
+
+    ns = rt.get("nonstream") or {}
+    check(ns.get("status") == WANT_RETRY_STATUS, "非流式：第一轮坏块 ⇒ 重发后 → %d" % WANT_RETRY_STATUS,
+          "实际 %r" % (ns.get("status"),))
+    check(ns.get("streams") == WANT_RETRY_STREAMS,
+          "上游恰好被打 %d 次（第一轮 + 重发一轮）" % WANT_RETRY_STREAMS,
+          "实际 %r" % (ns.get("streams"),))
+    nch = ((ns.get("json") or {}).get("choices") or [{}])[0]
+    check(nch.get("finish_reason") == WANT_RETRY_FINISH,
+          "finish_reason == %r" % WANT_RETRY_FINISH, "实际 %r" % (nch.get("finish_reason"),))
+    ntcs = (nch.get("message") or {}).get("tool_calls") or []
+    check(len(ntcs) == 1 and (ntcs[0].get("function") or {}).get("name") == WANT_RETRY_TOOL
+          and (ntcs[0].get("function") or {}).get("arguments") == WANT_RETRY_ARGS,
+          "客户端拿到 %r(%r)" % (WANT_RETRY_TOOL, WANT_RETRY_ARGS),
+          "实际 %r" % (ntcs,))
+
+    sm = rt.get("stream") or {}
+    stext = sm.get("text") or ""
+    check(sm.get("status") == WANT_RETRY_STATUS and sm.get("streams") == WANT_RETRY_STREAMS,
+          "流式：同样重发（上游 %d 次）" % WANT_RETRY_STREAMS,
+          "实际 status=%r streams=%r" % (sm.get("status"), sm.get("streams")))
+    check("data: [DONE]" in stext and "tool_calls" in stext,
+          "流式客户端拿到 tool_call 帧 + [DONE]")
+    check(WANT_RETRY_MARK not in stext,
+          "⭐ 纠正提示**没有**进客户端流（纪律⑦）",
+          "实际流里出现了 %r" % WANT_RETRY_MARK)
+
+    mi = rt.get("missing") or {}
+    mch = ((mi.get("json") or {}).get("choices") or [{}])[0]
+    mtcs = (mch.get("message") or {}).get("tool_calls") or []
+    check(mi.get("status") == WANT_RETRY_STATUS and mi.get("streams") == WANT_RETRY_STREAMS,
+          "缺必填参数 ⇒ 也重发（上游 %d 次）" % WANT_RETRY_STREAMS,
+          "实际 status=%r streams=%r" % (mi.get("status"), mi.get("streams")))
+    check(len(mtcs) == 1 and (mtcs[0].get("function") or {}).get("name") == WANT_RETRY_MISS_TOOL
+          and (mtcs[0].get("function") or {}).get("arguments") == WANT_RETRY_MISS_ARGS,
+          "重发后参数完整 == %r" % WANT_RETRY_MISS_ARGS, "实际 %r" % (mtcs,))
+
+    logs = rt.get("log") or []
+    check(len(logs) == 3, "三条请求都留了日志", "实际 %d 条" % len(logs))
+    if len(logs) == 3:
+        check(all(l.get("retry") == WANT_RETRY_LOG_RETRY for l in logs),
+              "日志 retry == %d（三条都重试了）" % WANT_RETRY_LOG_RETRY,
+              "实际 %r" % ([l.get("retry") for l in logs],))
+        check(all(l.get("retry_arm") == WANT_RETRY_ARM for l in logs),
+              "日志 retry_arm == %r" % WANT_RETRY_ARM,
+              "实际 %r" % ([l.get("retry_arm") for l in logs],))
+        check(all(l.get("retry_ok") == WANT_RETRY_OK for l in logs),
+              "日志 retry_ok == %d（重发后可用）" % WANT_RETRY_OK,
+              "实际 %r" % ([l.get("retry_ok") for l in logs],))
+        check(logs[0].get("retry_reason") == WANT_RETRY_REASON
+              and logs[1].get("retry_reason") == WANT_RETRY_REASON,
+              "前两条 retry_reason == %r" % WANT_RETRY_REASON,
+              "实际 %r" % ([logs[0].get("retry_reason"), logs[1].get("retry_reason")],))
+        check(logs[2].get("retry_reason") == WANT_RETRY_MISS_REASON,
+              "第三条 retry_reason == %r" % WANT_RETRY_MISS_REASON,
+              "实际 %r" % (logs[2].get("retry_reason"),))
+
+    tr = rt.get("trace_retry") or []
+    check(len(tr) == WANT_RETRY_TRACE_N and all(WANT_RETRY_MARK in t for t in tr),
+          "trace 里有 %d 条重发记录且都带纠正标记" % WANT_RETRY_TRACE_N,
+          "实际 %d 条" % len(tr))
+
+    print("[11b] 开关缺省 off ⇒ 不许重发（生产行为不变）", flush=True)
+    of = r.get("retry_off") or {}
+    check((of.get("health") or {}).get("broken_retry") == WANT_RETRY_OFF_HEALTH,
+          "/health 的 broken_retry 缺省 == %r" % WANT_RETRY_OFF_HEALTH,
+          "实际 %r" % ((of.get("health") or {}).get("broken_retry"),))
+    check(of.get("streams") == WANT_OFF_STREAMS,
+          "上游只被打 %d 次（不重发）" % WANT_OFF_STREAMS, "实际 %r" % (of.get("streams"),))
+    check(of.get("status") == WANT_OFF_STATUS,
+          "坏块 ⇒ %d（与现状一致）" % WANT_OFF_STATUS, "实际 %r" % (of.get("status"),))
+    check(WANT_OFF_MARK in (of.get("text") or ""),
+          "报错文案含 %r" % WANT_OFF_MARK, "实际 %r" % ((of.get("text") or "")[:120],))
+    check((of.get("log") or {}).get("retry") == WANT_OFF_LOG_RETRY,
+          "日志 retry == %d" % WANT_OFF_LOG_RETRY,
+          "实际 %r" % ((of.get("log") or {}).get("retry"),))
 
     print()
     if fails:

@@ -221,3 +221,51 @@ export function kimiNativeHistoryArm(
   abFlip = (abFlip + 1) % 2;
   return abFlip === 1 ? "a" : "b";
 }
+
+// ── 「答复不可用 ⇒ 上游重发一次」（2026-12-07 用户拍板）──────────────────
+
+export type BrokenRetryMode = "off" | "on" | "ab";
+
+/**
+ * POLYMAS_BROKEN_RETRY：off（缺省）/ on / ab（逐请求交替，先 a=开）。
+ * ⚠️ 缺省 **off** ⇒ 生产行为逐字不变；ab 用来在生产做 A/B（臂记进请求日志 retry_arm）。
+ */
+export function brokenRetryModeOf(env: Record<string, string | undefined>): BrokenRetryMode {
+  const raw = env["POLYMAS_BROKEN_RETRY"];
+  const v = pyLower(pyStrip(raw === undefined || raw === null ? "" : String(raw)));
+  if (v === "on" || v === "1" || v === "true" || v === "yes") return "on";
+  if (v === "ab") return "ab";
+  return "off";
+}
+
+export function brokenRetryMode(): BrokenRetryMode {
+  return brokenRetryModeOf(process.env as Record<string, string | undefined>);
+}
+
+let retryFlip = 0;
+
+/** 本次请求走哪条臂：off / on / a（开）/ b（关） */
+export function brokenRetryArm(
+  env: Record<string, string | undefined>,
+): "off" | "on" | "a" | "b" {
+  const m = brokenRetryModeOf(env);
+  if (m === "on") return "on";
+  if (m === "off") return "off";
+  retryFlip = (retryFlip + 1) % 2;
+  return retryFlip === 1 ? "a" : "b";
+}
+
+/**
+ * 第一轮耗时超过它就不重发（毫秒）；0 = 不限。
+ * ⚠️ 缺省 300000（5 分钟）：kimi 长上下文单条 170~370s，再翻倍 opencode 会自己断开（499）。
+ */
+export function retryMaxFirstMs(env: Record<string, string | undefined>): number {
+  const raw = env["POLYMAS_RETRY_MAX_FIRST_MS"];
+  const s = raw === undefined || raw === null ? "" : String(raw).trim();
+  if (!s) return 300000;
+  try {
+    return pyIntStrict(s);
+  } catch {
+    return 300000;
+  }
+}

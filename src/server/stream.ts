@@ -22,6 +22,9 @@ import {
   openaiChunk, openaiFinish, openaiUsageChunk, openaiToolCallChunk, openaiErrorFrame,
 } from "../openai/frames.ts";
 import { envInt, streamEmptyGuardOn, fmtStreamEvents, type Response } from "./handler.ts";
+import { brokenRetryArm, retryMaxFirstMs } from "../prompt/switches.ts";
+import { retryTriggerOf, buildRetryQuestion, retryAllowed } from "../prompt/retry.ts";
+import { unusableCalls } from "../protocol/usable.ts";
 import {
   prepareChat, errStr, pyInt,
   type ChatGateway, type ChatDeps,
@@ -134,47 +137,96 @@ export async function handleChatStream(
   //    ReferenceError ⇒ 被 `catch { /* pass */ }` 吞掉 ⇒ 每个流式请求都「不记日志 + 不关连接」
   //    ⇒ opencode 一直挂着（00:24:49 上生产后所有 stream=1 请求全中）。
   let tailErr = "";
+  // ⭐ 2026-12-07 用户拍板：答复不可用（解析层拒派 / 派出的调用缺必填参数）⇒ 让上游重发一次。
+  //    ⚠️ 限 1 次；纠正提示**只进发给上游的 question**，绝不进客户端对话流（纪律⑦）。
+  let retryArm = "off";
+  let retried = 0;
+  let retryReason: string | null = null;
+  let retryFirstMs: number | null = null;
+  let retryOk: number | null = null;
+
+  /** 单轮取答复：思考实时推给客户端，正文缓冲（agent 协议必须等末尾才完整） */
+  const runOnce = async (
+    question: string,
+  ): Promise<{ full: string; events: [string, unknown][] | null }> => {
+    const buf: string[] = [];
+    const gate = new ReasoningGate();
+    let gen = gw.askStream(p.course || "", question, p.up);
+    const hb = deps.heartbeatInterval();
+    if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);
+    let upEvents: [string, unknown][] | null = null;
+    for await (const [kind, text] of gen) {
+      if (kind === "__events__") {
+        upEvents = text as [string, unknown][];
+        continue;
+      }
+      // ⚠️ Python 的 if not text 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !
+      if (!pyTruthy(text as PyVal)) continue;
+      if (kind === "reasoning") {
+        rawReasoning.push(text as string);
+        // ⚠️ 平台装饰（思考开头就挂着「（AI生成）」）先去掉
+        const keep = gate.feed(stripProviderDecoration(text as string));
+        if (keep) {
+          sink.write(openaiChunk(keep, true, deps.now));
+          sink.flush();
+          const now = deps.now();
+          tFirstR = tFirstR !== null ? tFirstR : now;
+          tLastR = now;
+        }
+      } else {
+        buf.push(text as string);
+      }
+    }
+    const tail = gate.flush();
+    if (tail) {
+      sink.write(openaiChunk(tail, true, deps.now));
+      sink.flush();
+    }
+    return { full: buf.join(""), events: upEvents };
+  };
 
   try {
     if (p.protoMode) {
       // ⭐⭐ agent 流式：上游内容**必须缓冲**（JSON 只有末尾才完整）
       //    ⇒ 但思考过程照样实时推（对客户端有用）
-      const buf: string[] = [];
-      const gate = new ReasoningGate();
       const t0s = deps.now();
-      let gen = gw.askStream(p.course || "", p.question, p.up);
-      const hb = deps.heartbeatInterval();
-      if (hb > 0) gen = deps.withHeartbeat(gen, deps.sendKeepalive, hb);
+      let q = p.question;
+      let akind = "text";
+      let aval: unknown = "";
       let upEvents: [string, unknown][] | null = null;
-      for await (const [kind, text] of gen) {
-        if (kind === "__events__") {
-          upEvents = text as [string, unknown][];
-          continue;
-        }
-        // ⚠️ Python `if not text` 是**真值**判定（空数组也 falsy）⇒ 不能用 JS 的 !
-        if (!pyTruthy(text as PyVal)) continue;
-        if (kind === "reasoning") {
-          rawReasoning.push(text as string);
-          // ⚠️ 平台装饰（思考开头就挂着「（AI生成）」）先去掉
-          const keep = gate.feed(stripProviderDecoration(text as string));
-          if (keep) {
-            sink.write(openaiChunk(keep, true, deps.now));
-            sink.flush();
-            const now = deps.now();
-            tFirstR = tFirstR !== null ? tFirstR : now;
-            tLastR = now;
-          }
-        } else {
-          buf.push(text as string);
-        }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const once = await runOnce(q);
+        upEvents = once.events;
+        const d2: Record<string, unknown> = {};
+        const [k2, v2] = parseAgentReplySafe(once.full, p.allowed, d2, p.specs);
+        akind = k2;
+        aval = v2;
+        // ⭐ 只留**最后一轮**的 diag（第一轮的拒派形状不许进日志）
+        for (const k of Object.keys(sDiag)) delete sDiag[k];
+        for (const k of Object.keys(d2)) sDiag[k] = d2[k];
+        if (attempt === 1) break;
+        const trig = retryTriggerOf(
+          d2, akind === "calls" ? (aval as [string, string][]) : [], p.specs);
+        if (trig === null) break;
+        // ⚠️ 只在真要重发时才读时钟（不重发的路径时钟消耗与原来一致）
+        const firstMs = Math.trunc((deps.now() - t0s) * 1000);
+        retryArm = brokenRetryArm(deps.env);
+        if (!retryAllowed(retryArm, firstMs, retryMaxFirstMs(deps.env))) break;
+        retried = 1;
+        retryReason = trig.reason;
+        retryFirstMs = firstMs;
+        q = buildRetryQuestion(q, trig);
+        try {
+          const ex = new PyDict();
+          ex.set("agent", true);
+          ex.set("reason", trig.reason);
+          gw.trace("retry", q, ex);
+        } catch { /* 留痕失败不许影响主流程 */ }
       }
-      const tail = gate.flush();
-      if (tail) {
-        sink.write(openaiChunk(tail, true, deps.now));
-        sink.flush();
+      if (retried === 1) {
+        retryOk = (akind === "calls"
+          && unusableCalls(aval as [string, string][], p.specs).length === 0) ? 1 : 0;
       }
-      const full = buf.join("");
-      const [akind, aval] = parseAgentReplySafe(full, p.allowed, sDiag, p.specs);
       tAns = deps.now();
       sKind = akind;
       // ⚠️ Python `len(aval or "")`：calls 时数**元素个数**，text 时数码点
@@ -345,6 +397,12 @@ export async function handleChatStream(
       tool_names: sDiag["tool_names"] ?? null,
       json_keys: sDiag["json_keys"] ?? null,
       loose_json: sDiag["loose_json"] ? 1 : 0,
+      // ⭐ 重试留痕（纪律③）：没重试就是 0 / null，不许靠猜
+      retry: retried,
+      retry_arm: retryArm,
+      retry_reason: retryReason,
+      retry_first_ms: retryFirstMs,
+      retry_ok: retryOk,
       // ⭐ 阶段计时（Python 用真值判定：0.0 也算 falsy）
       think_ms: (tFirstR && tLastR) ? Math.trunc((tLastR - tFirstR) * 1000) : null,
       gap_ms: (tAns && tLastR) ? Math.trunc((tAns - tLastR) * 1000) : null,

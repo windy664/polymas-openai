@@ -57,7 +57,10 @@ function makeStub(state, opts = {}) {
       state.failNext -= 1;
       throw new Error("桩上游故意失败");
     }
-    const chunks = state.sseChunks.map((s) => enc.encode(s));
+    // ⭐ sseQueue：每次上游调用按顺序取一段（重试用例要「第一轮坏、第二轮好」）
+    const src = (state.sseQueue && state.sseQueue.length > 0)
+      ? state.sseQueue.shift() : state.sseChunks;
+    const chunks = (Array.isArray(src) ? src : [src]).map((s) => enc.encode(s));
     return {
       status: 200,
       headers: [],
@@ -335,6 +338,144 @@ async function main() {
     log: kimiLog,
   };
   startedK.server.close();
+
+  // ── 「答复不可用 ⇒ 上游重发一次」（⭐ 纪律⑤：设备级开关必须端到端验一次）──
+  const retryDir = mkdtempSync(join(tmpdir(), "polymas-retry-"));
+  const envR = Object.assign({}, env, {
+    POLYMAS_LOG_FILE: join(retryDir, "requests.jsonl"),
+    POLYMAS_REQLOG_FILE: join(retryDir, "requests_in.jsonl"),
+    POLYMAS_SPEED_FILE: join(retryDir, "speed.json"),
+    POLYMAS_TRACE_DIR: join(retryDir, "trace"),
+    POLYMAS_BROKEN_RETRY: "on",
+  });
+  const brokenChunk = sse([["ANSWER", "<tool name=\"read\">\n<arg name=\"filePath\">a.txt"]]);
+  const goodChunk = sse([["ANSWER",
+    "<tool name=\"read\">\n<arg name=\"filePath\">a.txt</arg>\n</tool>"]]);
+  const missChunk = sse([["ANSWER",
+    "<tool name=\"write\">\n<arg name=\"path\">a.txt</arg>\n</tool>"]]);
+  const okWriteChunk = sse([["ANSWER",
+    "<tool name=\"write\">\n<arg name=\"path\">a.txt</arg>\n<arg name=\"content\">hi</arg>\n</tool>"]]);
+  const stR = { posts: [], gets: [], streams: 0, failNext: 0, sseChunks: [goodChunk], sseQueue: [] };
+  const gwR = new TsGateway(configFromEnv(envR), {
+    env: envR, upstream: undefined, upstreamOpts: makeStub(stR),
+  });
+  await gwR.warmup();
+  const startedR = await startGateway({
+    env: envR, port: 0, host: "127.0.0.1", gateway: gwR, skipCredentials: true,
+  });
+  const baseR = "http://127.0.0.1:" + startedR.server.address().port;
+  const hR = await call(baseR, "/health");
+
+  const toolsRead = [{ type: "function", function: { name: "read", description: "读文件",
+    parameters: { type: "object", properties: { filePath: { type: "string" } },
+      required: ["filePath"] } } }];
+  const toolsWrite = [{ type: "function", function: { name: "write", description: "写文件",
+    parameters: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } },
+      required: ["path", "content"] } } }];
+
+  // [11a] 非流式：第一轮块没收尾 ⇒ 重发 ⇒ 第二轮好块
+  stR.sseQueue = [brokenChunk, goodChunk];
+  stR.streams = 0;
+  const rR1 = await call(baseR, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", messages: [{ role: "user", content: "读 a.txt" }],
+      tools: toolsRead },
+  });
+  const streamsA = stR.streams;
+
+  // [11b] 流式：同样第一轮坏、第二轮好
+  stR.sseQueue = [brokenChunk, goodChunk];
+  stR.streams = 0;
+  const rR2 = await call(baseR, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", stream: true,
+      messages: [{ role: "user", content: "读 a.txt" }], tools: toolsRead },
+  });
+  const streamsB = stR.streams;
+
+  // [11c] 缺必填参数 ⇒ 同样重发（第一轮 write 只有 path）
+  stR.sseQueue = [missChunk, okWriteChunk];
+  stR.streams = 0;
+  const rR3 = await call(baseR, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", messages: [{ role: "user", content: "写 a.txt" }],
+      tools: toolsWrite },
+  });
+  const streamsC = stR.streams;
+
+  const logR = [];
+  try {
+    for (const line of readFileSync(envR.POLYMAS_LOG_FILE, "utf8").split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const d = JSON.parse(line);
+        if (d && d.event === "request") logR.push(d);
+      } catch { /* 坏行忽略 */ }
+    }
+  } catch { /* 没写日志也算信息，判据会红 */ }
+  const traceRetry = [];
+  try {
+    for (const line of readFileSync(join(envR.POLYMAS_TRACE_DIR, "upstream.jsonl"), "utf8").split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const d = JSON.parse(line);
+        if (d && d.kind === "retry") traceRetry.push(String(d.text || ""));
+      } catch { /* 坏行忽略 */ }
+    }
+  } catch { /* 同上 */ }
+
+  out.retry = {
+    health: safeJson(hR.text),
+    nonstream: { status: rR1.status, json: safeJson(rR1.text), streams: streamsA },
+    stream: { status: rR2.status, text: rR2.text, streams: streamsB },
+    missing: { status: rR3.status, json: safeJson(rR3.text), streams: streamsC },
+    log: logR,
+    trace_retry: traceRetry,
+  };
+  startedR.server.close();
+
+  // [11d] 开关缺省（off）⇒ **不许**重发：上游只被打 1 次
+  const offDir = mkdtempSync(join(tmpdir(), "polymas-retryoff-"));
+  const envO = Object.assign({}, env, {
+    POLYMAS_LOG_FILE: join(offDir, "requests.jsonl"),
+    POLYMAS_REQLOG_FILE: join(offDir, "requests_in.jsonl"),
+    POLYMAS_SPEED_FILE: join(offDir, "speed.json"),
+    POLYMAS_TRACE_DIR: join(offDir, "trace"),
+  });
+  const stO = { posts: [], gets: [], streams: 0, failNext: 0,
+    sseChunks: [brokenChunk], sseQueue: [brokenChunk] };
+  const gwO = new TsGateway(configFromEnv(envO), {
+    env: envO, upstream: undefined, upstreamOpts: makeStub(stO),
+  });
+  await gwO.warmup();
+  const startedO = await startGateway({
+    env: envO, port: 0, host: "127.0.0.1", gateway: gwO, skipCredentials: true,
+  });
+  const baseO = "http://127.0.0.1:" + startedO.server.address().port;
+  const hO = await call(baseO, "/health");
+  const rO = await call(baseO, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", messages: [{ role: "user", content: "读 a.txt" }],
+      tools: toolsRead },
+  });
+  let logO = null;
+  try {
+    for (const line of readFileSync(envO.POLYMAS_LOG_FILE, "utf8").split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const d = JSON.parse(line);
+        if (d && d.event === "request") logO = d;
+      } catch { /* 坏行忽略 */ }
+    }
+  } catch { logO = null; }
+  out.retry_off = {
+    health: safeJson(hO.text),
+    status: rO.status,
+    text: rO.text,
+    streams: stO.streams,
+    log: logO,
+  };
+  startedO.server.close();
 
   started.server.close();
   process.stdout.write(JSON.stringify(out) + "\n");
