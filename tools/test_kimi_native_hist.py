@@ -288,6 +288,11 @@ cn = B["clip_native"]
 check("[18] 裁剪保留头块与尾块",
       '<|open|>message role="user"<|sep|>头' in cn and '<|open|>message role="user"<|sep|>尾' in cn,
       repr(cn[:120]))
+# ⭐ 2026-12-07：工具声明块恒在最前且**不参与裁剪**（它是官方 system 段的 render_tools，
+#   裁掉模型就不知道有哪些工具）。同一裁剪用例里必须还在。
+check("[18a] 裁剪后工具声明块仍在（不参与裁剪）",
+      'type="tool-declare"' in cn and '# Tools' in cn,
+      repr(cn[:160]))
 check("[18b] 中间块被省略，且省略提示是官方形状的 system 消息块",
       "<|sep|>中" not in cn
       and re.search(r'<\|open\|>message role="system"<\|sep\|>\[…中间省略 \d+ 字…\]'

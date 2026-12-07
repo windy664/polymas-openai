@@ -90,9 +90,14 @@ export function buildAgentQuestion(
   const out: string[] = [];
   if (native !== null) {
     // ⭐ 原生路径：每条消息一块（官方形状自带 <|end_of_msg|>），裁剪仍是**消息边界原子**的
+    // ⭐⭐ 但**工具声明块不参与裁剪**（2026-12-07 CI 抓到）：它等价于官方 system 段的
+    //    render_tools——裁掉它模型就不知道有哪些工具/参数。声明块恒在最前，先扣掉再裁消息。
     if (native.length) {
-      const [head2, tail2, omitted2] = clipHistory(native, maxContextChars());
-      const kept2 = head2.slice();
+      const decl2 = native.filter((b) => b.indexOf('type="tool-declare"') >= 0);
+      const msgs2 = native.filter((b) => b.indexOf('type="tool-declare"') < 0);
+      const [head2, tail2, omitted2] = clipHistory(msgs2, maxContextChars());
+      const kept2 = decl2.slice();
+      for (const t of head2) kept2.push(t);
       if (omitted2) kept2.push(kimiSystemNote("[…中间省略 " + String(omitted2) + " 字…]"));
       for (const t of tail2) kept2.push(t);
       out.push(kept2.join(""));
