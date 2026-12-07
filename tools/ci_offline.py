@@ -34,6 +34,9 @@ CORE = [
     "tools/test_prod_cases.py",
     # ⭐ 空闲 15 分钟清历史（按会话指纹计时；两层都清：不渲染历史 + 打 cleanTime）
     "tools/test_idle_reset.py",
+    # ⭐ 裸参数块（外壳丢失）⇒ schema 签名反推工具名重建调用；重建不出来也**不许 502**
+    #   （2026-12-07 15:13 生产事故：deepseek 因此完全不可用）
+    "tools/test_bareargs.py",
     # ⭐ 各家原生工具信封的解析兜底（DSML / Kimi K3 XTML / GLM-5.x / Qwen3.8）
     "tools/test_native_proto.py",
     # ⭐ 协议「看模型下菜」：家族映射只认有官方依据的型号 + 按家族教原生信封

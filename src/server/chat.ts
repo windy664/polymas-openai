@@ -580,7 +580,8 @@ export async function handleChatNonStream(
   // ⭐⭐ 2026-12-07 用户要求：解析失误（模型本来要调工具、协议写坏）且自动修复 + 重发都没救回
   //    ⇒ 这条消息**不许往下游发**：发出去就是「只有文本、没有工具调用」，opencode 会卡住。
   //    （生产实证：40 条 proto_broken=1 且 tool_calls=0，其中 32 条是 200 + 残片正文。）
-  const brokenNoCalls = p.protoMode && !pyTruthy(tcs) && diag["proto_broken"] ? true : false;
+  // ⭐ 2026-12-07 15:13 生产事故后：proto_degraded（裸参数块重建不出来）**不 502**，正文照发。
+  const brokenNoCalls = p.protoMode && !pyTruthy(tcs) && diag["proto_broken"] && !diag["proto_degraded"] ? true : false;
   const blank = !pyTruthy(tcs) && (pyStrip(comp) === "" || brokenNoCalls);
   // ⭐ 2026-12-07：空答复分两种，别一律说「上游未返回任何内容」——
   //    上游其实给了内容，只是工具调用没闭合被我们拒绝执行（kimi-k3.1-pro 00:16:39 就是这种）。
@@ -618,6 +619,11 @@ export async function handleChatNonStream(
     proto_broken: diag["proto_broken"] ? 1 : 0,
     truncated: diag["truncated"] ? 1 : 0,
     stripped: diag["stripped"] ? 1 : 0,
+    // ⭐ 裸参数块重建 / 降级留痕（纪律③）
+    proto_recovered: diag["proto_recovered"] ?? null,
+    proto_rescue: diag["proto_rescue"] ?? null,
+    proto_degraded: diag["proto_degraded"] ? 1 : 0,
+    bare_keys: diag["bare_keys"] ?? null,
     proto_shape: diag["proto_shape"] ?? null,
     native_family: diag["native_family"] ?? null,
     tool_names: diag["tool_names"] ?? null,

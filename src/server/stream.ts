@@ -268,7 +268,7 @@ export async function handleChatStream(
           sink.write(openaiToolCallChunk(i, "", "", args, deps.now));
         }
         finishReason = "tool_calls";
-      } else if (sDiag["proto_broken"]) {
+      } else if (sDiag["proto_broken"] && !sDiag["proto_degraded"]) {
         // ⭐⭐ 2026-12-07 用户要求：解析失误（模型本来要调工具、协议写坏）且自动修复 + 重发都没救回
         //    ⇒ 这条消息**不许往下游发**：否则客户端只拿到残片文本、一个工具调用都没有。
         upErr = "truncated_tool_call: 上游工具调用不完整，已拒绝执行（"
@@ -418,6 +418,11 @@ export async function handleChatStream(
       proto_broken: sDiag["proto_broken"] ? 1 : 0,
       truncated: sDiag["truncated"] ? 1 : 0,
       stripped: sDiag["stripped"] ? 1 : 0,
+      // ⭐ 裸参数块重建 / 降级留痕（纪律③）：degraded 照样下发了正文，日志里必须看得见
+      proto_recovered: sDiag["proto_recovered"] ?? null,
+      proto_rescue: sDiag["proto_rescue"] ?? null,
+      proto_degraded: sDiag["proto_degraded"] ? 1 : 0,
+      bare_keys: sDiag["bare_keys"] ?? null,
       proto_shape: sDiag["proto_shape"] ?? null,
       native_family: sDiag["native_family"] ?? null,
       tool_names: sDiag["tool_names"] ?? null,

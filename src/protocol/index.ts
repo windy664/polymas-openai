@@ -7,6 +7,7 @@
 import { PY_S_CLASS, pyStrip, pyRstrip } from "./pyjson.ts";
 import { extractTagCalls, stripSpans, type ToolSpecs } from "./tags.ts";
 import { extractNativeCalls } from "./native.ts";
+import { recoverBareCalls } from "./bareargs.ts";
 import { repairAnswer } from "./repair.ts";
 
 export * from "./pyjson.ts";
@@ -131,10 +132,30 @@ export function parseAgentReply(
   //       ③ 不能落在反引号里（摘要里写 `<parameter name=…>` 是提及，不是调用）。
   const trace = traceTagOf(text);
   if (trace !== "") {
-    d["proto_broken"] = true;
     d["proto_shape"] = "trace_no_call";
     d["proto_trace"] = trace;
-    return ["text", text];
+    // ⭐⭐ 2026-12-07 转换层重建（用户要求「修转换层本身，不许逐形状打补丁」）：
+    //    外壳丢了，但参数名集合还在 ⇒ 拿它当**签名**去匹配客户端下发的 tools schema，
+    //    唯一命中就重建调用（生产实证 15:13:55 deepseek：{description,timeout_ms,code} ⇒ run_code）。
+    const rec = recoverBareCalls(text, allowed || [], sp, d);
+    d["bare_keys"] = rec.keys.slice(0, 8);
+    if (rec.calls.length) {
+      d["kind"] = "calls";
+      d["bare_calls"] = rec.calls.length;
+      d["proto_recovered"] = "bare_args";
+      d["proto_broken"] = false;
+      d["answer_text"] = stripSpans(text, rec.spans); // ⭐ 块外正文不许丢
+      return ["calls", rec.calls];
+    }
+    // ⛔ 重建不出来也**不许 502**（2026-12-07 15:13 生产事故：deepseek 因此完全不可用）：
+    //    降级成「剥掉裸参数残片 + 正文照发」，日志留痕 proto_broken / proto_rescue / proto_degraded。
+    //    ⭐ proto_degraded 是 server 层的闸：它决定这一轮**不下发成错误**，而不是「静默伪装成功」。
+    d["proto_broken"] = true;
+    d["proto_rescue"] = rec.reason;
+    d["proto_degraded"] = true;
+    // 只有「参数名确实落在某个工具的 schema 里」才敢剥（那确实是调用意图）；
+    // 连 schema 都不沾边的，多半是正文里的提及 ⇒ 一个字节都不动（text_untouched 判据靠这条）。
+    return ["text", rec.matched ? stripSpans(text, rec.spans) : text];
   }
 
   // 没有任何 <tool> 标签 ⇒ 整段就是回答正文
