@@ -1,13 +1,15 @@
-name: 全部测试
-run-name: 全部测试（${{ github.event_name }}）
+name: Tests
+run-name: Tests
 
 # ═══════════════════════════════════════════════════════════════════════
-# 这份 workflow 只做三件事 —— 一个 job 一件事，侧栏一眼看懂：
+# 五个 job，一个 job 一件事。
+# ⭐ job / step 标题一律用英文：GitHub 侧栏按标题宽度排版，中文更宽容易错行、看起来乱。
 #
-#   changes    判断这次改动要不要跑真上游冒烟（省账号会话）
-#   offline    离线判据（不联网，每条判据都有中文名）   每次 push / PR 都跑
-#   mutation   变异测试（把实现改坏，看判据会不会红）   不阻塞合并
-#   smoke      真上游冒烟 + opencode 能力评分           改了代码才跑
+#   changes      Detect changes      判断这次改动要不要跑真上游冒烟（省账号会话）
+#   offline      Offline checks      离线判据（不联网）               每次 push / PR 都跑
+#   mutation     Mutation tests      变异测试（把实现改坏，看判据会不会红）
+#   smoke        Live smoke + score  真上游冒烟 + agent 能力评分       改了代码才跑
+#   proto_matrix Protocol matrix     各模型协议转换冒烟（真上游）
 #
 # ⚠️ 真上游冒烟每次都在课代表账号留**删不掉**的会话：
 #    · push 只跑 fast（约 5 条会话，只验机械判据 A1–A8 + H）
@@ -82,12 +84,16 @@ on:
         required: false
         default: ""
 
+# ⭐ 最小权限：这个 workflow 只读仓库，不需要写权限
+permissions:
+  contents: read
+
 jobs:
   # ─────────────────────────────────────────────────────────────────────
   # ① 要不要跑真上游冒烟（省账号会话：只改文档就别打上游）
   # ─────────────────────────────────────────────────────────────────────
   changes:
-    name: 判断这次改动要不要跑真上游冒烟
+    name: Detect changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -97,7 +103,7 @@ jobs:
         with:
           fetch-depth: 0
       - id: f
-        name: 看这次改了哪些文件
+        name: Check changed files
         run: |
           # 不是 push（PR / 手动 / cron）⇒ 一律跑冒烟
           if [ "${{ github.event_name }}" != "push" ]; then
@@ -127,7 +133,7 @@ jobs:
   # ② 离线判据（不联网）—— 清单与中文名都在 tools/ci_offline.py
   # ─────────────────────────────────────────────────────────────────────
   offline:
-    name: 离线判据（不联网 · 每条判据都有中文名）
+    name: Offline checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -135,11 +141,12 @@ jobs:
       - uses: ./.github/actions/setup
       # ⭐ tools/check_undeclared.py（静态闸门：未声明标识符 TS2304）要 deno；
       #    没装就装 —— 判据自己在缺 deno 时会**明确失败**，不许静默跳过。
-      - name: 装 deno（静态闸门要用）
+      - name: Setup Deno
         uses: denoland/setup-deno@v1
         with:
-          deno-version: v2.x
-      - name: 跑全部离线判据（PR 只跑 core，其余跑全集）
+          # ⭐ 钉死小版本：不钉的话 v2 任意小版本改行为，这条闸门会在没改代码时突然变红
+          deno-version: v2.9.8
+      - name: Run offline checks
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             python3 -u tools/ci_offline.py --list core
@@ -156,29 +163,29 @@ jobs:
   #       ⭐ 用户要求「所有测试都在 workflow 里跑，不在本机跑」⇒ 原先手工验的变异全部搬进来。
   # ─────────────────────────────────────────────────────────────────────
   mutation:
-    name: 变异测试（把实现改坏，看判据会不会红 · 不阻塞合并）
+    name: Mutation tests
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - name: 变异 · 冒烟分层（smoke_tier）
+      - name: Mutation: smoke_tier
         continue-on-error: true
         run: |
           set -o pipefail
           python3 -u tools/mut_smoke_tier.py 2>&1 | tee mut_smoke_tier.log
-      - name: 变异 · TS 网关装配（ts_gateway）
+      - name: Mutation: ts_gateway
         continue-on-error: true
         run: |
           set -o pipefail
           python3 -u tools/mut_ts_gateway.py 2>&1 | tee mut_ts_gateway.log
-      - name: 变异 · 入站旧协议清洗（hist_oldproto）
+      - name: Mutation: hist_oldproto
         continue-on-error: true
         run: |
           set -o pipefail
           python3 -u tools/mut_hist_oldproto.py 2>&1 | tee mut_hist_oldproto.log
-      - name: 汇总变异数字（绿勾 ≠ 通过，必须看数字）
+      - name: Summarize mutation results
         if: always()
         run: |
           {
@@ -203,12 +210,30 @@ jobs:
             done
           } >> "$GITHUB_STEP_SUMMARY"
 
+          # ⭐ 绿勾必须等于通过：任一套件没跑到「结果: PASS」就让这一步失败。
+          #    上面三个变异 step 仍是 continue-on-error（要跑完所有套件、都要汇总），
+          #    由这里统一裁定 —— 以前没有这一步 ⇒ workflow 永远绿，"是否通过"只能靠人肉看数字。
+          rc=0
+          for s in smoke_tier ts_gateway hist_oldproto; do
+            f="mut_$s.log"
+            if [ ! -e "$f" ]; then
+              echo "::error title=变异测试没跑::$s 的日志不存在（step 没启动 / 被取消）"
+              rc=1
+              continue
+            fi
+            if ! grep -aq "^结果:[[:space:]]*PASS" "$f"; then
+              echo "::error title=变异测试未通过::$s"
+              rc=1
+            fi
+          done
+          exit $rc
+
   # ─────────────────────────────────────────────────────────────────────
   # ④ 真上游冒烟 —— 唯一能验真上游行为的闸门
   #    被测对象 = src/main.ts（生产在跑的那份）；2026-12-06 起只有这一条路
   # ─────────────────────────────────────────────────────────────────────
   smoke:
-    name: 真上游冒烟 + opencode 能力评分（${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}）
+    name: Live smoke
     needs: changes
     if: github.event_name != 'pull_request' && (github.event_name != 'push' || needs.changes.outputs.smoke == 'true')
     runs-on: ubuntu-latest
@@ -239,27 +264,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - name: secret 自检（缺了就早失败，别把时间烧在起网关上）
+      - name: Verify secrets
         run: |
           if [ -z "${POLYMAS_COOKIE:-}" ] || [ -z "${POLYMAS_TOKEN:-}" ] || [ -z "${POLYMAS_ZHSUID:-}" ]; then
             echo "::error title=缺 secret（不是代码坏了）::缺 POLYMAS_COOKIE / POLYMAS_TOKEN / POLYMAS_ZHSUID ⇒ 在开发机上跑 tools/ci_set_secrets.sh"
             exit 1
           fi
           echo "三个 secret 都在（值不打印）"
-      - name: 打印本次被测配置（看结果前先看这个）
+      - name: Print test configuration
         run: |
           echo "被测网关：${CI_SMOKE_GATEWAY}（src/main.ts = 生产在跑的那份）"
           echo "课程：${CI_SMOKE_COURSE}（永远排除 网络空间安全导论）"
           echo "模型：${CI_SMOKE_MODEL}"
           echo "层：${CI_SMOKE_TIER}；PLAIN_FINAL=${POLYMAS_PLAIN_FINAL} TOOL_SCAFFOLD=${POLYMAS_TOOL_SCAFFOLD} BLOCK_AT=${POLYMAS_TOOL_BLOCK_AT:-尾部} HIST_TOOL_CHARS=${POLYMAS_HIST_TOOL_CHARS:-不截断}"
-      - name: 跑冒烟 + 能力评分
+      - name: Run live smoke + agent score
         run: |
           if [ "${{ github.event.inputs.matrix }}" = "1" ]; then
             python3 -u tools/ci_smoke.py --matrix
           else
             python3 -u tools/ci_smoke.py
           fi
-      - name: 归档报告（判据红的时候靠它查「为什么」）
+      - name: Upload smoke artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -285,7 +310,7 @@ jobs:
   #    ⚠️ 每个模型一条**删不掉**的会话 ⇒ push 只跑 5 个家族代表；cron / 手动跑全部。
   # ─────────────────────────────────────────────────────────────────────
   proto_matrix:
-    name: 各模型协议转换冒烟（真上游 · 每模型一条会话）
+    name: Protocol matrix
     needs: changes
     if: github.event_name != 'pull_request' && (github.event_name != 'push' || needs.changes.outputs.smoke == 'true')
     runs-on: ubuntu-latest
@@ -306,16 +331,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - name: secret 自检（缺了就早失败）
+      - name: Verify secrets
         run: |
           if [ -z "${POLYMAS_COOKIE:-}" ] || [ -z "${POLYMAS_TOKEN:-}" ] || [ -z "${POLYMAS_ZHSUID:-}" ]; then
             echo "::error title=缺 secret（不是代码坏了）::缺 POLYMAS_COOKIE / POLYMAS_TOKEN / POLYMAS_ZHSUID"
             exit 1
           fi
           echo "三个 secret 都在（值不打印）"
-      - name: 跑协议转换冒烟
+      - name: Run protocol matrix
         run: python3 -u tools/ci_proto_matrix.py
-      - name: 归档报告（判据红的时候靠它查「为什么」）
+      - name: Upload protocol-matrix artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
