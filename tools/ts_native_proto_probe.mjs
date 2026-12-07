@@ -40,20 +40,28 @@ const ALLOWED = ["run_code", "probe_tool", "count_tool", "shell", "types_tool", 
 //    （拿生产反推当依据 = 自证型假绿）⇒ 现在一律按官方单竖线。
 const B = "\uFF5C";
 const HALF = "|";
-//: 四种形态（实测口径，判据照此比对）：
-//:   ① 官方全角 ｜DSML｜  ⇒ 必须派发
-//:   ② 半角 |DSML|      ⇒ 必须派发（上游偶尔写半角）
-//:   ③ 双竖线 ‖DSML‖    ⇒ **不许**派发（教错过的形状；用户：历史不用管）
-//:   ④ 混合体 <tool name=…> + DSML 参数标签 ⇒ 必须派发（16:02 生产实证）
+//: 形态清单（**只按生产实证**，判据照此比对）：
+//:   ① 官方全角 ｜DSML｜（官方 dsml_token 字节）        ⇒ 必须派发
+//:   ② 半角 |DSML|                                     ⇒ 必须派发
+//:   ③ 双全角 ｜｜DSML｜｜ ← **上游自己吐的**（16:46:55 trace 原文）⇒ 必须派发
+//:   ④ 混合 ｜｜DSML｜|（左双全角、右全+半）← 上游自己吐的（16:49:25 trace 原文）⇒ 必须派发
+//:   ⑤ 混合体 <tool name=…> + DSML 参数标签             ⇒ 必须派发（16:02 生产实证）
+//: ⚠️ 2026-12-07 教训：曾把「双竖线」当成「我们自己教错的形状」直接拒收 ⇒
+//:    上游真吐那两种时被**静默丢弃**（tool_calls=0 而 proto_broken=0 ⇒ 用户看不到任何报错）。
+function dsmlOfLR(l, r) {
+  return "<" + l + "DSML" + r + " calls>\n"
+    + "<" + l + "DSML" + r + " invoke name=\"run_code\">\n"
+    + "<" + l + "DSML" + r + " parameter name=\"code\" string=\"true\">const r = 1;\nreturn r;</" + l + "DSML" + r + " parameter>\n"
+    + "<" + l + "DSML" + r + " parameter name=\"description\" string=\"true\">读取</" + l + "DSML" + r + " parameter>\n"
+    + "</" + l + "DSML" + r + " invoke>\n</" + l + "DSML" + r + " calls>";
+}
 function dsmlOf(sep) {
-  return "<" + sep + "DSML" + sep + " calls>\n"
-    + "<" + sep + "DSML" + sep + " invoke name=\"run_code\">\n"
-    + "<" + sep + "DSML" + sep + " parameter name=\"code\" string=\"true\">const r = 1;\nreturn r;</" + sep + "DSML" + sep + " parameter>\n"
-    + "<" + sep + "DSML" + sep + " parameter name=\"description\" string=\"true\">读取</" + sep + "DSML" + sep + " parameter>\n"
-    + "</" + sep + "DSML" + sep + " invoke>\n</" + sep + "DSML" + sep + " calls>";
+  return dsmlOfLR(sep, sep);
 }
 const DSML_HALF = dsmlOf(HALF);
 const DSML_DOUBLE_FULL = dsmlOf(B + B);
+//: 上游实吐的混合分隔符（左：双全角；右：全角+半角）—— 16:49:25 trace 原文
+const DSML_MIXED_BARS = dsmlOfLR(B + B, B + HALF);
 const DSML_MIXED = "<tool name=\"run_code\">\n"
   + "<" + B + "DSML" + B + " parameter name=\"description\" string=\"true\">读取</" + B + "DSML" + B + " parameter>\n"
   + "<" + B + "DSML" + B + " parameter name=\"code\" string=\"true\">const r = 1;\nreturn r;</" + B + "DSML" + B + " parameter>\n"
@@ -75,7 +83,8 @@ const OFFICIAL_DSML = "<｜DSML｜ calls>\n"
   + "<｜DSML｜ parameter name=\"code\" string=\"true\">const r = 1;\nreturn r;</｜DSML｜ parameter>\n"
   + "<｜DSML｜ parameter name=\"description\" string=\"true\">读取</｜DSML｜ parameter>\n"
   + "</｜DSML｜ invoke>\n</｜DSML｜ calls>";
-// ⛔ 双竖线（我们**教错过**的形状）：现在**必须认不出**（用户：历史不用管，清空一次上下文）
+// ⚠️ 上游**自己**吐的双全角分隔符（16:46:55 trace 原文）⇒ 现在**必须派发**
+//    （曾被当成「我们教错的形状」拒收 ⇒ 生产静默丢调用）
 const DOUBLE_DSML = "<｜｜DSML｜｜ calls>\n"
   + "<｜｜DSML｜｜ invoke name=\"run_code\">\n"
   + "<｜｜DSML｜｜ parameter name=\"code\" string=\"true\">x</｜｜DSML｜｜ parameter>\n"
@@ -214,7 +223,15 @@ const specs = toolSpecs(parsed.value);
 function parse(text) {
   const d = {};
   const [kind, val] = parseAgentReplySafe(text, ALLOWED, d, specs);
-  return { kind: kind, val: val, diag: d };
+  const calls = kind === "calls" && Array.isArray(val) ? val : [];
+  return {
+    kind: kind,
+    val: val,
+    diag: d,
+    n_calls: calls.length,
+    name: calls.length ? String(calls[0][0]) : null,
+    args: calls.length ? String(calls[0][1]) : null,
+  };
 }
 
 function strip(text) {
@@ -228,6 +245,7 @@ process.stdout.write(JSON.stringify({
   dsml_half: parse(DSML_HALF),
   dsml_double: parse(DOUBLE_DSML),
   dsml_double_full: parse(DSML_DOUBLE_FULL),
+  dsml_mixed_bars: parse(DSML_MIXED_BARS),
   dsml_mixed: parse(MIXED_DSML),
   dsml_trunc: parse(DSML_TRUNC),
   dsml_rejected: parse(DSML_REJECTED),

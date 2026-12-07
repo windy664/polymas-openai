@@ -47,17 +47,31 @@ export interface RepairResult {
  * ⭐ 官方原文：dsml_token = "｜DSML｜"（全角竖线，encoding/encoding.py）
  * ⇒ <｜DSML｜ …> 的两个 ｜ 都必须**原样保留**。
  */
-function isOfficialDsmlSeparator(text: string, i: number): boolean {
-  // 向前找 "｜DSML｜"：text[i] 是左竖线 ⇒ 右竖线在 i+6（｜DSML｜ 共 6 个字符）
-  if (i + 6 <= text.length && text.slice(i, i + 6) === "｜DSML｜") return true;
-  // text[i] 是右竖线 ⇒ 左竖线在 i-5
-  if (i >= 5 && text.slice(i - 5, i + 1) === "｜DSML｜") return true;
-  return false;
+const DSML_SEP_RE = /[｜|]{1,2}\s*DSML\s*[｜|]{1,2}/g;
+/**
+ * DSML 分隔符里**所有竖线的位置**（一个都不许被 A 类全角还原改写）。
+ * ⭐ 2026-12-07 生产实证：上游 deepseek 自己会吐
+ *   <｜DSML｜ …>（官方单竖线）、<｜｜DSML｜｜ …>（双全角）、<｜｜DSML｜| …>（混合）
+ *   ⇒ 分隔符 = 1~2 个竖线（全角 ｜ / 半角 | 混着来），左右独立。
+ *   改写任何一个都会让正则认不出 ⇒ **静默丢调用**（proto_broken 仍是 0）。
+ */
+function dsmlSeparatorBars(text: string): Set<number> {
+  const bars = new Set<number>();
+  DSML_SEP_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = DSML_SEP_RE.exec(text)) !== null) {
+    for (let i = m.index; i < m.index + m[0].length; i++) {
+      const c = text[i];
+      if (c === FULLWIDTH_BAR || c === "|") bars.add(i);
+    }
+  }
+  return bars;
 }
 
 export function normalizeProtoTokens(text: string): { text: string; n: number } {
   let n = 0;
   let out = "";
+  const sepBars = dsmlSeparatorBars(text);
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     if (ch === FULLWIDTH_BAR) {
@@ -65,7 +79,7 @@ export function normalizeProtoTokens(text: string): { text: string; n: number } 
       //    （dsml_token = "｜DSML｜"，encoding/encoding.py 原文）
       //    ⇒ A 类还原**不许碰它**（改了就把官方字节改坏，解析侧反而认不出）。
       //    实测：<｜DSML｜ calls> 被改成 <|DSML｜ calls> ⇒ 正则不匹配 ⇒ 静默丢调用。
-      if (isOfficialDsmlSeparator(text, i)) {
+      if (sepBars.has(i)) {
         out += ch;
         continue;
       }

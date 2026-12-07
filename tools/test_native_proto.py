@@ -78,6 +78,8 @@ def first_call(x):
 
 
 def args_of(s: str) -> dict:
+    if not isinstance(s, str):
+        return {}
     try:
         d = json.loads(s)
     except ValueError:
@@ -94,14 +96,14 @@ check("1.3 description 逐字等于期望", d.get("description") == WANT_DSML_DE
 check("1.4 记 native_family=dsml", r["dsml"]["diag"].get("native_family") == ["dsml"],
       repr(r["dsml"]["diag"]))
 
-#: ⛔ 2026-12-07 用户指示「历史不用管，清空一次上下文」⇒ 双竖线**不再被接受**。
-#:   以前这条判据拿双竖线当输入 ⇒ 等于把我们教错的形状钉成「标准」（自证型假绿）。
-#:
-#: ⭐⭐ 2026-12-07 用户纠正「怎么一直都是搞错的」后重查官方源（deepseek-ai/DeepSeek-V4.1-Flash
-#:   的 chat_template.jinja + encoding/encoding.py）⇒ 官方分隔符 dsml_token = "｜DSML｜"（**全角**）。
-#:   而**修复层**（repair.ts 的 A 类全角还原）会把「紧跟 < 或紧接 >」的 ｜ 改成半角
-#:   ⇒ 官方字节 <｜DSML｜ calls> 被改成 <|DSML｜ calls>（混合体）⇒ 解析认不出 ⇒ **静默丢调用**。
-#:   ⇒ 本段判据钉死四种形态的真实行为（期望值全部硬编码，不引用被测常量）：
+#: ⭐⭐ 官方分隔符 dsml_token = "｜DSML｜"（全角，deepseek-ai/DeepSeek-V4.1-Flash 的
+#:   chat_template.jinja + encoding/encoding.py）⇒ **教学**侧照此教。
+#: ⚠️⚠️ 2026-12-07 生产实证（trace 原文 16:46:55 / 16:49:25）：上游 deepseek **自己**
+#:   就会吐 <｜｜DSML｜｜ …>（双全角）与 <｜｜DSML｜| …>（混合）⇒
+#:   解析侧只认官方单竖线 ⇒ 这些调用被**静默丢弃**（tool_calls=0 而 proto_broken=0
+#:   ⇒ 用户看不到任何报错，只看到「模型说一半停住了」）。
+#:   ⇒ 判据必须把「上游真吐的每种形状」都钉成**必须派发**；
+#:   ⛔ 不许再拿「我们教错的形状」当拒收理由（**生产流量优先于教学口径**）。
 
 def dsml_case(key):
     c = r.get(key) or {}
@@ -128,24 +130,35 @@ check("1.10 ✅ 半角 |DSML| 能派发 run_code",
 check("1.11 ✅ 半角字节的 code 参数逐字等于期望",
       halfd.get("code") == WANT_DSML_CODE, repr(halfd))
 
-#: ③ ⛔ 双竖线（我们教错过的形状）⇒ **不许**派发
-dbl = r.get("dsml_double") or {}
-check("1.12 ⛔ 双竖线写法不再被接受（教错过的形状）",
-      (dbl.get("n_calls") or 0) == 0, repr(dbl))
-check("1.13 ⛔ 双竖线不许被记成 native_family=dsml",
-      "dsml" not in ((dbl.get("diag") or {}).get("native_family") or []),
-      repr(dbl.get("diag")))
-dbl2 = r.get("dsml_double_full") or {}
-check("1.14 ⛔ 双竖线（连写两段）同样不许被接受",
-      (dbl2.get("n_calls") or 0) == 0, repr(dbl2))
+#: ③ 上游**自己**吐的双全角 ｜｜DSML｜｜（16:46:55 trace 原文）⇒ **必须派发**
+dbl, dbld = dsml_case("dsml_double")
+check("1.12 ✅ 上游实吐的双全角 ｜｜DSML｜｜ 必须派发 run_code",
+      (dbl.get("n_calls") or 0) == 1 and dbl.get("name") == WANT_RUN_CODE,
+      repr(dbl))
+check("1.13 ✅ 双全角的 code 参数逐字等于期望",
+      dbld.get("code") == WANT_DSML_CODE, repr(dbld))
+check("1.14 ✅ 双全角不许被判 proto_broken（不许静默丢）", not dbl.get("proto_broken"), repr(dbl))
+dbl2, dbl2d = dsml_case("dsml_double_full")
+check("1.15 ✅ 双全角（另一组形状）同样必须派发",
+      (dbl2.get("n_calls") or 0) == 1 and dbl2d.get("description") == WANT_DSML_DESC,
+      repr(dbl2))
+
+#: ③' 上游实吐的混合分隔符 ｜｜DSML｜|（左双全角、右全+半，16:49:25 trace 原文）⇒ **必须派发**
+mbar, mbard = dsml_case("dsml_mixed_bars")
+check("1.16 ✅ 混合分隔符 ｜｜DSML｜| 必须派发 run_code",
+      (mbar.get("n_calls") or 0) == 1 and mbar.get("name") == WANT_RUN_CODE,
+      repr(mbar))
+check("1.17 ✅ 混合分隔符的 code 参数逐字等于期望",
+      mbard.get("code") == WANT_DSML_CODE, repr(mbard))
+check("1.18 ✅ 混合分隔符不许被判 proto_broken（不许静默丢）", not mbar.get("proto_broken"), repr(mbar))
 
 #: ④ ⭐⭐ 生产混合体（<tool name=…> + DSML 参数标签）⇒ 必须能派发（2026-12-07 16:02 实证）
 mix, mixd = dsml_case("dsml_mixed")
-check("1.15 ✅ 混合体（<tool> + DSML parameter）能派发 run_code",
+check("1.19 ✅ 混合体（<tool> + DSML parameter）能派发 run_code",
       (mix.get("n_calls") or 0) == 1 and mix.get("name") == WANT_RUN_CODE,
       repr(mix))
-check("1.16 ✅ 混合体的 code 参数逐字等于期望", mixd.get("code") == WANT_DSML_CODE, repr(mixd))
-check("1.17 ✅ 混合体的 description 参数逐字等于期望", mixd.get("description") == WANT_DSML_DESC, repr(mixd))
+check("1.20 ✅ 混合体的 code 参数逐字等于期望", mixd.get("code") == WANT_DSML_CODE, repr(mixd))
+check("1.21 ✅ 混合体的 description 参数逐字等于期望", mixd.get("description") == WANT_DSML_DESC, repr(mixd))
 
 print("[2] Kimi K3 XTML（官方 encoding_k3.py）")
 n, a = first_call(r["xtml_str"])

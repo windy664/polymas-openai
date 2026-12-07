@@ -111,7 +111,7 @@ const ZW = "[\\u200b-\\u200d\\ufeff]*";
 // ⇒ 参数开/闭标签允许 **DSML 前缀**。
 // ⚠️ 分隔符只认官方**单竖线** `｜DSML｜`（dsml_token = "｜DSML｜"）：
 //    双竖线是我们**教错过**的形状（用户指示：历史不用管，清空一次上下文）⇒ 不兼容。
-const DSMLP = "(?:｜\\s*DSML\\s*｜\\s*)?";
+const DSMLP = "(?:[｜|]{1,2}\\s*DSML\\s*[｜|]{1,2}\\s*)?";
 const FOREIGN_BLOCK_CLOSE_RE = new RegExp(
   "</" + ZW + "(?:invoke|function|tool_call)" + ZW + "\\s*>", "i");
 //: ⛔ 只按实证放宽：DSML 前缀（官方单竖线）+ 零宽字符。
