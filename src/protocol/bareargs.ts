@@ -43,7 +43,7 @@ function attrName(attrs: string): string {
   let m: RegExpExecArray | null;
   while ((m = ATTR_RE.exec(attrs)) !== null) {
     if (m[1] === "name" || m[1] === "key") {
-      return m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : (m[4] || "");
+      return m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : (m[4] || ""));
     }
   }
   return "";
