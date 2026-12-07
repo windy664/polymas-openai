@@ -59,6 +59,9 @@ WANT_RETRY_OK = {
     "重发仍空正文": 0,
     "重发拿到可用调用": 1,
     "重发调用缺必填": 0,
+    # ⭐ 2026-12-07 用户要求：协议仍坏 ⇒ 有正文也**不算**救回（那正是「只发文本没有工具调用」）
+    "重发拿到正文但协议仍坏": 0,
+    "重发协议坏且正文空": 0,
 }
 WANT_ALLOWED = {
     "on 快": True,
@@ -165,7 +168,7 @@ def main() -> int:
                "reason": trig_reason(row["trigger"])}
         check(got == want, "「%s」→ %r" % (row["label"], want), "实际 %r" % (got,))
 
-    print("[7] retryOkFor（重发后可用：非空正文或可用调用都算救回）", flush=True)
+    print("[7] retryOkFor（重发后可用：可用调用算救回；协议仍坏时正文不算）", flush=True)
     for row in r.get("retry_ok") or []:
         want = WANT_RETRY_OK.get(row["label"])
         check(row["got"] == want, "「%s」→ %r" % (row["label"], want), "实际 %r" % (row["got"],))

@@ -470,7 +470,10 @@ async function main() {
   const baseE = "http://127.0.0.1:" + startedE.server.address().port;
   const hE = await call(baseE, "/health");
 
-  stE.sseQueue = [emptyChunk, goodChunk];
+  // ⭐⭐ 非流式必须先给**两轮**空：gateway.ask 自带一轮重打（isBadAnswer 第一条就是 isEmptyAnswer），
+  //     只给一轮空会被它吃掉 ⇒ chat.ts 永远见不到空答复，broken_retry 也就不会触发（日志四个字段全空）。
+  //     生产真实形状是「内部两轮都空」⇒ 第三枪才轮到 chat.ts 的 broken_retry。
+  stE.sseQueue = [emptyChunk, emptyChunk, goodChunk];
   stE.streams = 0;
   const rE1 = await call(baseE, "/v1/chat/completions", {
     method: "POST", headers: AUTH,
@@ -479,6 +482,7 @@ async function main() {
   });
   const streamsE1 = stE.streams;
 
+  // ⭐ 流式走 gw.askStream（**没有**内部重打）⇒ 一轮空就能落到 stream.ts 的 broken_retry
   stE.sseQueue = [emptyChunk, goodChunk];
   stE.streams = 0;
   const rE2 = await call(baseE, "/v1/chat/completions", {
@@ -506,6 +510,67 @@ async function main() {
     questions: stE.questions || [],
   };
   startedE.server.close();
+
+  // ── [11f] 解析失败（模型本来要调工具、块没写完整）+ 重发也没救回 ⇒ 这条消息**不许往下游发** ──
+  // ⭐⭐ 2026-12-07 用户要求：先自动修 → 修不好才重发 → 仍然坏 ⇒ 不发。
+  //    生产实证：40 条 proto_broken=1 且 tool_calls=0，其中 32 条是 200 + 残片正文（opencode 只看到文本）。
+  const refuseDir = mkdtempSync(join(tmpdir(), "polymas-refuse-"));
+  const envF = Object.assign({}, env, {
+    POLYMAS_LOG_FILE: join(refuseDir, "requests.jsonl"),
+    POLYMAS_REQLOG_FILE: join(refuseDir, "requests_in.jsonl"),
+    POLYMAS_SPEED_FILE: join(refuseDir, "speed.json"),
+    POLYMAS_TRACE_DIR: join(refuseDir, "trace"),
+    POLYMAS_BROKEN_RETRY: "on",
+  });
+  // ⚠️ 坏块里**带一段正文**（生产的 32 条就是这种：残片正文 + 零工具调用）
+  const brokenTextChunk = sse([["ANSWER",
+    "我先看看文件。\n<tool name=\"read\">\n<arg name=\"filePath\">a.txt"]]);
+  const stF = { posts: [], gets: [], streams: 0, failNext: 0,
+    sseChunks: [brokenTextChunk], sseQueue: [] };
+  const gwF = new TsGateway(configFromEnv(envF), {
+    env: envF, upstream: undefined, upstreamOpts: makeStub(stF),
+  });
+  await gwF.warmup();
+  const startedF = await startGateway({
+    env: envF, port: 0, host: "127.0.0.1", gateway: gwF, skipCredentials: true,
+  });
+  const baseF = "http://127.0.0.1:" + startedF.server.address().port;
+
+  stF.sseQueue = [brokenTextChunk, brokenTextChunk];
+  stF.streams = 0;
+  const rF1 = await call(baseF, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", messages: [{ role: "user", content: "读 a.txt" }],
+      tools: toolsRead },
+  });
+  const streamsF1 = stF.streams;
+
+  stF.sseQueue = [brokenTextChunk, brokenTextChunk];
+  stF.streams = 0;
+  const rF2 = await call(baseF, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", stream: true,
+      messages: [{ role: "user", content: "读 a.txt" }], tools: toolsRead },
+  });
+  const streamsF2 = stF.streams;
+
+  const logF = [];
+  try {
+    for (const line of readFileSync(envF.POLYMAS_LOG_FILE, "utf8").split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const d = JSON.parse(line);
+        if (d && d.event === "request") logF.push(d);
+      } catch { /* 坏行忽略 */ }
+    }
+  } catch { /* 没写日志也算信息，判据会红 */ }
+  out.refuse_broken = {
+    nonstream: { status: rF1.status, text: rF1.text, streams: streamsF1 },
+    stream: { status: rF2.status, text: rF2.text, streams: streamsF2 },
+    log: logF,
+    questions: stF.questions || [],
+  };
+  startedF.server.close();
 
   // [11d] 开关缺省（off）⇒ **不许**重发：上游只被打 1 次
   const offDir = mkdtempSync(join(tmpdir(), "polymas-retryoff-"));

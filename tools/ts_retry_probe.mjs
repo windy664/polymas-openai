@@ -116,10 +116,15 @@ out.parsed = answers.map(([label, text]) => {
 
 // ── G. retryOkFor（重发后可用，2026-12-07 语义修正）──
 out.retry_ok = [
-  ["重发拿到非空正文", "text", [], true],
-  ["重发仍空正文", "text", [], false],
-  ["重发拿到可用调用", "calls", [["read", '{"filePath":"a.txt"}']], false],
-  ["重发调用缺必填", "calls", [["write", '{"path":"a"}']], true],
-].map(([label, kind, calls, textNonEmpty]) => ({ label: label, got: retryOkFor(kind, calls, specs, textNonEmpty === true) }));
+  ["重发拿到非空正文", "text", [], true, false],
+  ["重发仍空正文", "text", [], false, false],
+  ["重发拿到可用调用", "calls", [["read", '{"filePath":"a.txt"}']], false, false],
+  ["重发调用缺必填", "calls", [["write", '{"path":"a"}']], true, false],
+  ["重发拿到正文但协议仍坏", "text", [], true, true],
+  ["重发协议坏且正文空", "text", [], false, true],
+].map(([label, kind, calls, textNonEmpty, protoBroken]) => ({
+  label: label,
+  got: retryOkFor(kind, calls, specs, textNonEmpty === true, protoBroken === true),
+}));
 
 process.stdout.write(JSON.stringify(out) + "\n");

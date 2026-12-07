@@ -59,9 +59,9 @@ WANT_STREAM_STATUS = 200
 WANT_STREAM_LOG_RECORDS = 1
 WANT_STREAM_LOG_STATUS = 200
 WANT_STREAM_LOG_OK = 1
-# ⚠️ 2026-12-07：加了「流式重试」用例（[11b]）与「思考不截断」用例（[12]）
-#    ⇒ 整个进程里 stream=1 的摘要行变成 3 行
-WANT_STREAM_HUMAN_LINES = 4
+# ⚠️ 整个进程里 stream=1 的摘要行 = 6 条流式请求各一行（加场景必须同步改这里）：
+#    基础流式 [4] / 流式重试 [11] / 空流流式 [11e] / 坏消息不下发 [11f] / 长思考 [12] / 正文保留 [13]
+WANT_STREAM_HUMAN_LINES = 6
 WANT_AGENT_STATUS = 200
 WANT_AGENT_FINISH = "tool_calls"
 WANT_AGENT_TOOL = "read"
@@ -133,7 +133,8 @@ WANT_RETRY_MISS_ARGS = '{"path": "a.txt", "content": "hi"}'
 # ⭐ 2026-12-07 生产实证：上游偶发「静默关流」——零事件、零首字节、proto_broken=0，
 #    网关当正常 EOF 记成 empty_answer 且不重发（那 14 条精确 180.1~180.5s）。
 #    ⇒ 这类必须进重发；期望值在此独立硬编码，不取自被测代码。
-WANT_EMPTY_STREAMS = 2
+WANT_EMPTY_STREAMS = 2  # 流式（askStream 无内部重打）：空一轮 + 重发一轮
+WANT_EMPTY_STREAMS_NS = 3  # 非流式：ask 内部两轮空 + broken_retry 一轮
 WANT_EMPTY_LOGS = 2
 WANT_EMPTY_RETRY = 1
 WANT_EMPTY_ARM = "on"
@@ -142,7 +143,17 @@ WANT_EMPTY_OK = 1
 WANT_EMPTY_FINISH = "tool_calls"
 WANT_EMPTY_TOOL = "read"
 WANT_EMPTY_ARGS = '{"filePath": "a.txt"}'
-WANT_EMPTY_QUESTIONS = 4
+WANT_EMPTY_QUESTIONS = 5
+# ⭐⭐ 2026-12-07 用户要求：解析失败 + 重发也没救回 ⇒ 这条消息**不许往下游发**（先修 → 修不好才重发）
+WANT_REFUSE_STATUS = 502
+WANT_REFUSE_STREAMS = 2
+WANT_REFUSE_LOGS = 2
+WANT_REFUSE_RETRY = 1
+WANT_REFUSE_RETRY_OK = 0
+WANT_REFUSE_REASON_PREFIX = "refused:"
+WANT_REFUSE_ERR_MARK = "truncated_tool_call"
+WANT_REFUSE_TEXT_MARK = "我先看看文件"  # 残片正文**不许**出现在客户端拿到的内容里
+WANT_REFUSE_QUESTIONS = 4
 WANT_OFF_STATUS = 502
 WANT_OFF_STREAMS = 1
 WANT_OFF_LOG_RETRY = 0
@@ -554,8 +565,8 @@ def main() -> int:
     check(ens.get("status") == WANT_RETRY_STATUS,
           "空流非流式：第一轮零字节 ⇒ 重发后 → %d" % WANT_RETRY_STATUS,
           "实际 %r" % (ens.get("status"),))
-    check(ens.get("streams") == WANT_EMPTY_STREAMS,
-          "空流非流式：上游恰好被打 %d 次（零字节一轮 + 重发一轮）" % WANT_EMPTY_STREAMS,
+    check(ens.get("streams") == WANT_EMPTY_STREAMS_NS,
+          "空流非流式：上游恰好被打 %d 次（ask 内部两轮空 + broken_retry 一轮）" % WANT_EMPTY_STREAMS_NS,
           "实际 %r" % (ens.get("streams"),))
     ench = ((ens.get("json") or {}).get("choices") or [{}])[0]
     entcs = (ench.get("message") or {}).get("tool_calls") or []
@@ -589,9 +600,54 @@ def main() -> int:
               "实际 %r" % ([l.get("retry_ok") for l in elogs],))
 
     eqs = em.get("questions") or []
-    check(len(eqs) == WANT_EMPTY_QUESTIONS and eqs[0] == eqs[1] and eqs[2] == eqs[3],
-          "⭐ 真正发给上游的 question 抓到 %d 条，且重发那次与第一次**逐字相同**" % WANT_EMPTY_QUESTIONS,
+    check(len(eqs) == WANT_EMPTY_QUESTIONS and all(x == eqs[0] for x in eqs),
+          "⭐ 真正发给上游的 question 抓到 %d 条，且**每一次都与第一次逐字相同**" % WANT_EMPTY_QUESTIONS,
           "实际 %d 条" % len(eqs))
+
+    print("[11f] 解析失败 + 重发也没救回 ⇒ 这条消息**不许往下游发**", flush=True)
+    fb = r.get("refuse_broken") or {}
+    fns = fb.get("nonstream") or {}
+    fns_text = fns.get("text") or ""
+    check(fns.get("status") == WANT_REFUSE_STATUS,
+          "非流式：坏消息不下发 ⇒ %d" % WANT_REFUSE_STATUS,
+          "实际 %r" % (fns.get("status"),))
+    check(WANT_REFUSE_TEXT_MARK not in fns_text,
+          "非流式：残片正文**没有**发给客户端", "实际 %r" % (fns_text[:200],))
+    fsm = fb.get("stream") or {}
+    fsm_text = fsm.get("text") or ""
+    check(WANT_REFUSE_TEXT_MARK not in fsm_text,
+          "流式：残片正文**没有**发给客户端", "实际 %r" % (fsm_text[:200],))
+    check(WANT_REFUSE_ERR_MARK in fsm_text and "data: [DONE]" not in fsm_text,
+          "流式：走错误帧 %r 且**没有** [DONE]" % WANT_REFUSE_ERR_MARK,
+          "实际 %r" % (fsm_text[:200],))
+    check(fns.get("streams") == WANT_REFUSE_STREAMS and fsm.get("streams") == WANT_REFUSE_STREAMS,
+          "上游各被打 %d 次（第一轮 + 重发一轮）" % WANT_REFUSE_STREAMS,
+          "实际 ns=%r sm=%r" % (fns.get("streams"), fsm.get("streams")))
+    flogs = fb.get("log") or []
+    check(len(flogs) == WANT_REFUSE_LOGS, "两条请求都留了日志", "实际 %d 条" % len(flogs))
+    if len(flogs) == WANT_REFUSE_LOGS:
+        check(all(l.get("status") == WANT_REFUSE_STATUS and l.get("ok") == 0 for l in flogs),
+              "日志 status == %d 且 ok == 0" % WANT_REFUSE_STATUS,
+              "实际 %r" % ([(l.get("status"), l.get("ok")) for l in flogs],))
+        check(all(l.get("proto_broken") == 1 and l.get("tool_calls") == 0 for l in flogs),
+              "日志 proto_broken == 1 且 tool_calls == 0",
+              "实际 %r" % ([(l.get("proto_broken"), l.get("tool_calls")) for l in flogs],))
+        check(all(l.get("retry") == WANT_REFUSE_RETRY for l in flogs),
+              "日志 retry == %d（确实重发过）" % WANT_REFUSE_RETRY,
+              "实际 %r" % ([l.get("retry") for l in flogs],))
+        check(all(str(l.get("retry_reason") or "").startswith(WANT_REFUSE_REASON_PREFIX) for l in flogs),
+              "日志 retry_reason 以 %r 开头" % WANT_REFUSE_REASON_PREFIX,
+              "实际 %r" % ([l.get("retry_reason") for l in flogs],))
+        check(all(l.get("retry_ok") == WANT_REFUSE_RETRY_OK for l in flogs),
+              "⭐ 日志 retry_ok == %d（协议仍坏 ⇒ 不算救回）" % WANT_REFUSE_RETRY_OK,
+              "实际 %r" % ([l.get("retry_ok") for l in flogs],))
+        check(all(WANT_REFUSE_ERR_MARK in str(l.get("error") or "") for l in flogs),
+              "日志 error 含 %r" % WANT_REFUSE_ERR_MARK,
+              "实际 %r" % ([l.get("error") for l in flogs],))
+    fqs = fb.get("questions") or []
+    check(len(fqs) == WANT_REFUSE_QUESTIONS and all(x == fqs[0] for x in fqs),
+          "重发仍是**逐字相同**的 question（%d 条）" % WANT_REFUSE_QUESTIONS,
+          "实际 %d 条" % len(fqs))
 
     print("[11b] 开关缺省 off ⇒ 不许重发（生产行为不变）", flush=True)
     of = r.get("retry_off") or {}

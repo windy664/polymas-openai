@@ -76,14 +76,19 @@ export function retryAllowed(arm: string, firstMs: number, capMs: number): boole
  * @param calls         kind === calls 时的调用数组（text 可传 []）
  * @param specs         工具 schema（用于 unusableCalls）
  * @param textNonEmpty  kind === text 时，上游正文去空白后是否非空
+ * @param protoBroken   这一轮协议是否坏（proto_broken）⇒ 文本不算救回
  */
 export function retryOkFor(
   kind: string,
   calls: Call[],
   specs: ToolSpecs,
   textNonEmpty: boolean,
+  protoBroken = false,
 ): number {
   if (kind === "calls") return unusableCalls(calls, specs).length === 0 ? 1 : 0;
+  // ⭐⭐ 2026-12-07 用户要求：协议坏（模型本来要调工具、块没写完整）时，拿到正文**不算**救回
+  //    —— 那正是「只发文本、没有工具调用」，必须记成失败（生产 14:02/14:04 两条就是这么被记成 1 的）。
+  if (protoBroken) return 0;
   return textNonEmpty ? 1 : 0;
 }
 

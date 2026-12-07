@@ -235,6 +235,7 @@ export async function handleChatStream(
           akind === "calls" ? (aval as [string, string][]) : [],
           p.specs,
           akind === "text" && pyStrip(String(aval === null || aval === undefined ? "" : aval)) !== "",
+          sDiag["proto_broken"] ? true : false,
         );
       }
       tAns = deps.now();
@@ -267,6 +268,11 @@ export async function handleChatStream(
           sink.write(openaiToolCallChunk(i, "", "", args, deps.now));
         }
         finishReason = "tool_calls";
+      } else if (sDiag["proto_broken"]) {
+        // ⭐⭐ 2026-12-07 用户要求：解析失误（模型本来要调工具、协议写坏）且自动修复 + 重发都没救回
+        //    ⇒ 这条消息**不许往下游发**：否则客户端只拿到残片文本、一个工具调用都没有。
+        upErr = "truncated_tool_call: 上游工具调用不完整，已拒绝执行（"
+          + String(sDiag["proto_shape"] ?? "unknown") + "）";
       } else {
         // ⚠️⚠️ 必须写解析后的文本（aval），**不能**写原始 full！
         if (pyTruthy(aval as PyVal)) {
@@ -276,7 +282,7 @@ export async function handleChatStream(
         }
       }
       const emptyErr = detectEmptyStream(emitted, upEvents, deps);
-      if (emptyErr) upErr = emptyErr;
+      if (emptyErr && !upErr) upErr = emptyErr;
     } else {
       // ★ 真流式：上游吐一段就转一段
       // ⚠️ 尾巴留 64 码点再发（平台装饰可能被切成两块）
@@ -359,7 +365,7 @@ export async function handleChatStream(
       // ⭐ 空答复分两种：真没内容 / 工具调用没闭合被我们拒绝执行（2026-12-07 kimi 实证）
       const code = upErr.startsWith("empty_answer")
         ? (sDiag["proto_broken"] ? "truncated_tool_call" : "empty_answer")
-        : "upstream_error";
+        : (upErr.startsWith("truncated_tool_call") ? "truncated_tool_call" : "upstream_error");
       const msg = code === "empty_answer" ? "upstream returned no content"
         : (code === "truncated_tool_call" ? "upstream tool call was truncated; not executed" : "upstream error");
       sink.write(openaiErrorFrame(code, msg));

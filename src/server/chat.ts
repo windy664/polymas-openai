@@ -499,6 +499,7 @@ export async function handleChatNonStream(
             kind === "calls" ? (val as [string, string][]) : [],
             p.specs,
             kind === "text" && pyStrip(String(val === null || val === undefined ? "" : val)) !== "",
+            diag["proto_broken"] ? true : false,
           );
         }
       }
@@ -553,7 +554,11 @@ export async function handleChatNonStream(
   const usage = usageFor(p.question, comp);
   // ⛔ 2026-12-06 用户要求：空答复**不许**编一段网关说明塞进对话流（会污染 agent 上下文）
   //    ⇒ 非流式同样按失败收口：502 + 日志留痕，正文一个字节都不写。
-  const blank = !pyTruthy(tcs) && pyStrip(comp) === "";
+  // ⭐⭐ 2026-12-07 用户要求：解析失误（模型本来要调工具、协议写坏）且自动修复 + 重发都没救回
+  //    ⇒ 这条消息**不许往下游发**：发出去就是「只有文本、没有工具调用」，opencode 会卡住。
+  //    （生产实证：40 条 proto_broken=1 且 tool_calls=0，其中 32 条是 200 + 残片正文。）
+  const brokenNoCalls = p.protoMode && !pyTruthy(tcs) && diag["proto_broken"] ? true : false;
+  const blank = !pyTruthy(tcs) && (pyStrip(comp) === "" || brokenNoCalls);
   // ⭐ 2026-12-07：空答复分两种，别一律说「上游未返回任何内容」——
   //    上游其实给了内容，只是工具调用没闭合被我们拒绝执行（kimi-k3.1-pro 00:16:39 就是这种）。
   const brokenShape = diag["proto_broken"] ? String(diag["proto_shape"] ?? "") : "";
