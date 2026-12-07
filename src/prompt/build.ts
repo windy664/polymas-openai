@@ -71,7 +71,7 @@ export function buildAgentQuestion(
   let native: string[] | null = null;
   if (opts.kimiNativeHistory === true && hasNativeHistory(family) && opts.noHistory !== true) {
     native = renderKimiNativeHistory(
-      msgs, lastUser, forwardSystem, opts.allowed ?? [], opts.specs ?? new Map(), diag);
+      msgs, lastUser, forwardSystem, opts.allowed ?? [], opts.specs ?? new Map(), diag, tools);
     if (native === null && !diag["kimi_hist_fallback"]) diag["kimi_hist_fallback"] = "unknown";
   }
   // ⭐ 2026-12-07：历史里的工具调用按家族呈现（deepseek ⇒ 官方 DSML 调用块）。

@@ -1,0 +1,58 @@
+[
+  {
+    "label": "m1_no_declare",
+    "file": "src/prompt/kimixtml.ts",
+    "old": "  if (!arr.length) return null;",
+    "new": "  return null;",
+    "why": "tool-declare 恒为空 ⇒ 原生模式下丢掉工具声明（[21.1] 必须红）"
+  },
+  {
+    "label": "m2_no_deep_sort",
+    "file": "src/prompt/kimixtml.ts",
+    "old": "    const keys = v.keys.slice().sort(cpCompare);",
+    "new": "    const keys = v.keys.slice();",
+    "why": "不做 deep_sort_dict ⇒ JSON 键序与官方不一致（[21.1] 必须红）"
+  },
+  {
+    "label": "m3_json_spaces",
+    "file": "src/prompt/kimixtml.ts",
+    "old": "    return \"{\" + parts.join(\",\") + \"}\";",
+    "new": "    return \"{\" + parts.join(\", \") + \"}\";",
+    "why": "不是 separators=(\",\",\":\") 的紧凑 JSON（[21.1] 必须红）"
+  },
+  {
+    "label": "m4_wrong_header",
+    "file": "src/prompt/kimixtml.ts",
+    "old": "  const body = \"# Tools\\n\" +",
+    "new": "  const body = \"# Tool\\n\" +",
+    "why": "标题不是官方 # Tools（[21.1] 必须红）"
+  },
+  {
+    "label": "m5_no_json_fence",
+    "file": "src/prompt/kimixtml.ts",
+    "old": "    \"```json\\n\" +",
+    "new": "    \"```\\n\" +",
+    "why": "围栏少了 json 语言标记（[21.1] 必须红）"
+  },
+  {
+    "label": "m6_blocks_count",
+    "file": "src/prompt/kimixtml.ts",
+    "old": "  diag[\"kimi_hist_blocks\"] = blocks.length - (decl !== null ? 1 : 0);",
+    "new": "  diag[\"kimi_hist_blocks\"] = blocks.length;",
+    "why": "消息块计数把声明块也算进去（[21.3] 必须红）"
+  },
+  {
+    "label": "m7_declare_diag",
+    "file": "src/prompt/kimixtml.ts",
+    "old": "  if (decl !== null) diag[\"kimi_tool_declare\"] = 1;",
+    "new": "  void 0;",
+    "why": "渲染了声明块却不留痕（[21.2] 必须红，纪律③）"
+  },
+  {
+    "label": "m8_empty_hist",
+    "file": "src/prompt/kimixtml.ts",
+    "old": "  if (!filtered.length) return decl !== null ? [decl] : [];",
+    "new": "  if (!filtered.length) return [];",
+    "why": "没历史时把声明块也丢掉（[21.4] 必须红）"
+  }
+]

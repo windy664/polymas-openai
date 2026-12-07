@@ -319,6 +319,35 @@ for name, v in C.items():
             bad.append(name + "#" + str(i) + ": 混进了 legacy 外壳")
 check("[20] 所有消息块都以 <|end_of_msg|> 收尾且不混 legacy 外壳", not bad, "; ".join(bad)[:300])
 
+# ── [21] 官方 tool-declare 块（encoding_k3.py 的 _render_tool_declare）──────
+# ⭐ 官方源码：tools 先 deep_sort_dict（递归按键排序），再
+#    _open_tag("message", [("role","system"),("type","tool-declare")]) + body
+#    + _close_tag("message") + _end_of_msg()，且**在所有消息之前**输出。
+#    body = "# Tools\nHere are the available tools, described in JSONSchema.\n\n"
+#           + "```json\n" + _json_compact(tools) + "\n```"
+# ⚠️ 期望值硬编码（纪律①）：紧凑 JSON 的键序 = deep_sort 后（function < type；
+#    description < name < parameters；properties < required < type）。
+NL = chr(10)
+DECL_JSON = ('{"function":{"description":"跑命令","name":"shell","parameters":'
+             '{"properties":{"command":{"type":"string"}},"required":["command"],"type":"object"}},"type":"function"}')
+DECL_BLOCK = ('<|open|>message role="system" type="tool-declare"<|sep|>'
+              '# Tools' + NL +
+              'Here are the available tools, described in JSONSchema.' + NL + NL +
+              '```json' + NL + '[' + DECL_JSON + ']' + NL + '```' +
+              '<|close|>message<|sep|><|end_of_msg|>')
+_d = R.get("declare") or {}
+_bl = _d.get("blocks") or []
+check("[21.1] tools 非空 ⇒ 第一条就是官方 tool-declare 块（在历史之前）",
+      bool(_bl) and _bl[0] == DECL_BLOCK, repr(_bl[0] if _bl else None)[:400])
+check("[21.2] 记 kimi_tool_declare=1",
+      (_d.get("diag") or {}).get("kimi_tool_declare") == 1, repr(_d.get("diag")))
+check("[21.3] kimi_hist_blocks 只数消息块（不含声明块）",
+      (_d.get("diag") or {}).get("kimi_hist_blocks") == 1,
+      repr((_d.get("diag") or {}).get("kimi_hist_blocks")))
+_d2 = R.get("declare_only") or {}
+check("[21.4] 没有历史也照样给声明块（官方在渲染消息前输出）",
+      (_d2.get("blocks") or []) == [DECL_BLOCK], repr(_d2.get("blocks"))[:300])
+
 print()
 if FAILED:
     print("FAILED %d:" % len(FAILED))

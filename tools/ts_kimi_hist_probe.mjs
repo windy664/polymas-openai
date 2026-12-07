@@ -281,4 +281,25 @@ out.modes = {
   junk: kimiNativeHistoryModeOf({ POLYMAS_KIMI_NATIVE_HISTORY: "junk" }),
 };
 
+// ⭐ 2026-12-07 官方 tool-declare（encoding_k3.py 的 _render_tool_declare）：
+//    tools 先 deep_sort_dict，再在**所有消息之前**输出一条
+//    <|open|>message role="system" type="tool-declare"<|sep|># Tools … <|close|>message<|sep|><|end_of_msg|>
+const DECL_TOOLS = load([{
+  type: "function",
+  function: {
+    name: "shell",
+    description: "跑命令",
+    parameters: { type: "object", properties: { command: { type: "string" } }, required: ["command"] },
+  },
+}]);
+{
+  const msgs = load([{ role: "user", content: "第一句" }]);
+  const diag = {};
+  const blocks = renderKimiNativeHistory(msgs, -1, true, ALLOWED, specs, diag, DECL_TOOLS);
+  out.declare = { blocks: blocks, diag: diag };
+  // 没有历史也要给声明块（官方在渲染消息之前就输出它）
+  const d2 = {};
+  const b2 = renderKimiNativeHistory(load([]), -1, true, ALLOWED, specs, d2, DECL_TOOLS);
+  out.declare_only = { blocks: b2, diag: d2 };
+}
 process.stdout.write(JSON.stringify(out));

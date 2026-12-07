@@ -41,7 +41,7 @@
 // ⛔ 官方对未知 role / 缺工具名 / 非 dict 消息是**抛异常**（"Malformed messages are rejected
 //    instead of being silently skipped"）。本模块不抛：返回 null 让调用方退回 legacy 渲染，
 //    并把原因写进 diag（纪律③：静默失败不许静默）。
-import { PyDict, PyNum, pyDumps, type PyVal } from "../protocol/pyjson.ts";
+import { PyDict, PyNum, pyDumps, pyNumRepr, pyQuote, type PyVal } from "../protocol/pyjson.ts";
 import { extractTagCalls, stripSpans, type Call, type ToolSpecs } from "../protocol/tags.ts";
 import { extractNativeCalls } from "../protocol/native.ts";
 import { pyStr, pyTruthy } from "./pystr.ts";
@@ -50,6 +50,73 @@ export const XTML_OPEN = "<|open|>";
 export const XTML_CLOSE = "<|close|>";
 export const XTML_SEP = "<|sep|>";
 export const XTML_EOM = "<|end_of_msg|>";
+
+// ── 官方 tool-declare（encoding_k3.py 的 _render_tool_declare）───────────────
+//
+// ⭐ 官方源码（2026-12-07 实抓）：
+//     def _render_tool_declare(tools, *, dynamic=False):
+//         body = ("# Tools\n"
+//                 "Here are the available tools, described in JSONSchema.\n\n"
+//                 "```json\n" f"{_json_compact(tools)}\n" "```")
+//         _open_tag("message", [("role","system"),("type","tool-declare")]) + _text(body)
+//         + _close_tag("message") + _end_of_msg()
+//     _json_compact = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+//     build_chat_segments：tools 先过 deep_sort_dict，再**在所有消息之前**输出这一块。
+// ⚠️ 我们此前遇到「system 消息自带 tools」时直接 fallback 回 legacy（kimi_hist_fallback=
+//    system_with_tools）⇒ 原生模式下等于放弃工具声明。官方文档里有这块，现在补上。
+
+/** 码点比较（Python sorted 按码点；JS 默认按 UTF-16 code unit，非 BMP 会不一致） */
+function cpCompare(a: string, b: string): number {
+  const A = Array.from(a);
+  const B = Array.from(b);
+  const n = Math.min(A.length, B.length);
+  for (let i = 0; i < n; i++) {
+    const x = A[i].codePointAt(0) as number;
+    const y = B[i].codePointAt(0) as number;
+    if (x !== y) return x - y;
+  }
+  return A.length - B.length;
+}
+
+/** 官方 deep_sort_dict：递归按键排序（list 保序） */
+export function deepSortValue(v: PyVal): PyVal {
+  if (v instanceof PyDict) {
+    const keys = v.keys.slice().sort(cpCompare);
+    const out = new PyDict();
+    for (const k of keys) out.set(k, deepSortValue(v.map.get(k) as PyVal));
+    return out;
+  }
+  if (Array.isArray(v)) return v.map((x) => deepSortValue(x));
+  return v;
+}
+
+/** 官方 _json_compact：json.dumps(…, ensure_ascii=False, separators=(",", ":")) */
+export function jsonCompact(v: PyVal): string {
+  if (v === null) return "null";
+  if (v === true) return "true";
+  if (v === false) return "false";
+  if (typeof v === "string") return pyQuote(v);
+  if (v instanceof PyNum) return pyNumRepr(v);
+  if (v instanceof PyDict) {
+    const parts: string[] = [];
+    for (const k of v.keys) parts.push(pyQuote(k) + ":" + jsonCompact(v.map.get(k) as PyVal));
+    return "{" + parts.join(",") + "}";
+  }
+  if (Array.isArray(v)) return "[" + v.map((x) => jsonCompact(x)).join(",") + "]";
+  throw new Error("jsonCompact: 未知类型");
+}
+
+/** 官方 tool-declare 块（一条独立 message + EOM）；tools 为空 ⇒ null */
+export function renderToolDeclare(tools: PyVal): string | null {
+  const arr = Array.isArray(tools) ? tools : [];
+  if (!arr.length) return null;
+  const body = "# Tools\n" +
+    "Here are the available tools, described in JSONSchema.\n\n" +
+    "```json\n" +
+    jsonCompact(deepSortValue(arr as unknown as PyVal)) + "\n" +
+    "```";
+  return messageBlock([["role", "system"], ["type", "tool-declare"]], appendText(body));
+}
 
 /** 官方 _escape_attr_value：只有 & 与 " 两处转义（顺序不能反） */
 export function escapeAttrValue(v: string): string {
@@ -608,6 +675,7 @@ export function renderKimiNativeHistory(
   allowed: string[],
   specs: ToolSpecs,
   diag: Record<string, unknown>,
+  tools: PyVal = null,
 ): string[] | null {
   // ① 过滤：quest（最后一条 user）不进历史；system/developer 不转发时跳过（与 legacy 一致）
   const filtered: PyVal[] = [];
@@ -622,13 +690,17 @@ export function renderKimiNativeHistory(
     if ((role === "system" || role === "developer") && !forwardSystem) continue;
     filtered.push(m);
   }
-  if (!filtered.length) return [];
+  // ①b 官方 build_chat_segments：tools 先 deep_sort_dict，再**在所有消息之前**
+  //     输出一条 role="system" type="tool-declare" 块（encoding_k3.py）。
+  const decl = renderToolDeclare(tools);
+  if (decl !== null) diag["kimi_tool_declare"] = 1;
+  if (!filtered.length) return decl !== null ? [decl] : [];
 
   // ② 官方：先按 tool_call_id 重排工具结果
   const norm = normalizeToolResultMessages(filtered);
   diag["kimi_hist_aligned"] = norm.aligned;
 
-  const blocks: string[] = [];
+  const blocks: string[] = decl !== null ? [decl] : [];
   let lastToolCalls: PyVal = null;
   let toolIndex = 0;
   let converted = 0;
@@ -733,7 +805,8 @@ export function renderKimiNativeHistory(
     return null;
   }
 
-  diag["kimi_hist_blocks"] = blocks.length;
+  // 工具声明块不算「消息块」（判据按消息数断言）
+  diag["kimi_hist_blocks"] = blocks.length - (decl !== null ? 1 : 0);
   diag["kimi_hist_calls"] = callCount;
   diag["kimi_hist_converted"] = converted;
   diag["kimi_hist_broken"] = broken;
