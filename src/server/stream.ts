@@ -23,8 +23,7 @@ import {
 } from "../openai/frames.ts";
 import { envInt, streamEmptyGuardOn, fmtStreamEvents, type Response } from "./handler.ts";
 import { brokenRetryArm, retryMaxFirstMs } from "../prompt/switches.ts";
-import { retryTriggerOf, retryAllowed } from "../prompt/retry.ts";
-import { unusableCalls } from "../protocol/usable.ts";
+import { retryTriggerOf, retryAllowed, retryOkFor } from "../prompt/retry.ts";
 import {
   prepareChat, errStr, pyInt,
   type ChatGateway, type ChatDeps,
@@ -209,7 +208,12 @@ export async function handleChatStream(
         for (const k of Object.keys(d2)) sDiag[k] = d2[k];
         if (attempt === 1) break;
         const trig = retryTriggerOf(
-          d2, akind === "calls" ? (aval as [string, string][]) : [], p.specs);
+          d2,
+          akind === "calls" ? (aval as [string, string][]) : [],
+          p.specs,
+          // ⭐ 上游这一轮没给任何内容（静默关流）⇒ 纳入原样重发（2026-12-07 实证）
+          akind === "text" && pyStrip(String(aval === null || aval === undefined ? "" : aval)) === "",
+        );
         if (trig === null) break;
         // ⚠️ 只在真要重发时才读时钟（不重发的路径时钟消耗与原来一致）
         const firstMs = Math.trunc((deps.now() - t0s) * 1000);
@@ -226,8 +230,12 @@ export async function handleChatStream(
         } catch { /* 留痕失败不许影响主流程 */ }
       }
       if (retried === 1) {
-        retryOk = (akind === "calls"
-          && unusableCalls(aval as [string, string][], p.specs).length === 0) ? 1 : 0;
+        retryOk = retryOkFor(
+          akind,
+          akind === "calls" ? (aval as [string, string][]) : [],
+          p.specs,
+          akind === "text" && pyStrip(String(aval === null || aval === undefined ? "" : aval)) !== "",
+        );
       }
       tAns = deps.now();
       sKind = akind;

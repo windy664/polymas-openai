@@ -17,8 +17,7 @@ import { buildAgentQuestion, buildPlainQuestion } from "../prompt/build.ts";
 import { stripOldProtocolMessages } from "../prompt/oldproto.ts";
 import { familyOf, type ProtoFamily } from "../prompt/family.ts";
 import { kimiNativeHistoryArm, brokenRetryArm, retryMaxFirstMs, protoRepairArm } from "../prompt/switches.ts";
-import { retryTriggerOf, retryAllowed } from "../prompt/retry.ts";
-import { unusableCalls } from "../protocol/usable.ts";
+import { retryTriggerOf, retryAllowed, retryOkFor } from "../prompt/retry.ts";
 import { declaredToolNames } from "../prompt/schema.ts";
 import { parseAgentReplySafe, stripProviderDecoration, toolSpecs, type ToolSpecs } from "../protocol/index.ts";
 import { sanitizeReasoning, toolCallsOf } from "../reasoning/gate.ts";
@@ -470,7 +469,12 @@ export async function handleChatNonStream(
     recordNow();
     if (p.protoMode) {
       const trig = retryTriggerOf(
-        diag, kind === "calls" ? (val as [string, string][]) : [], p.specs);
+        diag,
+        kind === "calls" ? (val as [string, string][]) : [],
+        p.specs,
+        // ⭐ 上游这一轮正文为空且没派调用 = 空答复（2026-12-07 静默关流实证）
+        kind === "text" && pyStrip(String(val === null || val === undefined ? "" : val)) === "",
+      );
       if (trig !== null) {
         // ⚠️ 只在真要重发时才读时钟（不重发的路径时钟消耗与原来逐字一致）
         const firstMs = Math.trunc((deps.now() - t0) * 1000);
@@ -490,8 +494,12 @@ export async function handleChatNonStream(
           for (const k of Object.keys(diag)) delete diag[k];
           parseNow();
           recordNow();
-          retryOk = (kind === "calls"
-            && unusableCalls(val as [string, string][], p.specs).length === 0) ? 1 : 0;
+          retryOk = retryOkFor(
+            kind,
+            kind === "calls" ? (val as [string, string][]) : [],
+            p.specs,
+            kind === "text" && pyStrip(String(val === null || val === undefined ? "" : val)) !== "",
+          );
         }
       }
     }

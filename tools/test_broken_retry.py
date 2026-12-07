@@ -46,6 +46,19 @@ WANT_TRIGGER = {
                    "detail": "write 的必填参数 content 缺失"},
     "坏 diag + 缺必填调用": {"reason": "missing_required:write",
                              "detail": "write 的必填参数 content 缺失"},
+    # ⭐ 2026-12-07 生产实证：kimi 长上下文被上游静默关流（14 条精确 180s、零事件零首字节、
+    #    proto_broken=0）⇒「上游一个字节都没给」必须触发原样重发；但正常正文不许误触发。
+    "上游零内容": {"reason": "upstream_empty", "detail": "上游这一轮没给任何内容"},
+    "零内容 + 缺 diag": {"reason": "upstream_empty", "detail": "上游这一轮没给任何内容"},
+    "零内容 + 坏 diag 拒派优先": {"reason": "refused:truncated_tag",
+                                  "detail": "工具调用块没写完整（truncated_tag）"},
+    "非空正文不误触发": None,
+}
+WANT_RETRY_OK = {
+    "重发拿到非空正文": 1,
+    "重发仍空正文": 0,
+    "重发拿到可用调用": 1,
+    "重发调用缺必填": 0,
 }
 WANT_ALLOWED = {
     "on 快": True,
@@ -78,6 +91,9 @@ WANT_PARSED = {
                  "diag_shape": None, "reason": None},
     "正常正文": {"kind": "text", "n_calls": 0, "diag_broken": False,
                  "diag_shape": None, "reason": None},
+    # ⭐ 上游静默关流：空串走真解析器也是「正文为空且非拒派」⇒ 必须触发原样重发
+    "上游零字节": {"kind": "text", "n_calls": 0, "diag_broken": False,
+                   "diag_shape": None, "reason": "upstream_empty"},
 }
 
 fails: list[str] = []
@@ -148,6 +164,11 @@ def main() -> int:
                "diag_broken": row["diag_broken"], "diag_shape": row["diag_shape"],
                "reason": trig_reason(row["trigger"])}
         check(got == want, "「%s」→ %r" % (row["label"], want), "实际 %r" % (got,))
+
+    print("[7] retryOkFor（重发后可用：非空正文或可用调用都算救回）", flush=True)
+    for row in r.get("retry_ok") or []:
+        want = WANT_RETRY_OK.get(row["label"])
+        check(row["got"] == want, "「%s」→ %r" % (row["label"], want), "实际 %r" % (row["got"],))
 
     print()
     if fails:

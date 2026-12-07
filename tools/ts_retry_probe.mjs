@@ -4,7 +4,7 @@
 // ⚠️ 期望值全部硬编码在 py 判据里（纪律①），这里只负责跑。
 // ⚠️ 本文件是 .mjs ⇒ 不许写 TS 语法（node 不做类型剥离）。
 import { unusableCalls } from "../src/protocol/usable.ts";
-import { retryTriggerOf, retryAllowed } from "../src/prompt/retry.ts";
+import { retryTriggerOf, retryAllowed, retryOkFor } from "../src/prompt/retry.ts";
 import * as retryMod from "../src/prompt/retry.ts";
 import { brokenRetryModeOf, brokenRetryArm, retryMaxFirstMs } from "../src/prompt/switches.ts";
 import { parseAgentReplySafe } from "../src/protocol/index.ts";
@@ -43,7 +43,11 @@ out.trigger = [
   ["调用全可用", { proto_broken: false }, [["read", '{"filePath":"a.txt"}']]],
   ["调用缺必填", { proto_broken: false }, [["write", '{"path":"a"}']]],
   ["坏 diag + 缺必填调用", { proto_broken: true, proto_shape: "truncated_tag" }, [["write", '{"path":"a"}']]],
-].map(([label, diag, calls]) => ({ label: label, got: retryTriggerOf(diag, calls, specs) }));
+  ["上游零内容", {}, [], true],
+  ["零内容 + 缺 diag", null, [], true],
+  ["零内容 + 坏 diag 拒派优先", { proto_broken: true, proto_shape: "truncated_tag" }, [], true],
+  ["非空正文不误触发", {}, [], false],
+].map(([label, diag, calls, empty]) => ({ label: label, got: retryTriggerOf(diag, calls, specs, empty === true) }));
 
 // ── C. ⛔ 不许再有「往 question 追加纠正提示」的东西（2026-12-07 用户明确纠正）──
 out.no_append = {
@@ -94,6 +98,7 @@ const answers = [
   ["缺必填参数", '<tool name="write">\n<arg name="path">a.txt</arg>\n</tool>'],
   ["正常调用", '<tool name="read">\n<arg name="filePath">a.txt</arg>\n</tool>'],
   ["正常正文", "好的，我读完了。"],
+  ["上游零字节", ""],
 ];
 out.parsed = answers.map(([label, text]) => {
   const d = {};
@@ -105,8 +110,16 @@ out.parsed = answers.map(([label, text]) => {
     n_calls: calls.length,
     diag_broken: d.proto_broken === true,
     diag_shape: d.proto_shape === undefined ? null : d.proto_shape,
-    trigger: retryTriggerOf(d, calls, specs),
+    trigger: retryTriggerOf(d, calls, specs, String(text).trim() === ""),
   };
 });
+
+// ── G. retryOkFor（重发后可用，2026-12-07 语义修正）──
+out.retry_ok = [
+  ["重发拿到非空正文", "text", [], true],
+  ["重发仍空正文", "text", [], false],
+  ["重发拿到可用调用", "calls", [["read", '{"filePath":"a.txt"}']], false],
+  ["重发调用缺必填", "calls", [["write", '{"path":"a"}']], true],
+].map(([label, kind, calls, textNonEmpty]) => ({ label: label, got: retryOkFor(kind, calls, specs, textNonEmpty === true) }));
 
 process.stdout.write(JSON.stringify(out) + "\n");

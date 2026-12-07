@@ -448,6 +448,65 @@ async function main() {
   };
   startedR.server.close();
 
+  // ── [11e] 上游零字节（2026-12-07 生产：静默关流，14 条 180s 空答复）⇒ 必须纳入重发 ──
+  // ⭐ 纪律⑤：这是**新触发条件 + 生产症状本身**，不端到端验一次不许上生产。
+  const emptyDir = mkdtempSync(join(tmpdir(), "polymas-empty-"));
+  const envE = Object.assign({}, env, {
+    POLYMAS_LOG_FILE: join(emptyDir, "requests.jsonl"),
+    POLYMAS_REQLOG_FILE: join(emptyDir, "requests_in.jsonl"),
+    POLYMAS_SPEED_FILE: join(emptyDir, "speed.json"),
+    POLYMAS_TRACE_DIR: join(emptyDir, "trace"),
+    POLYMAS_BROKEN_RETRY: "on",
+  });
+  const emptyChunk = sse([]); // 上游一个事件都不给
+  const stE = { posts: [], gets: [], streams: 0, failNext: 0, sseChunks: [goodChunk], sseQueue: [] };
+  const gwE = new TsGateway(configFromEnv(envE), {
+    env: envE, upstream: undefined, upstreamOpts: makeStub(stE),
+  });
+  await gwE.warmup();
+  const startedE = await startGateway({
+    env: envE, port: 0, host: "127.0.0.1", gateway: gwE, skipCredentials: true,
+  });
+  const baseE = "http://127.0.0.1:" + startedE.server.address().port;
+  const hE = await call(baseE, "/health");
+
+  stE.sseQueue = [emptyChunk, goodChunk];
+  stE.streams = 0;
+  const rE1 = await call(baseE, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", messages: [{ role: "user", content: "读 a.txt" }],
+      tools: toolsRead },
+  });
+  const streamsE1 = stE.streams;
+
+  stE.sseQueue = [emptyChunk, goodChunk];
+  stE.streams = 0;
+  const rE2 = await call(baseE, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", stream: true,
+      messages: [{ role: "user", content: "读 a.txt" }], tools: toolsRead },
+  });
+  const streamsE2 = stE.streams;
+
+  const logE = [];
+  try {
+    for (const line of readFileSync(envE.POLYMAS_LOG_FILE, "utf8").split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const d = JSON.parse(line);
+        if (d && d.event === "request") logE.push(d);
+      } catch { /* 坏行忽略 */ }
+    }
+  } catch { /* 没写日志也算信息，判据会红 */ }
+  out.retry_empty = {
+    health: safeJson(hE.text),
+    nonstream: { status: rE1.status, json: safeJson(rE1.text), streams: streamsE1 },
+    stream: { status: rE2.status, text: rE2.text, streams: streamsE2 },
+    log: logE,
+    questions: stE.questions || [],
+  };
+  startedE.server.close();
+
   // [11d] 开关缺省（off）⇒ **不许**重发：上游只被打 1 次
   const offDir = mkdtempSync(join(tmpdir(), "polymas-retryoff-"));
   const envO = Object.assign({}, env, {

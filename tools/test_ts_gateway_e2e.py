@@ -129,6 +129,20 @@ WANT_RETRY_MARK = "[上一次答复不能执行]"
 WANT_RETRY_MISS_REASON = "missing_required:write"
 WANT_RETRY_MISS_TOOL = "write"
 WANT_RETRY_MISS_ARGS = '{"path": "a.txt", "content": "hi"}'
+
+# ⭐ 2026-12-07 生产实证：上游偶发「静默关流」——零事件、零首字节、proto_broken=0，
+#    网关当正常 EOF 记成 empty_answer 且不重发（那 14 条精确 180.1~180.5s）。
+#    ⇒ 这类必须进重发；期望值在此独立硬编码，不取自被测代码。
+WANT_EMPTY_STREAMS = 2
+WANT_EMPTY_LOGS = 2
+WANT_EMPTY_RETRY = 1
+WANT_EMPTY_ARM = "on"
+WANT_EMPTY_REASON = "upstream_empty"
+WANT_EMPTY_OK = 1
+WANT_EMPTY_FINISH = "tool_calls"
+WANT_EMPTY_TOOL = "read"
+WANT_EMPTY_ARGS = '{"filePath": "a.txt"}'
+WANT_EMPTY_QUESTIONS = 4
 WANT_OFF_STATUS = 502
 WANT_OFF_STREAMS = 1
 WANT_OFF_LOG_RETRY = 0
@@ -529,6 +543,55 @@ def main() -> int:
           and qs[0] == qs[1] and qs[2] == qs[3] and qs[4] == qs[5],
           "⭐ 重发的那次与第一次**逐字相同**（原样重发，不追加任何东西）",
           "实际前两对是否相同：%r" % ([qs[i] == qs[i + 1] for i in (0, 2, 4)],))
+
+    print("[11e] 上游零字节（静默关流）⇒ 必须纳入重发（纪律⑤：端到端）", flush=True)
+    em = r.get("retry_empty") or {}
+    check((em.get("health") or {}).get("broken_retry") == WANT_RETRY_HEALTH,
+          "空流场景 /health 的 broken_retry == %r" % WANT_RETRY_HEALTH,
+          "实际 %r" % ((em.get("health") or {}).get("broken_retry"),))
+
+    ens = em.get("nonstream") or {}
+    check(ens.get("status") == WANT_RETRY_STATUS,
+          "空流非流式：第一轮零字节 ⇒ 重发后 → %d" % WANT_RETRY_STATUS,
+          "实际 %r" % (ens.get("status"),))
+    check(ens.get("streams") == WANT_EMPTY_STREAMS,
+          "空流非流式：上游恰好被打 %d 次（零字节一轮 + 重发一轮）" % WANT_EMPTY_STREAMS,
+          "实际 %r" % (ens.get("streams"),))
+    ench = ((ens.get("json") or {}).get("choices") or [{}])[0]
+    entcs = (ench.get("message") or {}).get("tool_calls") or []
+    check(ench.get("finish_reason") == WANT_EMPTY_FINISH
+          and len(entcs) == 1
+          and (entcs[0].get("function") or {}).get("name") == WANT_EMPTY_TOOL
+          and (entcs[0].get("function") or {}).get("arguments") == WANT_EMPTY_ARGS,
+          "⭐ 客户端拿到 %r(%r)，**不再是空答复**" % (WANT_EMPTY_TOOL, WANT_EMPTY_ARGS),
+          "实际 %r" % (ench,))
+
+    esm = em.get("stream") or {}
+    etext = esm.get("text") or ""
+    check(esm.get("streams") == WANT_EMPTY_STREAMS and "data: [DONE]" in etext,
+          "空流流式：同样重发（上游 %d 次 + 客户端拿到 [DONE]）" % WANT_EMPTY_STREAMS,
+          "实际 streams=%r done=%r" % (esm.get("streams"), "data: [DONE]" in etext))
+
+    elogs = em.get("log") or []
+    check(len(elogs) == WANT_EMPTY_LOGS, "空流两条请求都留了日志", "实际 %d 条" % len(elogs))
+    if len(elogs) == WANT_EMPTY_LOGS:
+        check(all(l.get("retry") == WANT_EMPTY_RETRY for l in elogs),
+              "日志 retry == %d（两条都重发了）" % WANT_EMPTY_RETRY,
+              "实际 %r" % ([l.get("retry") for l in elogs],))
+        check(all(l.get("retry_arm") == WANT_EMPTY_ARM for l in elogs),
+              "日志 retry_arm == %r" % WANT_EMPTY_ARM,
+              "实际 %r" % ([l.get("retry_arm") for l in elogs],))
+        check(all(l.get("retry_reason") == WANT_EMPTY_REASON for l in elogs),
+              "⭐ 日志 retry_reason == %r（生产空答复就是这一类）" % WANT_EMPTY_REASON,
+              "实际 %r" % ([l.get("retry_reason") for l in elogs],))
+        check(all(l.get("retry_ok") == WANT_EMPTY_OK for l in elogs),
+              "日志 retry_ok == %d（重发后拿到可用结果）" % WANT_EMPTY_OK,
+              "实际 %r" % ([l.get("retry_ok") for l in elogs],))
+
+    eqs = em.get("questions") or []
+    check(len(eqs) == WANT_EMPTY_QUESTIONS and eqs[0] == eqs[1] and eqs[2] == eqs[3],
+          "⭐ 真正发给上游的 question 抓到 %d 条，且重发那次与第一次**逐字相同**" % WANT_EMPTY_QUESTIONS,
+          "实际 %d 条" % len(eqs))
 
     print("[11b] 开关缺省 off ⇒ 不许重发（生产行为不变）", flush=True)
     of = r.get("retry_off") or {}

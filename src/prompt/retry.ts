@@ -23,14 +23,24 @@ export function retryTriggerOf(
   diag: Record<string, unknown> | null,
   calls: Call[],
   specs: ToolSpecs,
+  upstreamEmpty = false,
 ): RetryTrigger | null {
   if (calls.length === 0) {
-    if (!diag || !diag["proto_broken"]) return null; // 正常正文 ⇒ 不重发
-    const shape = String(diag["proto_shape"] ?? "unknown");
-    return {
-      reason: "refused:" + shape,
-      detail: "工具调用块没写完整（" + shape + "）",
-    };
+    if (diag && diag["proto_broken"]) {
+      const shape = String(diag["proto_shape"] ?? "unknown");
+      return {
+        reason: "refused:" + shape,
+        detail: "工具调用块没写完整（" + shape + "）",
+      };
+    }
+    // ⭐ 2026-12-07 生产实证：上游对长上下文偶发「静默 180 秒后关流」——requests.jsonl
+    //    14 条精确 180.1~180.5s、零事件、零首字节、proto_broken=0，网关当正常 EOF 记成
+    //    空答复，而 broken_retry 一次都没兜住（原先不在触发条件里）。
+    //    ⇒「上游这一轮没给任何内容」原样重发一次；正常正文（false）行为逐字不变。
+    if (upstreamEmpty) {
+      return { reason: "upstream_empty", detail: "上游这一轮没给任何内容" };
+    }
+    return null; // 正常正文 ⇒ 不重发
   }
   const bad = unusableCalls(calls, specs);
   if (bad.length === 0) return null;
@@ -55,6 +65,26 @@ export function retryAllowed(arm: string, firstMs: number, capMs: number): boole
   if (arm !== "on" && arm !== "a") return false;
   if (capMs > 0 && firstMs > capMs) return false;
   return true;
+}
+
+/**
+ * 重发以后「这一轮算不算可用」（纯函数，进日志 retry_ok）。
+ *
+ * ⭐ 2026-12-07 用户要求把「上游零内容」纳入重发 ⇒ retry_ok 不能再只认 tool_calls：
+ *    重发拿到**非空正文**也算救回来了；拿到可用调用也算；调用缺参/仍然空正文才算失败。
+ * @param kind          解析结果类型：calls / text
+ * @param calls         kind === calls 时的调用数组（text 可传 []）
+ * @param specs         工具 schema（用于 unusableCalls）
+ * @param textNonEmpty  kind === text 时，上游正文去空白后是否非空
+ */
+export function retryOkFor(
+  kind: string,
+  calls: Call[],
+  specs: ToolSpecs,
+  textNonEmpty: boolean,
+): number {
+  if (kind === "calls") return unusableCalls(calls, specs).length === 0 ? 1 : 0;
+  return textNonEmpty ? 1 : 0;
 }
 
 // ⛔ 2026-12-07 用户明确纠正：原来这里有个 buildRetryQuestion（往 question 尾部追加纠正提示）
