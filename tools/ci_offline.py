@@ -44,6 +44,8 @@ CORE = [
     "tools/test_reasoning_cap.py",
     # ⭐ 协议自我修复：官方 token 全角还原（总是做）+ 有证据的补收尾（开关缺省关）
     "tools/test_proto_repair.py",
+    # ⭐ 有工具调用时块外正文不许丢（2026-12-07「出了结论却还在跑」的根因：content=null 把结论吞了）
+    "tools/test_calls_keep_text.py",
     # ⭐ 网关账目不许进客户端对话流（2026-12-06 用户要求：会污染 agent 上下文）
     "tools/test_no_gateway_prose.py",
     "tools/test_desc_trigger.py",
@@ -94,6 +96,7 @@ ZH = {
     "tools/test_broken_retry.py": "答复不可用 ⇒ 把**同一个请求**原样重发一次（先修、修不好才重发；不许追加任何纠正文字）：派发前判必填参数缺键/空值、触发条件、开关缺省 off、耗时上限缺省 300000",
     "tools/test_reasoning_cap.py": "上游思考缺省不截断：6 万字原样送达（流式闸门 + 非流式清洗）、草稿块仍被挖掉、显式 cap 与 POLYMAS_MAX_REASONING_CHARS 回滚开关仍生效",
     "tools/test_proto_repair.py": "协议自我修复：官方 token 全角还原（总是做）+ 只补有证据的收尾（只缺块收尾 / 末尾参数值是完整 JSON / 开标签缺 >）+ 内容可能截断的不修 + 两条真实生产答复",
+    "tools/test_calls_keep_text.py": "有工具调用时块外正文不许丢：正文+tool_calls 并存（tag/原生信封路径都进 diag.answer_text）+ 纯正文/坏块不受影响",
     "tools/test_desc_trigger.py": "压缩后保底补回「什么时候该用」触发句",
     "tools/test_hist_tool.py": "历史里的工具结果逐条截断",
     "tools/test_hist_oldproto.py": "入站旧协议外壳被吞掉，且绝不误伤普通 JSON（裸 JSON / ```json 围栏原样）",

@@ -61,7 +61,7 @@ WANT_STREAM_LOG_STATUS = 200
 WANT_STREAM_LOG_OK = 1
 # ⚠️ 2026-12-07：加了「流式重试」用例（[11b]）与「思考不截断」用例（[12]）
 #    ⇒ 整个进程里 stream=1 的摘要行变成 3 行
-WANT_STREAM_HUMAN_LINES = 3
+WANT_STREAM_HUMAN_LINES = 4
 WANT_AGENT_STATUS = 200
 WANT_AGENT_FINISH = "tool_calls"
 WANT_AGENT_TOOL = "read"
@@ -136,6 +136,14 @@ WANT_OFF_MARK = "上游工具调用不完整，已拒绝执行"
 # ⭐ 上游思考缺省不截断（2026-12-07 用户要求；纪律⑤：行为变更端到端验一次）
 WANT_REASONING_LONG = 50000
 WANT_REASONING_LONG_STATUS = 200
+# ⭐ 有工具调用时块外正文不许丢（2026-12-07「出了结论却还在跑」的根因）
+#    期望值 = 桩上游**注入的那句正文**与**注入的那个调用**（硬编码，不引用被测模块）
+WANT_KEEP_STATUS = 200
+WANT_KEEP_TEXT = "结论：已经搞定了。"
+WANT_KEEP_FINISH = "tool_calls"
+WANT_KEEP_TOOL = "read"
+WANT_KEEP_ARGS = '{"filePath": "a.txt"}'
+WANT_KEEP_NCALLS = 1
 
 fails: list[str] = []
 
@@ -545,6 +553,56 @@ def main() -> int:
           "客户端拿到的思考 == %d 字（一字不截）" % WANT_REASONING_LONG,
           "实际 %r" % (rl.get("reasoning_chars"),))
     check(rl.get("hasDone") is True, "收到 data: [DONE]")
+
+    print("[13] 有工具调用时块外正文不许丢（纪律⑤⑥：判据打在客户端收到的结果上）", flush=True)
+    kt = r.get("keep_text") or {}
+    kn = kt.get("nonstream") or {}
+    check(kn.get("status") == WANT_KEEP_STATUS,
+          "非流式 → %d" % WANT_KEEP_STATUS, "实际 %r" % (kn.get("status"),))
+    kch = ((kn.get("json") or {}).get("choices") or [{}])[0]
+    kmsg = kch.get("message") or {}
+    kcontent = kmsg.get("content")
+    check(isinstance(kcontent, str) and kcontent.strip() == WANT_KEEP_TEXT,
+          "⭐ 非流式：客户端拿到的 content == %r（正文没被吞）" % WANT_KEEP_TEXT,
+          "实际 %r" % (kcontent,))
+    check("<tool" not in (kcontent or ""),
+          "content 里没有工具块残片", "实际 %r" % ((kcontent or "")[:120],))
+    ktcs = kmsg.get("tool_calls") or []
+    check(len(ktcs) == WANT_KEEP_NCALLS
+          and (ktcs[0].get("function") or {}).get("name") == WANT_KEEP_TOOL
+          and (ktcs[0].get("function") or {}).get("arguments") == WANT_KEEP_ARGS,
+          "非流式：同时拿到 %r(%r)" % (WANT_KEEP_TOOL, WANT_KEEP_ARGS),
+          "实际 %r" % (ktcs,))
+    check(kch.get("finish_reason") == WANT_KEEP_FINISH,
+          "finish_reason == %r" % WANT_KEEP_FINISH, "实际 %r" % (kch.get("finish_reason"),))
+
+    ks = kt.get("stream") or {}
+    check(ks.get("status") == WANT_KEEP_STATUS,
+          "流式 → %d" % WANT_KEEP_STATUS, "实际 %r" % (ks.get("status"),))
+    kscontent = ks.get("content") or ""
+    check(kscontent.strip() == WANT_KEEP_TEXT,
+          "⭐ 流式：客户端拿到的 content == %r（正文没被吞）" % WANT_KEEP_TEXT,
+          "实际 %r" % (kscontent,))
+    check("<tool" not in kscontent,
+          "流式 content 里没有工具块残片", "实际 %r" % (kscontent[:120],))
+    # ⚠️ 流式每个调用发**两帧**（先 name 后 arguments）⇒ 必须按 index 归并后再断言
+    kframes = ks.get("frames") or []
+    kcalls = {}
+    for tc in kframes:
+        idx = tc.get("index", 0)
+        fn = tc.get("function") or {}
+        cur = kcalls.setdefault(idx, {"name": "", "arguments": ""})
+        cur["name"] += fn.get("name") or ""
+        cur["arguments"] += fn.get("arguments") or ""
+    check(len(kcalls) == WANT_KEEP_NCALLS,
+          "流式：归并后恰好 %d 个调用" % WANT_KEEP_NCALLS,
+          "实际 %r（原始帧 %d 条）" % (sorted(kcalls), len(kframes)))
+    kfirst = kcalls.get(0) or {}
+    check(kfirst.get("name") == WANT_KEEP_TOOL
+          and kfirst.get("arguments") == WANT_KEEP_ARGS,
+          "流式：同时拿到 %r(%r)" % (WANT_KEEP_TOOL, WANT_KEEP_ARGS),
+          "实际 %r" % (kfirst,))
+    check(ks.get("hasDone") is True, "流式收到 data: [DONE]")
 
     print()
     if fails:

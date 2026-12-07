@@ -84,6 +84,11 @@ export function parseAgentReply(
   if (r.calls.length) {
     d["kind"] = "calls";
     d["tag_calls"] = r.calls.length;
+    // ⭐⭐ 2026-12-07 用户发现：模型写了结论正文 + 工具块时，原实现把正文**整个丢掉**
+    //    （content=null）⇒ 客户端历史里没有「我已经给过结论」⇒ 下一轮它继续跑、永远停不下来。
+    //    （实测近 6 小时 42 条请求共丢掉 126081 字模型正文，最大一条 9.4 万字。）
+    //    ⇒ 块外正文放进 diag.answer_text，由 server 层原样交给客户端（与 tool_calls 并存）。
+    d["answer_text"] = stripSpans(text, r.spans);
     return ["calls", r.calls];
   }
 
@@ -95,6 +100,7 @@ export function parseAgentReply(
   if (nv.calls.length) {
     d["kind"] = "calls";
     d["native_calls"] = nv.calls.length;
+    d["answer_text"] = stripSpans(text, nv.spans); // ⭐ 同上：块外正文不许丢
     return ["calls", nv.calls];
   }
   if (nv.blocked.length || nv.truncated) {

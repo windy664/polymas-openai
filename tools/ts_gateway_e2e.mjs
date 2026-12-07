@@ -533,6 +533,66 @@ async function main() {
   };
   startedL.server.close();
 
+  // ── [13] 有工具调用时块外正文不许丢（⭐ 纪律⑤⑥：判据必须打在**客户端收到的结果**上，
+  //        只验 diag.answer_text 属于「单元判据只测函数被调用」，变异 chat.ts/stream.ts 抓不到）──
+  const dirKeep = mkdtempSync(join(tmpdir(), "polymas-keeptext-"));
+  const envKeep = Object.assign({}, env, {
+    POLYMAS_LOG_FILE: join(dirKeep, "requests.jsonl"),
+    POLYMAS_REQLOG_FILE: join(dirKeep, "requests_in.jsonl"),
+    POLYMAS_SPEED_FILE: join(dirKeep, "speed.json"),
+  });
+  const KEEP_TEXT = "结论：已经搞定了。";
+  const chunkKeep = sse([["ANSWER",
+    KEEP_TEXT + "\n<tool name=\"read\">\n<arg name=\"filePath\">a.txt</arg>\n</tool>"]]);
+  const stKeep = { posts: [], gets: [], streams: 0, failNext: 0, sseChunks: [chunkKeep] };
+  const gwKeep = new TsGateway(configFromEnv(envKeep), {
+    env: envKeep, upstream: undefined, upstreamOpts: makeStub(stKeep),
+  });
+  await gwKeep.warmup();
+  const startedKeep = await startGateway({
+    env: envKeep, port: 0, host: "127.0.0.1", gateway: gwKeep, skipCredentials: true,
+  });
+  const baseKeep = "http://127.0.0.1:" + startedKeep.server.address().port;
+  const toolsKeep = [{ type: "function", function: { name: "read", description: "读文件",
+    parameters: { type: "object", properties: { filePath: { type: "string" } },
+      required: ["filePath"] } } }];
+  const rKeep1 = await call(baseKeep, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", messages: [{ role: "user", content: "读 a.txt" }],
+      tools: toolsKeep },
+  });
+  const rKeep2 = await call(baseKeep, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", stream: true,
+      messages: [{ role: "user", content: "读 a.txt" }], tools: toolsKeep },
+  });
+  // 流式：把 content 增量拼起来 + 数 tool_call 帧
+  let streamContent = "";
+  const streamFrames = [];
+  for (const line of (rKeep2.text || "").split("\n")) {
+    if (!line.startsWith("data: ")) continue;
+    const body = line.slice(6).trim();
+    if (body === "[DONE]") continue;
+    try {
+      const d = JSON.parse(body);
+      const delta = ((d.choices || [])[0] || {}).delta || {};
+      if (typeof delta.content === "string") streamContent += delta.content;
+      if (Array.isArray(delta.tool_calls)) {
+        for (const tc of delta.tool_calls) streamFrames.push(tc);
+      }
+    } catch { /* 非 JSON 帧忽略 */ }
+  }
+  out.keep_text = {
+    nonstream: { status: rKeep1.status, json: safeJson(rKeep1.text) },
+    stream: {
+      status: rKeep2.status,
+      content: streamContent,
+      frames: streamFrames,
+      hasDone: (rKeep2.text || "").indexOf("data: [DONE]") >= 0,
+    },
+  };
+  startedKeep.server.close();
+
   started.server.close();
   process.stdout.write(JSON.stringify(out) + "\n");
 }

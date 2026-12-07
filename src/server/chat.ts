@@ -516,7 +516,10 @@ export async function handleChatNonStream(
     if (kind === "calls") {
       msg = new PyDict();
       msg.set("role", "assistant");
-      msg.set("content", null);
+      // ⭐⭐ 2026-12-07 用户发现：原来这里无条件 content=null ⇒ 模型写的结论正文被整个吞掉
+      //    ⇒ opencode 历史里没有结论 ⇒ 它永远停不下来。OpenAI 规范允许 content 与 tool_calls 并存。
+      const keep = typeof diag["answer_text"] === "string" ? (diag["answer_text"] as string) : "";
+      msg.set("content", keep === "" ? null : keep);
       msg.set("tool_calls", toolCallsOf(val as [string, string][], deps.nowNs()));
       finish = "tool_calls";
     } else {

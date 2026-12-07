@@ -242,6 +242,14 @@ export async function handleChatStream(
         promptChars: pyLen(p.question),
       });
       if (akind === "calls") {
+        // ⭐⭐ 2026-12-07 用户发现：块外正文（模型的结论/分析）原来被整个吞掉 ⇒ 永远停不下来。
+        //    ⇒ 与 tool_calls 并存，一起交给客户端（OpenAI 规范允许）。
+        const keep = typeof sDiag["answer_text"] === "string" ? (sDiag["answer_text"] as string) : "";
+        if (pyTruthy(keep)) {
+          emitted.push(keep);
+          sink.write(openaiChunk(keep, false, deps.now));
+          sink.flush();
+        }
         const stamp = deps.nowNs();
         emitted.push(pyDump(aval as DumpVal));
         const calls = aval as [string, string][];
