@@ -47,7 +47,10 @@ function makeStub(state, opts = {}) {
     if (u.pathname.endsWith("getByCourseId")) return jsonResp({ data: { code: "APP1" } });
     if (u.pathname.endsWith("model/properties")) {
       // ⚠️ 型号清单决定 splitModel 认不认得客户端请求的型号码（认不出 ⇒ 实际走默认模型）
-      return jsonResp({ data: { models: opts.models ?? [{ modelCode: "glm-5.3", modelName: "GLM" }] } });
+      // ⭐ 带 reasoningEffort：上游真实记录有这个展示字段，网关据此补 capabilities.reasoning
+      return jsonResp({ data: { models: opts.models ?? [
+        { modelCode: "glm-5.3", modelName: "GLM", reasoningEffort: "low,medium,high" },
+      ] } });
     }
     return jsonResp({ data: {} });
   };

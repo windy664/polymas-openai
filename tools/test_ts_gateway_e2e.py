@@ -26,6 +26,15 @@ WANT_ENV_STATUS = 200
 WANT_ENV_RUNTIME = "node-ts"
 WANT_MODELS_STATUS = 200
 WANT_MODELS_CODES = ["glm-5.3"]
+# 模型能力（网关侧补的，上游 /polymas/models 一个上下文字段都没有）
+# ⚠️ 期望值**硬编码**在此，不从 src/gateway/presets.ts 的 STD 取（纪律①：判据不与被测对象共表）
+WANT_LIMIT_CONTEXT = 128000
+WANT_LIMIT_INPUT = 110000
+WANT_LIMIT_OUTPUT = 8192
+WANT_CAP_TOOLS = True
+WANT_CAP_MULTIMODAL = False
+# 桩上游 glm-5.3 上报的 reasoningEffort（网关须原样拆开，不自己编档位）
+WANT_REASONING_EFFORT = ["low", "medium", "high"]
 WANT_NOTFOUND = 404
 WANT_NOAUTH = 401
 # /v1/models（opencode 选模型靠它）
@@ -234,6 +243,33 @@ def main() -> int:
     codes = [(x or {}).get("modelCode") for x in ((m.get("json") or {}).get("models") or [])]
     check(codes == WANT_MODELS_CODES, "模型清单 == %r" % (WANT_MODELS_CODES,),
           "实际 %r" % (codes,))
+    # ⭐ 窗口/能力：上游不给 ⇒ 网关必须补上（否则客户端只能套兜底值，实测配 80000 实发 129363）
+    mrows = (m.get("json") or {}).get("models") or []
+    m0 = mrows[0] if isinstance(mrows, list) and mrows else {}
+    lim0 = (m0 or {}).get("limit") or {}
+    check(lim0.get("context") == WANT_LIMIT_CONTEXT,
+          "/polymas/models 的 limit.context == %r" % WANT_LIMIT_CONTEXT,
+          "实际 %r（整条 limit=%r）" % (lim0.get("context"), lim0))
+    check(lim0.get("input") == WANT_LIMIT_INPUT,
+          "/polymas/models 的 limit.input == %r" % WANT_LIMIT_INPUT,
+          "实际 %r" % (lim0.get("input"),))
+    check(lim0.get("output") == WANT_LIMIT_OUTPUT,
+          "/polymas/models 的 limit.output == %r" % WANT_LIMIT_OUTPUT,
+          "实际 %r" % (lim0.get("output"),))
+    cap0 = (m0 or {}).get("capabilities") or {}
+    check(cap0.get("tools") is WANT_CAP_TOOLS,
+          "/polymas/models 的 capabilities.tools == %r" % WANT_CAP_TOOLS,
+          "实际 %r（整条 capabilities=%r）" % (cap0.get("tools"), cap0))
+    check(cap0.get("multimodal") is WANT_CAP_MULTIMODAL,
+          "/polymas/models 的 capabilities.multimodal == %r" % WANT_CAP_MULTIMODAL,
+          "实际 %r" % (cap0.get("multimodal"),))
+    rs0 = cap0.get("reasoning") or {}
+    check(rs0.get("supported") is True,
+          "/polymas/models 的 capabilities.reasoning.supported 为真（上游给了 reasoningEffort）",
+          "实际 %r" % (rs0,))
+    check(rs0.get("effort") == WANT_REASONING_EFFORT,
+          "/polymas/models 的 reasoning.effort == %r（原样取该模型自己的档位）" % (WANT_REASONING_EFFORT,),
+          "实际 %r" % (rs0.get("effort"),))
     check((r.get("notfound") or {}).get("status") == WANT_NOTFOUND,
           "未知路径 → %d" % WANT_NOTFOUND,
           "实际 %r" % ((r.get("notfound") or {}).get("status"),))
@@ -260,6 +296,24 @@ def main() -> int:
     check(WANT_V1_MODEL_ID in vids,
           "data 含上游模型 %r" % WANT_V1_MODEL_ID,
           "实际 %r" % (vids[:12],))
+    # ⭐ 同一条能力记录也必须出现在 /v1/models（opencode 自动发现靠它；默认项 polymas 不补窗口）
+    vrow = next((x for x in vdata if isinstance(x, dict)
+                 and x.get("id") == WANT_V1_MODEL_ID), {})
+    vlim = (vrow or {}).get("limit") or {}
+    check(vlim.get("context") == WANT_LIMIT_CONTEXT,
+          "/v1/models 的 %r 带 limit.context == %r" % (WANT_V1_MODEL_ID, WANT_LIMIT_CONTEXT),
+          "实际 %r（整条 limit=%r）" % (vlim.get("context"), vlim))
+    check(vlim.get("input") == WANT_LIMIT_INPUT and vlim.get("output") == WANT_LIMIT_OUTPUT,
+          "/v1/models 的 limit.input/output == %r/%r" % (WANT_LIMIT_INPUT, WANT_LIMIT_OUTPUT),
+          "实际 %r" % (vlim,))
+    vcap = (vrow or {}).get("capabilities") or {}
+    check(vcap.get("tools") is WANT_CAP_TOOLS,
+          "/v1/models 的 %r 带 capabilities.tools == %r" % (WANT_V1_MODEL_ID, WANT_CAP_TOOLS),
+          "实际 %r（整条 capabilities=%r）" % (vcap.get("tools"), vcap))
+    dfirst = vdata[0] if isinstance(vdata, list) and vdata else {}
+    check("limit" not in (dfirst or {}),
+          "data[0]（默认项 polymas）不带 limit（它不是真模型，不许编窗口）",
+          "实际 %r" % (dfirst,))
     vcs = vj.get("polymas_courses") or []
     check(isinstance(vcs, list) and len(vcs) >= 1,
           "polymas_courses 至少 1 门课",
