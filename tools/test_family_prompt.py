@@ -167,7 +167,9 @@ print("[6] 工具描述/参数 schema 压缩开关（2026-12-08 用户要求不�
 #:   不压缩臂：原始 description 与 JSON Schema 逐字进 prompt。
 rc = r.get("raw_compressed") or ""
 rf = r.get("raw_full") or ""
-check("6.1 压缩臂：列表体被丢（最后一条步骤不在）", "步骤八辛" not in rc, repr(rc[-160:]))
+# ⚠️ 2026-12-08 CI 抓到：预算 2000 够大时 compressAll 不会**丢**列表项，
+#   而是把列表**压平**成句号分隔（"步骤一甲. 步骤二乙."）。判据要打在结构上。
+check("6.1 压缩臂：列表结构被压平（不再有换行 + 短横线前缀）", chr(10) + "- 步骤八辛" not in rc, repr(rc[-160:]))
 check("6.2 不压缩臂：列表体逐字保留", "- 步骤八辛" in rf, repr(rf[-200:]))
 check("6.3 不压缩臂：属性级 description 完整（含尾部标记）",
       "PARAM_DESC_" in rf and "_TAIL" in rf, repr(rf[:0]) + str(len(rf)))
