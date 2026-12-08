@@ -116,6 +116,9 @@ def main() -> int:
     otext = o.get("text") or ""
     check("先把" in otext and "</arg>" not in otext and "</tool>" not in otext,
           "[B5.7] 正文保留、残片已剥（不许把 </arg>/</tool> 喂回历史）", repr(otext[:200]))
+    check(WANT_ORPHAN_CMD not in otext,
+          "[B5.8] 正文里不许残留裸命令（它已被当作参数吃掉，不许重复）",
+          repr(otext[:200]))
 
     print()
     if fails:

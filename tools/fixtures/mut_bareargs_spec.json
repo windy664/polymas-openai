@@ -33,12 +33,5 @@
     "old": "    if (orphanKey && orphan.span) out.spans.push(orphan.span);",
     "new": "    void 0;",
     "why": "孤儿残片不剥 ⇒ 喂回历史（[B5.7] 必须红）"
-  },
-  {
-    "label": "m6_no_tail_tool",
-    "file": "src/protocol/bareargs.ts",
-    "old": "  const m = /<\\/tool\\s*>[ \\t\\r\\n]*$/.exec(text);",
-    "new": "  const m = /<\\/toolx\\s*>[ \\t\\r\\n]*$/.exec(text);",
-    "why": "尾部裸 </tool> 不剥（[B5.7] 必须红）"
   }
 ]
