@@ -626,6 +626,8 @@ export async function handleChatNonStream(
     bare_keys: diag["bare_keys"] ?? null,
     proto_shape: diag["proto_shape"] ?? null,
     native_family: diag["native_family"] ?? null,
+    native_outer_closed: diag["native_outer_closed"] ?? null,
+    native_tail_truncated: diag["native_tail_truncated"] ?? null,
     tool_names: diag["tool_names"] ?? null,
     json_keys: diag["json_keys"] ?? null,
     loose_json: diag["loose_json"] ? 1 : 0,

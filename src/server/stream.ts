@@ -425,6 +425,10 @@ export async function handleChatStream(
       bare_keys: sDiag["bare_keys"] ?? null,
       proto_shape: sDiag["proto_shape"] ?? null,
       native_family: sDiag["native_family"] ?? null,
+      // ⭐ 2026-12-08：上游不写 </invoke>、只靠外层 </calls> 收口 ⇒ 留痕（否则「救回来了」看不见）
+      native_outer_closed: sDiag["native_outer_closed"] ?? null,
+      // ⭐ 纪律③：有调用可派发、但尾部还有块没闭合（被剥掉）⇒ 必须留痕
+      native_tail_truncated: sDiag["native_tail_truncated"] ?? null,
       tool_names: sDiag["tool_names"] ?? null,
       json_keys: sDiag["json_keys"] ?? null,
       loose_json: sDiag["loose_json"] ? 1 : 0,

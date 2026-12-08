@@ -42,10 +42,12 @@ interface Scan {
   families: string[];
   /** ⭐ 上游把闭合标签写成无名 `</｜DSML｜>` 的次数（2026-12-07 生产实证） */
   abbrev: number;
+  /** ⭐ 上游**不写 `</invoke>`**、只靠外层 `</calls>` 收口的次数（2026-12-08 生产实证） */
+  outerClosed: number;
 }
 
 function newScan(): Scan {
-  return { blocks: [], spans: [], truncated: false, families: [], abbrev: 0 };
+  return { blocks: [], spans: [], truncated: false, families: [], abbrev: 0, outerClosed: 0 };
 }
 
 function noteFamily(out: Scan, f: string): void {
@@ -204,9 +206,22 @@ function scanDsml(src: string, out: Scan, re: RegExp = DSML_TAG_RE, allowImplici
   if (!seen) return;
   noteFamily(out, "dsml");
   if (inv) {
-    if (inv.name) {
+    // ⭐⭐ 2026-12-08 生产实证（用户第 16 次报 50113 后从 trace 挖出来）：
+    //   上游**根本不写 `</｜DSML｜ invoke>`**，只用外层 `</｜DSML｜ calls>` 收口。
+    //   trace 实测 215 条 DSML 答复里只有 25 条写了 `</invoke>`、57 条写了 `</calls>`。
+    //   旧逻辑只认 `</invoke>` ⇒ 参数**全都收齐了**也照样判 native_truncated
+    //   ⇒ 502「truncated; not executed」⇒ 客户端 50113，整轮对话废掉。
+    //   ⚠️ 判据必须是**可证的**：外层信封已闭合 + 每个 parameter 都已收尾（pOpen 为空）
+    //      ⇒ 块结构完整，按正常块派发。外层没闭合（真被截断）时行为逐字不变。
+    // ⚠️ outerEnd 必须**在这个 invoke 之后**（多块文本里，前一个块的 </calls> 不能给
+    //    后一个残缺块背书）⇒ 三条件：外层闭合、闭合在块后、每个 parameter 都已收尾。
+    const outerClosed = outerEnd > inv.start && pOpen === null;
+    if (inv.name && !outerClosed) {
       out.truncated = true;
       out.blocks.push({ family: "dsml", name: inv.name || "?", span: [inv.start, src.length], args: null, kv: null, reason: "native_truncated" });
+    } else if (inv.name) {
+      out.outerClosed++;
+      out.blocks.push({ family: "dsml", name: inv.name, span: [inv.start, outerEnd], args: null, kv: inv.kv, reason: "" });
     } else {
       // 隐式块（压根没有 invoke 行）：不是截断，参数可能已收全 ⇒ 交给唯一匹配反推
       out.blocks.push({ family: "dsml", name: "?", span: [inv.start, src.length], args: null, kv: inv.kv, reason: "native_no_name" });
@@ -575,6 +590,8 @@ export function extractNativeCalls(
   }
   // 纪律③：容忍了残缺就要留痕（别让「上游写残、我们猜对了」这件事消失）
   if (sc.abbrev > 0) noteList(d, "native_abbrev_close", String(sc.abbrev));
+  // 纪律③：容忍了「上游不写 </invoke>」也要留痕（别让这次判决消失）
+  if (sc.outerClosed > 0) noteList(d, "native_outer_closed", String(sc.outerClosed));
   return { calls: calls, blocked: blocked, truncated: sc.truncated, spans: spans, families: sc.families };
 }
 

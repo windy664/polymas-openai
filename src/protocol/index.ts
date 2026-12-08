@@ -108,6 +108,10 @@ export function parseAgentReply(
     //    （实测近 6 小时 42 条请求共丢掉 126081 字模型正文，最大一条 9.4 万字。）
     //    ⇒ 块外正文放进 diag.answer_text，由 server 层原样交给客户端（与 tool_calls 并存）。
     d["answer_text"] = stripAllTagBlocks(stripSpans(text, r.spans.concat(nv.spans)));
+    // ⛔ 纪律③：这一轮有调用可派发，但**尾部还有一块没闭合**（被当残片剥掉）——
+    //    不许静默：让日志看得见「还有一次调用被丢了」。
+    if (nv.truncated) d["native_tail_truncated"] = 1;
+    if (r.truncated) d["tag_tail_truncated"] = 1;
     return ["calls", merged];
   }
   if (nv.blocked.length || nv.truncated) {
