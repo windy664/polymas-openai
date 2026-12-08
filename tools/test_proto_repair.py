@@ -133,6 +133,15 @@ def main() -> int:
         }
         check(got == want, "「%s」→ %r" % (row["label"], want), "实际 %r" % (got,))
 
+    # [开关] POLYMAS_PROTO_REPAIR 的三态（off/on/ab）—— 值语义必须稳定
+    print("[开关] POLYMAS_PROTO_REPAIR 模式解析", flush=True)
+    want_modes = {"": "off", "on": "on", "ab": "ab", "1": "on", "junk": "off"}
+    got_modes = r.get("modes") or {}
+    for k, want in want_modes.items():
+        check(got_modes.get(k) == want,
+              "POLYMAS_PROTO_REPAIR=%r ⇒ %r" % (k, want),
+              "实际 %r" % (got_modes.get(k),))
+
     print()
     if fails:
         print("❌ 自我修复判据失败 %d 项：%s" % (len(fails), "、".join(fails)))

@@ -164,8 +164,9 @@ export function parseAgentReply(
     return ["text", rec.matched ? stripAllTagBlocks(stripSpans(text, rec.spans)) : stripAllTagBlocks(text)];
   }
 
-  // 没有任何 <tool> 标签 ⇒ 整段就是回答正文（仍要剥孤立残片）
-  return ["text", stripDanglingTags(text)];
+  // 没有任何 <tool> 标签 ⇒ 整段就是回答正文 ⛔ 一个字都不动
+  //   （2026-12-08 CI 抓到：对纯正文也做残片清理，会把「正文里讨论标签」误剥）
+  return ["text", text];
 }
 
 // ⚠️⚠️ 2026-12-08 真实语料回归抓到：上游病态输出（`type="string"` 重复几百次）**通篇没有 `>`**，

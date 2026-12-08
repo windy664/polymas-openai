@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { parseAgentReplySafe } from "../src/protocol/index.ts";
 import { normalizeProtoTokens, repairTrailingBlock } from "../src/protocol/repair.ts";
+import { protoRepairModeOf } from "../src/prompt/switches.ts";
 
 const allowed = ["read", "write", "shell", "todowrite"];
 const specs = new Map([
@@ -87,5 +88,14 @@ out.real = [
   ["真实 kimi 全角收尾", fx("real_kimi_fullwidth_close.txt")],
   ["真实 todowrite 缺 >", fx("real_todowrite_missing_gt.txt")],
 ].map(([label, text]) => parseRow(label, text));
+
+// ⭐ 开关 POLYMAS_PROTO_REPAIR 的三态解析（对照臂）
+out.modes = {
+  "": protoRepairModeOf({}),
+  "on": protoRepairModeOf({ POLYMAS_PROTO_REPAIR: "on" }),
+  "ab": protoRepairModeOf({ POLYMAS_PROTO_REPAIR: "ab" }),
+  "1": protoRepairModeOf({ POLYMAS_PROTO_REPAIR: "1" }),
+  "junk": protoRepairModeOf({ POLYMAS_PROTO_REPAIR: "junk" }),
+};
 
 process.stdout.write(JSON.stringify(out) + "\n");
