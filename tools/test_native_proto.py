@@ -376,6 +376,28 @@ check("9.2 普通 XTML 回答原样", r["strip_plain"]["n"] == 0 and r["strip_pl
 check("9.3 正文提到标签原样", r["strip_prose"]["n"] == 0 and r["strip_prose"]["same"] is True,
       repr(r["strip_prose"]))
 
+print("[22] 丢掉 ｜DSML｜ 前缀的裸标签 + 与 <tool> 混用（2026-12-08 trace 08:58:12）")
+#: ⭐ 原文：<tool name="shell"><parameter …></tool> 紧跟 <invoke name="websearch"><parameter …></invoke>
+#:   旧逻辑只认前缀形态 ⇒ 第二个 invoke **静默丢弃**，残片漏进正文。
+#:   期望：两个调用都要派出，且正文不许残留闭合标签。
+WANT_BARE_NAMES = ["shell", "probe_tool"]
+WANT_BARE_CMD = "date"
+WANT_BARE_WORKDIR = "/tmp"
+WANT_BARE_MSG = "hello"
+x = r["dsml_bare"]
+v = x.get("val") or []
+names = [c[0] for c in v] if isinstance(v, list) else []
+check("[22.1] 两个调用都派出（裸 invoke 不许静默丢）", names == WANT_BARE_NAMES, repr(names))
+_a0 = args_of(v[0][1]) if len(v) > 0 else {}
+_a1 = args_of(v[1][1]) if len(v) > 1 else {}
+check("[22.2] 第一个（shell）参数逐字正确",
+      _a0.get("command") == WANT_BARE_CMD and _a0.get("workdir") == WANT_BARE_WORKDIR, repr(_a0))
+check("[22.3] 第二个（probe_tool）参数逐字正确", _a1.get("message") == WANT_BARE_MSG, repr(_a1))
+check("[22.4] 不许判 proto_broken", not x["diag"].get("proto_broken"), repr(x["diag"].get("proto_broken")))
+_txt = x["diag"].get("answer_text") or ""
+check("[22.5] 正文里不许残留 </parameter> / </invoke>（用户可见结果）",
+      "</parameter>" not in _txt and "</invoke>" not in _txt, repr(_txt[:200]))
+
 print()
 if FAILED:
     print("FAILED %d:" % len(FAILED))

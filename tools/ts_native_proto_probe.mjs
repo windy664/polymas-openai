@@ -89,6 +89,15 @@ const DSML_NOINV = "<｜DSML｜ calls>\n"
 const DSML_NOINV_BAD = "<｜DSML｜ calls>\n"
   + "<｜DSML｜ parameter name=\"nonexistent_key\">x</｜DSML｜>\n"
   + "</｜DSML｜>\n</｜DSML｜ calls>";
+// ⭐⭐ 2026-12-08 生产实证（trace 08:58:12）：丢掉 ｜DSML｜ 前缀 + 与 <tool> 外壳混用，
+//    第二个 <invoke name="websearch"> 整块被静默丢弃、残片 </parameter></invoke> 漏进正文。
+const DSML_BARE = "<tool name=\"shell\">\n"
+  + "<parameter name=\"command\">date</parameter>\n"
+  + "<parameter name=\"workdir\">/tmp</parameter>\n"
+  + "</tool>\n"
+  + "<invoke name=\"probe_tool\">\n"
+  + "<parameter name=\"message\">hello</parameter>\n"
+  + "</invoke>";
 const DSML_ABBREV = "<｜DSML｜ calls>\n"
   + "<｜DSML｜ invoke name=\"shell\">\n"
   + "<｜DSML｜ parameter name=\"command\" string=\"true\">date</｜DSML｜>\n"
@@ -280,6 +289,7 @@ process.stdout.write(JSON.stringify({
   dsml_trunc: parse(DSML_TRUNC),
   dsml_rejected: parse(DSML_REJECTED),
   dsml_abbrev: parse(DSML_ABBREV),
+  dsml_bare: parse(DSML_BARE),
   dsml_noinv: parse(DSML_NOINV),
   dsml_noinv_bad: parse(DSML_NOINV_BAD),
   xtml_str: parse(XTML_STR),

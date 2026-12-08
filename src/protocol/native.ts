@@ -123,16 +123,25 @@ function noteList(d: Record<string, any>, key: string, v: string): void {
 //    ⇒ 照派 arguments:{} ⇒ 客户端报 `read: path Missing key. Arguments provided: {}`。
 //    ⇒ 标签名改为**可选**，无名标签按「最近未闭合的标签」收口（见 scanDsml）。
 const DSML_TAG_RE = /<(\/?)[｜|]{1,2}\s*DSML\s*[｜|]{1,2}\s*([A-Za-z_][A-Za-z0-9_]*)?([^>]*)>/g;
+// ⚠️⚠️ 2026-12-08 生产实证（trace 08:58:12 answer）：上游**完全丢掉** ｜DSML｜ 前缀，
+//    直接吐裸标签，而且和 <tool> 外壳混用：
+//      <tool name="shell"><parameter name="command">…</parameter></tool>
+//      <invoke name="websearch"><parameter name="query">…</parameter></invoke>
+//    旧逻辑只在前缀形态下扫 ⇒ 第二个 <invoke> 认不出 ⇒ **静默丢调用**（broken=false，
+//    残片 </parameter></invoke> 还漏进正文）。⇒ 增加「裸标签」通道：
+//    只在**没有 DSML 前缀**、且文本里确实有裸 <invoke>/<calls> 时启用；
+//    且裸模式下**不许**用「无 invoke 就建隐式块」的兜底（那种情况交给 bareargs）。
+const BARE_DSML_TAG_RE = /<(\/?)\s*(calls|invoke|parameter|function_call|function_calls)\b([^>]*)>/gi;
 
-function scanDsml(src: string, out: Scan): void {
-  DSML_TAG_RE.lastIndex = 0;
+function scanDsml(src: string, out: Scan, re: RegExp = DSML_TAG_RE, allowImplicit: boolean = true): void {
+  re.lastIndex = 0;
   let m: RegExpExecArray | null;
   let outerStart = -1;
   let outerEnd = -1;
   let inv: { name: string; start: number; kv: [string, string, string][] } | null = null;
   let pOpen: { k: string; strFlag: string; start: number } | null = null;
   let seen = false;
-  while ((m = DSML_TAG_RE.exec(src)) !== null) {
+  while ((m = re.exec(src)) !== null) {
     seen = true;
     const closing = m[1] === "/";
     const tag = (m[2] || "").toLowerCase();
@@ -182,7 +191,8 @@ function scanDsml(src: string, out: Scan): void {
         //   **整行**丢了，parameter 直接挂在 calls 下 ⇒ 工具名彻底缺失 ⇒ 整块被判散文
         //   回给客户端（用户看到一堆 XML）。这里先建**隐式块**把参数收进来，
         //   工具名留空，由 extractNativeCalls 按 schema 唯一匹配反推（不唯一就不猜）。
-        if (!inv) inv = { name: "", start: m.index, kv: [] };
+        if (!inv && allowImplicit) inv = { name: "", start: m.index, kv: [] };
+        if (!inv) continue;
         pOpen = { k: attrOf(attrs, "name"), strFlag: attrOf(attrs, "string"), start: tagEnd };
       } else if (pOpen && inv) {
         inv.kv.push([pOpen.k, trimTagValue(src.slice(pOpen.start, m.index)), pOpen.strFlag]);
@@ -462,7 +472,12 @@ function scanToolCallBlocks(src: string, out: Scan): void {
 function scanAll(src: string): Scan {
   const out = newScan();
   if (!src) return out;
-  if (src.includes("DSML")) scanDsml(src, out);
+  if (src.includes("DSML")) {
+    scanDsml(src, out);
+  } else if (/<\/?(invoke|calls|function_call|function_calls)\b[^>]*>/i.test(src)) {
+    // 没有 ｜DSML｜ 前缀，但有裸 <invoke>/<calls> ⇒ 容忍（不许静默丢）
+    scanDsml(src, out, BARE_DSML_TAG_RE, false);
+  }
   if (/<?\|{1,2}open\|{1,2}>/.test(src)) scanKimiXtml(src, out);
   if (src.includes("tool_call")) scanToolCallBlocks(src, out);
   return out;

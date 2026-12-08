@@ -54,5 +54,19 @@
     "old": "    if (!allow.includes(b.name)) { blocked.push({ name: b.name, reason: \"name_rejected\" }); continue; }",
     "new": "    if (false) { blocked.push({ name: b.name, reason: \"name_rejected\" }); continue; }",
     "why": "白名单失效 ⇒ 任意工具名都派（[5] 必须红）"
+  },
+  {
+    "label": "m9_no_bare_channel",
+    "file": "src/protocol/native.ts",
+    "old": "  } else if (/<\\/?(invoke|calls|function_call|function_calls)\\b[^>]*>/i.test(src)) {",
+    "new": "  } else if (false) {",
+    "why": "关掉裸标签通道 ⇒ 第二个 invoke 静默丢（[22.1] 必须红）"
+  },
+  {
+    "label": "m10_bare_implicit",
+    "file": "src/protocol/native.ts",
+    "old": "    scanDsml(src, out, BARE_DSML_TAG_RE, false);",
+    "new": "    scanDsml(src, out, BARE_DSML_TAG_RE, true);",
+    "why": "裸模式也建隐式块 ⇒ 与 <tool> 路径重复派发（[22.1] 必须红）"
   }
 ]

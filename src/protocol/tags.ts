@@ -328,7 +328,10 @@ export function stripSpans(text: string, spans: [number, number][]): string {
   let out = "";
   let pos = 0;
   for (const [s, e] of sorted) {
-    if (s < pos) continue;
+    // 2026-12-08: tool block 与 bare invoke block 的区间会重叠；旧逻辑 continue 会整段跳过，残片漏进正文。
+    // => 合并重叠（只延伸尾巴）。
+    if (e <= pos) continue;
+    if (s < pos) { pos = Math.max(pos, e); continue; }
     out += text.slice(pos, s);
     pos = e;
   }
