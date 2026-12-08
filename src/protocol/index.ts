@@ -5,7 +5,7 @@
 //    现在只认 <tool name="工具名"> 标签信封 + 自由文本参数（见 tags.ts）。
 //    回滚方式：git revert 换协议那个提交。
 import { PY_S_CLASS, pyStrip, pyRstrip } from "./pyjson.ts";
-import { extractTagCalls, stripSpans, type Call, type ToolSpecs } from "./tags.ts";
+import { extractTagCalls, stripAllTagBlocks, stripDanglingTags, stripSpans, type Call, type ToolSpecs } from "./tags.ts";
 import { extractNativeCalls } from "./native.ts";
 import { recoverBareCalls } from "./bareargs.ts";
 import { repairAnswer } from "./repair.ts";
@@ -107,7 +107,7 @@ export function parseAgentReply(
     //    （content=null）⇒ 客户端历史里没有「我已经给过结论」⇒ 下一轮它继续跑、永远停不下来。
     //    （实测近 6 小时 42 条请求共丢掉 126081 字模型正文，最大一条 9.4 万字。）
     //    ⇒ 块外正文放进 diag.answer_text，由 server 层原样交给客户端（与 tool_calls 并存）。
-    d["answer_text"] = stripSpans(text, r.spans.concat(nv.spans));
+    d["answer_text"] = stripAllTagBlocks(stripSpans(text, r.spans.concat(nv.spans)));
     return ["calls", merged];
   }
   if (nv.blocked.length || nv.truncated) {
@@ -116,7 +116,7 @@ export function parseAgentReply(
     if (nv.truncated) d["truncated"] = true;
     d["proto_shape"] = nv.blocked.length ? nv.blocked[0].reason : "native_truncated";
     d["tool_names"] = nv.blocked.map((b) => b.name).slice(0, 5);
-    return ["text", stripSpans(text, nv.spans)];
+    return ["text", stripAllTagBlocks(stripSpans(text, nv.spans))];
   }
 
   if (r.blocked.length || r.truncated) {
@@ -125,7 +125,7 @@ export function parseAgentReply(
     if (r.truncated) d["truncated"] = true;
     d["proto_shape"] = r.blocked.length ? r.blocked[0].reason : "truncated_tag";
     d["tool_names"] = r.blocked.map((b) => b.name).slice(0, 5);
-    return ["text", stripSpans(text, r.spans)];
+    return ["text", stripAllTagBlocks(stripSpans(text, r.spans))];
   }
 
   // ⭐⭐ 2026-12-07 转换层兜底（用户指出 deepseek 信封没转成 openai）：
@@ -161,14 +161,18 @@ export function parseAgentReply(
     d["proto_degraded"] = true;
     // 只有「参数名确实落在某个工具的 schema 里」才敢剥（那确实是调用意图）；
     // 连 schema 都不沾边的，多半是正文里的提及 ⇒ 一个字节都不动（text_untouched 判据靠这条）。
-    return ["text", rec.matched ? stripSpans(text, rec.spans) : text];
+    return ["text", rec.matched ? stripAllTagBlocks(stripSpans(text, rec.spans)) : stripAllTagBlocks(text)];
   }
 
-  // 没有任何 <tool> 标签 ⇒ 整段就是回答正文
-  return ["text", text];
+  // 没有任何 <tool> 标签 ⇒ 整段就是回答正文（仍要剥孤立残片）
+  return ["text", stripDanglingTags(text)];
 }
 
-const TRACE_OPEN_RE = new RegExp("<(arg[a-z]*|parameter)\\b([^>]*)>", "gi");
+// ⚠️⚠️ 2026-12-08 真实语料回归抓到：上游病态输出（`type="string"` 重复几百次）**通篇没有 `>`**，
+//   旧正则要求 `>` ⇒ 只有靠末尾水印的 `<br/>` 才误匹配到，去掉水印后 traceTagOf 就返回 ""
+//   ⇒ 有调用意图却**完全静默**（当正文回给用户）。
+//   ⇒ 不要求 `>`；属性区限长 2000 防贪婪回溯（旧 `[^>]*` 会吞掉 10 万字符）。
+const TRACE_OPEN_RE = new RegExp("<(arg[a-z]*|parameter)\\b([^>]{0,2000})", "gi");
 const TRACE_ATTR_RE = /\b(?:name|key)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
 const TRACE_IDENT_RE = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
 

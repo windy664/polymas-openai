@@ -68,5 +68,33 @@
     "old": "      } else if (pOpen && inv) {",
     "new": "      } else if (pOpen && inv && allowImplicit) {",
     "why": "裸模式下参数永不收集 ⇒ 第二个调用参数为空（[22.3] 必须红）"
+  },
+  {
+    "label": "m11_no_block_strip",
+    "file": "src/protocol/tags.ts",
+    "old": "    out = out.replace(/<(tool|arg|argument|parameter|invoke|calls|function|tool_call)\\b[^>]*>[\\s\\S]*?<\\/(?:tool|arg|argument|parameter|invoke|calls|function|tool_call)\\s*>/gi, \"\");",
+    "new": "    out = out;",
+    "why": "调用场景不再剥完整标签块 ⇒ 孤儿块漏进正文（B 必须红）"
+  },
+  {
+    "label": "m12_no_dangling",
+    "file": "src/protocol/tags.ts",
+    "old": "    if (closes > opens) {",
+    "new": "    if (false) {",
+    "why": "不再剥孤立闭合标签（B 必须红）"
+  },
+  {
+    "label": "m13_trace_needs_gt",
+    "file": "src/protocol/index.ts",
+    "old": "const TRACE_OPEN_RE = new RegExp(\"<(arg[a-z]*|parameter)\\\\b([^>]{0,2000})\", \"gi\");",
+    "new": "const TRACE_OPEN_RE = new RegExp(\"<(arg[a-z]*|parameter)\\\\b([^>]{0,2000})>\", \"gi\");",
+    "why": "退回「必须有 >」⇒ 病态无 > 输出静默（A 必须红）"
+  },
+  {
+    "label": "m14_no_dedup",
+    "file": "src/protocol/index.ts",
+    "old": "    if (seenKeys.has(key)) continue;",
+    "new": "    if (false) continue;",
+    "why": "合并去重失效 ⇒ 重复调用（5.1 必须红）"
   }
 ]

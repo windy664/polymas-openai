@@ -41,6 +41,7 @@ CORE = [
     "tools/test_response_dump.py",
     # ⭐ 各家原生工具信封的解析兜底（DSML / Kimi K3 XTML / GLM-5.x / Qwen3.8）
     "tools/test_native_proto.py",
+    "tools/test_trace_proto.py",
     # ⭐ 协议「看模型下菜」：家族映射只认有官方依据的型号 + 按家族教原生信封
     "tools/test_family_prompt.py",
     # ⭐ 模型把四家协议混着写（<tool> + <argument key> + </parameter>/</invoke>/</function>）

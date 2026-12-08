@@ -322,6 +322,60 @@ export function extractTagCalls(
 }
 
 /** stripSpans：把区间从正文里剥掉（保持剩余文字顺序） */
+/**
+ * 剥掉「孤立残片」：没有配对开标签的闭合标签、没有配对闭合的开标签。
+ * ⭐ 2026-12-08 真实语料回归（298 条）抓到：上游写残后残片会漏进正文给用户看到
+ *   （例：嵌套 <tool name="a"><tool name="b">… 只派 b，a 的开标签留在正文里）。
+ * ⚠️ **反引号内的提及不动**（正文里讨论 </parameter> 是合法的）。
+ */
+/**
+ * 调用场景下**剥掉所有完整标签块**（含未被识别成调用的孤儿块）。
+ * ⭐ 2026-12-08 真实语料抓到：一个答复派出了 1 个调用后，后面还有一段
+ *   `<arg name="path">…</arg>`（没有 <tool> 外壳）⇒ 标签计数平衡 ⇒ 孤立残片规则剥不掉 ⇒ 漏给用户。
+ * ⚠️ 只在**已确认是调用场景**时用（正文里不会出现完整标签块）。
+ */
+export function stripAllTagBlocks(text: string): string {
+  if (!text) return text;
+  let out = text;
+  // 反复剥，直到不再变化（处理嵌套/连续块）
+  for (let i = 0; i < 8; i++) {
+    const before = out;
+    // ⚠️ 闭合标签**不要求同名**：上游会混用（<arg name="content">…</parameter>）
+    out = out.replace(/<(tool|arg|argument|parameter|invoke|calls|function|tool_call)\b[^>]*>[\s\S]*?<\/(?:tool|arg|argument|parameter|invoke|calls|function|tool_call)\s*>/gi, "");
+    if (out === before) break;
+  }
+  return stripDanglingTags(out, true);
+}
+
+export function stripDanglingTags(text: string, aggressive: boolean = false): string {
+  if (!text) return text;
+  const keep: string[] = [];
+  // aggressive=true（确认是调用场景）⇒ 不做反引号保护：参数内容里出现反引号时，
+  //   保护会让标签计数错乱、残片剥不掉（2026-12-08 真实语料回归抓到 3 条）。
+  const masked = aggressive ? text : text.replace(/`[^`]*`/g, (m) => {
+    keep.push(m);
+    return "\u0000" + String(keep.length - 1) + "\u0000";
+  });
+  let out = masked;
+  const NAMES = ["tool", "arg", "argument", "parameter", "invoke", "calls", "function", "tool_call"];
+  for (const n of NAMES) {
+    const opensRe = new RegExp("<" + n + "\\b[^>]*>", "gi");
+    const closesRe = new RegExp("</" + n + "\\s*>", "gi");
+    const opens = (out.match(opensRe) || []).length;
+    const closes = (out.match(closesRe) || []).length;
+    if (closes > opens) {
+      let extra = closes - opens;
+      out = out.replace(closesRe, (m) => { if (extra > 0) { extra -= 1; return ""; } return m; });
+    }
+    if (opens > closes) {
+      let extra = opens - closes;
+      out = out.replace(opensRe, (m) => { if (extra > 0) { extra -= 1; return ""; } return m; });
+    }
+  }
+  out = out.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[Number(i)]);
+  return out;
+}
+
 export function stripSpans(text: string, spans: [number, number][]): string {
   if (!spans.length) return text;
   const sorted = spans.slice().sort((a, b) => a[0] - b[0]);
