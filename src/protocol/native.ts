@@ -44,10 +44,12 @@ interface Scan {
   abbrev: number;
   /** ⭐ 上游**不写 `</invoke>`**、只靠外层 `</calls>` 收口的次数（2026-12-08 生产实证） */
   outerClosed: number;
+  /** ⭐ 分隔符只写一侧竖线的标签数（`</DSML｜ calls>` / `<｜DSML>`，2026-12-08 生产实证） */
+  oneSided: number;
 }
 
 function newScan(): Scan {
-  return { blocks: [], spans: [], truncated: false, families: [], abbrev: 0, outerClosed: 0 };
+  return { blocks: [], spans: [], truncated: false, families: [], abbrev: 0, outerClosed: 0, oneSided: 0 };
 }
 
 function noteFamily(out: Scan, f: string): void {
@@ -124,7 +126,12 @@ function noteList(d: Record<string, any>, key: string, v: string): void {
 //    参数值丢失，但 invoke 正常闭合 ⇒ 网关判「块完整」（truncated=0 / proto_broken=0）
 //    ⇒ 照派 arguments:{} ⇒ 客户端报 `read: path Missing key. Arguments provided: {}`。
 //    ⇒ 标签名改为**可选**，无名标签按「最近未闭合的标签」收口（见 scanDsml）。
-const DSML_TAG_RE = /<(\/?)[｜|]{1,2}\s*DSML\s*[｜|]{1,2}\s*([A-Za-z_][A-Za-z0-9_]*)?([^>]*)>/g;
+// ⚠️⚠️ 2026-12-08 第三种生产实证（217 条 DSML 答复里 5 条）：上游会**漏写一侧竖线** ——
+//    `</DSML｜ calls>`（缺左）、`<｜DSML>`（缺右）。旧正则要求两侧都有竖线 ⇒ 这些收尾
+//    认不出 ⇒ 参数齐全也被判 native_truncated ⇒ 502。⇒ 两侧各放宽到 0~2 个竖线，
+//    ⛔ 但「是不是 DSML 标签」交给循环里的守卫：**至少一侧必须有竖线**
+//       （两侧都没有 ⇒ 那是正文里提到 DSML 这个词，不许当标签）。
+const DSML_TAG_RE = /<(\/?)[｜|]{0,2}\s*DSML\s*[｜|]{0,2}\s*([A-Za-z_][A-Za-z0-9_]*)?([^>]*)>/g;
 // ⚠️⚠️ 2026-12-08 生产实证（trace 08:58:12 answer）：上游**完全丢掉** ｜DSML｜ 前缀，
 //    直接吐裸标签，而且和 <tool> 外壳混用：
 //      <tool name="shell"><parameter name="command">…</parameter></tool>
@@ -144,6 +151,18 @@ function scanDsml(src: string, out: Scan, re: RegExp = DSML_TAG_RE, allowImplici
   let pOpen: { k: string; strFlag: string; start: number } | null = null;
   let seen = false;
   while ((m = re.exec(src)) !== null) {
+    // ⚠️ 正则两侧都允许 0 个竖线（为容忍漏写一侧）⇒ 这里必须守住「至少一侧有竖线」，
+    //    否则正文里一句「<DSML calls> 这种写法」就会被当成工具块。
+    //    ⛔ 只对**带 ｜DSML｜ 前缀**的通道生效：裸标签通道（BARE_DSML_TAG_RE）本来就没有竖线。
+    //    2026-12-08 本地判据抓到的真回归：守卫套到裸通道上 ⇒ 裸 <invoke> 整块被跳过。
+    const stickToBars = re === DSML_TAG_RE;
+    if (stickToBars) {
+      const body = m[0].slice(1).replace(/^\//, "");
+      const hasLeftBar = /^[｜|]/.test(body);
+      const hasRightBar = /DSML\s*[｜|]/.test(body);
+      if (!hasLeftBar && !hasRightBar) continue;
+      if (!hasLeftBar || !hasRightBar) out.oneSided++;
+    }
     seen = true;
     const closing = m[1] === "/";
     const tag = (m[2] || "").toLowerCase();
@@ -592,6 +611,8 @@ export function extractNativeCalls(
   if (sc.abbrev > 0) noteList(d, "native_abbrev_close", String(sc.abbrev));
   // 纪律③：容忍了「上游不写 </invoke>」也要留痕（别让这次判决消失）
   if (sc.outerClosed > 0) noteList(d, "native_outer_closed", String(sc.outerClosed));
+  // 纪律③：容忍了「漏写一侧竖线」也要留痕
+  if (sc.oneSided > 0) noteList(d, "native_tag_onesided", String(sc.oneSided));
   return { calls: calls, blocked: blocked, truncated: sc.truncated, spans: spans, families: sc.families };
 }
 

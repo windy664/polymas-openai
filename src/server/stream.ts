@@ -429,6 +429,11 @@ export async function handleChatStream(
       native_outer_closed: sDiag["native_outer_closed"] ?? null,
       // ⭐ 纪律③：有调用可派发、但尾部还有块没闭合（被剥掉）⇒ 必须留痕
       native_tail_truncated: sDiag["native_tail_truncated"] ?? null,
+      // ⭐ 2026-12-08：分隔符漏写一侧竖线（`</DSML｜ calls>` / `<｜DSML>`）⇒ 留痕
+      native_tag_onesided: sDiag["native_tag_onesided"] ?? null,
+      // ⭐ 「丢了 <invoke> 行」按 schema 反推出工具名 ⇒ 必须看得见（猜对了也是猜）
+      native_name_inferred: sDiag["native_name_inferred"] ?? null,
+      native_name_ambiguous: sDiag["native_name_ambiguous"] ?? null,
       tool_names: sDiag["tool_names"] ?? null,
       json_keys: sDiag["json_keys"] ?? null,
       loose_json: sDiag["loose_json"] ? 1 : 0,

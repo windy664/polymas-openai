@@ -6,7 +6,7 @@
 //
 // trace 实测：216 条 DSML 答复里只有 25 条写了 </invoke>、57 条写了 </calls>。
 // ⚠️ 期望值全部硬编码在 tools/test_outer_close.py（纪律①），本文件只喂输入、吐 JSON。
-import { parseAgentReplySafe, toolSpecs } from "../src/protocol/index.ts";
+import { parseAgentReplySafe } from "../src/protocol/index.ts";
 
 const B = "\uFF5C";
 const O = (tag, attrs) => "<" + B + "DSML" + B + (tag ? " " + tag : "") + (attrs ? " " + attrs : "") + ">";
@@ -29,16 +29,25 @@ const CASES = [
   ["块前有正文", "我先看一眼。\n\n" + O("calls") + "\n" + O("invoke", 'name="bash"') + "\n" + P_("command", "ls") + "\n</" + B + "DSML" + B + " calls>"],
   // ⑦ 半角分隔符同样适用（上游偶尔写半角）
   ["半角分隔符缺 </invoke>", "<|DSML| calls>\n<|DSML| invoke name=\"bash\">\n<|DSML| parameter name=\"command\" string=\"true\">ls</|DSML| parameter>\n</|DSML| calls>"],
+  // ⑧ 2026-12-08 生产实证（217 条里 5 条）：收尾**漏写一侧竖线**
+  ["收尾缺左竖线", O("calls") + "\n" + O("invoke", 'name="bash"') + "\n" + P_("command", "ls") + "\n</DSML｜ calls>"],
+  ["收尾缺右竖线", O("calls") + "\n" + O("invoke", 'name="bash"') + "\n" + P_("command", "ls") + "\n</｜DSML calls>"],
+  // ⑨ 两侧都没竖线 ⇒ 不是 DSML 标签（正文里提到 DSML 这个词也算这种），不许派发
+  ["两侧都没竖线", "<DSML calls>\n<DSML invoke name=\"bash\">\n<DSML parameter name=\"command\">ls</DSML parameter>\n</DSML calls>"],
+  // ⑩ 丢了 <invoke> 行：按参数键集合唯一匹配反推工具名（多一个 description ⇒ 只可能是 bash）
+  ["无 invoke 行唯一匹配", O("calls") + "\n" + P_("command", "ls") + "\n" + P_("description", "看目录") + "\n" + C("calls")],
+  // ⑪ 丢了 <invoke> 行且键集合同时符合 bash/shell ⇒ 不许猜
+  ["无 invoke 行多候选", O("calls") + "\n" + P_("command", "ls") + "\n" + P_("timeout_ms", "60", "false") + "\n" + C("calls")],
 ];
 
-const TOOLS = [
-  { type: "function", function: { name: "bash", description: "跑命令",
-    parameters: { type: "object", properties: { command: { type: "string" } }, required: ["command"] } } },
-  { type: "function", function: { name: "read", description: "读文件",
-    parameters: { type: "object", properties: { filePath: { type: "string" } }, required: ["filePath"] } } },
-];
-const ALLOWED = ["bash", "read"];
-const SPECS = toolSpecs(TOOLS);
+// ⚠️ toolSpecs() 只认 PyDict（生产里传的是解析后的请求体）；探针里是普通 JS 对象，
+//    直接用它只会得到**空表**（静默失效）⇒ 这里显式写死 specs，和上面的工具清单逐字对齐。
+const SPECS = new Map([
+  ["bash", { props: new Map([["command", "string"], ["description", "string"], ["timeout_ms", "integer"]]), required: ["command"] }],
+  ["shell", { props: new Map([["command", "string"], ["timeout_ms", "integer"]]), required: ["command"] }],
+  ["read", { props: new Map([["filePath", "string"]]), required: ["filePath"] }],
+]);
+const ALLOWED = ["bash", "shell", "read"];
 
 const out = [];
 for (const [label, text] of CASES) {
@@ -57,6 +66,9 @@ for (const [label, text] of CASES) {
       shape: diag.proto_shape ?? null,
       outer_closed: diag.native_outer_closed ?? null,
       tail_truncated: diag.native_tail_truncated ?? null,
+      onesided: diag.native_tag_onesided ?? null,
+      inferred: diag.native_name_inferred ?? null,
+      ambiguous: diag.native_name_ambiguous ?? null,
       answer_text: typeof val === "string" ? val : (diag.answer_text ?? null),
     });
   }
