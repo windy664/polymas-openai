@@ -20,3 +20,6 @@ __pycache__/
 ci-smoke-out/
 .env
 .env.*
+
+# ⛔ 项目内部笔记，不入库（2026-12-08 用户要求）
+AGENTS.md
