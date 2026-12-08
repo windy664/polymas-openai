@@ -71,10 +71,13 @@ def main(argv) -> int:
             print("✗ 锚点不唯一(%d 处): %s (%s)" % (n, label, rel))
             crashed += 1
             continue
+        # 2026-12-08: 一条变异可指定自己的判据（同一个套件里跑多个判据文件），
+        #   否则改坏了 A 判据的守卫、却只跑 B 判据 => 必然逃逸。
+        check_path = os.path.join(REPO, m["check"]) if m.get("check") else CHECK
         before = sha(path)
         io.open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
         try:
-            proc = subprocess.run([sys.executable, "-u", CHECK],
+            proc = subprocess.run([sys.executable, "-u", check_path],
                                   capture_output=True, cwd=REPO, timeout=600)
             rc = proc.returncode
             out = (proc.stdout or b"").decode("utf-8", "replace")

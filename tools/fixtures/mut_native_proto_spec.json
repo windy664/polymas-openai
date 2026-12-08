@@ -74,14 +74,16 @@
     "file": "src/protocol/tags.ts",
     "old": "    out = out.replace(/<(tool|arg|argument|parameter|invoke|calls|function|tool_call)\\b[^>]*>[\\s\\S]*?<\\/(?:tool|arg|argument|parameter|invoke|calls|function|tool_call)\\s*>/gi, \"\");",
     "new": "    out = out;",
-    "why": "调用场景不再剥完整标签块 ⇒ 孤儿块漏进正文（B 必须红）"
+    "why": "调用场景不再剥完整标签块 ⇒ 孤儿块漏进正文（B 必须红）",
+    "check": "tools/test_trace_proto.py"
   },
   {
     "label": "m12_no_dangling",
     "file": "src/protocol/tags.ts",
     "old": "    if (closes > opens) {",
     "new": "    if (false) {",
-    "why": "不再剥孤立闭合标签（B 必须红）"
+    "why": "不再剥孤立闭合标签（B 必须红）",
+    "check": "tools/test_trace_proto.py"
   },
   {
     "label": "m13_trace_needs_gt",
@@ -100,8 +102,9 @@
   {
     "label": "m15_env_guard_off",
     "file": "src/main.ts",
-    "old": "    for (const k of intKeys) {\n      const v = env[k];\n      if (v === undefined || v === \"\") continue;\n      if (v.includes(\"#\")) { bad.push(k + \" 值里含 #（行内注释不被支持）：\" + JSON.stringify(v)); continue; }",
-    "new": "    for (const k of intKeys) {\n      const v = env[k];\n      if (v === undefined || v === \"\") continue;\n      if (false) { bad.push(k + \" 值里含 #（行内注释不被支持）：\" + JSON.stringify(v)); continue; }",
-    "why": "intKeys 不再检查行内注释 ⇒ 坏的 env 能启动（env_guard A.2 必须红）"
+    "old": "    if (bad.length) {",
+    "new": "    if (false) {",
+    "why": "整个 env 校验被跳过 => 坏的 env 能启动（env_guard A.2 必须红）",
+    "check": "tools/test_env_guard.py"
   }
 ]

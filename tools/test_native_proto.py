@@ -398,6 +398,19 @@ _txt = x["diag"].get("answer_text") or ""
 check("[22.5] 正文里不许残留 </parameter> / </invoke>（用户可见结果）",
       "</parameter>" not in _txt and "</invoke>" not in _txt, repr(_txt[:200]))
 
+print("[23] traceTagOf：病态输出（通篇没有 >）也必须认得出调用意图")
+#: 2026-12-08 生产实证：属性重复几百次、通篇没有 > 的输出，
+#:   旧实现要求 > 才认 => 有意图却完全静默（当正文回给用户）。
+WANT_TRACE_NO_GT = "argument"
+WANT_TRACE_CLOSED = "arg"
+WANT_TRACE_PROSE = ""
+_t = r.get("trace") or {}
+check("[23.1] 病态无 > 样本 => 认出调用意图", _t.get("no_gt") == WANT_TRACE_NO_GT, repr(_t.get("no_gt")))
+check("[23.2] 即使末尾有水印 <br/> 也一致", _t.get("no_gt_with_watermark") == WANT_TRACE_NO_GT,
+      repr(_t.get("no_gt_with_watermark")))
+check("[23.3] 正常闭合样本 => 认出", _t.get("closed_normal") == WANT_TRACE_CLOSED, repr(_t.get("closed_normal")))
+check("[23.4] 正文里只是提到 => 不误判", _t.get("plain_prose") == WANT_TRACE_PROSE,
+      repr(_t.get("plain_prose")))
 print()
 if FAILED:
     print("FAILED %d:" % len(FAILED))

@@ -152,6 +152,37 @@ async function* withHeartbeat<T>(
 
 export async function startGateway(opts: MainOptions = {}) {
   const env = opts.env ?? (process.env as Record<string, string | undefined>);
+  // ⭐⭐ 2026-12-08 生产事故：env 文件里写了**行内注释**
+  //    (`POLYMAS_MAX_DESC_CHARS=100000 # 说明`)。systemd 的 EnvironmentFile
+  //    **不支持行内注释** ⇒ 值变成整串 ⇒ 请求期 int() 抛错 ⇒ 每次请求 502（50113）。
+  //    ⇒ 启动时先扫一遍：值里含 `#` 或「数字型开关解析失败」就**启动中止**，
+  //      不拖到第一个请求才炸。
+  {
+    const bad: string[] = [];
+    const intKeys = [
+      "POLYMAS_MAX_CONTEXT_CHARS", "POLYMAS_MAX_DESC_CHARS", "POLYMAS_MAX_PARAMS_CHARS",
+      "POLYMAS_DESC_BUDGET", "POLYMAS_HIST_TOOL_CHARS", "POLYMAS_TOOL_RESULT_CHARS",
+      "POLYMAS_HIST_CALL_ARGS_CHARS", "POLYMAS_RETRY_MAX_FIRST_MS",
+    ];
+    const floatKeys = ["POLYMAS_CONTEXT_HEAD_RATIO"];
+    for (const k of intKeys) {
+      const v = env[k];
+      if (v === undefined || v === "") continue;
+      if (v.includes("#")) { bad.push(k + " 值里含 #（行内注释不被支持）：" + JSON.stringify(v)); continue; }
+      if (!/^[+-]?\d+$/.test(v.trim())) bad.push(k + " 不是整数：" + JSON.stringify(v));
+    }
+    for (const k of floatKeys) {
+      const v = env[k];
+      if (v === undefined || v === "") continue;
+      if (v.includes("#")) { bad.push(k + " 值里含 #（行内注释不被支持）：" + JSON.stringify(v)); continue; }
+      if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(v.trim())) bad.push(k + " 不是数字：" + JSON.stringify(v));
+    }
+    if (bad.length) {
+      process.stderr.write("[polymas-ts] ⛔ env 配置非法（启动中止）：\n  " + bad.join("\n  ") +
+        "\n  ⚠️ systemd 的 EnvironmentFile 不支持行内注释，注释必须独占一行。\n");
+      throw new Error("invalid env: " + bad.join("; "));
+    }
+  }
   const addr = env["POLYMAS_ADDR"] || ("127.0.0.1:" + DEFAULT_SHADOW_PORT);
   const host = opts.host ?? (addr.split(":")[0] || "127.0.0.1");
   const port = opts.port ?? Number(addr.split(":")[1] || DEFAULT_SHADOW_PORT);
@@ -366,37 +397,6 @@ export async function startGateway(opts: MainOptions = {}) {
     }
   }
 
-  // ⭐⭐ 2026-12-08 生产事故：env 文件里写了**行内注释**
-  //    (`POLYMAS_MAX_DESC_CHARS=100000 # 说明`)。systemd 的 EnvironmentFile
-  //    **不支持行内注释** ⇒ 值变成整串 ⇒ 请求期 int() 抛错 ⇒ 每次请求 502（50113）。
-  //    ⇒ 启动时先扫一遍：值里含 `#` 或「数字型开关解析失败」就**启动中止**，
-  //      不拖到第一个请求才炸。
-  {
-    const bad: string[] = [];
-    const intKeys = [
-      "POLYMAS_MAX_CONTEXT_CHARS", "POLYMAS_MAX_DESC_CHARS", "POLYMAS_MAX_PARAMS_CHARS",
-      "POLYMAS_DESC_BUDGET", "POLYMAS_HIST_TOOL_CHARS", "POLYMAS_TOOL_RESULT_CHARS",
-      "POLYMAS_HIST_CALL_ARGS_CHARS", "POLYMAS_RETRY_MAX_FIRST_MS",
-    ];
-    const floatKeys = ["POLYMAS_CONTEXT_HEAD_RATIO"];
-    for (const k of intKeys) {
-      const v = env[k];
-      if (v === undefined || v === "") continue;
-      if (v.includes("#")) { bad.push(k + " 值里含 #（行内注释不被支持）：" + JSON.stringify(v)); continue; }
-      if (!/^[+-]?\d+$/.test(v.trim())) bad.push(k + " 不是整数：" + JSON.stringify(v));
-    }
-    for (const k of floatKeys) {
-      const v = env[k];
-      if (v === undefined || v === "") continue;
-      if (v.includes("#")) { bad.push(k + " 值里含 #（行内注释不被支持）：" + JSON.stringify(v)); continue; }
-      if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(v.trim())) bad.push(k + " 不是数字：" + JSON.stringify(v));
-    }
-    if (bad.length) {
-      process.stderr.write("[polymas-ts] ⛔ env 配置非法（启动中止）：\n  " + bad.join("\n  ") +
-        "\n  ⚠️ systemd 的 EnvironmentFile 不支持行内注释，注释必须独占一行。\n");
-      throw new Error("invalid env: " + bad.join("; "));
-    }
-  }
   await new Promise<void>((resolve) => { server.listen(port, host, () => resolve()); });
   return { server, gw, port, host };
 }

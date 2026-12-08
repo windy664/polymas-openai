@@ -11,7 +11,7 @@
 //                  模型可能写残 ⇒ 解析必须容忍；官方仓库**没有**解析器，规则得我们自己按文法写）
 //   · GLM       ← zai-org/GLM-5.3 / 5.2 / 5.3-Flash 的 chat_template.jinja
 //   · Qwen      ← Qwen/Qwen3.8-2.4T-A95B / Flash-Next / 27B 的 chat_template.jinja
-import { parseAgentReplySafe, toolSpecs } from "../src/protocol/index.ts";
+import { parseAgentReplySafe, toolSpecs, traceTagOf } from "../src/protocol/index.ts";
 import { stripNativeEnvelopes } from "../src/protocol/native.ts";
 import { pyLoads } from "../src/protocol/pyjson.ts";
 
@@ -277,6 +277,7 @@ function strip(text) {
   return { n: r.n, out: r.out, same: r.out === text };
 }
 
+
 process.stdout.write(JSON.stringify({
   dsml: parse(DSML),
   dsml_official: parse(OFFICIAL_DSML),
@@ -318,4 +319,15 @@ process.stdout.write(JSON.stringify({
   strip_xtml: strip(XTML_STR),
   strip_plain: strip(XTML_PLAIN),
   strip_prose: strip(PROSE_TOOLCALL),
+  trace: (() => {
+    const NO_GT = '<tool name="run_code">' + String.fromCharCode(10)
+      + '<argument key="description" type="string"' + String.fromCharCode(32)
+      + 'type="string"'.repeat(3);
+    return {
+      no_gt: traceTagOf(NO_GT),
+      no_gt_with_watermark: traceTagOf(NO_GT + '<br/><span style="color: #C9CDD4;">(AI)</span>'),
+      plain_prose: traceTagOf('这里只是提到 <parameter name=…> 这个标签'),
+      closed_normal: traceTagOf('<arg name="path">/tmp/a</arg>'),
+    };
+  })(),
 }));

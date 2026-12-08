@@ -133,6 +133,9 @@ ZH = {
     "tools/test_smoke_gw_retry.py": "自检：网关启动重试只对瞬时网络错重试、每次都留痕",
     "tools/test_ts_gateway_e2e.py": "端到端：真起 TS 网关（桩上游、端口 0）",
     "tools/check_undeclared.py": "静态闸门：源码里不许有未声明的标识符（TS2304，deno check）——node 直跑 .ts 不做类型检查，这类错只会在运行时炸",
+    "tools/test_switches_matrix.py": "开关覆盖与生效审计：switches.ts 里每个开关必须被判据提到 + 提示词层开关 on/off 输出必须不同",
+    "tools/test_env_guard.py": "启动期 env 校验：值含行内注释/非数字 ⇒ 启动即失败（不许拖到请求期 500），好值不误杀",
+    "tools/test_trace_proto.py": "真实语料回归（298 条生产答复）：有调用意图不许静默 / 正文不许残留残片 / 派发时不许丢正文 / 派发率下限",
     "tools/check_family_dispatch.py": "静态闸门：「看模型下菜」必须查表 —— src/prompt 与 src/server 里除 family.ts 外不许出现 family 字面量比较（旧实现写死 kimi ⇒ 只做了一半）",
 }
 

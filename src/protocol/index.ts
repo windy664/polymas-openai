@@ -150,7 +150,7 @@ export function parseAgentReply(
       d["bare_calls"] = rec.calls.length;
       d["proto_recovered"] = "bare_args";
       d["proto_broken"] = false;
-      d["answer_text"] = stripSpans(text, rec.spans); // ⭐ 块外正文不许丢
+      d["answer_text"] = stripAllTagBlocks(stripSpans(text, rec.spans)); // ⭐ 块外正文不许丢（残片一并剥）
       return ["calls", rec.calls];
     }
     // ⛔ 重建不出来也**不许 502**（2026-12-07 15:13 生产事故：deepseek 因此完全不可用）：
@@ -161,7 +161,7 @@ export function parseAgentReply(
     d["proto_degraded"] = true;
     // 只有「参数名确实落在某个工具的 schema 里」才敢剥（那确实是调用意图）；
     // 连 schema 都不沾边的，多半是正文里的提及 ⇒ 一个字节都不动（text_untouched 判据靠这条）。
-    return ["text", rec.matched ? stripAllTagBlocks(stripSpans(text, rec.spans)) : stripAllTagBlocks(text)];
+    return ["text", rec.matched ? stripAllTagBlocks(stripSpans(text, rec.spans)) : text];
   }
 
   // 没有任何 <tool> 标签 ⇒ 整段就是回答正文 ⛔ 一个字都不动
