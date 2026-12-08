@@ -146,6 +146,23 @@ jobs:
         with:
           # ⭐ 钉死小版本：不钉的话 v2 任意小版本改行为，这条闸门会在没改代码时突然变红
           deno-version: v2.9.8
+      # ⭐ 2026-12-08 用户要求：每次提交都跑一次脱敏检查（照 Ru41 的做法：一条 grep + 失败即红）。
+      #    ⚠️ 本 step 里**不许出现明文敏感词**：具体词用 printf 的 unicode 转义 / 拆开拼接，
+      #       否则 workflow 自己就是泄露源。
+      #    ⚠️ 用 git grep（只扫**跟踪**文件）⇒ 本地未跟踪的私有文件不会误报。
+      - name: Redaction scan（脱敏闸门：品牌词 / 姓名 / 学校 / 内网 IP / JWT / 本机路径）
+        run: |
+          B=$(printf '\u667a\u6167\u6811')
+          S=$(printf '\u5e7f\u5dde\u8f6f\u4ef6\u5b66\u9662')
+          N=$(printf '\u8521\u627f\u5cf0')
+          A="backup""238"
+          U="windy""2"
+          PAT="$B|$S|$N|$A|$U|eyJ[A-Za-z0-9_-]{16,}|/home/(?!user/)[a-z][a-z0-9_-]+/|(^|[^0-9])192\.168\.[0-9]+\.[0-9]+"
+          if git -c core.quotepath=false grep -InP "$PAT" -- . ; then
+            echo "::error title=脱敏闸门失败::上面这些行含敏感串，请替换成占位符（品牌→上游平台 / 姓名→<NAME> / 学校→<SCHOOL> / 本机路径→/home/user）"
+            exit 1
+          fi
+          echo "✅ 脱敏闸门通过"
       - name: Run offline checks
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
