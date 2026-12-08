@@ -22,6 +22,7 @@ import {
   toolExampleFakeOn,
   toolNeedHintOn,
   toolOrderHead,
+  toolSchemaRawOn,
   toolScaffoldOn,
   toolWordingPlain,
 } from "./switches.ts";
@@ -76,7 +77,14 @@ export function toolInstructions(tools: PyVal, family: ProtoFamily = ""): string
   const lines: string[] = [];
   const withSem = descCompressOn();
   for (const [name, descOut, params] of renderDescs(tools)) {
-    let paramsS = compactParams(params, withSem);
+    // ⭐ 2026-12-08：不压缩模式下列出**原始 JSON Schema**（compactParams 只留「类型|描述」，
+    //    enum / 嵌套结构 / 属性级 description 全丢 —— 用户指出这严重干扰上游注意力）。
+    let paramsS: string;
+    if (toolSchemaRawOn() && params instanceof PyDict) {
+      paramsS = pyDumps(params);
+    } else {
+      paramsS = compactParams(params, withSem);
+    }
     if (!paramsS) paramsS = dumpParamsFallback(params);
     lines.push("- " + name + ": " + descOut + " 参数=" + pySlice(paramsS, 0, maxParamsChars()) + "\n");
   }

@@ -161,6 +161,19 @@ check("5.5 开关 on ⇒ 提示词含官方 XTML，且不再教 <tool name=",
       all(m in ins_on for m in KIMI_ON_MARKS) and WANT_TOOL_TAG not in ins_on,
       repr(ins_on[:300]))
 
+print("[6] 工具描述/参数 schema 压缩开关（2026-12-08 用户要求不压缩）")
+#: ⭐ 压缩臂：compressAll 会丢 description 里的列表体（filter list_body），
+#:   compactParams 只留「类型|描述」⇒ enum / 属性级 description 全丢。
+#:   不压缩臂：原始 description 与 JSON Schema 逐字进 prompt。
+rc = r.get("raw_compressed") or ""
+rf = r.get("raw_full") or ""
+check("6.1 压缩臂：列表体被丢（最后一条步骤不在）", "步骤八辛" not in rc, repr(rc[-160:]))
+check("6.2 不压缩臂：列表体逐字保留", "- 步骤八辛" in rf, repr(rf[-200:]))
+check("6.3 不压缩臂：属性级 description 完整（含尾部标记）",
+      "PARAM_DESC_" in rf and "_TAIL" in rf, repr(rf[:0]) + str(len(rf)))
+check("6.4 不压缩臂：enum 进 prompt（原始 schema 不是「类型|描述」）", '"enum"' in rf, repr(rf[:200]))
+check("6.5 压缩臂：enum 不在（证明两臂真的有差别）", '"enum"' not in rc, repr(rc[:200]))
+
 print()
 if FAILED:
     print("FAILED %d:" % len(FAILED))

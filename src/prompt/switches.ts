@@ -141,6 +141,18 @@ export function toolScaffoldOn(): boolean {
 }
 
 /** ⚠️ Python 这里**没有 .lower()**：`(env or "").strip() in ("1","true","yes","on")` */
+/**
+ * 工具参数 schema 是否**原样**进 prompt（不做 compactParams 的「只留类型|描述」压缩）。
+ * ⭐ 2026-12-08 用户要求：压缩严重干扰上游注意力。
+ *   缺省**跟随** POLYMAS_DESC_COMPRESS 的反面（压缩关 ⇒ schema 也原样）⇒ 改一个开关就一致。
+ *   显式 POLYMAS_TOOL_SCHEMA_RAW=0/1 可单独覆盖。
+ */
+export function toolSchemaRawOn(): boolean {
+  const v = rawEnv("POLYMAS_TOOL_SCHEMA_RAW");
+  if (v !== undefined && v !== "") return envTruthy("POLYMAS_TOOL_SCHEMA_RAW");
+  return !descCompressOn();
+}
+
 export function descCompressOn(): boolean {
   const v = pyStrip(rawEnv("POLYMAS_DESC_COMPRESS"));
   return v === "1" || v === "true" || v === "yes" || v === "on";

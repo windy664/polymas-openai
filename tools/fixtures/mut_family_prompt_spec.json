@@ -40,5 +40,19 @@
     "old": "      \"<\" + \"tool_call>\" + exName + \"<arg_key>number</arg_key><arg_value>5</arg_value></\" + \"tool_call>\\n\" +",
     "new": "      \"<\" + \"tool_call>\" + exName + \"<arg_key2>number</arg_key2><arg_value>5</arg_value></\" + \"tool_call>\\n\" +",
     "why": "GLM 官方标签是 arg_key（[3] 必须红）"
+  },
+  {
+    "label": "m7_raw_schema_ignored",
+    "file": "src/prompt/instructions.ts",
+    "old": "    if (toolSchemaRawOn() && params instanceof PyDict) {",
+    "new": "    if (false) {",
+    "why": "原始 schema 路径失效 ⇒ 退回收缩串（[6.3]/[6.4] 必须红）"
+  },
+  {
+    "label": "m8_raw_follow_off",
+    "file": "src/prompt/switches.ts",
+    "old": "  return !descCompressOn();",
+    "new": "  return false;",
+    "why": "开关不再跟随描述压缩 ⇒ 生产设了也不生效（[6.2] 必须红）"
   }
 ]
