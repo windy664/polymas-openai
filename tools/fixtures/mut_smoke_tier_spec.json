@@ -1,10 +1,10 @@
 [
   {
-    "label": "tier_env_ignored",
+    "label": "tier_fast_min_score",
     "old": "        args.min_score = 70 if tier == \"fast\" else 60",
-    "new": "        args.min_score = 60 if tier == \"fast\" else 60",
+    "new": "        args.min_score = 999 if tier == \"fast\" else 60",
     "file": "tools/ci_smoke.py",
-    "why": "fast 档阈值写错 => fast 用例分数不够 => 判据红（且不触发 full 档真打上游）"
+    "why": "fast 档阈值设成不可能达到 => 判据必须红（不触发 full 档真打上游）"
   },
   {
     "label": "tier_oc_always",
