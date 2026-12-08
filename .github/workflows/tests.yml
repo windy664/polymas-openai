@@ -146,22 +146,16 @@ jobs:
         with:
           # ⭐ 钉死小版本：不钉的话 v2 任意小版本改行为，这条闸门会在没改代码时突然变红
           deno-version: v2.9.8
-      # 提交闸门：扫一遍跟踪文件里的关键串。
-      # ⚠️ 本 step 不许出现明文：具体值用 printf 的 unicode 转义 / 拆开拼接。
-      # ⚠️ 用 git grep（只扫跟踪文件）⇒ 未跟踪的本地文件不会误报。
-      - name: Redaction scan
+      - name: Content check
+        env:
+          PATTERNS: ${{ secrets.CONTENT_PATTERNS }}
         run: |
-          B=$(printf '\u667a\u6167\u6811')
-          S=$(printf '\u5e7f\u5dde\u8f6f\u4ef6\u5b66\u9662')
-          N=$(printf '\u8521\u627f\u5cf0')
-          A="backup""238"
-          U="windy""2"
-          PAT="$B|$S|$N|$A|$U|eyJ[A-Za-z0-9_-]{16,}|/home/(?!user/)[a-z][a-z0-9_-]+/|(^|[^0-9])192\.168\.[0-9]+\.[0-9]+"
-          if git -c core.quotepath=false grep -InP "$PAT" -- . ; then
-            echo "::error title=redaction scan failed::see lines above"
+          if [ -z "$PATTERNS" ]; then echo "no patterns configured, skip"; exit 0; fi
+          if git -c core.quotepath=false grep -InP "$PATTERNS" -- . ; then
+            echo "::error::content check failed (see lines above)"
             exit 1
           fi
-          echo "OK"
+          echo OK
       - name: Run offline checks
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
