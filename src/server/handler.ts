@@ -10,6 +10,7 @@ import { PyDict, pyLoads, pySorted, type PyVal } from "../protocol/pyjson.ts";
 import { pyDump, encodeUtf8Strict, type DumpVal } from "../openai/pydump.ts";
 import { pyLen, pySlice, pyIntStrict, pyStr, pyTruthy } from "../prompt/pystr.ts";
 import { KG_ASSISTANT_MODELS } from "../gateway/select.ts";
+import { enrichModelDict } from "../gateway/presets.ts";
 import { kimiNativeHistoryModeOf, brokenRetryModeOf, protoRepairModeOf } from "../prompt/switches.ts";
 import { idleResetMinutesOf } from "./idle.ts";
 
@@ -231,6 +232,11 @@ export function handleGet(gw: Gateway, req: Request, deps: Deps): Response {
           for (const p of pyStr(eff).split(",")) parts.push(p);
           row.set("reasoning_effort", parts);
         }
+        // ⭐ 窗口/能力由网关侧补（上游 /polymas/models 只有一个上下文字段都没有的展示信息）
+        //    ⇒ 客户端自动发现拿不到窗口，只能套兜底值（实测配 80000，实发 129363）
+        const enriched = enrichModelDict(m);
+        row.set("limit", enriched.get("limit"));
+        row.set("capabilities", enriched.get("capabilities"));
         data.push(row);
       }
     } catch { /* Python: except Exception: pass */ }
@@ -318,7 +324,12 @@ export function handleGet(gw: Gateway, req: Request, deps: Deps): Response {
     try {
       const course = queryOf(req.path, "course");
       const d = new PyDict();
-      d.set("models", gw.upstreamModels(course));
+      const raw = gw.upstreamModels(course);
+      const ms: PyVal[] = [];
+      for (const m of raw) {
+        ms.push(m instanceof PyDict ? enrichModelDict(m) : (m as PyVal));
+      }
+      d.set("models", ms);
       return jsonResponse(200, d);
     } catch (e) {
       return jsonResponse(500, errObj(String((e as Error).message)));
