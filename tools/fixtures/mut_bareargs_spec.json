@@ -37,8 +37,8 @@
   {
     "label": "m6_no_tail_tool",
     "file": "src/protocol/bareargs.ts",
-    "old": "  if (tail) end = o.end + tail[0].length;",
-    "new": "  if (false) end = o.end + tail[0].length;",
-    "why": "裸 </tool> 不剥（[B5.7] 必须红）"
+    "old": "  const m = /<\\/tool\\s*>[ \\t\\r\\n]*$/.exec(text);",
+    "new": "  const m = /<\\/toolx\\s*>[ \\t\\r\\n]*$/.exec(text);",
+    "why": "尾部裸 </tool> 不剥（[B5.7] 必须红）"
   }
 ]
