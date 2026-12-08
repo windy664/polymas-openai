@@ -59,9 +59,15 @@ check("A.3 指出是行内注释问题", "#" in combined and "EnvironmentFile" i
 check("A.4 不是校验器自己崩了", WANT_SELF_BUG not in combined, combined[-300:])
 
 print("[B] 好值 ⇒ 不误杀（校验器放行）")
-rc2, out2, err2 = run_with({"POLYMAS_MAX_DESC_CHARS": "100000"})
+# ⚠️ 别让它真起服务（会等到超时，25s）：给一个**校验之后**才失败的 env
+#    —— 生产端口 8402 且不设 ALLOW_PROD_PORT ⇒ 立刻抛端口错误。
+#    只要报的不是「env 配置非法」，就证明校验器放行了。
+rc2, out2, err2 = run_with({"POLYMAS_MAX_DESC_CHARS": "100000",
+                            "POLYMAS_ADDR": "127.0.0.1:8402",
+                            "POLYMAS_ALLOW_PROD_PORT": ""}, timeout=20)
 c2 = out2 + err2
 check("B.1 不再报 env 配置非法", WANT_BAD not in c2, c2[-300:])
+check("B.2 仍然走完了后续校验（撞到生产端口保护）", "8402" in c2, c2[-300:])
 
 print()
 if FAILED:
