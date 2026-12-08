@@ -63,10 +63,10 @@
     "why": "关掉裸标签通道 ⇒ 第二个 invoke 静默丢（[22.1] 必须红）"
   },
   {
-    "label": "m10_bare_implicit",
+    "label": "m10_bare_no_params",
     "file": "src/protocol/native.ts",
-    "old": "    scanDsml(src, out, BARE_DSML_TAG_RE, false);",
-    "new": "    scanDsml(src, out, BARE_DSML_TAG_RE, true);",
-    "why": "裸模式也建隐式块 ⇒ 与 <tool> 路径重复派发（[22.1] 必须红）"
+    "old": "      } else if (pOpen && inv) {",
+    "new": "      } else if (pOpen && inv && allowImplicit) {",
+    "why": "裸模式下参数永不收集 ⇒ 第二个调用参数为空（[22.3] 必须红）"
   }
 ]
