@@ -96,5 +96,12 @@
     "old": "    if (seenKeys.has(key)) continue;",
     "new": "    if (false) continue;",
     "why": "合并去重失效 ⇒ 重复调用（5.1 必须红）"
+  },
+  {
+    "label": "m15_env_guard_off",
+    "file": "src/main.ts",
+    "old": "    for (const k of intKeys) {\n      const v = env[k];\n      if (v === undefined || v === \"\") continue;\n      if (v.includes(\"#\")) { bad.push(k + \" 值里含 #（行内注释不被支持）：\" + JSON.stringify(v)); continue; }",
+    "new": "    for (const k of intKeys) {\n      const v = env[k];\n      if (v === undefined || v === \"\") continue;\n      if (false) { bad.push(k + \" 值里含 #（行内注释不被支持）：\" + JSON.stringify(v)); continue; }",
+    "why": "intKeys 不再检查行内注释 ⇒ 坏的 env 能启动（env_guard A.2 必须红）"
   }
 ]

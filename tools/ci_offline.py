@@ -43,6 +43,7 @@ CORE = [
     "tools/test_native_proto.py",
     "tools/test_trace_proto.py",
     "tools/test_switches_matrix.py",
+    "tools/test_env_guard.py",
     # ⭐ 协议「看模型下菜」：家族映射只认有官方依据的型号 + 按家族教原生信封
     "tools/test_family_prompt.py",
     # ⭐ 模型把四家协议混着写（<tool> + <argument key> + </parameter>/</invoke>/</function>）
