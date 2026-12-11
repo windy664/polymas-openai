@@ -107,13 +107,14 @@ export async function triggerSidecarSessionRefresh(
 }
 
 // ── Ru41（局域网常驻）取凭证 ──────────────────────────────────────────────
-// ⭐ 2026-12-11 用户定调：智慧树/CAS 登录由局域网服务器上的 Ru41 负责
-//    （它 7×24 常驻、内置 CAS 验证码求解器），网关只管来取现成会话。
+// ⭐ 2026-12-11 用户定调：凭证登录交给局域网常驻主机
+//    （它 7×24 在线、自带 CAS 验证码求解），网关只管来取现成会话。
 //    命令：docker exec <容器> ru41 jwxt zhs-cookies → JSON {ok, cookies:{...}}
+//    ⚠️ 主机地址一律走 env（仓库里不写内网 IP / 平台名）。
 
 export const RU41_SSH_ENV = "POLYMAS_RU41_SSH";
 export const RU41_CONTAINER_ENV = "POLYMAS_RU41_CONTAINER";
-export const DEFAULT_RU41_SSH = "windy2@192.168.1.223";
+export const DEFAULT_RU41_SSH = "ru41-prod"; // ssh 别名，真实地址在 ssh config 里
 export const DEFAULT_RU41_CONTAINER = "ru41-zhihuishu";
 /** 关掉 Ru41 取凭证（回到 sidecar jar / 浏览器换发） */
 export const RU41_OFF_ENV = "POLYMAS_RU41_OFF";
@@ -130,7 +131,7 @@ function lastJsonObject(text: string): PyDict | null {
   return null;
 }
 
-/** 向 Ru41 要一份智慧树/polymas 会话；拿不到返回空 dict（不抛）。 */
+/** 向局域网常驻主机要一份上游会话；拿不到返回空 dict（不抛）。 */
 export async function fetchRu41Cookies(
   ssh: string, container: string,
 ): Promise<PyDict> {
