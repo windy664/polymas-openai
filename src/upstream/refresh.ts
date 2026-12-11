@@ -13,7 +13,7 @@
 import { spawn } from "node:child_process";
 import { chmodSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { PyDict, PyNum, pyDumps, pyLoads, pyStrip, type PyVal } from "../protocol/pyjson.ts";
+import { PyDict, PyNum, pyDumps, pyLoads, type PyVal } from "../protocol/pyjson.ts";
 import { pyStr, pyTruthy } from "../prompt/pystr.ts";
 import { CLOUD_API, ORIGIN, SIDECAR_CONTAINER_CANDIDATES, WANTED_COOKIES } from "./consts.ts";
 import { joinCookieString } from "./creds.ts";
@@ -106,75 +106,6 @@ export async function triggerSidecarSessionRefresh(
   return ok;
 }
 
-// ── Ru41（局域网常驻）取凭证 ──────────────────────────────────────────────
-// ⭐ 2026-12-11 用户定调：凭证登录交给局域网常驻主机
-//    （它 7×24 在线、自带 CAS 验证码求解），网关只管来取现成会话。
-//    命令：docker exec <容器> ru41 jwxt zhs-cookies → JSON {ok, cookies:{...}}
-//    ⚠️ 主机地址一律走 env（仓库里不写内网 IP / 平台名）。
-
-export const RU41_SSH_ENV = "POLYMAS_RU41_SSH";
-export const RU41_CONTAINER_ENV = "POLYMAS_RU41_CONTAINER";
-export const DEFAULT_RU41_SSH = "ru41-prod"; // ssh 别名，真实地址在 ssh config 里
-export const DEFAULT_RU41_CONTAINER = "ru41-zhihuishu";
-/** 关掉 Ru41 取凭证（回到 sidecar jar / 浏览器换发） */
-export const RU41_OFF_ENV = "POLYMAS_RU41_OFF";
-
-/** Python: 从 stdout 里截最后一个 JSON 对象（插件可能先打日志行） */
-function lastJsonObject(text: string): PyDict | null {
-  // 命令会先打 "[plugins] …" 之类的日志、后面也可能跟日志 ⇒ 逐个 "{" 起点
-  // 配每个 "}" 终点试解析，取最外层那个能解的（先试跨度最大的）。
-  const starts: number[] = [];
-  const ends: number[] = [];
-  for (let i = 0; i < text.length; i++) {
-    if (text[i] === "{") starts.push(i);
-    else if (text[i] === "}") ends.push(i);
-  }
-  for (let s = 0; s < starts.length; s++) {
-    for (let e = ends.length - 1; e >= 0; e--) {
-      const a = starts[s] as number;
-      const b = ends[e] as number;
-      if (b <= a) continue;
-      const lr = pyLoads(text.slice(a, b + 1));
-      if (lr.ok && lr.value instanceof PyDict) return lr.value;
-    }
-  }
-  return null;
-}
-
-/** 向局域网常驻主机要一份上游会话；拿不到返回空 dict（不抛）。 */
-export async function fetchRu41Cookies(
-  ssh: string, container: string,
-): Promise<PyDict> {
-  const cmd = [
-    "ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8",
-    "-o", "StrictHostKeyChecking=no", ssh,
-    "docker exec " + container + " ru41 jwxt zhs-cookies",
-  ];
-  const r = await runCmd(cmd, 300_000);
-  if (!r.exited) {
-    process.stderr.write("[polymas] Ru41 取凭证：ssh 失败或超时\n");
-    return new PyDict();
-  }
-  const d = lastJsonObject(r.stdout.trim());
-  if (d === null) {
-    process.stderr.write("[polymas] Ru41 取凭证：输出不是 JSON\n");
-    return new PyDict();
-  }
-  if (!pyTruthy(d.get("ok"))) {
-    process.stderr.write("[polymas] Ru41 取凭证失败：status=" + pyStr(d.get("status"))
-      + " final=" + pyStr(d.get("final_url")).slice(0, 60) + "\n");
-    return new PyDict();
-  }
-  const raw = d.get("cookies");
-  if (!(raw instanceof PyDict)) return new PyDict();
-  const out = new PyDict();
-  for (const k of raw.keys) {
-    const v = raw.map.get(k);
-    if (pyTruthy(v)) out.set(k, v as PyVal);
-  }
-  return out;
-}
-
 // ── 验活 / 应用 ─────────────────────────────────────────────────────────
 
 /** Python credentials_valid：打最轻的接口，code == 200 才算活 */
@@ -258,36 +189,14 @@ export function refreshCredentials(
   const trigger = deps.triggerRefresh ?? triggerSidecarSessionRefresh;
   const p = (async (): Promise<boolean> => {
     try {
-      // ① 先读 sidecar 的 cookie jar：一次 ssh 读文件，最快；jar 由保活定时器维持新鲜
-      let m0 = await fetchSidecar(cfg.sidecarSsh, cfg.sidecarContainer);
-      if (pyTruthy(m0.get("ai-poly"))) {
-        applyCookies(cfg, m0);
-        if (await credentialsValid(cfg, deps.post)) {
-          process.stderr.write("[polymas] 续期：已用 sidecar jar 的会话\n");
-          return true;
-        }
-        process.stderr.write("[polymas] 续期：sidecar jar 的会话验活失败\n");
-      }
-      // ② 再向局域网常驻主机要（它负责 CAS 单点登录，验活失败时是第二手）
-      const ru41Off = pyStrip((process.env[RU41_OFF_ENV] ?? "")).toLowerCase();
-      if (!(ru41Off === "1" || ru41Off === "on" || ru41Off === "true" || ru41Off === "yes")) {
-        const ssh = pyStrip(process.env[RU41_SSH_ENV] ?? "") || DEFAULT_RU41_SSH;
-        const ct = pyStrip(process.env[RU41_CONTAINER_ENV] ?? "") || DEFAULT_RU41_CONTAINER;
-        const fromRu41 = await fetchRu41Cookies(ssh, ct);
-        if (pyTruthy(fromRu41.get("ai-poly"))) {
-          applyCookies(cfg, fromRu41);
-          if (await credentialsValid(cfg, deps.post)) {
-            process.stderr.write("[polymas] 续期：已用 Ru41 的会话（" + ct + "）\n");
-            return true;
-          }
-          process.stderr.write("[polymas] 续期：Ru41 给的会话验活失败\n");
-        }
-      }
+      // ① 先读 sidecar 的 cookie jar（一次 ssh 读文件，最快）
       let m = await fetchSidecar(cfg.sidecarSsh, cfg.sidecarContainer);
-      if (!pyTruthy(m.get("ai-poly"))) return false;
-      applyCookies(cfg, m);
-      if (await credentialsValid(cfg, deps.post)) return true;
-      // ⚠️ cookie jar 里的值已作废 ⇒ 必须让浏览器重新走 SSO
+      if (pyTruthy(m.get("ai-poly"))) {
+        applyCookies(cfg, m);
+        if (await credentialsValid(cfg, deps.post)) return true;
+        process.stderr.write("[polymas] 续期：jar 里的会话验活失败 ⇒ 触发浏览器换发\n");
+      }
+      // ② 让 sidecar 用浏览器走一遍单点登录（验证码求解在对方容器里做）
       if (!await trigger(cfg.sidecarSsh, cfg.sidecarContainer)) return false;
       m = await fetchSidecar(cfg.sidecarSsh, cfg.sidecarContainer);
       if (!pyTruthy(m.get("ai-poly"))) return false;
