@@ -121,12 +121,22 @@ export const RU41_OFF_ENV = "POLYMAS_RU41_OFF";
 
 /** Python: 从 stdout 里截最后一个 JSON 对象（插件可能先打日志行） */
 function lastJsonObject(text: string): PyDict | null {
-  // 插件会先打 "[plugins] …" 之类的日志行 ⇒ 从每个 "{" 起点试解析，取最后一个成功的。
+  // 命令会先打 "[plugins] …" 之类的日志、后面也可能跟日志 ⇒ 逐个 "{" 起点
+  // 配每个 "}" 终点试解析，取最外层那个能解的（先试跨度最大的）。
   const starts: number[] = [];
-  for (let i = 0; i < text.length; i++) if (text[i] === "{") starts.push(i);
-  for (let k = starts.length - 1; k >= 0; k--) {
-    const lr = pyLoads(text.slice(starts[k] as number));
-    if (lr.ok && lr.value instanceof PyDict) return lr.value;
+  const ends: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "{") starts.push(i);
+    else if (text[i] === "}") ends.push(i);
+  }
+  for (let s = 0; s < starts.length; s++) {
+    for (let e = ends.length - 1; e >= 0; e--) {
+      const a = starts[s] as number;
+      const b = ends[e] as number;
+      if (b <= a) continue;
+      const lr = pyLoads(text.slice(a, b + 1));
+      if (lr.ok && lr.value instanceof PyDict) return lr.value;
+    }
   }
   return null;
 }
@@ -248,7 +258,17 @@ export function refreshCredentials(
   const trigger = deps.triggerRefresh ?? triggerSidecarSessionRefresh;
   const p = (async (): Promise<boolean> => {
     try {
-      // ① Ru41（局域网常驻，负责 CAS 单点登录）——用户定调的主路径
+      // ① 先读 sidecar 的 cookie jar：一次 ssh 读文件，最快；jar 由保活定时器维持新鲜
+      let m0 = await fetchSidecar(cfg.sidecarSsh, cfg.sidecarContainer);
+      if (pyTruthy(m0.get("ai-poly"))) {
+        applyCookies(cfg, m0);
+        if (await credentialsValid(cfg, deps.post)) {
+          process.stderr.write("[polymas] 续期：已用 sidecar jar 的会话\n");
+          return true;
+        }
+        process.stderr.write("[polymas] 续期：sidecar jar 的会话验活失败\n");
+      }
+      // ② 再向局域网常驻主机要（它负责 CAS 单点登录，验活失败时是第二手）
       const ru41Off = pyStrip((process.env[RU41_OFF_ENV] ?? "")).toLowerCase();
       if (!(ru41Off === "1" || ru41Off === "on" || ru41Off === "true" || ru41Off === "yes")) {
         const ssh = pyStrip(process.env[RU41_SSH_ENV] ?? "") || DEFAULT_RU41_SSH;
