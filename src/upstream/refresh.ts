@@ -13,7 +13,7 @@
 import { spawn } from "node:child_process";
 import { chmodSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { PyDict, PyNum, pyDumps, pyLoads, type PyVal } from "../protocol/pyjson.ts";
+import { PyDict, PyNum, pyDumps, pyLoads, pyStrip, type PyVal } from "../protocol/pyjson.ts";
 import { pyStr, pyTruthy } from "../prompt/pystr.ts";
 import { CLOUD_API, ORIGIN, SIDECAR_CONTAINER_CANDIDATES, WANTED_COOKIES } from "./consts.ts";
 import { joinCookieString } from "./creds.ts";
@@ -106,6 +106,64 @@ export async function triggerSidecarSessionRefresh(
   return ok;
 }
 
+// ── Ru41（局域网常驻）取凭证 ──────────────────────────────────────────────
+// ⭐ 2026-12-11 用户定调：智慧树/CAS 登录由局域网服务器上的 Ru41 负责
+//    （它 7×24 常驻、内置 CAS 验证码求解器），网关只管来取现成会话。
+//    命令：docker exec <容器> ru41 jwxt zhs-cookies → JSON {ok, cookies:{...}}
+
+export const RU41_SSH_ENV = "POLYMAS_RU41_SSH";
+export const RU41_CONTAINER_ENV = "POLYMAS_RU41_CONTAINER";
+export const DEFAULT_RU41_SSH = "windy2@192.168.1.223";
+export const DEFAULT_RU41_CONTAINER = "ru41-zhihuishu";
+/** 关掉 Ru41 取凭证（回到 sidecar jar / 浏览器换发） */
+export const RU41_OFF_ENV = "POLYMAS_RU41_OFF";
+
+/** Python: 从 stdout 里截最后一个 JSON 对象（插件可能先打日志行） */
+function lastJsonObject(text: string): PyDict | null {
+  // 插件会先打 "[plugins] …" 之类的日志行 ⇒ 从每个 "{" 起点试解析，取最后一个成功的。
+  const starts: number[] = [];
+  for (let i = 0; i < text.length; i++) if (text[i] === "{") starts.push(i);
+  for (let k = starts.length - 1; k >= 0; k--) {
+    const lr = pyLoads(text.slice(starts[k] as number));
+    if (lr.ok && lr.value instanceof PyDict) return lr.value;
+  }
+  return null;
+}
+
+/** 向 Ru41 要一份智慧树/polymas 会话；拿不到返回空 dict（不抛）。 */
+export async function fetchRu41Cookies(
+  ssh: string, container: string,
+): Promise<PyDict> {
+  const cmd = [
+    "ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8",
+    "-o", "StrictHostKeyChecking=no", ssh,
+    "docker exec " + container + " ru41 jwxt zhs-cookies",
+  ];
+  const r = await runCmd(cmd, 300_000);
+  if (!r.exited) {
+    process.stderr.write("[polymas] Ru41 取凭证：ssh 失败或超时\n");
+    return new PyDict();
+  }
+  const d = lastJsonObject(r.stdout.trim());
+  if (d === null) {
+    process.stderr.write("[polymas] Ru41 取凭证：输出不是 JSON\n");
+    return new PyDict();
+  }
+  if (!pyTruthy(d.get("ok"))) {
+    process.stderr.write("[polymas] Ru41 取凭证失败：status=" + pyStr(d.get("status"))
+      + " final=" + pyStr(d.get("final_url")).slice(0, 60) + "\n");
+    return new PyDict();
+  }
+  const raw = d.get("cookies");
+  if (!(raw instanceof PyDict)) return new PyDict();
+  const out = new PyDict();
+  for (const k of raw.keys) {
+    const v = raw.map.get(k);
+    if (pyTruthy(v)) out.set(k, v as PyVal);
+  }
+  return out;
+}
+
 // ── 验活 / 应用 ─────────────────────────────────────────────────────────
 
 /** Python credentials_valid：打最轻的接口，code == 200 才算活 */
@@ -189,6 +247,21 @@ export function refreshCredentials(
   const trigger = deps.triggerRefresh ?? triggerSidecarSessionRefresh;
   const p = (async (): Promise<boolean> => {
     try {
+      // ① Ru41（局域网常驻，负责 CAS 单点登录）——用户定调的主路径
+      const ru41Off = pyStrip((process.env[RU41_OFF_ENV] ?? "")).toLowerCase();
+      if (!(ru41Off === "1" || ru41Off === "on" || ru41Off === "true" || ru41Off === "yes")) {
+        const ssh = pyStrip(process.env[RU41_SSH_ENV] ?? "") || DEFAULT_RU41_SSH;
+        const ct = pyStrip(process.env[RU41_CONTAINER_ENV] ?? "") || DEFAULT_RU41_CONTAINER;
+        const fromRu41 = await fetchRu41Cookies(ssh, ct);
+        if (pyTruthy(fromRu41.get("ai-poly"))) {
+          applyCookies(cfg, fromRu41);
+          if (await credentialsValid(cfg, deps.post)) {
+            process.stderr.write("[polymas] 续期：已用 Ru41 的会话（" + ct + "）\n");
+            return true;
+          }
+          process.stderr.write("[polymas] 续期：Ru41 给的会话验活失败\n");
+        }
+      }
       let m = await fetchSidecar(cfg.sidecarSsh, cfg.sidecarContainer);
       if (!pyTruthy(m.get("ai-poly"))) return false;
       applyCookies(cfg, m);
