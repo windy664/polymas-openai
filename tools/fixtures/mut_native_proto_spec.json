@@ -30,9 +30,11 @@
   {
     "label": "m5_dsml_single_bar",
     "file": "src/protocol/native.ts",
-    "old": "const DSML_TAG_RE = /<(\\/?)[｜|]{1,2}\\s*DSML\\s*[｜|]{1,2}\\s*([A-Za-z_][A-Za-z0-9_]*)?([^>]*)>/g;",
-    "new": "const DSML_TAG_RE = /<(\\/?)[｜|]{1,1}\\s*DSML\\s*[｜|]{1,2}\\s*([A-Za-z_][A-Za-z0-9_]*)?([^>]*)>/g;",
-    "why": "分隔符退回只认单竖线 ⇒ 上游实吐的双全角被丢（[1.12]/[1.15] 必须红）"
+    "old": "const DSML_TAG_RE = /<(\\/?)[｜|]{0,2}\\s*DSML\\s*[｜|]{0,2}\\s*([A-Za-z_][A-Za-z0-9_]*)?([^>]*)>/g;",
+    "new": "const DSML_TAG_RE = /<(\\/?)[｜|]{1,2}\\s*DSML\\s*[｜|]{1,2}\\s*([A-Za-z_][A-Za-z0-9_]*)?([^>]*)>/g;",
+    "why": "分隔符退回要求两侧都有竖线 ⇒ 收尾漏写一侧（</DSML｜ calls>）认不出；守卫在 tools/test_outer_close.py 用例⑧",
+    "check": "tools/test_outer_close.py",
+    "fail_mark": "项失败"
   },
   {
     "label": "m6_dsml_tag_required",

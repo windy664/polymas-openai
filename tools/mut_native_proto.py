@@ -74,6 +74,10 @@ def main(argv) -> int:
         # 2026-12-08: 一条变异可指定自己的判据（同一个套件里跑多个判据文件），
         #   否则改坏了 A 判据的守卫、却只跑 B 判据 => 必然逃逸。
         check_path = os.path.join(REPO, m["check"]) if m.get("check") else CHECK
+        # 每个变异可自带结论词（不同判据文件的收尾文案不一样：有的打 FAILED，
+        # 有的打「❌ N 项失败」）⇒ 不写死，交给 spec 指。
+        pass_mark = m.get("pass_mark") or PASS_MARK
+        fail_mark = m.get("fail_mark") or FAIL_MARK
         before = sha(path)
         io.open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
         try:
@@ -96,10 +100,10 @@ def main(argv) -> int:
                   % (rc, out[-400:].replace("\n", " ⏎ ")))
             if err.strip():
                 print("    ↳ stderr 尾: %s" % err[-400:].replace("\n", " ⏎ "))
-        elif PASS_MARK in out and rc == 0:
+        elif pass_mark in out and rc == 0:
             escaped += 1
             verdict = "**逃逸** ✗"
-        elif FAIL_MARK in out:
+        elif fail_mark in out:
             red += 1
             verdict = "红 ✓"
         else:
