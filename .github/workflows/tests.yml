@@ -26,7 +26,7 @@ run-name: Tests
 
 on:
   push:
-    branches: [master, refactor/ts]
+    branches: [master, refactor/ts, refactor2/rs]
   pull_request:
   schedule:
     - cron: "30 19 * * *"   # 每晚 03:30（北京时间）跑一次 full
