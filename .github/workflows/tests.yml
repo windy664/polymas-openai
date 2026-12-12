@@ -205,6 +205,7 @@ jobs:
           node tools/gen_kgcrypto_vectors.mjs --check
           node tools/gen_upstream2_vectors.mjs --check
           node tools/gen_refresh_vectors.mjs --check
+          node tools/gen_openai_vectors.mjs --check
       # 格式守门：fmt 单独跑不会失败，必须 --check 才把「格式不一致」当错误退出
       - name: Format check
         working-directory: rs
@@ -224,10 +225,12 @@ jobs:
   #       套件都跑完、都进汇总），但末尾 "Summarize mutation results" 一步统一裁定：
   #       任一套件日志里没有「结果: PASS」⇒ ::error + exit 1 ⇒ workflow 红。
   #    ⚠️ **数字必须看汇总表**：红/抓住 = 总数、逃逸 0、崩溃 0、还原不一致 0 才算数。
-  #    📊 2026-12-12 实测：**7 个套件 / 60 个变异**
+  #    📊 2026-12-12 实测：**8 个套件 / 84 个变异**
   #       bareargs 5 · family_prompt 8 · hist_oldproto 8 · kimi_hist 8 ·
-  #       native_proto 15 · smoke_tier 8 · ts_gateway 8
+  #       native_proto 15 · smoke_tier 8 · ts_gateway 8 · openai_rs 24
   #       （数字来自 tools/fixtures/*_spec.json，改 spec 就同步改这里）
+  #    ⭐ openai_rs 是唯一的 **Rust** 套件（cargo test --test openai_vectors）：
+  #       它验的是「客户端看得见的字节」，改坏任何一处都必须红。
   #    ⭐ 用户要求「所有测试都在 workflow 里跑，不在本机跑」⇒ 原先手工验的变异全部搬进来。
   # ─────────────────────────────────────────────────────────────────────
   mutation:
@@ -273,6 +276,21 @@ jobs:
         run: |
           set -o pipefail
           python3 -u tools/mut_bareargs.py 2>&1 | tee mut_bareargs.log
+      # ⭐ 唯一的 Rust 套件：需要 cargo（rustup 已随 runner 自带，版本由 rs/rust-toolchain.toml 钉住）。
+      #    缓存与 rust job 共用同一个 key，避免这条 step 每次都从零编 reqwest/rustls。
+      - name: Cache cargo for rust mutation
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rs/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rs/Cargo.lock') }}
+      - name: "Mutation: openai_rs"
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -u tools/mut_openai_rs.py 2>&1 | tee mut_openai_rs.log
       - name: Summarize mutation results
         if: always()
         run: |
@@ -284,7 +302,7 @@ jobs:
             echo ""
             echo "| 套件 | 结论 | 数字 |"
             echo "|---|---|---|"
-            for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist family_prompt bareargs; do
+            for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist family_prompt bareargs openai_rs; do
               f="mut_$s.log"
               if [ ! -e "$f" ]; then
                 echo "| $s | **没跑** | 日志不存在（step 没启动 / 被取消） |"
@@ -302,7 +320,7 @@ jobs:
           #    上面三个变异 step 仍是 continue-on-error（要跑完所有套件、都要汇总），
           #    由这里统一裁定 —— 以前没有这一步 ⇒ workflow 永远绿，"是否通过"只能靠人肉看数字。
           rc=0
-          for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist family_prompt bareargs; do
+          for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist family_prompt bareargs openai_rs; do
             f="mut_$s.log"
             if [ ! -e "$f" ]; then
               echo "::error title=变异测试没跑::$s 的日志不存在（step 没启动 / 被取消）"

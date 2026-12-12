@@ -567,7 +567,7 @@ pub fn py_quote(s: &str) -> String {
 /// 规则：最短往返数字；**decpt <= -4 或 decpt > 16 走指数形式**（`1e+16` / `1e-05`），
 /// 否则十进制（`1300.0` / `0.0001`），整数尾巴补 `.0`。
 /// `-0.0` 保留负号（Python `repr(-0.0) == '-0.0'`）。
-fn py_float_repr(f: f64) -> String {
+pub fn py_float_repr(f: f64) -> String {
     if f.is_nan() {
         return "NaN".to_owned();
     }
