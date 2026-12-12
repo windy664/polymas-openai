@@ -2,7 +2,6 @@
 //!
 //! 覆盖 headers（含 urllib 两处改写）/ body（键序=字节序）/ sse（分块边界、CR、坏 JSON、非 dict）。
 
-use base64::Engine as _;
 use polymas::config::MapEnv;
 use polymas::upstream::body::{ChatBodyInput, build_chat_body};
 use polymas::upstream::config::UpstreamConfig;
