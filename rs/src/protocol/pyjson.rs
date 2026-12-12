@@ -712,3 +712,42 @@ pub fn py_str(v: &PyVal) -> String {
         other => py_dumps(other).unwrap_or_default(),
     }
 }
+
+/// Python `json.dumps(v, ensure_ascii=False, separators=(",", ":"))`
+///
+/// ⚠️ kgcrypto 的明文**必须**用这个：`json.dumps` 的默认分隔符是 `", "` / `": "`，
+/// 而 2.js 那条链用的是紧凑分隔符 ⇒ 用错一个字节，服务端就解不出来。
+pub fn py_dumps_compact(v: &PyVal) -> Result<String, DumpError> {
+    let mut out = String::new();
+    write_value_compact(v, &mut out)?;
+    Ok(out)
+}
+
+fn write_value_compact(v: &PyVal, out: &mut String) -> Result<(), DumpError> {
+    match v {
+        PyVal::List(items) => {
+            out.push('[');
+            for (idx, item) in items.iter().enumerate() {
+                if idx > 0 {
+                    out.push(',');
+                }
+                write_value_compact(item, out)?;
+            }
+            out.push(']');
+        }
+        PyVal::Dict(d) => {
+            out.push('{');
+            for (idx, (k, val)) in d.iter().enumerate() {
+                if idx > 0 {
+                    out.push(',');
+                }
+                out.push_str(&py_quote(k));
+                out.push(':');
+                write_value_compact(val, out)?;
+            }
+            out.push('}');
+        }
+        other => write_value(other, out)?,
+    }
+    Ok(())
+}

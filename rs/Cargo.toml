@@ -37,6 +37,12 @@ base64 = "0.22"
 # 换 ST 之后要往 service 追加 ?ticket=，而 service 本身可能带 query（图谱课那条就带）
 # ⇒ 不能硬拼 "?ticket="，必须按 URL 规则追加
 url = "2"
+# kgcrypto 的 AES-128-CBC-PKCS7（§6.5：必须自己控 padding，不能用高层封装）
+aes = "0.8"
+cbc = "0.1"
+# 只为了打开 cipher 的 alloc + block-padding 特性（PKCS7 的 encrypt_padded_vec_mut
+# 就在这两个 feature 后面；aes/cbc 自己不转开它们）
+cipher = { version = "0.4", features = ["alloc", "block-padding"] }
 
 [dev-dependencies]
 # 只用于读判据期望表（tests/fixtures/*.json），不进 lib。

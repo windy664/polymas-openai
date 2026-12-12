@@ -1,0 +1,44 @@
+{
+ "meta": {
+  "generated_by": "tools/gen_kgcrypto_vectors.mjs",
+  "count": 5,
+  "note": "secret 的期望链条根是浏览器实测；key 只存长度与 FNV（不落原文）"
+ },
+ "self_test": true,
+ "blob": "KomLn7VDcgvS93cRo1Uu9T71ZdZ4aLssymobN2neRpuiWOI/xV2JrgFuY9GvWIGeXdfUhtPMlsvCz3JniCPfb4lmp/k+/yDva4PVyk/ant6bASs/X1zitVYTZB+QW7Qyx9fgMWBYvfISMfjrHZlnIFrLRqPHh5wlQIgEzM4GVik=",
+ "want": "xNGL3ZddlbW0wBk3e5z76ShNiwuK2v4sEp6qKanRe5O3ost29eXZQVH7PuXJbJNC0yWkAS2u+76empIbK8ybfw==",
+ "key_len": 16,
+ "key_fnv": "75c9ea52659cc921",
+ "cases": [
+  {
+   "id": "course-class",
+   "why": "浏览器自检那组（courseId/classId）",
+   "compact": "{\"courseId\":\"2102376296069148672\",\"classId\":\"310569\"}",
+   "secret": "xNGL3ZddlbW0wBk3e5z76ShNiwuK2v4sEp6qKanRe5O3ost29eXZQVH7PuXJbJNC0yWkAS2u+76empIbK8ybfw=="
+  },
+  {
+   "id": "chinese",
+   "why": "中文值 ⇒ ensure_ascii=False 原样进明文",
+   "compact": "{\"name\":\"中文测试\"}",
+   "secret": "3PjbBka7bjcloqwe4NsFMaTogi7jPjSDxJ9X3os1d7g="
+  },
+  {
+   "id": "numbers",
+   "why": "数字走 Python repr（1 → 1，1.5 → 1.5）",
+   "compact": "{\"a\":1,\"b\":1.5}",
+   "secret": "GXcZotB+uUYpH2RYpltciA=="
+  },
+  {
+   "id": "nested",
+   "why": "嵌套对象 + 数组 + 布尔 + null",
+   "compact": "{\"o\":{\"k\":\"v\"},\"arr\":[1,\"x\",true,null],\"flag\":false}",
+   "secret": "hKqP26AGUdEEyXKcipxI9ch/6K8TfRQ0UtqR3c514jPliQaVJ2ryXVHk5+VulFBj/fmTwPsdPdGpn993zD/i2Q=="
+  },
+  {
+   "id": "empty",
+   "why": "空对象",
+   "compact": "{}",
+   "secret": "cZTN1laW5aaMXbLZj8c52Q=="
+  }
+ ]
+}
