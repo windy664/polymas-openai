@@ -1,0 +1,363 @@
+{
+ "loads": [
+  {
+   "dumps": "{\"a\": 1, \"b\": [1, 2, {\"c\": null}]}",
+   "input": "{\"a\": 1, \"b\": [1, 2, {\"c\": null}]}",
+   "ok": true
+  },
+  {
+   "dumps": "{\"k\": \"中文\"}",
+   "input": "{\"k\": \"中文\"}",
+   "ok": true
+  },
+  {
+   "dumps": "\"中\"",
+   "input": "\"中\"",
+   "ok": true
+  },
+  {
+   "dumps": "\"中\"",
+   "input": "\"\\u4e2d\"",
+   "ok": true
+  },
+  {
+   "dumps": "\"😀\"",
+   "input": "\"\\ud83d\\ude00\"",
+   "ok": true
+  },
+  {
+   "dumps": "{}",
+   "input": "  {  }  ",
+   "ok": true
+  },
+  {
+   "dumps": "[]",
+   "input": "[]",
+   "ok": true
+  },
+  {
+   "dumps": "\"\"",
+   "input": "\"\"",
+   "ok": true
+  },
+  {
+   "dumps": "null",
+   "input": "null",
+   "ok": true
+  },
+  {
+   "dumps": "true",
+   "input": "true",
+   "ok": true
+  },
+  {
+   "dumps": "false",
+   "input": "false",
+   "ok": true
+  },
+  {
+   "dumps": "2.1",
+   "input": "2.10",
+   "ok": true
+  },
+  {
+   "dumps": "1300.0",
+   "input": "13e2",
+   "ok": true
+  },
+  {
+   "dumps": "1e+16",
+   "input": "1e16",
+   "ok": true
+  },
+  {
+   "dumps": "1000000000000000.0",
+   "input": "1e15",
+   "ok": true
+  },
+  {
+   "dumps": "0.0001",
+   "input": "0.0001",
+   "ok": true
+  },
+  {
+   "dumps": "1e-05",
+   "input": "0.00001",
+   "ok": true
+  },
+  {
+   "dumps": "-0.0",
+   "input": "-0.0",
+   "ok": true
+  },
+  {
+   "dumps": "0",
+   "input": "0",
+   "ok": true
+  },
+  {
+   "dumps": "0",
+   "input": "-0",
+   "ok": true
+  },
+  {
+   "dumps": "123456789012345678901234567890",
+   "input": "123456789012345678901234567890",
+   "ok": true
+  },
+  {
+   "dumps": "Infinity",
+   "input": "1e400",
+   "ok": true
+  },
+  {
+   "dumps": "NaN",
+   "input": "NaN",
+   "ok": true
+  },
+  {
+   "dumps": "Infinity",
+   "input": "Infinity",
+   "ok": true
+  },
+  {
+   "dumps": "-Infinity",
+   "input": "-Infinity",
+   "ok": true
+  },
+  {
+   "dumps": "\"/\"",
+   "input": "\"\\/\"",
+   "ok": true
+  },
+  {
+   "dumps": "\"\\b\\f\\n\\r\\t\"",
+   "input": "\"\\b\\f\\n\\r\\t\"",
+   "ok": true
+  },
+  {
+   "dumps": "\"\\\\\"",
+   "input": "\"\\\\\"",
+   "ok": true
+  },
+  {
+   "dumps": "\"\\u0001\"",
+   "input": "\"\\u0001\"",
+   "ok": true
+  },
+  {
+   "dumps": "\"aéb\"",
+   "input": "\"a\\u00e9b\"",
+   "ok": true
+  },
+  {
+   "dumps": "{\"b\": 3, \"a\": 2}",
+   "input": "{\"b\": 1, \"a\": 2, \"b\": 3}",
+   "ok": true
+  },
+  {
+   "dumps": "{\"2\": 1, \"1\": 2}",
+   "input": "{\"2\": 1, \"1\": 2}",
+   "ok": true
+  },
+  {
+   "input": "01",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "1.",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": ".5",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "+1",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "1e",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "\"a\tb\"",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "\"\u0001\"",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "{\"a\": 1,}",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "[1,]",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "{'a': 1}",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "tru",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "null x",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "{\"a\" 1}",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "\"\\q\"",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "\"\\u12\"",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": " ",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "﻿{}",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "[,]",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  },
+  {
+   "input": "{\"a\":}",
+   "ok": false,
+   "py_error": "JSONDecodeError"
+  }
+ ],
+ "lowers": [
+  {
+   "input": "ABc",
+   "lower": "abc"
+  },
+  {
+   "input": "İ",
+   "lower": "i̇"
+  },
+  {
+   "input": "Σ",
+   "lower": "σ"
+  },
+  {
+   "input": "ABC１２３",
+   "lower": "abc１２３"
+  }
+ ],
+ "meta": {
+  "count": 64,
+  "generated_by": "tools/gen_pyjson_vectors.py",
+  "note": "期望值来自 CPython 标准库（json / str），不许手改；改语义先改本脚本",
+  "python": "3.14.10"
+ },
+ "sorted": {
+  "inputs": [
+   "b",
+   "a",
+   "中",
+   "A",
+   "aa",
+   "á",
+   "Z",
+   "1",
+   "_"
+  ],
+  "sorted": [
+   "1",
+   "A",
+   "Z",
+   "_",
+   "a",
+   "aa",
+   "b",
+   "á",
+   "中"
+  ]
+ },
+ "strips": [
+  {
+   "input": "\u001c1\u001f",
+   "len": 3,
+   "lstrip": "1\u001f",
+   "rstrip": "\u001c1",
+   "strip": "1"
+  },
+  {
+   "input": " 1　",
+   "len": 3,
+   "lstrip": "1　",
+   "rstrip": " 1",
+   "strip": "1"
+  },
+  {
+   "input": "\t\n 42 \r\n",
+   "len": 8,
+   "lstrip": "42 \r\n",
+   "rstrip": "\t\n 42",
+   "strip": "42"
+  },
+  {
+   "input": "﻿x﻿",
+   "len": 3,
+   "lstrip": "﻿x﻿",
+   "rstrip": "﻿x﻿",
+   "strip": "﻿x﻿"
+  },
+  {
+   "input": "y ",
+   "len": 3,
+   "lstrip": "y ",
+   "rstrip": "y",
+   "strip": "y"
+  },
+  {
+   "input": "abc",
+   "len": 3,
+   "lstrip": "abc",
+   "rstrip": "abc",
+   "strip": "abc"
+  },
+  {
+   "input": "   ",
+   "len": 3,
+   "lstrip": "",
+   "rstrip": "",
+   "strip": ""
+  }
+ ]
+}

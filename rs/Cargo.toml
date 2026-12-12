@@ -27,6 +27,8 @@ num-bigint = "0.4"
 num-traits = "0.2"
 # 验证码 PNG 解码。
 png = "0.17"
+# 保序字典：Python dict 的键序参与 pyDumps 与日志对拍（§6.5）
+indexmap = "2"
 
 [dev-dependencies]
 # 只用于读判据期望表（tests/fixtures/*.json），不进 lib。
