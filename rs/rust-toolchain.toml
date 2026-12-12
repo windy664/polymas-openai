@@ -1,0 +1,15 @@
+# rs/rust-toolchain.toml —— Rust 工具链固定（波次 0 起生效）
+#
+# ⭐ 为什么要固定：tsc 已经由 tools/check_undeclared.py 的 deno check 钉住，
+#    Rust 侧同样不能「谁的机器装哪个版本就跑哪个」。版本漂移会让
+#    「本地绿 / CI 红」变成常态，而波次 2/3 的判据正是靠两边逐字节对拍。
+#
+# 本版本来自 2026-12-12 开发机实测（cargo/rustc 均为 1.100.1）：
+#   改这里之前先在本机跑一次 `cargo --version`，别只凭记忆写。
+#
+# 用法：装好 rustup 后，本目录下任何 cargo 命令都会自动切到该版本。
+
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

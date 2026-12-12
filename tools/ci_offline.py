@@ -11,7 +11,8 @@
 ⚠️ 2026-12-06 大瘦身：Python 网关（polymas_*.py）已删 ⇒ 42 条纯 Python 判据 +
    17 条 TS↔Python 对拍判据 + 13 个靠对拍的变异套件**一并退役**，清单从 70 条降到 11 条。
    ⇒ 现在每一条判据测的都是**生产在跑的那份代码**（src/*.ts）。
-   ⚠️ 代价要知道：变异检出能力从 528 个变异掉到 16 个（smoke_tier 8 + ts_gateway 8）。
+   ⚠️ 代价要知道：变异检出能力从 528 个变异掉到 **60 个**（7 个套件：bareargs 5 /
+   family_prompt 8 / hist_oldproto 8 / kimi_hist 8 / native_proto 15 / smoke_tier 8 / ts_gateway 8）。
 
 用法：
     python3 -u tools/ci_offline.py --list core     # push 门槛（快）
@@ -80,9 +81,16 @@ CORE = [
     "tools/check_family_dispatch.py",
     # ⭐ 守卫：真打上游必须显式放行
     "tools/test_live_guard.py",
+    # ⭐ DSML 信封概率变体（2026-12-08 实证：217 条里只有 25 条写 </invoke>）
+    #   —— 缺 </invoke>/缺 </calls>/漏竖线/丢 invoke 行，三条件式收口，多候选必须拒派
+    "tools/test_outer_close.py",
+    # ⭐ 并发分析器的已知答案自检（Fisher 下界曾算错，差点用假结论解释实测数据）
+    "tools/test_analyze_concurrency.py",
     # ℹ️ 变异测试（tools/mut_*.py）**不在本清单里**，它们在 tests.yml 的独立
-    #    `mutation` job 里跑（每个套件 continue-on-error ⇒ 当前不阻塞合并）。
-    #    ⚠️ 2026-12-06 起只剩 mut_smoke_tier 与 mut_ts_gateway 两个套件。
+    #    `mutation` job 里跑（每个套件 step 仍 continue-on-error，只为跑完 7 个套件都能
+    #    出汇总；**由末尾 Summarize 一步统一裁定**：任一套件的日志里没有
+    #    「结果: PASS」⇒ 该步 exit 1 ⇒ workflow 红。⇒ 绿勾 == 通过。）
+    #    ⚠️ 2026-12-12 实测：7 个套件 / 60 个变异（数字来自 tools/fixtures/*_spec.json）。
 ]
 
 #: ⭐ **full** = core + 其余离线判据（每晚 / 手动）
@@ -137,6 +145,10 @@ ZH = {
     "tools/test_env_guard.py": "启动期 env 校验：值含行内注释/非数字 ⇒ 启动即失败（不许拖到请求期 500），好值不误杀",
     "tools/test_trace_proto.py": "真实语料回归（298 条生产答复）：有调用意图不许静默 / 正文不许残留残片 / 派发时不许丢正文 / 派发率下限",
     "tools/check_family_dispatch.py": "静态闸门：「看模型下菜」必须查表 —— src/prompt 与 src/server 里除 family.ts 外不许出现 family 字面量比较（旧实现写死 kimi ⇒ 只做了一半）",
+    # ── 解析兼容面 ──
+    "tools/test_outer_close.py": "DSML 信封概率变体：缺 </invoke> 靠 </calls> 收口 / 缺 </calls> 靠参数收尾 / 漏一侧竖线 / 丢 <invoke> 行按参数键反推（多候选必须拒派）；两侧都无竖线的 <DSML calls> 不算标签",
+    # ── 分析工具自检 ──
+    "tools/test_analyze_concurrency.py": "并发分析器已知答案自检：Fisher 精确检验下界 / Wilson 置信区间（分析器自己会错 ⇒ 必须有对照答案）",
 }
 
 
