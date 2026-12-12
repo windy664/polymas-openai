@@ -1,0 +1,4657 @@
+{
+ "meta": {
+  "generated_by": "tools/gen_bare_vectors.mjs",
+  "bare_count": 12,
+  "usable_count": 9,
+  "corpus_count": 199,
+  "prod_count": 23,
+  "note": "期望来自 TS 实现；spans 已换算成码点下标"
+ },
+ "bare": [
+  {
+   "id": "exact-match",
+   "why": "参数名集合正好是 run_code 的签名 ⇒ 反推成功",
+   "text": "<arg key=\"description\" string=\"true\">跑一下</arg>\n<arg key=\"timeout_ms\" string=\"true\">180000</arg>\n<arg key=\"code\" string=\"true\">print(1)</arg>",
+   "allowed": [
+    "run_code",
+    "shell",
+    "write"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     46
+    ],
+    [
+     47,
+     95
+    ],
+    [
+     96,
+     140
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "run_code",
+      "{\"description\": \"跑一下\", \"timeout_ms\": 180000, \"code\": \"print(1)\"}"
+     ]
+    ],
+    "keys": [
+     "description",
+     "timeout_ms",
+     "code"
+    ],
+    "reason": "",
+    "matched": true
+   },
+   "diag": {}
+  },
+  {
+   "id": "parameter-variant",
+   "why": "开标签写成 <parameter name=…> 也认",
+   "text": "<parameter name=\"command\">ls -l</parameter>\n<parameter name=\"workdir\">/tmp</parameter>",
+   "allowed": [
+    "run_code",
+    "shell",
+    "write"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     43
+    ],
+    [
+     44,
+     86
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "shell",
+      "{\"command\": \"ls -l\", \"workdir\": \"/tmp\"}"
+     ]
+    ],
+    "keys": [
+     "command",
+     "workdir"
+    ],
+    "reason": "",
+    "matched": true
+   },
+   "diag": {}
+  },
+  {
+   "id": "loose-but-missing",
+   "why": "只对上 write 的参数名，但缺 content ⇒ missing_required",
+   "text": "<arg key=\"path\">a.txt</arg>",
+   "allowed": [
+    "run_code",
+    "shell",
+    "write"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     27
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "keys": [
+     "path"
+    ],
+    "reason": "missing_required",
+    "matched": true
+   },
+   "diag": {}
+  },
+  {
+   "id": "ambiguous-two-tools",
+   "why": "两个工具的签名都能装下这组参数 ⇒ 不猜（ambiguous）",
+   "text": "<arg key=\"path\">a.txt</arg>",
+   "allowed": [
+    "alpha",
+    "beta"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "alpha",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": []
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "beta",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": []
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     27
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "keys": [
+     "path"
+    ],
+    "reason": "ambiguous",
+    "matched": true
+   },
+   "diag": {}
+  },
+  {
+   "id": "missing-required",
+   "why": "对上 shell 但缺 command ⇒ 半截命令不许执行",
+   "text": "<arg key=\"workdir\">/tmp</arg>",
+   "allowed": [
+    "run_code",
+    "shell",
+    "write"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     29
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "keys": [
+     "workdir"
+    ],
+    "reason": "missing_required",
+    "matched": true
+   },
+   "diag": {}
+  },
+  {
+   "id": "no-schema-hit",
+   "why": "参数名不在任何 schema 里",
+   "text": "<arg key=\"totally_unknown\">x</arg>",
+   "allowed": [
+    "run_code",
+    "shell",
+    "write"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [],
+   "expect": {
+    "calls": [],
+    "keys": [
+     "totally_unknown"
+    ],
+    "reason": "no_schema_hit",
+    "matched": false
+   },
+   "diag": {}
+  },
+  {
+   "id": "arg-unclosed",
+   "why": "有开没闭 ⇒ 整体放弃",
+   "text": "<arg key=\"command\">ls",
+   "allowed": [
+    "run_code",
+    "shell",
+    "write"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [],
+   "expect": {
+    "calls": [],
+    "keys": [],
+    "reason": "arg_unclosed",
+    "matched": false
+   },
+   "diag": {}
+  },
+  {
+   "id": "no-args",
+   "why": "没有裸参数块",
+   "text": "只是一段正文",
+   "allowed": [
+    "run_code",
+    "shell",
+    "write"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [],
+   "expect": {
+    "calls": [],
+    "keys": [],
+    "reason": "no_args",
+    "matched": false
+   },
+   "diag": {}
+  },
+  {
+   "id": "orphan-close",
+   "why": "首参开标签整行丢了（孤儿闭合）⇒ 空行后那段裸文本当该参数",
+   "text": "<arg key=\"description\" string=\"true\">说明</arg>\n\nprint('hi')\n</parameter>",
+   "allowed": [
+    "run_code",
+    "shell",
+    "write"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     45
+    ],
+    [
+     47,
+     71
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "run_code",
+      "{\"description\": \"说明\", \"code\": \"print('hi')\"}"
+     ]
+    ],
+    "keys": [
+     "description"
+    ],
+    "reason": "",
+    "matched": true
+   },
+   "diag": {
+    "bare_orphan_arg": [
+     "run_code.code"
+    ]
+   }
+  },
+  {
+   "id": "tail-tool",
+   "why": "尾部孤儿 </tool> 一并剥掉（开标签早已丢失）",
+   "text": "<arg key=\"command\">pwd</arg>\n</tool>",
+   "allowed": [
+    "run_code",
+    "shell",
+    "write"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     28
+    ],
+    [
+     29,
+     36
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "shell",
+      "{\"command\": \"pwd\"}"
+     ]
+    ],
+    "keys": [
+     "command"
+    ],
+    "reason": "",
+    "matched": true
+   },
+   "diag": {}
+  },
+  {
+   "id": "tool-open-present",
+   "why": "前面有 <tool …> 开标签 ⇒ 尾部 </tool> 不算孤儿，不动",
+   "text": "<tool name=\"shell\">\n<arg key=\"command\">pwd</arg>\n</tool>",
+   "allowed": [
+    "run_code",
+    "shell",
+    "write"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     20,
+     48
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "shell",
+      "{\"command\": \"pwd\"}"
+     ]
+    ],
+    "keys": [
+     "command"
+    ],
+    "reason": "",
+    "matched": true
+   },
+   "diag": {}
+  },
+  {
+   "id": "coerce-types",
+   "why": "按 schema 转 integer（timeout_ms）",
+   "text": "<arg key=\"description\">d</arg>\n<arg key=\"timeout_ms\">42</arg>\n<arg key=\"code\">x</arg>",
+   "allowed": [
+    "run_code",
+    "shell",
+    "write"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     30
+    ],
+    [
+     31,
+     61
+    ],
+    [
+     62,
+     85
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "run_code",
+      "{\"description\": \"d\", \"timeout_ms\": 42, \"code\": \"x\"}"
+     ]
+    ],
+    "keys": [
+     "description",
+     "timeout_ms",
+     "code"
+    ],
+    "reason": "",
+    "matched": true
+   },
+   "diag": {}
+  }
+ ],
+ "usable": [
+  {
+   "id": "ok",
+   "why": "参数齐全",
+   "calls": [
+    [
+     "shell",
+     "{\"command\": \"ls\"}"
+    ]
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "noop",
+      "parameters": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     }
+    }
+   ],
+   "expect": []
+  },
+  {
+   "id": "missing-key",
+   "why": "缺必填",
+   "calls": [
+    [
+     "shell",
+     "{\"workdir\": \"/tmp\"}"
+    ]
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "noop",
+      "parameters": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     }
+    }
+   ],
+   "expect": [
+    {
+     "idx": 0,
+     "name": "shell",
+     "missing": [
+      "command"
+     ],
+     "empty": []
+    }
+   ]
+  },
+  {
+   "id": "empty-string",
+   "why": "必填是空串",
+   "calls": [
+    [
+     "write",
+     "{\"path\": \"\", \"content\": \"x\"}"
+    ]
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "noop",
+      "parameters": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     }
+    }
+   ],
+   "expect": [
+    {
+     "idx": 0,
+     "name": "write",
+     "missing": [],
+     "empty": [
+      "path"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "whitespace-string",
+   "why": "必填只有空白",
+   "calls": [
+    [
+     "write",
+     "{\"path\": \"   \", \"content\": \"x\"}"
+    ]
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "noop",
+      "parameters": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     }
+    }
+   ],
+   "expect": [
+    {
+     "idx": 0,
+     "name": "write",
+     "missing": [],
+     "empty": [
+      "path"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "null-value",
+   "why": "必填是 null",
+   "calls": [
+    [
+     "shell",
+     "{\"command\": null}"
+    ]
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "noop",
+      "parameters": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     }
+    }
+   ],
+   "expect": [
+    {
+     "idx": 0,
+     "name": "shell",
+     "missing": [],
+     "empty": [
+      "command"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "no-required",
+   "why": "没声明 required ⇒ 一律可用",
+   "calls": [
+    [
+     "noop",
+     "{}"
+    ]
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "noop",
+      "parameters": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     }
+    }
+   ],
+   "expect": []
+  },
+  {
+   "id": "bad-json",
+   "why": "参数不是合法 JSON ⇒ 不判（不是本层职责）",
+   "calls": [
+    [
+     "shell",
+     "{oops}"
+    ]
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "noop",
+      "parameters": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     }
+    }
+   ],
+   "expect": []
+  },
+  {
+   "id": "array-json",
+   "why": "参数是数组 ⇒ 不判",
+   "calls": [
+    [
+     "shell",
+     "[1,2]"
+    ]
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "noop",
+      "parameters": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     }
+    }
+   ],
+   "expect": []
+  },
+  {
+   "id": "second-bad",
+   "why": "多条里只有第二条不可用（要带下标）",
+   "calls": [
+    [
+     "shell",
+     "{\"command\": \"ls\"}"
+    ],
+    [
+     "shell",
+     "{\"command\": \"\"}"
+    ]
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "run_code",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "timeout_ms": {
+         "type": "integer"
+        },
+        "code": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "description"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "workdir": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "noop",
+      "parameters": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     }
+    }
+   ],
+   "expect": [
+    {
+     "idx": 1,
+     "name": "shell",
+     "missing": [],
+     "empty": [
+      "command"
+     ]
+    }
+   ]
+  }
+ ],
+ "corpus": {
+  "allowed": [
+   "edit",
+   "glob",
+   "grep",
+   "question",
+   "read",
+   "shell",
+   "skill",
+   "subagent",
+   "todowrite",
+   "webfetch",
+   "websearch",
+   "write",
+   "execute"
+  ],
+  "count": 199,
+  "items": [
+   {
+    "id": "0001",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0002",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0003",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0004",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0005",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0006",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0007",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0008",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0009",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0010",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0011",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0012",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0013",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0014",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0015",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0016",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0017",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0018",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0019",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0020",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0021",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0022",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0023",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0024",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0025",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0026",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0027",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0028",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0029",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0030",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0031",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0032",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0033",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0034",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0035",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0036",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0037",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0038",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0039",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0040",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0041",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0042",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0043",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0044",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0045",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0046",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0047",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0048",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0049",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0050",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0051",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0052",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0053",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0054",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0055",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0056",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0057",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0058",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0059",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0060",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0061",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0062",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0063",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0064",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0065",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0066",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0067",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0068",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0069",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0070",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0071",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0072",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0073",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0074",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0075",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0076",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0077",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0078",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0079",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0080",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0081",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0082",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0083",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0084",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0085",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0086",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0087",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0088",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0089",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0090",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0091",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0092",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0093",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0094",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0095",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0096",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0097",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0098",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0099",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0100",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0101",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0102",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0103",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0104",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0105",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0106",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0107",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0108",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0109",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0110",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0111",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0112",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0113",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0114",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0115",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0116",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0117",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0118",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0119",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0120",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0121",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0122",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0123",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0124",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0125",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0126",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0127",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0128",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0129",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0130",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0131",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0132",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0133",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0134",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0135",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0136",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0137",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0138",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0139",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0140",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0141",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0142",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0143",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0144",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0145",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0146",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0147",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0148",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0149",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0150",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0151",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0152",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0153",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0154",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0155",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0156",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0157",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0158",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0159",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0160",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0161",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0162",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0163",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0164",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0165",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0166",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0167",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0168",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0169",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0170",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0171",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0172",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0173",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "arg_unclosed",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0174",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0175",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0176",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0177",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0178",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0179",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0180",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0181",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0182",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0183",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0184",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0185",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0186",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0187",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0188",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0189",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0190",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0191",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0192",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0193",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0194",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0195",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0196",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0197",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0198",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "arg_unclosed",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   },
+   {
+    "id": "0199",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag_hash": "08f44b07b5901a25"
+   }
+  ]
+ },
+ "prod": {
+  "count": 23,
+  "items": [
+   {
+    "id": "prod-prod_12-07_010626_native_truncated",
+    "label": "prod_12-07_010626_native_truncated",
+    "shape": "native_truncated",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_025839_truncated_tag",
+    "label": "prod_12-07_025839_truncated_tag",
+    "shape": "truncated_tag",
+    "spans": [
+     [
+      191,
+      1612
+     ]
+    ],
+    "expect": {
+     "calls": [
+      [
+       "shell",
+       "{\"command\": \"date '+now: %F %T'\\nset -u\\nCOLAB=/home/user/.local/bin/colab\\nD=/tmp/colab_art2\\n\\necho '--- 1) race2.log 全文（看清每次 TRY 的 rc 与退出路径）---'\\ntimeout 20 wc -l < \\\"$D/race2.log\\\" 2>/dev/null\\ntimeout 20 grep -aE '^\\\\[|^TRY|^NEW_FAIL|^GOT_GPU|^UPLOADS|^STAGE|^LAUNCH|^RACE2_LOOP_EXIT' \\\"$D/race2.log\\\" 2>/dev/null | timeout 15 tail -30 | timeout 12 cut -c1-175\\n\\necho '--- 2) session 现状（应仍是 0）---'\\ntimeout 150 \\\"$COLAB\\\" sessions 2>&1 | grep -av 'silence this check' | timeout 140 head -6\\n\\necho '--- 3) 监督者/守候 v2 状态 ---'\\nprintf 'SUPERV '; timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /after_race\\\\.sh$/ {print \\\"PID=\\\"$1; f=1} END{if(!f) print \\\"GONE\\\"}'\\nprintf 'WATCH2 '; timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 awk '$0 ~ /watch_loop2\\\\.sh$/ {print \\\"PID=\\\"$1; f=1} END{if(!f) print \\\"GONE\\\"}'\\nprintf 'WATCH2_PIDFILE='; cat \\\"$D/watch_loop2.pid\\\" 2>/dev/null || echo NONE\\ntimeout 15 tail -3 \\\"$D/train_watch.log\\\" 2>/dev/null | timeout 10 cut -c1-160\\n\\necho '--- 4) 重跑素材完整性（一个都不能少）---'\\nprintf 'NEED '; for f in entry_colab.py launch_entry.py gpu_probe.py stage.py epochline.py rows.py fetch_products.sh export_v32b_local.py; do\\n  [ -s \\\"$D/$f\\\" ] && printf '%s:OK ' \\\"$f\\\" || printf '%s:MISSING ' \\\"$f\\\"\\ndone; printf '\\\\n'\\nprintf 'TOKEN '; timeout 15 ls -l /home/user/.kaggle/access_token 2>/dev/null | timeout 10 awk '{print $5, $9}'\\nprintf 'DISK '; df -h /tmp | timeout 6 tail -1\\ndate '+end: %F %T'\"}"
+      ]
+     ],
+     "keys": [
+      "command"
+     ],
+     "reason": "",
+     "matched": true
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_032005_truncated_tag",
+    "label": "prod_12-07_032005_truncated_tag",
+    "shape": "truncated_tag",
+    "spans": [
+     [
+      343,
+      394
+     ],
+     [
+      395,
+      3832
+     ]
+    ],
+    "expect": {
+     "calls": [
+      [
+       "write",
+       "{\"path\": \"/tmp/colab_art2/sync_ckpt.py\", \"content\": \"\\\"\\\"\\\"v32b 防断镜像 sidecar（在 Colab VM 内脱会话运行）。\\n\\n每 ~180s 把「变了的文件」同步进 /content/kpush，然后 kaggle datasets version 推到持久盘。\\n纪律③：推送失败必须留可见记录（PUSH rc=…），绝不静默。\\n\\\"\\\"\\\"\\nimport hashlib\\nimport json\\nimport os\\nimport shutil\\nimport subprocess\\nimport time\\n\\nSRC = '/kaggle/working/runs/v32b_448'\\nRES = '/kaggle/working/results'\\nRING = '/content/ckpt_ring'\\nPUSH = '/content/kpush'\\nOWN = 'shaiufghiafsuihyfvi'\\nNAME = 'cxr-v32b-ckpt'\\nINTERVAL = 180\\nMAX_H = 5.5\\nKEEP = ('model_best.pt', 'train_v32b.log', 'train_args_v32b.json', 'v32b_448.ts',\\n        'new_859_fullres.npz', 'cost_matrix.json', 'fusion_report.json')\\n\\n\\ndef log(m):\\n    print('SYNC %s %s' % (time.strftime('%m-%d %H:%M:%S'), m), flush=True)\\n\\n\\ndef sha16(p):\\n    h = hashlib.sha256()\\n    with open(p, 'rb') as f:\\n        for c in iter(lambda: f.read(1 << 20), b''):\\n            h.update(c)\\n    return h.hexdigest()[:16]\\n\\n\\ndef sh(cmd, to=500):\\n    try:\\n        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=to)\\n        return (r.returncode or 0), ((r.stdout or '') + (r.stderr or ''))\\n    except Exception as e:\\n        return 90, 'EXC %r' % (e,)\\n\\n\\nos.makedirs(RING, exist_ok=True)\\nos.makedirs(PUSH, exist_ok=True)\\njson.dump({'owner': OWN, 'datasetName': NAME,\\n           'title': 'cxr v32b checkpoint mirror (12-07 Colab rerun)',\\n           'isPrivate': True, 'labels': []},\\n          open(os.path.join(PUSH, 'dataset-metadata.json'), 'w'), ensure_ascii=False)\\ntoksh = (\\\"export KAGGLE_API_TOKEN=$(cat /root/.kaggle/access_token); \\\"\\n         if os.path.isfile('/root/.kaggle/access_token') else '')\\nrc, o = sh(toksh + 'kaggle --version 2>&1 | tail -1', 90)\\nlog('KAGGLE rc=%s %s' % (rc, o.strip()[:80]))\\n\\nlast, pushed, made = {}, None, False\\nt0 = time.time()\\nwhile time.time() - t0 < MAX_H * 3600:\\n    if os.path.isfile('/content/RACE_STOP'):\\n        log('RACE_STOP => exit'); break\\n    ch = []\\n    for d in (SRC, RES):\\n        for f in KEEP:\\n            p = os.path.join(d, f)\\n            if not os.path.isfile(p):\\n                continue\\n            try:\\n                sig = (os.path.getsize(p), sha16(p))\\n            except OSError:\\n                continue\\n            if last.get(p) != sig:\\n                dst = os.path.join(PUSH, f)\\n                tmp = os.path.join(PUSH, '.' + f + '.tmp')\\n                shutil.copy(p, tmp)\\n                os.replace(tmp, dst)\\n                last[p] = sig\\n                ch.append('%s:%dB' % (f, sig[0]))\\n                if f == 'model_best.pt':\\n                    try:\\n                        shutil.copy(p, os.path.join(RING, 'model_best_ep%s_%s.pt'\\n                                                    % (int(time.time() // 1000), sig[0][:6])))\\n                    except OSError:\\n                        pass\\n    now = time.time()\\n    if ch and (pushed is None or now - pushed >= INTERVAL):\\n        if not made:\\n            rc, o = sh(toksh + 'kaggle datasets create -p %s -q 2>&1 | tail -2' % PUSH, 500)\\n            log('CREATE rc=%s %s' % (rc, (o or '').replace('\\\\n', ' | ')[:160]))\\n            made = True\\n        if made:\\n            rc, o = sh(toksh + 'kaggle datasets version -p %s -m \\\"sync %s\\\" -q 2>&1 | tail -2'\\n                       % (PUSH, time.strftime('%H:%M:%S')), 500)\\n            log('PUSH rc=%s ch=%s %s' % (rc, ','.join(ch)[:180],\\n                                         (o or '').replace('\\\\n', ' | ')[:160]))\\n            pushed = now\\n    time.sleep(45)\\nlog('SYNC_EXIT')\\n\"}"
+      ]
+     ],
+     "keys": [
+      "path",
+      "content"
+     ],
+     "reason": "",
+     "matched": true
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_043742_truncated_tag",
+    "label": "prod_12-07_043742_truncated_tag",
+    "shape": "truncated_tag",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "arg_unclosed",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_051243_truncated_tag",
+    "label": "prod_12-07_051243_truncated_tag",
+    "shape": "truncated_tag",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [
+      "command",
+      "code"
+     ],
+     "reason": "no_schema_hit",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_062031_truncated_tag",
+    "label": "prod_12-07_062031_truncated_tag",
+    "shape": "truncated_tag",
+    "spans": [
+     [
+      171,
+      220
+     ],
+     [
+      221,
+      1061
+     ],
+     [
+      1119,
+      1169
+     ],
+     [
+      1170,
+      3250
+     ]
+    ],
+    "expect": {
+     "calls": [
+      [
+       "write",
+       "{\"path\": \"/tmp/colab_art2/kwatch2.sh\", \"content\": \"#!/bin/bash\\n# Kaggle v32b 唯一活路盯梢器（06:10 队长令：Colab 作废，只盯这个内核）。\\n# 只读三命令：kernels status / kernels logs -f / kernels output。零 push/submit/delete。\\n# 关键修正：kernels logs 不加 -f 对这个内核只回 1 字节 ⇒ 证据必须走 -f 常驻流。\\nset -u\\nS=shaiufghiafsuihyfvi/cxr-adv-train-v32b\\nD=/tmp/colab_art2\\nK=/tmp/opencode\\nA=/home/user/cxr_experiment_archive/national_final\\nW=\\\"$D/train_watch.log\\\"\\nL=\\\"$D/kwatch.log\\\"\\nFL=\\\"$K/v32b_follow.log\\\"\\nOUTD=\\\"$A/adv_out/cxr-adv-train-v32b\\\"\\nmkdir -p \\\"$K\\\" \\\"$OUTD\\\"\\nP() { echo \\\"[$(date '+%F %T')] $*\\\" >> \\\"$L\\\"; }\\nP \\\"KW2_START pid=$$ out_dir=$OUTD\\\"\\n\\ntimeout 16000 kaggle kernels logs \\\"$S\\\" -f 2>&1 | tr '\\\\r' '\\\\n' > \\\"$FL\\\" &\\nFP=$!\\nP \\\"FOLLOW_STREAM_PID=$FP\\\"\\n\\nfor i in $(seq 1 200); do\\n  [ -f \\\"$D/KWATCH_STOP\\\" ] && { P 'KWATCH_STOP => exit'; break; }\\n  ST=$(timeout 150 kaggle kernels status \\\"$S\\\" 2>&1 | grep -av 'A new version' | head -1)\\n  BY=$(wc -c < \\\"$FL\\\" 2>/dev/null || echo 0)\\n  GC=$(grep -ac 'grad-ckpt' \\\"$FL\\\" 2>/dev/null || true)\\n  K7=$(grep -ac 'KEEP700_OUT' \\\"$FL\\\" 2>/dev/null || true)\\n  ROWS=$(grep -aE 'epoch [0-9]+: loss=' \\\"$FL\\\" 2>/dev/null)\\n  ST2=$(printf '%s\\\\n' \\\"$ROWS\\\" | timeout 120 /usr/bin/python3 \\\"$D/riserow.py\\\" 2>/dev/null)\\n  LAST=$(printf '%s\\\\n' \\\"$ROWS\\\" | timeout 20 tail -1 | timeout 15 cut -c1-150)\\n  BAD=$(grep -aE 'Traceback|CUDA out of memory|Killed|NaN loss' \\\"$FL\\\" 2>/dev/null | timeout 20 tail -2 | timeout 15 tr '\\\\n' '|' | timeout 10 cut -c1-160)\\n  echo \\\"LINE $(date '+%F %T') ${LAST:-NO_EPOCH_ROW} ${ST2:-EPOCHS=[]} grad_ckpt=$GC keep700=$K7 bad=${BAD:-none}\\\" >> \\\"$W\\\"\\n  P \\\"POLL_$i $ST bytes=$BY grad_ckpt_hits=$GC keep700_lines=$K7 $ST2 bad=${BAD:-none}\\\"\\n  case \\\"$ST\\\" in\\n    *COMPLETE*)\\n      P 'KERNEL_COMPLETE => 拉产物到独立目录（不覆盖 adv_out5）'\\n      timeout 2400 kaggle kernels output \\\"$S\\\" -p \\\"$OUTD\\\" >> \\\"$L\\\" 2>&1\\n      P \\\"PULL_RC=$? n=$(ls -1 \\\"$OUTD\\\" 2>/dev/null | wc -l)\\\"\\n      timeout 30 ls -l \\\"$OUTD\\\" 2>/dev/null | timeout 20 tail -20 >> \\\"$L\\\"\\n      kill \\\"$FP\\\" 2>/dev/null\\n      break\\n      ;;\\n    *ERROR*|*CANCELLED*|*FAILED*)\\n      P \\\"KERNEL_FAILED $ST => 保留 follow 日志现场，停止盯梢\\\"\\n      break\\n      ;;\\n  esac\\n  sleep 180\\ndone\\nP 'KW2_EXIT'\\n\"}"
+      ]
+     ],
+     "keys": [
+      "path",
+      "content"
+     ],
+     "reason": "",
+     "matched": true
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_071622_truncated_tag",
+    "label": "prod_12-07_071622_truncated_tag",
+    "shape": "truncated_tag",
+    "spans": [
+     [
+      256,
+      305
+     ],
+     [
+      306,
+      1135
+     ],
+     [
+      1193,
+      1242
+     ],
+     [
+      1243,
+      3822
+     ]
+    ],
+    "expect": {
+     "calls": [
+      [
+       "write",
+       "{\"path\": \"/tmp/colab_art2/kwatch2.sh\", \"content\": \"#!/bin/bash\\n# Kaggle v32b 唯一活路盯梢器（队长 07:10 令）。Kaggle 侧只用只读三命令：status / logs -f / output。\\n# 事实：`kernels logs` 不加 -f 对这个内核只回 1 字节；加 -f 会回填历史 ⇒ 三行证据来自这条流。\\n# 本脚本复用已在跑的 follow 流文件；它死了才重启，绝不并发第二条往同一文件追加。\\nset -u\\nS=shaiufghiafsuihyfvi/cxr-adv-train-v32b\\nD=/tmp/colab_art2\\nK=/tmp/opencode\\nA=/home/user/cxr_experiment_archive/national_final\\nW=\\\"$D/train_watch.log\\\"\\nL=\\\"$D/kwatch.log\\\"\\nFL=\\\"$K/v32b_follow.log\\\"\\nOUTD=\\\"$A/adv_out/cxr-adv-train-v32b\\\"\\nmkdir -p \\\"$K\\\" \\\"$OUTD\\\"\\nP() { echo \\\"[$(date '+%F %T')] $*\\\" >> \\\"$L\\\"; }\\n\\nensure_stream() {\\n  fp=$(cat \\\"$D/kfollow.pid\\\" 2>/dev/null)\\n  if [ -n \\\"$fp\\\" ] && [ -d \\\"/proc/$fp\\\" ]; then return; fi\\n  setsid nohup bash -c \\\"kaggle kernels logs $S -f 2>&1 | tr '\\\\r' '\\\\n' >> $FL\\\" >/dev/null 2>&1 </dev/null &\\n  sleep 4\\n  fp=$(timeout 20 ps -eo pid,args 2>/dev/null | timeout 15 grep -a \\\"kernels logs\\\" | timeout 12 grep -a \\\"$S\\\" | timeout 10 grep -av grep | awk '{print $1; exit}')\\n  [ -n \\\"$fp\\\" ] && echo \\\"$fp\\\" > \\\"$D/kfollow.pid\\\"\\n  P \\\"STREAM_RESTARTED pid=${fp:-NONE}\\\"\\n}\\n\\nP \\\"KW2_START pid=$$ out_dir=$OUTD\\\"\\nDONE=0\\nfor i in $(seq 1 200); do\\n  [ -f \\\"$D/KWATCH_STOP\\\" ] && { P 'KWATCH_STOP => exit'; break; }\\n  ensure_stream\\n  ST=$(timeout 150 kaggle kernels status \\\"$S\\\" 2>&1 | timeout 140 grep -av 'A new version' | timeout 130 head -1)\\n  BY=$(timeout 20 wc -c < \\\"$FL\\\" 2>/dev/null || echo 0)\\n  GC=$(timeout 30 grep -ac 'grad-ckpt' \\\"$FL\\\" 2>/dev/null)\\n  ROWS=$(timeout 40 grep -aE 'epoch [0-9]+: loss=' \\\"$FL\\\" 2>/dev/null)\\n  MONO=$(printf '%s\\\\n' \\\"$ROWS\\\" | timeout 90 /usr/bin/python3 \\\"$D/riserow.py\\\" 2>/dev/null)\\n  LAST=$(printf '%s\\\\n' \\\"$ROWS\\\" | timeout 20 tail -1 | timeout 15 cut -c1-140)\\n  BAD=$(timeout 30 grep -aE 'Traceback|out of memory|Killed' \\\"$FL\\\" 2>/dev/null | timeout 20 tail -2 | timeout 15 tr '\\\\n' '|' | timeout 10 cut -c1-140)\\n  echo \\\"LINE $(date '+%F %T') ${LAST:-NO_EPOCH_ROW} ${MONO:-MONO_FAIL} grad_ckpt=$GC bad=${BAD:-none}\\\" >> \\\"$W\\\"\\n  P \\\"POLL_$i $ST bytes=$BY ${MONO:-MONO_FAIL} bad=${BAD:-none}\\\"\\n  case \\\"$ST\\\" in\\n    *COMPLETE*)\\n      P 'KERNEL_COMPLETE => 拉产物到独立目录（不覆盖 adv_out5）'\\n      timeout 2400 kaggle kernels output \\\"$S\\\" -p \\\"$OUTD\\\" >> \\\"$L\\\" 2>&1\\n      P \\\"PULL_RC=$? n=$(ls -1 \\\"$OUTD\\\" 2>/dev/null | wc -l)\\\"\\n      timeout 40 ls -l \\\"$OUTD\\\" 2>/dev/null | timeout 30 tail -22 >> \\\"$L\\\"\\n      echo \\\"PRODUCTS $(date '+%F %T') $(ls -1 \\\"$OUTD\\\" 2>/dev/null | tr '\\\\n' ' ')\\\" >> \\\"$W\\\"\\n      DONE=1\\n      break\\n      ;;\\n    *ERROR*|*CANCELLED*|*FAILED*)\\n      P \\\"KERNEL_FAILED $ST => 保留 follow 日志现场，停止盯梢\\\"\\n      echo \\\"KAGGLE_FAILED $(date '+%F %T') $ST\\\" >> \\\"$W\\\"\\n      break\\n      ;;\\n  esac\\n  sleep 180\\ndone\\nP \\\"KW2_EXIT done=$DONE\\\"\\n\"}"
+      ]
+     ],
+     "keys": [
+      "path",
+      "content"
+     ],
+     "reason": "",
+     "matched": true
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_075306_truncated_tag",
+    "label": "prod_12-07_075306_truncated_tag",
+    "shape": "truncated_tag",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "arg_unclosed",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_084501_arg_ambiguous",
+    "label": "prod_12-07_084501_arg_ambiguous",
+    "shape": "arg_ambiguous",
+    "spans": [
+     [
+      183,
+      243
+     ],
+     [
+      244,
+      9770
+     ],
+     [
+      9799,
+      9835
+     ]
+    ],
+    "expect": {
+     "calls": [
+      [
+       "write",
+       "{\"path\": \"\", \"content\": \"#!/usr/bin/env bash\\n# stage2.sh — 收口链后半段的守护进程（队长 08:30 令：判决+出包必须能自己活）\\n#\\n# 流程：等 local859/v32b_700_fullres.npz → 本地判决(judge_swap + decide_1206/verdict.py)\\n#       → 硬门控(两把尺同向 >= +0.0020 且 成员数=2 且 cost_matrix 里真有 (v27,v32b) 那格且 <=110.209ms)\\n#       → 才 git add -f npz + push + gh workflow run + 下 artifact + precheck_zip\\n#       → 写 /tmp/colab_art2/FINAL_ANSWER.txt（交哪个文件/绝对路径/完整 sha256/判决数字）\\n# 任一条不满足、或 12:30 到点、或产物等不到 ⇒ 写 FALLBACK_1559d + 真实理由，绝不硬凑。\\n#\\n# ⚠ 启动方式必须是 setsid nohup … </dev/null &，外层绝不套 timeout（上次就是这么死的）。\\n# ⚠ 本进程零 Kaggle 调用（Kaggle 侧只读由 kwatch2 负责）；平台上传一律不碰（队长自己交）。\\n# ⚠ 08:28 实测钉死：内核 time3.py:146 的 CFGS 只有 32+27/32+27+new/32+new/new ⇒\\n#   (v32b,v27) 那格不存在 ⇒ C1 无法从产物核。本脚本按「缺计时拦」处理，\\n#   不拿 32+new 顶替；只有队长写了 /tmp/colab_art2/C1_WAIVER 才走放行支路。\\nset -u\\n\\nD=/tmp/colab_art2\\nA=/home/user/cxr_experiment_archive/national_final\\nL=\\\"$A/local859\\\"\\nR=/home/user/Projects/cxr_challenge\\nK=/tmp/opencode\\nPYV=/home/user/cxr_experiment_archive/verify_venv/bin/python\\nOUTD=\\\"$A/adv_out/cxr-adv-train-v32b\\\"\\nNPZ700=\\\"$L/v32b_700_fullres.npz\\\"\\nNPZ859=\\\"$L/v32b_859_fullres.npz\\\"\\nCM=\\\"$OUTD/cost_matrix.json\\\"\\nJS=\\\"$D/judge_swap_v32b.json\\\"\\nLOG=\\\"$D/stage2.log\\\"\\nFIN=\\\"$D/FINAL_ANSWER.txt\\\"\\nWV=\\\"$D/C1_WAIVER\\\"\\nPOLL=60\\nMAXWAIT=$((3 * 3600))\\nDEADLINE=$(date -d '2026-12-07 12:30' +%s)\\nFALLBACK=\\\"$A/submit_1207_1559d/<NAME>_提交材料.zip\\\"\\n\\nlog() { printf '%s %s\\\\n' \\\"$(date '+%F %T')\\\" \\\"$*\\\" >> \\\"$LOG\\\"; }\\n\\nfinish() {   # $1=DECISION 标签  $2..=正文行\\n  local tag=\\\"$1\\\"; shift\\n  if [ -e \\\"$FIN\\\" ]; then log \\\"FINAL_ALREADY_EXISTS ⇒ 不覆盖（本次想写 $tag）\\\"; return 0; fi\\n  {\\n    printf 'DECISION: %s\\\\n' \\\"$tag\\\"\\n    printf 'TIME: %s\\\\n' \\\"$(date '+%F %T')\\\"\\n    printf 'STAGE2_PID: %s\\\\n' \\\"$$\\\"\\n    for line in \\\"$@\\\"; do printf '%s\\\\n' \\\"$line\\\"; done\\n    printf 'FALLBACK_FILE: %s\\\\n' \\\"$FALLBACK\\\"\\n    if [ -s \\\"$FALLBACK\\\" ]; then\\n      printf 'FALLBACK_SHA256: %s\\\\n' \\\"$(sha256sum \\\"$FALLBACK\\\" | cut -d' ' -f1)\\\"\\n    fi\\n    printf 'PLATFORM_UPLOAD: 未执行（队长自己提交；本进程零 Kaggle 写、零提交、零撤销）\\\\n'\\n  } > \\\"$FIN\\\"\\n  log \\\"FINAL $tag 已写入 $FIN\\\"\\n}\\n\\nlog \\\"STAGE2_START pid=$$ wait=$NPZ700 deadline=12:30 maxwait=${MAXWAIT}s\\\"\\n\\n# ---- 1) 等 700 产物（同时盯上游链有没有死掉：链死且件没来 ⇒ 早停，别白等 3 小时）----\\nwaited=0\\nchain_gone_since=0\\nwhile [ ! -s \\\"$NPZ700\\\" ]; do\\n  if [ -e \\\"$D/STAGE2_STOP\\\" ]; then log \\\"STOP 口令文件存在\\\"; finish 'FALLBACK_1559d' 'REASON: 人工/队长停链（STAGE2_STOP）'; exit 0; fi\\n  now=$(date +%s)\\n  if [ \\\"$now\\\" -ge \\\"$DEADLINE\\\" ]; then\\n    log \\\"12:30 到点仍未见 700 产物\\\"\\n    finish 'FALLBACK_1559d' 'REASON: PRODUCTS_NEVER_ARRIVED —— 12:30 前 v32b_700_fullres.npz 没出现' \\\\\\n           'EVIDENCE: 见 stage.log / kwatch.log / stage2.log 尾部'\\n    exit 0\\n  fi\\n  if ! ps -eo pid,args | grep -aq 'stage_after_products.sh$' ; then\\n    [ \\\"$chain_gone_since\\\" -eq 0 ] && chain_gone_since=$now\\n    if [ $((now - chain_gone_since)) -gt 300 ]; then\\n      log \\\"上游收口链已退出 >5min 且 700 件未出现\\\"\\n      finish 'FALLBACK_1559d' 'REASON: STAGE_CHAIN_DIED —— stage_after_products.sh 结束但没产出 700 件（多半形状自检停链或 dump700 失败）' \\\\\\n             'EVIDENCE: tail -40 /tmp/colab_art2/stage.log'\\n      exit 0\\n    fi\\n  else\\n    chain_gone_since=0\\n  fi\\n  sleep \\\"$POLL\\\"\\n  waited=$((waited + POLL))\\n  if [ \\\"$waited\\\" -ge \\\"$MAXWAIT\\\" ]; then\\n    log \\\"等满 3 小时无产物\\\"\\n    finish 'FALLBACK_1559d' 'REASON: PRODUCTS_NEVER_ARRIVED（等满 3h）'\\n    exit 0\\n  fi\\ndone\\nlog \\\"PRODUCT_SEEN size=$(stat -c%s \\\"$NPZ700\\\") waited=${waited}s\\\"\\nsleep 120\\ns1=$(stat -c%s \\\"$NPZ700\\\" 2>/dev/null || echo 0)\\nsleep 30\\ns2=$(stat -c%s \\\"$NPZ700\\\" 2>/dev/null || echo 0)\\n[ \\\"$s1\\\" != \\\"$s2\\\" ] && { log \\\"产物大小仍在变 s1=$s1 s2=$s2\\\"; finish 'FALLBACK_1559d' \\\"REASON: UNSTABLE_PRODUCT size $s1 -> $s2\\\"; exit 0; }\\nlog \\\"PRODUCT_STABLE size=$s2\\\"\\nif [ ! -s \\\"$NPZ859\\\" ]; then\\n  finish 'FALLBACK_1559d' \\\"REASON: MISSING_859 —— $NPZ859 不在（判决要 1559=859+700 两段）\\\"\\n  exit 0\\nfi\\n\\n# ---- 2) 本地判决（口径全在 judge_swap.py 内，不改判据）----\\nsha256sum \\\"$L\\\"/v32_859_fullres.npz \\\"$L\\\"/v27_859_fullres.npz \\\"$L\\\"/v32_700_fullres.npz \\\"$L\\\"/v27_700_fullres.npz 2>/dev/null | awk '{printf \\\"BASELINE_KEEP %s %s\\\\n\\\", substr($1,1,16), $2}' >> \\\"$LOG\\\"\\ntimeout 2400 \\\"$PYV\\\" \\\"$L/judge_swap.py\\\" --base v32 --b2 v27 --cand v32b \\\\\\n  --cand859 \\\"$NPZ859\\\" --cand700 \\\"$NPZ700\\\" --json \\\"$JS\\\" >> \\\"$LOG\\\" 2>&1\\nJR=$?\\nlog \\\"JUDGE_SWAP_RC=$JR\\\"\\nif [ \\\"$JR\\\" -ne 0 ]; then\\n  finish 'FALLBACK_1559d' \\\"REASON: JUDGE_CRASH judge_swap rc=$JR（尾部见 stage2.log；基准件 SHA 未变则多半是候选件形状/对齐问题）\\\"\\n  exit 0\\nfi\\n\\n# 队长令：判决也要用 decide_1206/verdict.py 留一份独立读数（它按目录里的 *_859_fullres.npz 自己算）\\ntimeout 1200 \\\"$PYV\\\" \\\"$A/decide_1206/verdict.py\\\" \\\"$OUTD\\\" > \\\"$D/verdict_out.txt\\\" 2>&1\\nVR=$?\\nlog \\\"VERDICT_PY_RC=$VR out=$D/verdict_out.txt（informational，门控仍以 judge_swap+gate 为准）\\\"\\n\\n# ---- 3) 硬门控（两把尺 + 成员数 + C1 真格）----\\ntimeout 300 \\\"$PYV\\\" \\\"$D/stage2_gate.py\\\" \\\"$JS\\\" \\\"$CM\\\" > \\\"$D/gate.txt\\\" 2>&1\\nGR=$?\\nlog \\\"GATE_RC=$GR\\\"\\ncat \\\"$D/gate.txt\\\" >> \\\"$LOG\\\"\\nif [ \\\"$GR\\\" -eq 10 ]; then\\n  if grep -q 'C1_NO_CELL' \\\"$D/gate.txt\\\" && ! grep -qE 'GATE_FAIL|ANCHOR_NOT_OK|N_MEMBERS|MEMBERS_ORDER' \\\"$D/gate.txt\\\"; then\\n    log \\\"唯一拦点是 C1_NO_CELL ⇒ 等队长 waiver（$WV），到 12:30 为止\\\"\\n    while [ ! -e \\\"$WV\\\" ]; do\\n      now=$(date +%s)\\n      [ \\\"$now\\\" -ge \\\"$DEADLINE\\\" ] && { finish 'FALLBACK_1559d' 'REASON: C1_NOT_VERIFIED —— cost_matrix.json 没有 (v27,v32b) 计时格（time3.py:146 CFGS 只测 32+27/32+27+new/32+new/new），且 12:30 前没有 C1_WAIVER；两把尺读数见 gate.txt' ; exit 0; }\\n      sleep \\\"$POLL\\\"\\n    done\\n    log \\\"C1_WAIVED_BY_CAPTAIN（见 $WV）⇒ 按队长授权进 CI\\\"\\n  else\\n    finish 'FALLBACK_1559d' \\\"REASON: GATE_NOGO —— 判决未过或成员数/锚点不对，详见 $D/gate.txt 与 stage2.log 尾部\\\" \\\\\\n           \\\"GATE_HEAD: $(grep -aE 'DELTA_|ANCHOR=|MEMBERS|C1|VERDICT=' \\\"$D/gate.txt\\\" | tr '\\\\n' ' | ')\\\"\\n    exit 0\\n  fi\\nelif [ \\\"$GR\\\" -ne 0 ]; then\\n  finish 'FALLBACK_1559d' \\\"REASON: GATE_CRASH rc=$GR（见 gate.txt）\\\"\\n  exit 0\\nfi\\n\\n# ---- 4) 出 1559 口径 npz（搬运+硬校验 judge_swap 内的 cand.sum1_fit1559.w1559，不 fork 口径）----\\nNOWPZ=\\\"$R/tools/finals_single/pkg/weights/w_sum1_1559_v32b_v27.npz\\\"\\ntimeout 300 \\\"$PYV\\\" \\\"$D/make_npz1559.py\\\" --mode 1559 \\\"$JS\\\" \\\"$NOWPZ\\\" >> \\\"$LOG\\\" 2>&1\\nMR=$?\\nif [ \\\"$MR\\\" -ne 0 ]; then\\n  finish 'FALLBACK_1559d' \\\"REASON: NPZ_MAKE_FAILED rc=$MR（见 stage2.log；多为锚点未过或权重不合约束）\\\"\\n  exit 0\\nfi\\nNPZNAME=w_sum1_1559_v32b_v27.npz\\n\\n# ---- 5) CI：push npz + workflow run + 下 artifact + precheck ----\\nnow=$(date +%s)\\nif [ \\\"$now\\\" -ge $((DEADLINE - 1800)) ]; then\\n  finish 'FALLBACK_1559d' \\\"REASON: TOO_LATE_FOR_CI —— 判决已过但距 12:30 不足 30 分钟，不再赌 CI 时长\\\"\\n  exit 0\\nfi\\nBR=$(git -C \\\"$R\\\" rev-parse --abbrev-ref HEAD 2>/dev/null)\\n[ -z \\\"$BR\\\" ] && BR=master\\ngit -C \\\"$R\\\" add -f \\\"tools/finals_single/pkg/weights/$NPZNAME\\\" 2>>\\\"$LOG\\\"\\ngit -C \\\"$R\\\" commit -m \\\"finals 1207: (v32b,v27) sum1@1559 refit npz（stage2 判决通过件）\\\" >> \\\"$LOG\\\" 2>&1\\ngit -C \\\"$R\\\" push origin \\\"HEAD:$BR\\\" >> \\\"$LOG\\\" 2>&1\\nPR=$?\\nlog \\\"GIT_PUSH_RC=$PR branch=$BR\\\"\\nif [ \\\"$PR\\\" -ne 0 ]; then\\n  finish 'FALLBACK_1559d' \\\"REASON: GIT_PUSH_FAILED rc=$PR（npz 已在本地 $NOWPZ；见 stage2.log）\\\"\\n  exit 0\\nfi\\ntimeout 180 gh workflow run build-package.yml -R windy664/cxr-challenge --ref \\\"$BR\\\" \\\\\\n  -f swap=v32b -f new_member_source=kernel -f kernel_slug=cxr-adv-train-v32b \\\\\\n  -f new_member_ts=v32b_448.ts -f new_member_dest=v32.ts \\\\\\n  -f fit_set=1559 -f npz=\\\"$NPZNAME\\\" >> \\\"$LOG\\\" 2>&1\\nWR=$?\\nlog \\\"WORKFLOW_RUN_RC=$WR（⚠ build-package.yml:13 写「换成员时必须 859」，队长令 fit_set=1559，冲突已按队长令执行）\\\"\\nif [ \\\"$WR\\\" -ne 0 ]; then\\n  finish 'FALLBACK_1559d' 'REASON: WORKFLOW_TRIGGER_FAILED ⇒ 见 stage2.log（fit_set 口径冲突也在这里）'\\n  exit 0\\nfi\\nsleep 45\\nRID=$(timeout 120 gh run list -R windy664/cxr-challenge --workflow build-package.yml --limit 1 --json databaseId -q '.[0].databaseId' 2>/dev/null | tr -d '\\\"')\\nlog \\\"RUN_ID=$RID\\\"\\n[ -z \\\"$RID\\\" ] && { finish 'FALLBACK_1559d' 'REASON: RUN_ID_NOT_FOUND'; exit 0; }\\nwhile :; do\\n  now=$(date +%s)\\n  if [ \\\"$now\\\" -ge \\\"$DEADLINE\\\" ]; then\\n    finish 'FALLBACK_1559d' \\\"REASON: CI_TIMEOUT —— run $RID 到 12:30 未完成（gh run view $RID -R windy664/cxr-challenge）\\\"\\n    exit 0\\n  fi\\n  ST=$(timeout 120 gh run view \\\"$RID\\\" -R windy664/cxr-challenge --json status,conclusion -q '.status + \\\" \\\" + .conclusion' 2>/dev/null | tr -d '\\\"')\\n  log \\\"RUN $RID $ST\\\"\\n  case \\\"$ST\\\" in\\n    completed*success*) break ;;\\n    completed*) finish 'FALLBACK_1559d' \\\"REASON: CI_FAILED —— run $RID 结论 $ST（gh run view $RID -R windy664/cxr-challenge --log）\\\"; exit 0 ;;\\n  esac\\n  sleep \\\"$POLL\\\"\\ndone\\nrm -rf \\\"$D/ci_pkg\\\"\\ntimeout 300 gh run download \\\"$RID\\\" -R windy664/cxr-challenge -n submission-package -D \\\"$D/ci_pkg\\\" >> \\\"$LOG\\\" 2>&1\\nDR=$?\\nZIP=$(find \\\"$D/ci_pkg\\\" -name '*.zip' 2>/dev/null | head -1)\\nif [ \\\"$DR\\\" -ne 0 ] || [ -z \\\"$ZIP\\\" ]; then\\n  finish 'FALLBACK_1559d' \\\"REASON: ARTIFACT_MISSING rc=$DR（run $RID 的 submission-package）\\\"\\n  exit 0\\nfi\\ntimeout 600 /usr/bin/python3 \\\"$R/tools/finals_single/pkg/precheck_zip.py\\\" \\\"$ZIP\\\" > \\\"$D/precheck.txt\\\" 2>&1\\nPC=$?\\nSHA=$(sha256sum \\\"$ZIP\\\" | cut -d' ' -f1)\\nlog \\\"PRECHECK_RC=$PC zip=$ZIP sha256=$SHA\\\"\\nif [ \\\"$PC\\\" -ne 0 ]; then\\n  finish 'FALLBACK_1559d' \\\"REASON: PRECHECK_FAILED rc=$PC（见 $D/precheck.txt）—— 闸门不过，宁交 1559d\\\"\\n  exit 0\\nfi\\n{\\n  printf 'DECISION: SUBMIT_SWAP_PACKAGE\\\\n'\\n  printf 'TIME: %s\\\\n' \\\"$(date '+%F %T')\\\"\\n  printf 'STAGE2_PID: %s\\\\n' \\\"$$\\\"\\n  printf 'SUBMIT_FILE: %s\\\\n' \\\"$(readlink -f \\\"$ZIP\\\")\\\"\\n  printf 'SUBMIT_SHA256: %s\\\\n' \\\"$SHA\\\"\\n  printf 'SUBMIT_SIZE: %s B\\\\n' \\\"$(stat -c%s \\\"$ZIP\\\")\\\"\\n  printf 'GATE: 两把尺同向过 +0.0020；成员数=2；C1=%s\\\\n' \\\"$(grep -aoE 'C1=OK 27\\\\+new avg_cost=[0-9.]+ms|C1_WAIVED_BY_CAPTAIN' \\\"$LOG\\\" | tail -1)\\\"\\n  printf 'VERDICT_NUMBERS: %s\\\\n' \\\"$(grep -aE 'DELTA_700_HOLDOUT|DELTA_FOLD_OOS_SUM1' \\\"$D/gate.txt\\\" | tr '\\\\n' ' ')\\\"\\n  printf 'CI_RUN: https://github.com/windy664/cxr-challenge/actions/runs/%s (artifact submission-package)\\\\n' \\\"$RID\\\"\\n  printf 'NPZ_COMMIT: tools/finals_single/pkg/weights/%s (fit_set=1559)\\\\n' \\\"$NPZNAME\\\"\\n  printf 'PRECHECK: %s\\\\n' \\\"$(tail -1 \\\"$D/precheck.txt\\\")\\\"\\n  printf 'PLATFORM_UPLOAD: 未执行（队长自己提交）\\\\n'\\n} > \\\"$FIN\\\"\\nlog \\\"FINAL SUBMIT_SWAP_PACKAGE $ZIP\\\"\\nexit 0\\n\"}"
+      ]
+     ],
+     "keys": [
+      "path",
+      "content"
+     ],
+     "reason": "",
+     "matched": true
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_092257_arg_unclosed",
+    "label": "prod_12-07_092257_arg_unclosed",
+    "shape": "arg_unclosed",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "arg_unclosed",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_095905_silent",
+    "label": "prod_12-07_095905_silent",
+    "shape": null,
+    "spans": [
+     [
+      84,
+      148
+     ],
+     [
+      149,
+      1358
+     ]
+    ],
+    "expect": {
+     "calls": [
+      [
+       "run_code",
+       "{\"description\": \"注册新判据进 ci_offline.py，并查 e2e 现有用例清单\", \"code\": \"const cmd = String.raw`cd /home/user/Projects/polymas-openai && python3 - <<'PYEOF'\\nimport io\\np = \\\"tools/ci_offline.py\\\"\\ns = open(p, encoding=\\\"utf-8\\\").read()\\n\\nanchor1 = '    \\\"tools/test_proto_repair.py\\\",\\\\n    # ⭐ 网关账目不许进客户端对话流'\\nnew1 = '    \\\"tools/test_proto_repair.py\\\",\\\\n    # ⭐ 有工具调用时块外正文不许丢（2026-12-07「出了结论却还在跑」的根因：content=null 把结论吞了）\\\\n    \\\"tools/test_calls_keep_text.py\\\",\\\\n    # ⭐ 网关账目不许进客户端对话流'\\nassert s.count(anchor1) == 1, (\\\"anchor1\\\", s.count(anchor1))\\ns = s.replace(anchor1, new1)\\n\\nanchor2 = '两条真实生产答复\\\",\\\\n    \\\"tools/test_desc_trigger.py\\\"'\\nnew2 = '两条真实生产答复\\\",\\\\n    \\\"tools/test_calls_keep_text.py\\\": \\\"有工具调用时块外正文不许丢：正文+tool_calls 并存（tag/原生信封路径都进 diag.answer_text）+ 纯正文/坏块不受影响\\\",\\\\n    \\\"tools/test_desc_trigger.py\\\"'\\nassert s.count(anchor2) == 1, (\\\"anchor2\\\", s.count(anchor2))\\ns = s.replace(anchor2, new2)\\n\\nopen(p, \\\"w\\\", encoding=\\\"utf-8\\\").write(s)\\nprint(\\\"EDIT_OK\\\")\\nPYEOF\\necho \\\"--- VERIFY ---\\\"\\ngrep -n \\\"test_calls_keep_text\\\" tools/ci_offline.py\\necho \\\"--- E2E CASES ---\\\"\\ngrep -n \\\"^\\\\s*\\\\[1[0-9]\\\\]\\\\|def main\\\\|CASES\\\\s*=\\\" tools/test_ts_gateway_e2e.py | head -30`;\\nconst r = await tools.bash({ command: cmd, timeout_ms: 60000 });\\nreturn { isError: r.isError, out: (r.output || \\\"\\\").slice(0, 6000) };\"}"
+      ]
+     ],
+     "keys": [
+      "description",
+      "code"
+     ],
+     "reason": "",
+     "matched": true
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_102252_silent",
+    "label": "prod_12-07_102252_silent",
+    "shape": null,
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "arg_unclosed",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_104859_silent",
+    "label": "prod_12-07_104859_silent",
+    "shape": null,
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_112832_silent",
+    "label": "prod_12-07_112832_silent",
+    "shape": null,
+    "spans": [
+     [
+      161,
+      252
+     ],
+     [
+      253,
+      293
+     ],
+     [
+      294,
+      1389
+     ]
+    ],
+    "expect": {
+     "calls": [
+      [
+       "run_code",
+       "{\"description\": \"读重发触发条件全文 + empty_answer 记录点 + retryTriggerOf 调用点，为修复设计取全现行代码\", \"timeout_ms\": 180000, \"code\": \"const [retry, emptyAt, trigUse, streamEnd] = await Promise.all([\\n  tools.read({ path: \\\"/home/user/Projects/polymas-openai/src/prompt/retry.ts\\\" }),\\n  tools.bash({ command: String.raw`cd /home/user/Projects/polymas-openai && grep -rn -B12 -A20 \\\"empty_answer\\\" src/ | head -120`, timeout_ms: 30000 }),\\n  tools.bash({ command: String.raw`cd /home/user/Projects/polymas-openai && grep -rn \\\"retryTriggerOf\\\" src/ tools/ | head -20`, timeout_ms: 30000 }),\\n  tools.read({ path: \\\"/home/user/Projects/polymas-openai/src/server/stream.ts\\\", offset: 240, limit: 130 })\\n]);\\nconst RC = (r, n) => r && !r.isError && r.data && r.data.content !== undefined ? String(r.data.content).slice(0, n) : (r && r.isError ? \\\"[TOOL_ERR] \\\" + (r.error && r.error.message ? r.error.message : JSON.stringify(r.error)) : \\\"[EMPTY]\\\");\\nconst RB = (r, n) => r && !r.isError ? String(r.output || \\\"\\\").slice(0, n) : (r && r.isError ? \\\"[TOOL_ERR] \\\" + (r.error && r.error.message) : \\\"[EMPTY]\\\");\\nreturn { retry: RC(retry, 8000), emptyAt: RB(emptyAt, 6500), trigUse: RB(trigUse, 1500), streamEnd: RC(streamEnd, 6200) };\"}"
+      ]
+     ],
+     "keys": [
+      "description",
+      "timeout_ms",
+      "code"
+     ],
+     "reason": "",
+     "matched": true
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_113138_silent",
+    "label": "prod_12-07_113138_silent",
+    "shape": null,
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "arg_unclosed",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_131555_native_truncated",
+    "label": "prod_12-07_131555_native_truncated",
+    "shape": "native_truncated",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_131744_native_truncated",
+    "label": "prod_12-07_131744_native_truncated",
+    "shape": "native_truncated",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_135308_arg_ambiguous",
+    "label": "prod_12-07_135308_arg_ambiguous",
+    "shape": "arg_ambiguous",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_140118_truncated_tag",
+    "label": "prod_12-07_140118_truncated_tag",
+    "shape": "truncated_tag",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "arg_unclosed",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_140203_truncated_tag",
+    "label": "prod_12-07_140203_truncated_tag",
+    "shape": "truncated_tag",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "arg_unclosed",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_140406_arg_ambiguous",
+    "label": "prod_12-07_140406_arg_ambiguous",
+    "shape": "arg_ambiguous",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_142005_silent",
+    "label": "prod_12-07_142005_silent",
+    "shape": null,
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "keys": [],
+     "reason": "no_args",
+     "matched": false
+    },
+    "diag": {}
+   },
+   {
+    "id": "prod-prod_12-07_144208_silent",
+    "label": "prod_12-07_144208_silent",
+    "shape": null,
+    "spans": [
+     [
+      64,
+      167
+     ],
+     [
+      168,
+      216
+     ],
+     [
+      217,
+      2210
+     ]
+    ],
+    "expect": {
+     "calls": [
+      [
+       "run_code",
+       "{\"description\": \"读取工作区状态、tags.ts 当前规则、7.2 老判据、fixture 与 test_prod_cases.py 现状\", \"timeout_ms\": 300000, \"code\": \"const REPO = \\\"/home/user/Projects/polymas-openai\\\";\\nfunction RB(r, n) {\\n  if (!r) return \\\"[EMPTY]\\\";\\n  if (r.isError) return \\\"[TOOL_ERR] \\\" + String(r.error && r.error.message ? r.error.message : JSON.stringify(r.error)).slice(0, 200);\\n  return String(r.output || \\\"\\\").slice(0, n);\\n}\\nfunction RC(r, n) {\\n  if (!r) return \\\"[EMPTY]\\\";\\n  if (r.isError) return \\\"[TOOL_ERR] \\\" + String(r.error && r.error.message ? r.error.message : JSON.stringify(r.error)).slice(0, 200);\\n  const v = (r.data && r.data.content !== undefined) ? r.data.content : (r.output || \\\"\\\");\\n  return String(v).slice(0, n);\\n}\\nconst [status, tagsSrc, proto72, fixtureHead, prodTest, ciOffline] = await Promise.all([\\n  tools.bash({ command: \\\"cd \\\" + REPO + \\\" && git status --porcelain && echo '---LOG---' && git log --oneline -4\\\", timeout_ms: 40000 }),\\n  tools.grep({ path: REPO + \\\"/src/protocol/tags.ts\\\", pattern: \\\"OPEN_SRC|isBlockOpen|nextBlockOpen|<tool\\\", output_mode: \\\"content\\\" }),\\n  tools.bash({ command: \\\"cd \\\" + REPO + \\\" && grep -n -B4 -A40 'prose_mention' tools/test_tag_proto.py | head -90\\\", timeout_ms: 40000 }),\\n  tools.bash({ command: \\\"cd \\\" + REPO + \\\" && python3 -c \\\\\\\"import json;d=json.load(open('tools/fixtures/prod_proto_cases.json'));print(type(d));print(len(d) if isinstance(d,list) else list(d)[:8]);import sys;x=d[0] if isinstance(d,list) else d[list(d)[0]];print(json.dumps(x,ensure_ascii=False)[:1200])\\\\\\\"\\\", timeout_ms: 40000 }),\\n  tools.bash({ command: \\\"cd \\\" + REPO + \\\" && wc -l tools/test_prod_cases.py && grep -n 'WANT_CASES\\\\\\\\|def main\\\\\\\\|silent\\\\\\\\|has_marker\\\\\\\\|delivered' tools/test_prod_cases.py | head -40\\\", timeout_ms: 40000 }),\\n  tools.bash({ command: \\\"cd \\\" + REPO + \\\" && grep -n 'test_prod_cases\\\\\\\\|test_tag_proto\\\\\\\\|ts_prod_probe' tools/ci_offline.py\\\", timeout_ms: 40000 })\\n]);\\nreturn {\\n  status: RB(status, 1200),\\n  tagsSrc: RC(tagsSrc, 3000),\\n  proto72: RB(proto72, 4500),\\n  fixture: RB(fixtureHead, 2600),\\n  prodTest: RB(prodTest, 2000),\\n  ciOffline: RB(ciOffline, 900)\\n};\"}"
+      ]
+     ],
+     "keys": [
+      "description",
+      "timeout_ms",
+      "code"
+     ],
+     "reason": "",
+     "matched": true
+    },
+    "diag": {}
+   }
+  ]
+ }
+}

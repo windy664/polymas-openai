@@ -198,6 +198,7 @@ jobs:
           python3 tools/gen_pyjson_vectors.py --check
           node tools/gen_tag_vectors.mjs --check
           node tools/gen_native_vectors.mjs --check
+          node tools/gen_bare_vectors.mjs --check
       # 格式守门：fmt 单独跑不会失败，必须 --check 才把「格式不一致」当错误退出
       - name: Format check
         working-directory: rs
