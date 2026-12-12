@@ -23,3 +23,8 @@ ci-smoke-out/
 
 # ⛔ 项目内部笔记，不入库（2026-12-08 用户要求）
 AGENTS.md
+
+# ⭐ Rust 侧（rs/）：构建产物不进库；**判据期望表必须进库**（与 corpus 同理）
+rs/target/
+#    ⚠️ 上面第一条 `*.json` 会把 labels.json / 期望表一起挡掉 ⇒ 必须显式放行
+!rs/tests/fixtures/**/*.json

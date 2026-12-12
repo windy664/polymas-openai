@@ -2,11 +2,12 @@ name: Tests
 run-name: Tests
 
 # ═══════════════════════════════════════════════════════════════════════
-# 五个 job，一个 job 一件事。
+# 六个 job，一个 job 一件事。
 # ⭐ job / step 标题一律用英文：GitHub 侧栏按标题宽度排版，中文更宽容易错行、看起来乱。
 #
 #   changes      Detect changes      判断这次改动要不要跑真上游冒烟（省账号会话）
 #   offline      Offline checks      离线判据（不联网）               每次 push / PR 都跑
+#   rust         Rust checks         cargo fmt / clippy / test         每次 push / PR 都跑（影子期）
 #   mutation     Mutation tests      变异测试（把实现改坏，看判据会不会红）
 #   smoke        Live smoke + score  真上游冒烟 + agent 能力评分       改了代码才跑
 #   proto_matrix Protocol matrix     各模型协议转换冒烟（真上游）
@@ -163,6 +164,40 @@ jobs:
           else
             python3 -u tools/ci_offline.py --list full
           fi
+
+  # ─────────────────────────────────────────────────────────────────────
+  # ⑥ Rust 判据（L1 单元 / L2 对拍 / L3 端到端，一次 cargo test 全跑）
+  #    工具链版本由 rs/rust-toolchain.toml 决定（rustup 会自动装），不需要第三方 action。
+  #    ⚠️ 与 offline job 是**并行**关系、不是替代：offline 验 TS（生产还在跑），
+  #        rust 验 Rust（影子期）。两条都绿才叫「等价」。
+  #    ⚠️ 不给它加 paths 过滤：被路径过滤跳过的 workflow 会让关联检查一直挂起。
+  # ─────────────────────────────────────────────────────────────────────
+  rust:
+    name: Rust checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rs/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rs/Cargo.lock') }}
+      # 格式守门：fmt 单独跑不会失败，必须 --check 才把「格式不一致」当错误退出
+      - name: Format check
+        working-directory: rs
+        run: cargo fmt --all -- --check
+      # 警告即失败：任何 clippy warning 都拦住，别让坏味道混进主干
+      - name: Clippy
+        working-directory: rs
+        run: cargo clippy --all-targets -- -D warnings
+      # L1 + L2 + L3 一次跑完（测试不在 release 模式编译）
+      - name: Unit + parity + e2e
+        working-directory: rs
+        run: cargo test --all-targets
 
   # ─────────────────────────────────────────────────────────────────────
   # ③ 变异测试（纪律⑧：每写一条判据，先确认它能红）

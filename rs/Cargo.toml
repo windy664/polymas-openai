@@ -1,0 +1,33 @@
+# rs/Cargo.toml —— Rust 侧单 crate（lib + bin 同构 Ru41，见 docs/Rust重构评估与路线 §6.4）
+#
+# ⛔ 不升 workspace、不引入 Ru41 的插件 ABI：本项目没有插件宿主需求。
+# ⛔ 依赖只加 §6.5 表里列过的；每加一个都要在文档里写「为什么不是别的」。
+
+[package]
+name = "polymas"
+version = "0.1.0"
+edition = "2024"
+# 与 rs/rust-toolchain.toml 的 1.100.1 对齐：toolchain 决定「本机/CI 一样」，
+# rust-version 决定「低于这个版本别试着编」——两者缺一都会让新语法悄悄漏进来。
+rust-version = "1.100"
+publish = false
+
+[lib]
+name = "polymas"
+path = "src/lib.rs"
+
+[[bin]]
+name = "polymas"
+path = "src/main.rs"
+
+[dependencies]
+# CAS / kgcrypto 的裸幂运算（§6.5）：`rsa` crate 会严格校验 PKCS#1 padding，
+# 而校方 2.js 是宽松去填充 ⇒ 必须自己控 BigUint。
+num-bigint = "0.4"
+num-traits = "0.2"
+# 验证码 PNG 解码。
+png = "0.17"
+
+[dev-dependencies]
+# 只用于读判据期望表（tests/fixtures/*.json），不进 lib。
+serde_json = "1"
