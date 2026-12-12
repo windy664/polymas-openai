@@ -232,22 +232,56 @@ pub const EXPONENT_HEX: &str = "010001";
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::Value;
+
+    /// 期望表：**由 tools/gen_cas_vectors.py 独立生成**（不读 rs/ 任何代码）。
+    /// 路径相对 crate 根（`cargo test` 的工作目录就是 `rs/`）。
+    const TABLE: &str = "../tools/fixtures/cas_vectors.json";
+
+    fn table() -> Value {
+        let raw = std::fs::read_to_string(TABLE).unwrap_or_else(|e| {
+            panic!("读不到 {TABLE}：{e}（跑 python3 tools/gen_cas_vectors.py 生成）")
+        });
+        serde_json::from_str(&raw).expect("期望表不是合法 JSON")
+    }
+
+    /// 把 `{ch, n}` 展开成 n 个相同字符（多块向量靠它表达，避免在 JSON 里塞 200 个 a）。
+    fn expand(v: &Value) -> String {
+        if let Some(t) = v.get("text").and_then(|x| x.as_str()) {
+            return t.to_owned();
+        }
+        let rep = v.get("repeat").expect("向量既没有 text 也没有 repeat");
+        let ch = rep
+            .get("ch")
+            .and_then(|x| x.as_str())
+            .and_then(|s| s.chars().next())
+            .expect("repeat.ch 必须是单字符");
+        let n = rep.get("n").and_then(|x| x.as_u64()).expect("repeat.n") as usize;
+        std::iter::repeat_n(ch, n).collect()
+    }
 
     /// 40 张人工标注样本：求解结果必须等于标注算式的值。
     ///
-    /// ⭐ 期望值来自 `labels.json`（人看图写下的算式），**不是**从模板库或
-    /// solver 里取的 —— 否则模板表写错也会「通过」（纪律①：判据不能和被测对象共表）。
+    /// ⭐ 期望值来自 `labels.json`（人看图写下的算式），**不是**从模板库或 solver 取的
+    /// ——否则模板表写错也会「通过」（纪律①：判据不能和被测对象共表）。
     #[test]
-    fn solves_all_labeled_fixtures() {
-        let raw = std::fs::read_to_string("tests/fixtures/cas_captcha/labels.json")
-            .expect("缺 tests/fixtures/cas_captcha/labels.json");
+    fn captcha_matches_table() {
+        let t = table();
+        let cap = &t["captcha"];
+        let dir = cap["samples_dir"].as_str().expect("captcha.samples_dir");
+        let labels_path = cap["labels_file"].as_str().expect("captcha.labels_file");
+        let want = cap["count"].as_u64().expect("captcha.count") as usize;
+
+        // 表里的路径相对**仓库根**（Python 侧也读同一张表）；cargo test 的 cwd 是 rs/。
+        let raw = std::fs::read_to_string(format!("../{labels_path}"))
+            .unwrap_or_else(|e| panic!("读不到 ../{labels_path}：{e}"));
         let labels: std::collections::BTreeMap<String, String> =
             serde_json::from_str(&raw).expect("labels.json 不是 {\"00\": \"8+2\"} 形式");
         // 样本数写死：fixtures 被截断/多拷时判据要红，而不是「少测几张也算过」。
-        assert_eq!(labels.len(), 40, "标注样本数应为 40");
+        assert_eq!(labels.len(), want, "标注样本数与期望表不一致");
 
         for (name, expr) in &labels {
-            let png = std::fs::read(format!("tests/fixtures/cas_captcha/{name}.png"))
+            let png = std::fs::read(format!("../{dir}/{name}.png"))
                 .unwrap_or_else(|e| panic!("fixture {name}.png 读不出：{e}"));
             let expected = evaluate(&format!("{expr}="))
                 .unwrap_or_else(|| panic!("标注算式 {name}={expr} 的期望值都算不出来"));
@@ -263,61 +297,101 @@ mod tests {
         assert_eq!(solve(&[]), None);
     }
 
-    /// 与校方 CAS 前端 JS（node 执行同源 module）的输出**逐字节一致**。
-    ///
-    /// 这两个向量由真实页面代码生成（源头是 Ru41 `plugins/jwxt/src/source.rs`），
-    /// 不是本实现自产自销 ⇒ 改坏打包/填充/limb 序任一环节都会红。
+    /// 加密向量逐字节对拍：前两张来自**页面 JS 实测**，其余由生成器独立算出（覆盖多块）。
     #[test]
-    fn ohdave_encrypt_matches_frontend_vectors() {
+    fn rsa_vectors_match_table() {
+        let t = table();
+        let rsa = &t["rsa"];
+        let modulus = rsa["modulus_hex"].as_str().unwrap();
+        let exponent = rsa["exponent_hex"].as_str().unwrap();
+
+        // 一致性交叉检查（不是期望来源）：表里的公钥必须与代码里的常量一致。
         assert_eq!(
-            ohdave_encrypt("TESTPASS123", EXPONENT_HEX, MODULUS_HEX),
-            "574f115af2fb253cc526e8cf990330391d9d1a91175839e77e6a7ca290318ea0e3dec3d3141c15dce4875b9b613df1b034e6bf66ab3a2e399d90b08abf5cfeb20e58a4460334b8413a8529741e1cf9ada3c1673fd4e6e6a33ff7871b91e0e3d275086469dab45b912a5b7236023acc0b9009a31d30872fb5169293b4217dd545"
+            modulus, MODULUS_HEX,
+            "期望表的 modulus 与 cas::MODULUS_HEX 不一致"
         );
         assert_eq!(
-            ohdave_encrypt("abc123", EXPONENT_HEX, MODULUS_HEX),
-            "754a54d655d2c24a649ee9cba2e62348dffde8493adcfe7b78a9b3d499c7579b74013e5eda83b580f99a6060583ae9d57fba94b8a90496338a4fb3becb289194844d892f3e8af62f83f3e195ffe7b134b3dbc4a2c87cfe3f41b3e6436c1fdc76b696ddcd8bc1e5c5007784dbb87864bb0292859a5977997c470720b523387728"
+            exponent, EXPONENT_HEX,
+            "期望表的 exponent 与 cas::EXPONENT_HEX 不一致"
         );
+
+        let vectors = rsa["vectors"].as_array().unwrap();
+        assert!(vectors.len() >= 5, "向量数不能少（含 2 张前端 + 3 张多块）");
+        for v in vectors {
+            let id = v["id"].as_str().unwrap_or("?");
+            let text = expand(v);
+            let want = v["ciphertext"]
+                .as_str()
+                .unwrap_or_else(|| panic!("{id} 缺 ciphertext"));
+            let got = ohdave_encrypt(&text, exponent, modulus);
+            assert_eq!(got, want, "向量 {id} 不一致");
+        }
     }
 
-    /// 分块与宽度：modulus 258 hex 字符 ⇒ 65 个 16-bit 组（首组 `00b5` 非零）
-    /// ⇒ h = 64 ⇒ chunk = 2×64 = **128** 字符；密文每块宽度 = (最高非零 limb 下标+1)×4
-    /// ⇒ **上限 260，但不补齐**（页面 JS 也不补：两张前端向量都是 256 字符，
-    /// 说明最高 limb 为 0 时被裁掉，见 docs/jwxt-recon.md 密码加密第 4 条）。
+    /// 分块参数与块宽：表里的 `chunk_chars` / `max_block_hex` 必须等于
+    /// **按 modulus 独立算出来**的值（h = 最高非零 16-bit 组下标 ⇒ chunk=2h、宽=(h+1)×4）。
     ///
-    /// ⭐ 128 / 260 与下面那段 200 字符的密文都是**独立算出来的**（python 按 recon 的
-    /// 4 条语义逐字节实现），不是从 `ohdave_encrypt` 里读的 —— 否则实现错成几块
-    /// 就断言成几块（纪律①）。前端向量表仍是最高权威，这里补的是它没覆盖的**多块路径**。
+    /// ⚠️ 宽度**不补齐**：页面 JS 也不补（两张前端向量都是 256 字符，说明最高 limb 为 0 时被裁掉）。
     #[test]
-    fn ohdave_encrypt_block_boundaries() {
-        const CHUNK_CHARS: usize = 128;
-        const MAX_BLOCK_HEX: usize = 260;
+    fn rsa_block_params_match_table() {
+        let t = table();
+        let rsa = &t["rsa"];
+        let modulus = rsa["modulus_hex"].as_str().unwrap();
+        let chunk_want = rsa["chunk_chars"].as_u64().unwrap() as usize;
+        let max_width = rsa["max_block_hex"].as_u64().unwrap() as usize;
 
-        let one = ohdave_encrypt(&"a".repeat(CHUNK_CHARS), EXPONENT_HEX, MODULUS_HEX);
-        assert!(!one.contains(' '), "128 字符正好一块，不该出现分隔符");
-
-        let two = ohdave_encrypt(&"a".repeat(200), EXPONENT_HEX, MODULUS_HEX);
+        let groups: Vec<u16> = modulus
+            .as_bytes()
+            .chunks(4)
+            .map(|c| u16::from_str_radix(std::str::from_utf8(c).unwrap_or("0"), 16).unwrap_or(0))
+            .collect();
+        let h = groups.iter().rposition(|g| *g != 0).unwrap();
+        assert_eq!(chunk_want, 2 * h, "chunk_chars 与 modulus 推出来的不一致");
         assert_eq!(
-            two,
-            "329db9f3f5eb0a717a8fd2c5774eb7622f2e504694990fb8e2fcfe104b532d69918308000137e6c3e27a4040f465505c664d4f8222ad430ffecfecd5db50fd0e58568c8fa2c64177961e8d1d94c8abd3ce1c99ee42e4460c241dedd7262dda0eb0dd58236a6b34b176b8c98ef654d68b82779a286a0b6ed576ca8d77bfbe4460 40d2f94561194c7a3594ccba319116c843cf2876c745f874ea79f5aaf4ecc5bc73afee15dfae1ef9e9d41b4da86230cf1118cb0aa3ac2a33106f0667855280a64887718d8b97e47a08340c6f0b3416fcf7c000b2398f791b4d2b22e2131e7f0fa0ecaddb62d16ad62e5b769f83954e5211338ff5eb40c38f5f08df948f5119db"
+            max_width,
+            (h + 1) * 4,
+            "max_block_hex 与 modulus 推出来的不一致"
         );
-        for b in two.split(' ') {
+
+        // 块数 = ceil(len/chunk)：用一个正好跨块的向量验它（多块路径前端向量没覆盖）。
+        let text = "a".repeat(chunk_want + 1);
+        let enc = ohdave_encrypt(&text, EXPONENT_HEX, MODULUS_HEX);
+        let blocks: Vec<&str> = enc.split(' ').collect();
+        assert_eq!(blocks.len(), 2, "{chunk_want}+1 个字符必须切成 2 块");
+        for b in &blocks {
             assert!(
-                b.len() % 4 == 0 && b.len() <= MAX_BLOCK_HEX,
-                "每块是 16-bit limb 拼出来的：长度须为 4 的倍数且不超过 260，实得 {}",
+                b.len() % 4 == 0 && b.len() <= max_width,
+                "每块是 16-bit limb 拼出来的：长度须为 4 的倍数且 ≤{max_width}，实得 {}",
                 b.len()
             );
             assert!(b.chars().all(|c| c.is_ascii_hexdigit()));
         }
     }
 
-    /// 算术求值器自身的边界（符号/未知运算符/减出负数都返回 None，不 panic）。
+    /// 算式求值：表里的每条都必须对上（含「减出负数 / 未知运算符 / 多余字符」这类拒绝用例）。
     #[test]
-    fn evaluate_rejects_unknown_forms() {
-        assert_eq!(evaluate("8+2=").as_deref(), Some("10"));
-        assert_eq!(evaluate("9*2=").as_deref(), Some("18"));
-        assert_eq!(evaluate("9×2=").as_deref(), Some("18"));
-        assert_eq!(evaluate("1-9="), None, "负数结果不许返回");
-        assert_eq!(evaluate("8/2="), None, "未知运算符不许返回");
-        assert_eq!(evaluate("82="), None, "缺运算符不许返回");
+    fn evaluate_matches_table() {
+        let t = table();
+        let cases = t["evaluate"].as_array().unwrap();
+        assert!(cases.len() >= 6, "拒绝用例不能被删光");
+        for c in cases {
+            let expr = c["expr"].as_str().unwrap();
+            let want = c["expected"].as_str().map(|s| s.to_owned());
+            let got = evaluate(&format!("{expr}="));
+            assert_eq!(got, want, "算式 {expr} 结果不一致");
+        }
+    }
+
+    /// 期望表的元信息要自洽：`meta.count` 是条数总和 ⇒ 表被截断/手改漏项时红。
+    #[test]
+    fn table_is_self_consistent() {
+        let t = table();
+        let vectors = t["rsa"]["vectors"].as_array().unwrap().len();
+        let evals = t["evaluate"].as_array().unwrap().len();
+        assert_eq!(
+            t["meta"]["count"].as_u64().unwrap() as usize,
+            vectors + evals,
+            "meta.count 与向量/用例数不一致（表被手改过？）"
+        );
     }
 }

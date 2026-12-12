@@ -186,6 +186,10 @@ jobs:
             ~/.cargo/git
             rs/target
           key: ${{ runner.os }}-cargo-${{ hashFiles('rs/Cargo.lock') }}
+      # 期望表守门：表必须**由生成器产出**（人不许手改期望值）。
+      # 手改表会让「期望」与「独立实现」脱钩 ⇒ 这里 --check 直接判漂移。
+      - name: Vectors table up to date
+        run: python3 tools/gen_cas_vectors.py --check
       # 格式守门：fmt 单独跑不会失败，必须 --check 才把「格式不一致」当错误退出
       - name: Format check
         working-directory: rs
