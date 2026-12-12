@@ -113,10 +113,12 @@ fn sse_matches_ts() {
             .as_array()
             .unwrap()
             .iter()
-            .map(|s| {
-                base64::engine::general_purpose::STANDARD
-                    .decode(s.as_str().unwrap())
+            .map(|arr| {
+                arr.as_array()
                     .unwrap()
+                    .iter()
+                    .map(|b| b.as_u64().unwrap() as u8)
+                    .collect()
             })
             .collect();
         let refs: Vec<&[u8]> = chunks.iter().map(|c| c.as_slice()).collect();
