@@ -1,0 +1,5352 @@
+{
+ "meta": {
+  "generated_by": "tools/gen_native_vectors.mjs",
+  "count": 27,
+  "corpus_count": 199,
+  "note": "期望来自 TS 实现（在跑的那份）；span 已换算成码点下标",
+  "prod_count": 23
+ },
+ "cases": [
+  {
+   "id": "dsml-official",
+   "why": "官方 DSML（单竖线 + 带前导空格的标签名）",
+   "text": "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n<｜DSML｜ parameter name=\"command\" string=\"true\">ls -l</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "dsml"
+   ],
+   "spans": [
+    [
+     0,
+     148
+    ],
+    [
+     15,
+     132
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "shell",
+      "{\"command\": \"ls -l\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "dsml-double-bar",
+   "why": "上游吐双竖线（我们教错过，但解析侧必须容忍）",
+   "text": "<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name=\"shell\">\n<｜｜DSML｜｜ parameter name=\"command\" string=\"true\">ls\n</｜｜DSML｜｜ parameter>\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "dsml"
+   ],
+   "spans": [
+    [
+     0,
+     158
+    ],
+    [
+     17,
+     140
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "shell",
+      "{\"command\": \"ls\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "dsml-one-sided",
+   "why": "漏写一侧竖线（</DSML｜ calls> / <｜DSML>）",
+   "text": "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"path\" string=\"true\">a.txt\n</DSML｜ parameter>\n</DSML｜ invoke>\n</DSML｜ calls>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "dsml"
+   ],
+   "spans": [
+    [
+     0,
+     142
+    ],
+    [
+     15,
+     127
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"a.txt\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {
+    "native_tag_onesided": [
+     "3"
+    ]
+   },
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "dsml-abbrev-close",
+   "why": "无名闭合标签 </｜DSML｜>（标签名整个省掉）",
+   "text": "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"path\" string=\"true\">/a/b.yml</｜DSML｜>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "dsml"
+   ],
+   "spans": [
+    [
+     0,
+     137
+    ],
+    [
+     15,
+     121
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"/a/b.yml\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {
+    "native_abbrev_close": [
+     "1"
+    ]
+   },
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "dsml-outer-close",
+   "why": "不写 </invoke>、只靠外层 </calls> 收口（215 条里只有 25 条写 invoke）",
+   "text": "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"path\" string=\"true\">x.yml\n</｜DSML｜ parameter>\n</｜DSML｜ calls>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "dsml"
+   ],
+   "spans": [
+    [
+     0,
+     128
+    ],
+    [
+     15,
+     128
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"x.yml\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {
+    "native_outer_closed": [
+     "1"
+    ]
+   },
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "dsml-implicit-no-invoke",
+   "why": "invoke 行整行丢了 ⇒ 建隐式块，工具名留空",
+   "text": "<｜DSML｜ calls>\n<｜DSML｜ parameter name=\"path\" string=\"true\">y.yml\n</｜DSML｜ parameter>\n</｜DSML｜ calls>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "dsml"
+   ],
+   "spans": [
+    [
+     0,
+     100
+    ],
+    [
+     15,
+     100
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"y.yml\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {
+    "native_name_inferred": [
+     "implicit:read"
+    ]
+   },
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "dsml-string-false",
+   "why": "string=\"false\" ⇒ 值是 JSON 字面量（要 pyLoads，不是字符串）",
+   "text": "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"write\">\n<｜DSML｜ parameter name=\"path\" string=\"true\">z.txt\n</｜DSML｜ parameter>\n<｜DSML｜ parameter name=\"content\" string=\"false\">\"hello\"\n</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "dsml"
+   ],
+   "spans": [
+    [
+     0,
+     222
+    ],
+    [
+     15,
+     206
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "write",
+      "{\"path\": \"z.txt\", \"content\": \"hello\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "dsml-curly-quotes",
+   "why": "属性名写弯引号（name=“message”）",
+   "text": "<｜DSML｜ calls>\n<｜DSML｜ invoke name=“shell”>\n<｜DSML｜ parameter name=“command” string=“true”>pwd\n</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "dsml"
+   ],
+   "spans": [
+    [
+     0,
+     147
+    ],
+    [
+     15,
+     131
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "shell",
+      "{\"command\": \"pwd\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "dsml-truncated",
+   "why": "calls 没闭合 ⇒ 判截断（半截命令不许执行）",
+   "text": "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n<｜DSML｜ parameter name=\"command\" string=\"true\">rm -rf /",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "dsml"
+   ],
+   "spans": [
+    [
+     0,
+     99
+    ],
+    [
+     15,
+     99
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "shell",
+      "reason": "native_truncated"
+     }
+    ],
+    "truncated": true
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "dsml-name-rejected",
+   "why": "白名单外",
+   "text": "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"nope\">\n<｜DSML｜ parameter name=\"a\" string=\"true\">1\n</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "dsml"
+   ],
+   "spans": [
+    [
+     0,
+     138
+    ],
+    [
+     15,
+     122
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "nope",
+      "reason": "name_rejected"
+     }
+    ],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "bare-invoke",
+   "why": "完全丢掉前缀的裸标签（<tool> 外壳与裸 <invoke> 混用）",
+   "text": "<tool name=\"shell\">\n<parameter name=\"command\">ls</parameter>\n</tool>\n<invoke name=\"read\"><parameter name=\"path\">b.txt</parameter></invoke>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "dsml"
+   ],
+   "spans": [
+    [
+     69,
+     138
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"b.txt\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "<tool name=\"shell\">\n<parameter name=\"command\">ls</parameter>\n</tool>\n",
+    "n": 1
+   }
+  },
+  {
+   "id": "kimi-xtml",
+   "why": "Kimi K3 XTML 标准形状（tools → call → argument）",
+   "text": "<|open|>tools<|sep|>\n<|open|>call tool=\"read\" index=\"1\"<|sep|>\n<|open|>argument key=\"path\" type=\"string\"<|sep|>c.txt<|close|>argument<|sep|>\n<|close|>call<|sep|>\n<|close|>tools<|sep|>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "kimi"
+   ],
+   "spans": [
+    [
+     0,
+     183
+    ],
+    [
+     21,
+     161
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"c.txt\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "kimi-broken-sep",
+   "why": "分隔符写成 |sep|> / ||sep|>（少 < / 多 |）",
+   "text": "<|open|>tools|sep|>\n<|open|>call tool=\"read\"|sep|>\n<|open|>argument key=\"path\" type=\"string|sep|>d.txt<|close|>argument||sep|>\n<|close|>call|sep|>\n<|close|>tools|sep|>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "kimi"
+   ],
+   "spans": [
+    [
+     0,
+     167
+    ],
+    [
+     20,
+     146
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"d.txt\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "kimi-lost-quote",
+   "why": "属性收尾引号被吞：type=\"string<|sep|>",
+   "text": "<|open|>tools<|sep|>\n<|open|>call tool=\"read\"<|sep|>\n<|open|>argument key=\"path\" type=\"string<|sep|>e.txt<|close|>argument<|sep|>\n<|close|>call<|sep|>\n<|close|>tools<|sep|>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "kimi"
+   ],
+   "spans": [
+    [
+     0,
+     172
+    ],
+    [
+     21,
+     150
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"e.txt\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "kimi-json-block",
+   "why": "参数不是合法 JSON 对象时的 <|open|>json 整块",
+   "text": "<|open|>tools<|sep|>\n<|open|>call tool=\"write\"<|sep|>\n<|open|>json type=\"object\"<|sep|>{\"path\": \"f.txt\", \"content\": \"x\"}<|close|>json<|sep|>\n<|close|>call<|sep|>\n<|close|>tools<|sep|>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "kimi"
+   ],
+   "spans": [
+    [
+     0,
+     183
+    ],
+    [
+     21,
+     161
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "write",
+      "{\"path\": \"f.txt\", \"content\": \"x\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "kimi-no-arguments",
+   "why": "段里声明了 argument 却一个都没解析出来 ⇒ 拒绝派发（native_bad_args）",
+   "text": "<|open|>tools<|sep|>\n<|open|>call tool=\"read\"<|sep|>\n<|close|>call<|sep|>\n<|close|>tools<|sep|>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "kimi"
+   ],
+   "spans": [
+    [
+     0,
+     95
+    ],
+    [
+     21,
+     73
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {
+    "native_missing_required": [
+     "read:path"
+    ]
+   },
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "kimi-truncated",
+   "why": "只有 open 没有 sep ⇒ 截断",
+   "text": "<|open|>tools<|sep|>\n<|open|>call tool=\"read\"\n半截",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [],
+   "spans": [],
+   "expect": {
+    "calls": [],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "<|open|>tools<|sep|>\n<|open|>call tool=\"read\"\n半截",
+    "n": 0
+   }
+  },
+  {
+   "id": "glm-tool-call",
+   "why": "GLM-5.x：函数名 + <arg_key>/<arg_value> 对",
+   "text": "<tool_call>read<arg_key>path</arg_key><arg_value>g.txt</arg_value></tool_call>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "glm"
+   ],
+   "spans": [
+    [
+     0,
+     78
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"g.txt\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "glm-truncated",
+   "why": "GLM 块没闭合 ⇒ 截断（残片不许漏给客户端）",
+   "text": "<tool_call>read<arg_key>path</arg_key><arg_value>h.txt</arg_value>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "glm"
+   ],
+   "spans": [
+    [
+     0,
+     66
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "read",
+      "reason": "native_truncated"
+     }
+    ],
+    "truncated": true
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "glm-partial-arg",
+   "why": "有 <arg_key 但一对都没闭合 ⇒ 仍要认（否则截断残片会被当正文漏给客户端）",
+   "text": "<tool_call>read<arg_key>path</arg_key></tool_call>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "glm"
+   ],
+   "spans": [
+    [
+     0,
+     50
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "read",
+      "reason": "native_bad_args"
+     }
+    ],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "glm-mention",
+   "why": "正文里提到 <tool_call> 但没有 arg_key ⇒ 不认（不许误伤正文）",
+   "text": "正文里说一句 <tool_call> 这种写法，但没有 arg_key",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [],
+   "spans": [],
+   "expect": {
+    "calls": [],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "正文里说一句 <tool_call> 这种写法，但没有 arg_key",
+    "n": 0
+   }
+  },
+  {
+   "id": "qwen-function",
+   "why": "Qwen3.8：<function=名字> + <parameter=键>",
+   "text": "<tool_call>\n<function=read>\n<parameter=path>\nq.txt\n</parameter>\n</function>\n</tool_call>",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "qwen"
+   ],
+   "spans": [
+    [
+     0,
+     88
+    ],
+    [
+     12,
+     75
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"q.txt\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 2
+   }
+  },
+  {
+   "id": "qwen-truncated",
+   "why": "有 <function= 却没闭合 ⇒ 截断",
+   "text": "<tool_call>\n<function=read>\n<parameter=path>\nr.txt",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [
+    "qwen"
+   ],
+   "spans": [
+    [
+     0,
+     50
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "?",
+      "reason": "native_truncated"
+     }
+    ],
+    "truncated": true
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 1
+   }
+  },
+  {
+   "id": "empty",
+   "why": "空正文",
+   "text": "",
+   "specs": [
+    {
+     "type": "function",
+     "function": {
+      "name": "shell",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "write",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "allowed": [
+    "shell",
+    "write",
+    "read"
+   ],
+   "families": [],
+   "spans": [],
+   "expect": {
+    "calls": [],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip": {
+    "out": "",
+    "n": 0
+   }
+  }
+ ],
+ "strips": [
+  {
+   "id": "strip-dsml",
+   "text": "前言\n<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"path\" string=\"true\">a\n</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>\n后语",
+   "out": "前言\n\n后语",
+   "n": 2
+  },
+  {
+   "id": "strip-xtml",
+   "text": "前言\n<|open|>tools<|sep|>\n<|open|>call tool=\"read\"<|sep|>\n<|close|>call<|sep|>\n<|close|>tools<|sep|>\n后语",
+   "out": "前言\n\n后语",
+   "n": 2
+  },
+  {
+   "id": "strip-plain",
+   "text": "没有任何信封的正文",
+   "out": "没有任何信封的正文",
+   "n": 0
+  }
+ ],
+ "corpus": {
+  "allowed": [
+   "edit",
+   "glob",
+   "grep",
+   "question",
+   "read",
+   "shell",
+   "skill",
+   "subagent",
+   "todowrite",
+   "webfetch",
+   "websearch",
+   "write",
+   "execute"
+  ],
+  "count": 199,
+  "items": [
+   {
+    "id": "0001",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 9400,
+    "strip_hash": "ec8e003be9bbb7d0"
+   },
+   {
+    "id": "0002",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 12639,
+    "strip_hash": "d2953ae6c748abd4"
+   },
+   {
+    "id": "0003",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3694,
+    "strip_hash": "6c42044e59b792a2"
+   },
+   {
+    "id": "0004",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 8815,
+    "strip_hash": "90421f0a3fdc76bd"
+   },
+   {
+    "id": "0005",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 14806,
+    "strip_hash": "5842ef7b29207571"
+   },
+   {
+    "id": "0006",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 4602,
+    "strip_hash": "345715d725580446"
+   },
+   {
+    "id": "0007",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 16084,
+    "strip_hash": "e9fa92828ac5559a"
+   },
+   {
+    "id": "0008",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 4500,
+    "strip_hash": "52da05494d7b032a"
+   },
+   {
+    "id": "0009",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 8117,
+    "strip_hash": "cf8f4673d2100f2d"
+   },
+   {
+    "id": "0010",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 11439,
+    "strip_hash": "d89b100293a10a62"
+   },
+   {
+    "id": "0011",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 6885,
+    "strip_hash": "0a2aa6cdfe27f7c5"
+   },
+   {
+    "id": "0012",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 16018,
+    "strip_hash": "693ff16364937159"
+   },
+   {
+    "id": "0013",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 6493,
+    "strip_hash": "ccfb3bf1f6a9c808"
+   },
+   {
+    "id": "0014",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 9027,
+    "strip_hash": "849be6cdbf19ce8e"
+   },
+   {
+    "id": "0015",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 9311,
+    "strip_hash": "1725dd98f605966c"
+   },
+   {
+    "id": "0016",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 10360,
+    "strip_hash": "a59cd91867df2970"
+   },
+   {
+    "id": "0017",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 6028,
+    "strip_hash": "272bd426f6f70251"
+   },
+   {
+    "id": "0018",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 9238,
+    "strip_hash": "aedf108f07a8e027"
+   },
+   {
+    "id": "0019",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 8813,
+    "strip_hash": "975b2da5872d791a"
+   },
+   {
+    "id": "0020",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 6159,
+    "strip_hash": "8db191f209035dd5"
+   },
+   {
+    "id": "0021",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 5998,
+    "strip_hash": "474b544d3d918e10"
+   },
+   {
+    "id": "0022",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 12948,
+    "strip_hash": "1b9679cd1dba3662"
+   },
+   {
+    "id": "0023",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3171,
+    "strip_hash": "abd52c21a3a40173"
+   },
+   {
+    "id": "0024",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1697,
+    "strip_hash": "df2ae87b50bb2bc7"
+   },
+   {
+    "id": "0025",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 19391,
+    "strip_hash": "aae25f507bf71c0d"
+   },
+   {
+    "id": "0026",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 9224,
+    "strip_hash": "0776b0493878a4ab"
+   },
+   {
+    "id": "0027",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 58,
+    "strip_hash": "e7cd1abac7f0be82"
+   },
+   {
+    "id": "0028",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 58,
+    "strip_hash": "e7cd1abac7f0be82"
+   },
+   {
+    "id": "0029",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 9385,
+    "strip_hash": "c0f22485571cfe43"
+   },
+   {
+    "id": "0030",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 15059,
+    "strip_hash": "60eee71b51e8639b"
+   },
+   {
+    "id": "0031",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 70,
+    "strip_hash": "d828f1d0eb77ae34"
+   },
+   {
+    "id": "0032",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3627,
+    "strip_hash": "b3cea2929b6f85fb"
+   },
+   {
+    "id": "0033",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 9462,
+    "strip_hash": "e2f742909e49f97d"
+   },
+   {
+    "id": "0034",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 6126,
+    "strip_hash": "916df25619e7ae7a"
+   },
+   {
+    "id": "0035",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 16341,
+    "strip_hash": "53dabd915862e66a"
+   },
+   {
+    "id": "0036",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1738,
+    "strip_hash": "aac6daa2b5a352c3"
+   },
+   {
+    "id": "0037",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 58,
+    "strip_hash": "e7cd1abac7f0be82"
+   },
+   {
+    "id": "0038",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 9813,
+    "strip_hash": "bc894e08b3cfd5be"
+   },
+   {
+    "id": "0039",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 4465,
+    "strip_hash": "8e0e76667a171e44"
+   },
+   {
+    "id": "0040",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 11212,
+    "strip_hash": "a3236f656a4d8718"
+   },
+   {
+    "id": "0041",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3718,
+    "strip_hash": "be804d86735d18e0"
+   },
+   {
+    "id": "0042",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 7348,
+    "strip_hash": "f06fedc657e80aef"
+   },
+   {
+    "id": "0043",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3096,
+    "strip_hash": "0222d686ed8778e8"
+   },
+   {
+    "id": "0044",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3632,
+    "strip_hash": "8bfd54cc8767ce9a"
+   },
+   {
+    "id": "0045",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 433,
+    "strip_hash": "427ff261a5d79418"
+   },
+   {
+    "id": "0046",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3798,
+    "strip_hash": "8414fc14c9b8fa27"
+   },
+   {
+    "id": "0047",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 999,
+    "strip_hash": "fabca0d20116c06b"
+   },
+   {
+    "id": "0048",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 9297,
+    "strip_hash": "3b3b67802604b8b8"
+   },
+   {
+    "id": "0049",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3092,
+    "strip_hash": "a776c9124d46bdf7"
+   },
+   {
+    "id": "0050",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1147,
+    "strip_hash": "b74fb396dc805846"
+   },
+   {
+    "id": "0051",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3255,
+    "strip_hash": "9100894734b6ffbc"
+   },
+   {
+    "id": "0052",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1756,
+    "strip_hash": "3bb7ba038607c40c"
+   },
+   {
+    "id": "0053",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 6006,
+    "strip_hash": "44b537cf0aca7454"
+   },
+   {
+    "id": "0054",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3259,
+    "strip_hash": "8de6b731231dba5d"
+   },
+   {
+    "id": "0055",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 208,
+    "strip_hash": "d54f0bdca763b300"
+   },
+   {
+    "id": "0056",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2963,
+    "strip_hash": "2095a9b6af5b91d1"
+   },
+   {
+    "id": "0057",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3480,
+    "strip_hash": "a16f0d28206569cc"
+   },
+   {
+    "id": "0058",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3140,
+    "strip_hash": "22f1ec61cb2e8b90"
+   },
+   {
+    "id": "0059",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 4102,
+    "strip_hash": "b90ff097a3e54b19"
+   },
+   {
+    "id": "0060",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1760,
+    "strip_hash": "be7bf7fee5375de6"
+   },
+   {
+    "id": "0061",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3220,
+    "strip_hash": "7e45d95141ad0e96"
+   },
+   {
+    "id": "0062",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2258,
+    "strip_hash": "cc5e47faf86377d3"
+   },
+   {
+    "id": "0063",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 6638,
+    "strip_hash": "de9c85f9bfbe9ebd"
+   },
+   {
+    "id": "0064",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 5524,
+    "strip_hash": "73a1d70cd9de8cb3"
+   },
+   {
+    "id": "0065",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1153,
+    "strip_hash": "69d35fc95eb5fc5f"
+   },
+   {
+    "id": "0066",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1643,
+    "strip_hash": "ac88f25155259d77"
+   },
+   {
+    "id": "0067",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1743,
+    "strip_hash": "eb68e4c92e9f3cfd"
+   },
+   {
+    "id": "0068",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2892,
+    "strip_hash": "b535029128a0a462"
+   },
+   {
+    "id": "0069",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 7502,
+    "strip_hash": "ffe6b54fc84bf491"
+   },
+   {
+    "id": "0070",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 5508,
+    "strip_hash": "490a6451949b4ffd"
+   },
+   {
+    "id": "0071",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2251,
+    "strip_hash": "94e2dad06430469a"
+   },
+   {
+    "id": "0072",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3031,
+    "strip_hash": "37fc7d73166349e9"
+   },
+   {
+    "id": "0073",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2812,
+    "strip_hash": "03352d24b5eb9b02"
+   },
+   {
+    "id": "0074",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2854,
+    "strip_hash": "977f0d552529ce66"
+   },
+   {
+    "id": "0075",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3127,
+    "strip_hash": "b4ede93435922da2"
+   },
+   {
+    "id": "0076",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 4922,
+    "strip_hash": "faec96f49af7d5c5"
+   },
+   {
+    "id": "0077",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1603,
+    "strip_hash": "8b9c49ed8aa9e3e7"
+   },
+   {
+    "id": "0078",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 186,
+    "strip_hash": "fe747bf7868003c5"
+   },
+   {
+    "id": "0079",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 4322,
+    "strip_hash": "aee9f79f95e1c231"
+   },
+   {
+    "id": "0080",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1706,
+    "strip_hash": "64bb802b5838e7fd"
+   },
+   {
+    "id": "0081",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2796,
+    "strip_hash": "089321cd13e49d35"
+   },
+   {
+    "id": "0082",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 10379,
+    "strip_hash": "08b4b564e26366da"
+   },
+   {
+    "id": "0083",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 5128,
+    "strip_hash": "8de0637b51e08c28"
+   },
+   {
+    "id": "0084",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 6849,
+    "strip_hash": "5489b128f6e70242"
+   },
+   {
+    "id": "0085",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2312,
+    "strip_hash": "18d94825bcc6cb15"
+   },
+   {
+    "id": "0086",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 9413,
+    "strip_hash": "221139f1e8dccc63"
+   },
+   {
+    "id": "0087",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1717,
+    "strip_hash": "c11434972302b199"
+   },
+   {
+    "id": "0088",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 8370,
+    "strip_hash": "6a18c4454560d41c"
+   },
+   {
+    "id": "0089",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1051,
+    "strip_hash": "4cfc9a9b3095c754"
+   },
+   {
+    "id": "0090",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 8842,
+    "strip_hash": "1d07c5ab76f4390d"
+   },
+   {
+    "id": "0091",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2348,
+    "strip_hash": "16e7b581bd62e7f1"
+   },
+   {
+    "id": "0092",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 714,
+    "strip_hash": "97c16713a96bfca7"
+   },
+   {
+    "id": "0093",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2766,
+    "strip_hash": "e8233873f009085c"
+   },
+   {
+    "id": "0094",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2705,
+    "strip_hash": "438088cdc1e42b70"
+   },
+   {
+    "id": "0095",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3511,
+    "strip_hash": "01719f9a5c7d2a5d"
+   },
+   {
+    "id": "0096",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1198,
+    "strip_hash": "1fcf5346890b28e7"
+   },
+   {
+    "id": "0097",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3405,
+    "strip_hash": "a030423ad02e82af"
+   },
+   {
+    "id": "0098",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 905,
+    "strip_hash": "af01eb0d8e28991a"
+   },
+   {
+    "id": "0099",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 199,
+    "strip_hash": "b8ec8f43140111e0"
+   },
+   {
+    "id": "0100",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1002,
+    "strip_hash": "abbecab979b5ffa1"
+   },
+   {
+    "id": "0101",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 550,
+    "strip_hash": "28a64b5f1d4bba19"
+   },
+   {
+    "id": "0102",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2057,
+    "strip_hash": "cd39eba75a26c3df"
+   },
+   {
+    "id": "0103",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 394,
+    "strip_hash": "ec37417abb16268d"
+   },
+   {
+    "id": "0104",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3646,
+    "strip_hash": "9017888075773ac6"
+   },
+   {
+    "id": "0105",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 4155,
+    "strip_hash": "5181a362230653f7"
+   },
+   {
+    "id": "0106",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 6819,
+    "strip_hash": "d964683a68452d43"
+   },
+   {
+    "id": "0107",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 6135,
+    "strip_hash": "3778c7d63f89f8a5"
+   },
+   {
+    "id": "0108",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1180,
+    "strip_hash": "be3dc458bba9fe76"
+   },
+   {
+    "id": "0109",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 8543,
+    "strip_hash": "a7d199297a2846a1"
+   },
+   {
+    "id": "0110",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1948,
+    "strip_hash": "cfac63f4848c6065"
+   },
+   {
+    "id": "0111",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 157,
+    "strip_hash": "554abc1a1f18b184"
+   },
+   {
+    "id": "0112",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3192,
+    "strip_hash": "79a9fc83b05ddd96"
+   },
+   {
+    "id": "0113",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3522,
+    "strip_hash": "9e4701d48b8b6ea4"
+   },
+   {
+    "id": "0114",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1490,
+    "strip_hash": "e54480c8434fcd01"
+   },
+   {
+    "id": "0115",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1864,
+    "strip_hash": "2e8588a5cb47aa50"
+   },
+   {
+    "id": "0116",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1072,
+    "strip_hash": "ef2d8af01158ecad"
+   },
+   {
+    "id": "0117",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3063,
+    "strip_hash": "d12dea08ca408c33"
+   },
+   {
+    "id": "0118",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2971,
+    "strip_hash": "ea339c9c9d445fa0"
+   },
+   {
+    "id": "0119",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2155,
+    "strip_hash": "54520472771752d0"
+   },
+   {
+    "id": "0120",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2336,
+    "strip_hash": "4b1d02ba48c01bc8"
+   },
+   {
+    "id": "0121",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 5051,
+    "strip_hash": "a165a3c339d4562e"
+   },
+   {
+    "id": "0122",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 12453,
+    "strip_hash": "ba504fc9a205bce3"
+   },
+   {
+    "id": "0123",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2022,
+    "strip_hash": "19d316db7724d960"
+   },
+   {
+    "id": "0124",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2756,
+    "strip_hash": "db9c34a768c58f2d"
+   },
+   {
+    "id": "0125",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 727,
+    "strip_hash": "ffd71c009d1f92f6"
+   },
+   {
+    "id": "0126",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2520,
+    "strip_hash": "34434143750132b1"
+   },
+   {
+    "id": "0127",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2256,
+    "strip_hash": "537aa0bf2ca4e7a0"
+   },
+   {
+    "id": "0128",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1862,
+    "strip_hash": "f046587f9f69567d"
+   },
+   {
+    "id": "0129",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1391,
+    "strip_hash": "b8356b440852abef"
+   },
+   {
+    "id": "0130",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 13175,
+    "strip_hash": "37e52dc5f0e9d54a"
+   },
+   {
+    "id": "0131",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2238,
+    "strip_hash": "a2203b05b3abb7a7"
+   },
+   {
+    "id": "0132",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3298,
+    "strip_hash": "dbee23bb93a45b8f"
+   },
+   {
+    "id": "0133",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 5930,
+    "strip_hash": "3c81691f5daf678d"
+   },
+   {
+    "id": "0134",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1173,
+    "strip_hash": "2f30d8b5b4a78a94"
+   },
+   {
+    "id": "0135",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 4317,
+    "strip_hash": "249da1ad49e2fe1b"
+   },
+   {
+    "id": "0136",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2940,
+    "strip_hash": "bc6f804da8d4c0de"
+   },
+   {
+    "id": "0137",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3245,
+    "strip_hash": "10e3d20d4653eaf9"
+   },
+   {
+    "id": "0138",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 12089,
+    "strip_hash": "c9cb35624e2c9f91"
+   },
+   {
+    "id": "0139",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 908,
+    "strip_hash": "c8d5c6ba5080e2e8"
+   },
+   {
+    "id": "0140",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2584,
+    "strip_hash": "862c84c94c476089"
+   },
+   {
+    "id": "0141",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 70,
+    "strip_hash": "d828f1d0eb77ae34"
+   },
+   {
+    "id": "0142",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 417,
+    "strip_hash": "f9503991509211c7"
+   },
+   {
+    "id": "0143",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 964,
+    "strip_hash": "697b8de51bc98b6b"
+   },
+   {
+    "id": "0144",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1714,
+    "strip_hash": "7fd61dcb6b5c1440"
+   },
+   {
+    "id": "0145",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 884,
+    "strip_hash": "30cd845836169318"
+   },
+   {
+    "id": "0146",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 870,
+    "strip_hash": "661bef6f4b325faa"
+   },
+   {
+    "id": "0147",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 519,
+    "strip_hash": "c777d56dcd8a9b98"
+   },
+   {
+    "id": "0148",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1342,
+    "strip_hash": "f0324f15ae25b214"
+   },
+   {
+    "id": "0149",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 772,
+    "strip_hash": "0a2a12d1fda5f339"
+   },
+   {
+    "id": "0150",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 516,
+    "strip_hash": "47b535566a4f6388"
+   },
+   {
+    "id": "0151",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 5790,
+    "strip_hash": "dad847557867c368"
+   },
+   {
+    "id": "0152",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 364,
+    "strip_hash": "fb5eb8825aa7a9ce"
+   },
+   {
+    "id": "0153",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 4841,
+    "strip_hash": "7767be5c7af849c7"
+   },
+   {
+    "id": "0154",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 405,
+    "strip_hash": "ee0a54f0d0dcacab"
+   },
+   {
+    "id": "0155",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 219,
+    "strip_hash": "df5f1a3159d0f3a3"
+   },
+   {
+    "id": "0156",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 8844,
+    "strip_hash": "4a4d4b9f8dc056ab"
+   },
+   {
+    "id": "0157",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 4642,
+    "strip_hash": "004d5ef361dc9b53"
+   },
+   {
+    "id": "0158",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 713,
+    "strip_hash": "90d157bd1b844834"
+   },
+   {
+    "id": "0159",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1296,
+    "strip_hash": "84322a1cdca6fd49"
+   },
+   {
+    "id": "0160",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 4980,
+    "strip_hash": "b2ed0c0a54b5699e"
+   },
+   {
+    "id": "0161",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 664,
+    "strip_hash": "bcec87925721dc88"
+   },
+   {
+    "id": "0162",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1163,
+    "strip_hash": "5a120ae8689e5942"
+   },
+   {
+    "id": "0163",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 11881,
+    "strip_hash": "a7aab3d87c636379"
+   },
+   {
+    "id": "0164",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 395,
+    "strip_hash": "48485cdd56c33a56"
+   },
+   {
+    "id": "0165",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 387,
+    "strip_hash": "a48c5ea7f1a0ee5f"
+   },
+   {
+    "id": "0166",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 296,
+    "strip_hash": "dbdf813c246b47b4"
+   },
+   {
+    "id": "0167",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 574,
+    "strip_hash": "54759db4a5577697"
+   },
+   {
+    "id": "0168",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 574,
+    "strip_hash": "ad64c18f5a532ced"
+   },
+   {
+    "id": "0169",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1040,
+    "strip_hash": "826b5d6a3ecea6bb"
+   },
+   {
+    "id": "0170",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2196,
+    "strip_hash": "5cb568dc4044f95a"
+   },
+   {
+    "id": "0171",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2010,
+    "strip_hash": "c01bb863c8d3cf74"
+   },
+   {
+    "id": "0172",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 755,
+    "strip_hash": "e121550fd219e164"
+   },
+   {
+    "id": "0173",
+    "families": [
+     "qwen"
+    ],
+    "spans": [
+     [
+      134,
+      5023
+     ],
+     [
+      146,
+      5010
+     ]
+    ],
+    "expect": {
+     "calls": [
+      [
+       "write",
+       "{\"path\": \"/home/user/cxr_experiment_archive/national_final/decide_1206/judge.py\", \"content\": \"#!/usr/bin/env python3\\n\\\"\\\"\\\"把内核产物 fusion_report.json 变成 12-06 的交付决定。\\n\\n判据与被测对象分离（纪律①）：门限全部在本文件里硬编码，不读内核写的任何结论字段。\\n输入：kaggle kernels output 拿回的 results/fusion_report.json\\n输出：decision.json + 终端可读判决\\n\\n门限（拍在 2026-12-05，依据 docs/提交真相表与冻结清单.md §五）：\\n  C1 计时：avg_cost <= 100.0（官方红线），再留 3ms 余量取 97.0 作「安全」；\\n          n_samples 必须 = 100 且 n_fail = 0，否则数字不是官方口径，直接判无效。\\n  C2 增益：split-half OOS（权重在 A 半拟、B 半评）的均值，必须比 v32+v27 高 >= 0.0020。\\n          全 859 自拟自评的分只作参考，不能单独作准（会过拟合权重）。\\n  C3 体积：三成员解包 <= 500MB（内核只出 .ts 大小，包体积在打包阶段再核）。\\n优先序：32+27+new（加成员）> 32+new（换掉 v27）> 兜底重建版。\\n\\\"\\\"\\\"\\nimport argparse\\nimport json\\nfrom pathlib import Path\\n\\nCOST_REDLINE = 100.0\\nCOST_SAFE = 97.0\\nMIN_SAMPLES = 100\\nMIN_OOS_GAIN = 0.0020\\nBASELINE_859 = 0.6666          # v32+v27(W) 干净 859，自拟自评（历史基准，仅参考）\\n\\nORDER = [\\\"32+27+new\\\", \\\"32+new\\\", \\\"32+27\\\"]\\nLABEL = {\\n    \\\"32+27+new\\\": \\\"三成员 v32+v27+d121_320（加新成员）\\\",\\n    \\\"32+new\\\": \\\"替换 v27：v32+d121_320\\\",\\n    \\\"32+27\\\": \\\"现役两成员基线 59.76\\\",\\n}\\n\\n\\ndef _cost_ok(cm, tag):\\n    \\\"\\\"\\\"返回 (是否可用, 是否安全, 说明)。\\\"\\\"\\\"\\n    if cm is None or tag not in cm:\\n        return False, False, \\\"缺该配置的计时记录\\\"\\n    c = cm[tag]\\n    n, fail = int(c.get(\\\"n_samples\\\", 0)), int(c.get(\\\"n_fail\\\", -1))\\n    if n != MIN_SAMPLES or fail != 0:\\n        return False, False, \\\"非官方口径 n_samples=%d n_fail=%d\\\" % (n, fail)\\n    a = float(c.get(\\\"avg_cost\\\", 9e9))\\n    if a > COST_REDLINE:\\n        return False, False, \\\"avg_cost=%.2fms 超红线\\\" % a\\n    if a > COST_SAFE:\\n        return True, False, \\\"avg_cost=%.2fms 过线但无余量（p90=%.1f）\\\" % (a, float(c.get(\\\"p90\\\", 0)))\\n    return True, True, \\\"avg_cost=%.2fms p90=%.1f max=%.1f\\\" % (\\n        a, float(c.get(\\\"p90\\\", 0)), float(c.get(\\\"max\\\", 0)))\\n\\n\\ndef main():\\n    ap = argparse.ArgumentParser()\\n    ap.add_argument(\\\"--report\\\", required=True, help=\\\"内核 results/fusion_report.json\\\")\\n    ap.add_argument(\\\"--out\\\", default=None, help=\\\"decision.json 落地路径\\\")\\n    a = ap.parse_args()\\n\\n    rep = json.load(open(a.report))\\n    cm = rep.get(\\\"cost_matrix\\\")\\n    oos = rep.get(\\\"split_half_oos\\\") or {}\\n    full = rep.get(\\\"v32+v27+new(W859)\\\") or {}\\n\\n    base_oos = (oos.get(\\\"32+27\\\") or {}).get(\\\"mean\\\")\\n    if base_oos is None:\\n        base_oos = BASELINE_859          # 内核没出 OOS 时退回历史基准，并在判决里明记\\n        base_note = \\\"用历史 859 自拟自评值 0.6666 作参照（内核未出 32+27 的 OOS）\\\"\\n    else:\\n        base_note = \\\"内核 split-half OOS 基线\\\"\\n\\n    rows, verdict = [], None\\n    for tag in ORDER:\\n        ok, safe, cost_msg = _cost_ok(cm, tag)\\n        o = oos.get(tag) or {}\\n        m = o.get(\\\"mean\\\")\\n        gain = None if (m is None or base_oos is None) else round(m - base_oos, 6)\\n        if tag == \\\"32+27\\\":\\n            gate, why = True, \\\"基线本身\\\"\\n        elif not ok:\\n            gate, why = False, cost_msg\\n        elif gain is None:\\n            gate, why = False, \\\"缺 split-half OOS，无法排除权重过拟合\\\"\\n        elif gain < MIN_OOS_GAIN:\\n            gate, why = False, \\\"OOS 增益 %.4f < %.4f\\\" % (gain, MIN_OOS_GAIN)\\n        else:\\n            gate, why = True, \\\"计时+增益双过\\\"\\n        rows.append({\\\"config\\\": tag, \\\"label\\\": LABEL[tag], \\\"cost\\\": cost_msg,\\n                     \\\"oos_mean\\\": m, \\\"oos_gain_vs_base\\\": gain,\\n                     \\\"in_gate\\\": gate, \\\"safe_margin\\\": safe, \\\"reason\\\": why})\\n        if gate and verdict is None and tag != \\\"32+27\\\":\\n            verdict = tag\\n\\n    new_member = rep.get(\\\"new(d121_320)\\\") or {}\\n    dec = {\\n        \\\"baseline_oos\\\": base_oos, \\\"baseline_note\\\": base_note,\\n        \\\"oos_pairs\\\": oos,\\n        \\\"full_859\\\": {k: rep.get(k) for k in (\\\"v32\\\", \\\"v27\\\", \\\"v32+v27(W)\\\", \\\"new(d121_320)\\\",\\n                                             \\\"v32+v27+new(W859)\\\", \\\"v32+v27+new(eq)\\\")},\\n        \\\"table\\\": rows,\\n        \\\"decision\\\": (verdict if verdict else \\\"FALLBACK_070b80e1\\\"),\\n        \\\"decision_label\\\": (LABEL.get(verdict, \\\"\\\") if verdict else\\n                           \\\"三成员/替换均不达标 ⇒ 交 070b80e1 cv2 修复重建版（≈59.76，材料干净）\\\"),\\n        \\\"new_member_859_primary\\\": new_member.get(\\\"primary\\\"),\\n        \\\"timing_error\\\": rep.get(\\\"timing_error\\\"),\\n        \\\"thresholds\\\": {\\\"cost_redline\\\": COST_REDLINE, \\\"cost_safe\\\": COST_SAFE,\\n                       \\\"min_oos_gain\\\": MIN_OOS_GAIN, \\\"min_samples\\\": MIN_SAMPLES},\\n    }\\n    if a.out:\\n        Path(a.out).write_text(json.dumps(dec, ensure_ascii=False, indent=1))\\n\\n    print(\\\"基线：split-half OOS v32+v27 = %s（%s）\\\" % (base_oos, base_note))\\n    print(\\\"新成员单干 859 primary = %s\\\" % dec[\\\"new_member_859_primary\\\"])\\n    print(\\\"全 859 自拟自评 三成员 = %s\\\" % (full.get(\\\"primary\\\")))\\n    if dec[\\\"timing_error\\\"]:\\n        print(\\\"!! 内核计时段异常（结论仍可用，但 100ms 只能靠官方环境兜底）：%s\\\" % dec[\\\"timing_error\\\"])\\n    for r in rows:\\n        print(\\\"  %-10s %-34s gate=%-5s oos=%s gain=%s  %s\\\" % (\\n            r[\\\"config\\\"], r[\\\"cost\\\"][:34], r[\\\"in_gate\\\"], r[\\\"oos_mean\\\"],\\n            r[\\\"oos_gain_vs_base\\\"], r[\\\"reason\\\"]))\\n    print(\\\"DECISION =>\\\", dec[\\\"decision\\\"], \\\"|\\\", dec[\\\"decision_label\\\"])\\n\\n\\nif __name__ == \\\"__main__\\\":\\n    main()\\n\"}"
+      ]
+     ],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 2,
+    "strip_len": 182,
+    "strip_hash": "e1c09caa90641395"
+   },
+   {
+    "id": "0174",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 753,
+    "strip_hash": "8eda9da597d72d47"
+   },
+   {
+    "id": "0175",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 5577,
+    "strip_hash": "40768872e2784b51"
+   },
+   {
+    "id": "0176",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 660,
+    "strip_hash": "bdc546cf71cd1f85"
+   },
+   {
+    "id": "0177",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 754,
+    "strip_hash": "4b0920f5452d2523"
+   },
+   {
+    "id": "0178",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 348,
+    "strip_hash": "8f5fe8ec0be4e1d3"
+   },
+   {
+    "id": "0179",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2147,
+    "strip_hash": "6d83d6a1d67ef990"
+   },
+   {
+    "id": "0180",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1376,
+    "strip_hash": "522ad4b92131dd6e"
+   },
+   {
+    "id": "0181",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 2197,
+    "strip_hash": "f60adb7b1ca8e8d3"
+   },
+   {
+    "id": "0182",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1390,
+    "strip_hash": "7eaf8daa27535f94"
+   },
+   {
+    "id": "0183",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1086,
+    "strip_hash": "0141e0ed1d7657d6"
+   },
+   {
+    "id": "0184",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 392,
+    "strip_hash": "08a7248ea44ef98c"
+   },
+   {
+    "id": "0185",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 290,
+    "strip_hash": "3cb297493e1411fd"
+   },
+   {
+    "id": "0186",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1647,
+    "strip_hash": "84ca27707a13407f"
+   },
+   {
+    "id": "0187",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1977,
+    "strip_hash": "0a452e0b4e34307f"
+   },
+   {
+    "id": "0188",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 3228,
+    "strip_hash": "b369c0f2d684dd6a"
+   },
+   {
+    "id": "0189",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1440,
+    "strip_hash": "e08bf9c823281dfb"
+   },
+   {
+    "id": "0190",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 896,
+    "strip_hash": "3706a3408215147f"
+   },
+   {
+    "id": "0191",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 688,
+    "strip_hash": "893c4d401a853d54"
+   },
+   {
+    "id": "0192",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1294,
+    "strip_hash": "a88bbc7d6c5f8a85"
+   },
+   {
+    "id": "0193",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1128,
+    "strip_hash": "770e297e5d449908"
+   },
+   {
+    "id": "0194",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 9882,
+    "strip_hash": "58f34b9f666cc6a4"
+   },
+   {
+    "id": "0195",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1109,
+    "strip_hash": "a66bcad3406c66b3"
+   },
+   {
+    "id": "0196",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 898,
+    "strip_hash": "cb65a5327bbd7ad2"
+   },
+   {
+    "id": "0197",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 487,
+    "strip_hash": "f97f86a8ead8f8ab"
+   },
+   {
+    "id": "0198",
+    "families": [
+     "qwen"
+    ],
+    "spans": [
+     [
+      134,
+      5023
+     ],
+     [
+      146,
+      5010
+     ]
+    ],
+    "expect": {
+     "calls": [
+      [
+       "write",
+       "{\"path\": \"/home/user/cxr_experiment_archive/national_final/decide_1206/judge.py\", \"content\": \"#!/usr/bin/env python3\\n\\\"\\\"\\\"把内核产物 fusion_report.json 变成 12-06 的交付决定。\\n\\n判据与被测对象分离（纪律①）：门限全部在本文件里硬编码，不读内核写的任何结论字段。\\n输入：kaggle kernels output 拿回的 results/fusion_report.json\\n输出：decision.json + 终端可读判决\\n\\n门限（拍在 2026-12-05，依据 docs/提交真相表与冻结清单.md §五）：\\n  C1 计时：avg_cost <= 100.0（官方红线），再留 3ms 余量取 97.0 作「安全」；\\n          n_samples 必须 = 100 且 n_fail = 0，否则数字不是官方口径，直接判无效。\\n  C2 增益：split-half OOS（权重在 A 半拟、B 半评）的均值，必须比 v32+v27 高 >= 0.0020。\\n          全 859 自拟自评的分只作参考，不能单独作准（会过拟合权重）。\\n  C3 体积：三成员解包 <= 500MB（内核只出 .ts 大小，包体积在打包阶段再核）。\\n优先序：32+27+new（加成员）> 32+new（换掉 v27）> 兜底重建版。\\n\\\"\\\"\\\"\\nimport argparse\\nimport json\\nfrom pathlib import Path\\n\\nCOST_REDLINE = 100.0\\nCOST_SAFE = 97.0\\nMIN_SAMPLES = 100\\nMIN_OOS_GAIN = 0.0020\\nBASELINE_859 = 0.6666          # v32+v27(W) 干净 859，自拟自评（历史基准，仅参考）\\n\\nORDER = [\\\"32+27+new\\\", \\\"32+new\\\", \\\"32+27\\\"]\\nLABEL = {\\n    \\\"32+27+new\\\": \\\"三成员 v32+v27+d121_320（加新成员）\\\",\\n    \\\"32+new\\\": \\\"替换 v27：v32+d121_320\\\",\\n    \\\"32+27\\\": \\\"现役两成员基线 59.76\\\",\\n}\\n\\n\\ndef _cost_ok(cm, tag):\\n    \\\"\\\"\\\"返回 (是否可用, 是否安全, 说明)。\\\"\\\"\\\"\\n    if cm is None or tag not in cm:\\n        return False, False, \\\"缺该配置的计时记录\\\"\\n    c = cm[tag]\\n    n, fail = int(c.get(\\\"n_samples\\\", 0)), int(c.get(\\\"n_fail\\\", -1))\\n    if n != MIN_SAMPLES or fail != 0:\\n        return False, False, \\\"非官方口径 n_samples=%d n_fail=%d\\\" % (n, fail)\\n    a = float(c.get(\\\"avg_cost\\\", 9e9))\\n    if a > COST_REDLINE:\\n        return False, False, \\\"avg_cost=%.2fms 超红线\\\" % a\\n    if a > COST_SAFE:\\n        return True, False, \\\"avg_cost=%.2fms 过线但无余量（p90=%.1f）\\\" % (a, float(c.get(\\\"p90\\\", 0)))\\n    return True, True, \\\"avg_cost=%.2fms p90=%.1f max=%.1f\\\" % (\\n        a, float(c.get(\\\"p90\\\", 0)), float(c.get(\\\"max\\\", 0)))\\n\\n\\ndef main():\\n    ap = argparse.ArgumentParser()\\n    ap.add_argument(\\\"--report\\\", required=True, help=\\\"内核 results/fusion_report.json\\\")\\n    ap.add_argument(\\\"--out\\\", default=None, help=\\\"decision.json 落地路径\\\")\\n    a = ap.parse_args()\\n\\n    rep = json.load(open(a.report))\\n    cm = rep.get(\\\"cost_matrix\\\")\\n    oos = rep.get(\\\"split_half_oos\\\") or {}\\n    full = rep.get(\\\"v32+v27+new(W859)\\\") or {}\\n\\n    base_oos = (oos.get(\\\"32+27\\\") or {}).get(\\\"mean\\\")\\n    if base_oos is None:\\n        base_oos = BASELINE_859          # 内核没出 OOS 时退回历史基准，并在判决里明记\\n        base_note = \\\"用历史 859 自拟自评值 0.6666 作参照（内核未出 32+27 的 OOS）\\\"\\n    else:\\n        base_note = \\\"内核 split-half OOS 基线\\\"\\n\\n    rows, verdict = [], None\\n    for tag in ORDER:\\n        ok, safe, cost_msg = _cost_ok(cm, tag)\\n        o = oos.get(tag) or {}\\n        m = o.get(\\\"mean\\\")\\n        gain = None if (m is None or base_oos is None) else round(m - base_oos, 6)\\n        if tag == \\\"32+27\\\":\\n            gate, why = True, \\\"基线本身\\\"\\n        elif not ok:\\n            gate, why = False, cost_msg\\n        elif gain is None:\\n            gate, why = False, \\\"缺 split-half OOS，无法排除权重过拟合\\\"\\n        elif gain < MIN_OOS_GAIN:\\n            gate, why = False, \\\"OOS 增益 %.4f < %.4f\\\" % (gain, MIN_OOS_GAIN)\\n        else:\\n            gate, why = True, \\\"计时+增益双过\\\"\\n        rows.append({\\\"config\\\": tag, \\\"label\\\": LABEL[tag], \\\"cost\\\": cost_msg,\\n                     \\\"oos_mean\\\": m, \\\"oos_gain_vs_base\\\": gain,\\n                     \\\"in_gate\\\": gate, \\\"safe_margin\\\": safe, \\\"reason\\\": why})\\n        if gate and verdict is None and tag != \\\"32+27\\\":\\n            verdict = tag\\n\\n    new_member = rep.get(\\\"new(d121_320)\\\") or {}\\n    dec = {\\n        \\\"baseline_oos\\\": base_oos, \\\"baseline_note\\\": base_note,\\n        \\\"oos_pairs\\\": oos,\\n        \\\"full_859\\\": {k: rep.get(k) for k in (\\\"v32\\\", \\\"v27\\\", \\\"v32+v27(W)\\\", \\\"new(d121_320)\\\",\\n                                             \\\"v32+v27+new(W859)\\\", \\\"v32+v27+new(eq)\\\")},\\n        \\\"table\\\": rows,\\n        \\\"decision\\\": (verdict if verdict else \\\"FALLBACK_070b80e1\\\"),\\n        \\\"decision_label\\\": (LABEL.get(verdict, \\\"\\\") if verdict else\\n                           \\\"三成员/替换均不达标 ⇒ 交 070b80e1 cv2 修复重建版（≈59.76，材料干净）\\\"),\\n        \\\"new_member_859_primary\\\": new_member.get(\\\"primary\\\"),\\n        \\\"timing_error\\\": rep.get(\\\"timing_error\\\"),\\n        \\\"thresholds\\\": {\\\"cost_redline\\\": COST_REDLINE, \\\"cost_safe\\\": COST_SAFE,\\n                       \\\"min_oos_gain\\\": MIN_OOS_GAIN, \\\"min_samples\\\": MIN_SAMPLES},\\n    }\\n    if a.out:\\n        Path(a.out).write_text(json.dumps(dec, ensure_ascii=False, indent=1))\\n\\n    print(\\\"基线：split-half OOS v32+v27 = %s（%s）\\\" % (base_oos, base_note))\\n    print(\\\"新成员单干 859 primary = %s\\\" % dec[\\\"new_member_859_primary\\\"])\\n    print(\\\"全 859 自拟自评 三成员 = %s\\\" % (full.get(\\\"primary\\\")))\\n    if dec[\\\"timing_error\\\"]:\\n        print(\\\"!! 内核计时段异常（结论仍可用，但 100ms 只能靠官方环境兜底）：%s\\\" % dec[\\\"timing_error\\\"])\\n    for r in rows:\\n        print(\\\"  %-10s %-34s gate=%-5s oos=%s gain=%s  %s\\\" % (\\n            r[\\\"config\\\"], r[\\\"cost\\\"][:34], r[\\\"in_gate\\\"], r[\\\"oos_mean\\\"],\\n            r[\\\"oos_gain_vs_base\\\"], r[\\\"reason\\\"]))\\n    print(\\\"DECISION =>\\\", dec[\\\"decision\\\"], \\\"|\\\", dec[\\\"decision_label\\\"])\\n\\n\\nif __name__ == \\\"__main__\\\":\\n    main()\\n\"}"
+      ]
+     ],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 2,
+    "strip_len": 182,
+    "strip_hash": "e1c09caa90641395"
+   },
+   {
+    "id": "0199",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_n": 0,
+    "strip_len": 1390,
+    "strip_hash": "7eaf8daa27535f94"
+   }
+  ]
+ },
+ "prod": {
+  "count": 23,
+  "items": [
+   {
+    "id": "prod-prod_12-07_010626_native_truncated",
+    "label": "prod_12-07_010626_native_truncated",
+    "model": "kimi-k3.1-pro",
+    "shape": "native_truncated",
+    "families": [
+     "kimi"
+    ],
+    "spans": [
+     [
+      285,
+      5489
+     ],
+     [
+      305,
+      5489
+     ]
+    ],
+    "expect": {
+     "calls": [],
+     "blocked": [
+      {
+       "name": "shell",
+       "reason": "native_truncated"
+      }
+     ],
+     "truncated": true
+    },
+    "diag": {},
+    "strip_n": 2,
+    "strip_len": 285,
+    "strip_hash": "f54a5b54f811248b"
+   },
+   {
+    "id": "prod-prod_12-07_025839_truncated_tag",
+    "label": "prod_12-07_025839_truncated_tag",
+    "model": "kimi-k3.1-pro",
+    "shape": "truncated_tag",
+    "families": [
+     "dsml"
+    ],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 1670,
+    "strip_hash": "deb225ac74c87e7d"
+   },
+   {
+    "id": "prod-prod_12-07_032005_truncated_tag",
+    "label": "prod_12-07_032005_truncated_tag",
+    "model": "kimi-k3.1-pro",
+    "shape": "truncated_tag",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 3905,
+    "strip_hash": "215eb7bdf163f3f1"
+   },
+   {
+    "id": "prod-prod_12-07_043742_truncated_tag",
+    "label": "prod_12-07_043742_truncated_tag",
+    "model": "kimi-k3.1-pro",
+    "shape": "truncated_tag",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 1124,
+    "strip_hash": "572fec212afb564f"
+   },
+   {
+    "id": "prod-prod_12-07_051243_truncated_tag",
+    "label": "prod_12-07_051243_truncated_tag",
+    "model": "kimi-k3.1-pro",
+    "shape": "truncated_tag",
+    "families": [
+     "dsml"
+    ],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 4646,
+    "strip_hash": "49ae3ba5764df48e"
+   },
+   {
+    "id": "prod-prod_12-07_062031_truncated_tag",
+    "label": "prod_12-07_062031_truncated_tag",
+    "model": "kimi-k3.1-pro",
+    "shape": "truncated_tag",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 3323,
+    "strip_hash": "d74a0ddcd2226f51"
+   },
+   {
+    "id": "prod-prod_12-07_071622_truncated_tag",
+    "label": "prod_12-07_071622_truncated_tag",
+    "model": "kimi-k3.1-pro",
+    "shape": "truncated_tag",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 3895,
+    "strip_hash": "29b08ca82eaef073"
+   },
+   {
+    "id": "prod-prod_12-07_075306_truncated_tag",
+    "label": "prod_12-07_075306_truncated_tag",
+    "model": "kimi-k3.1-pro",
+    "shape": "truncated_tag",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 1926,
+    "strip_hash": "a7e366f232d037ae"
+   },
+   {
+    "id": "prod-prod_12-07_084501_arg_ambiguous",
+    "label": "prod_12-07_084501_arg_ambiguous",
+    "model": "kimi-k3.1-pro",
+    "shape": "arg_ambiguous",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 9891,
+    "strip_hash": "8d17a3b82b9330e1"
+   },
+   {
+    "id": "prod-prod_12-07_092257_arg_unclosed",
+    "label": "prod_12-07_092257_arg_unclosed",
+    "model": "kimi-k3.1-pro",
+    "shape": "arg_unclosed",
+    "families": [
+     "dsml"
+    ],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 272,
+    "strip_hash": "7e5a0802ef3f75ba"
+   },
+   {
+    "id": "prod-prod_12-07_095905_silent",
+    "label": "prod_12-07_095905_silent",
+    "model": "kimi-k3.1-pro",
+    "shape": null,
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 1414,
+    "strip_hash": "8021de2f5ec4bf69"
+   },
+   {
+    "id": "prod-prod_12-07_102252_silent",
+    "label": "prod_12-07_102252_silent",
+    "model": "kimi-k3.1-pro",
+    "shape": null,
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 9974,
+    "strip_hash": "9bba61062b3b5f31"
+   },
+   {
+    "id": "prod-prod_12-07_104859_silent",
+    "label": "prod_12-07_104859_silent",
+    "model": "kimi-k3.1-pro",
+    "shape": null,
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 11205,
+    "strip_hash": "8b21ee273e6815c2"
+   },
+   {
+    "id": "prod-prod_12-07_112832_silent",
+    "label": "prod_12-07_112832_silent",
+    "model": "kimi-k3.1-pro",
+    "shape": null,
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 1445,
+    "strip_hash": "319f9625dbce3ff2"
+   },
+   {
+    "id": "prod-prod_12-07_113138_silent",
+    "label": "prod_12-07_113138_silent",
+    "model": "kimi-k3.1-pro",
+    "shape": null,
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 1378,
+    "strip_hash": "40b2a2b105f173e6"
+   },
+   {
+    "id": "prod-prod_12-07_131555_native_truncated",
+    "label": "prod_12-07_131555_native_truncated",
+    "model": "kimi-k3.1-pro",
+    "shape": "native_truncated",
+    "families": [
+     "kimi"
+    ],
+    "spans": [
+     [
+      180,
+      1992
+     ],
+     [
+      200,
+      1992
+     ]
+    ],
+    "expect": {
+     "calls": [],
+     "blocked": [
+      {
+       "name": "write",
+       "reason": "native_truncated"
+      }
+     ],
+     "truncated": true
+    },
+    "diag": {},
+    "strip_n": 2,
+    "strip_len": 180,
+    "strip_hash": "e9b83cc1d12186cb"
+   },
+   {
+    "id": "prod-prod_12-07_131744_native_truncated",
+    "label": "prod_12-07_131744_native_truncated",
+    "model": "kimi-k3.1-pro",
+    "shape": "native_truncated",
+    "families": [
+     "kimi"
+    ],
+    "spans": [
+     [
+      142,
+      2118
+     ],
+     [
+      162,
+      2118
+     ]
+    ],
+    "expect": {
+     "calls": [],
+     "blocked": [
+      {
+       "name": "write",
+       "reason": "native_truncated"
+      }
+     ],
+     "truncated": true
+    },
+    "diag": {},
+    "strip_n": 2,
+    "strip_len": 142,
+    "strip_hash": "46b2b88ddbd62f9c"
+   },
+   {
+    "id": "prod-prod_12-07_135308_arg_ambiguous",
+    "label": "prod_12-07_135308_arg_ambiguous",
+    "model": "kimi-k3.1-pro",
+    "shape": "arg_ambiguous",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 1323,
+    "strip_hash": "9040dfe92b727e9e"
+   },
+   {
+    "id": "prod-prod_12-07_140118_truncated_tag",
+    "label": "prod_12-07_140118_truncated_tag",
+    "model": "kimi-k3.1-pro",
+    "shape": "truncated_tag",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 289,
+    "strip_hash": "6b27359d69b7aa98"
+   },
+   {
+    "id": "prod-prod_12-07_140203_truncated_tag",
+    "label": "prod_12-07_140203_truncated_tag",
+    "model": "kimi-k3.1-pro",
+    "shape": "truncated_tag",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 294,
+    "strip_hash": "6d4833b1b00c8548"
+   },
+   {
+    "id": "prod-prod_12-07_140406_arg_ambiguous",
+    "label": "prod_12-07_140406_arg_ambiguous",
+    "model": "kimi-k3.1-pro",
+    "shape": "arg_ambiguous",
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 1324,
+    "strip_hash": "8188561dc2960e2e"
+   },
+   {
+    "id": "prod-prod_12-07_142005_silent",
+    "label": "prod_12-07_142005_silent",
+    "model": "kimi-k3.1-pro",
+    "shape": null,
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 7480,
+    "strip_hash": "14bc06ffa6584190"
+   },
+   {
+    "id": "prod-prod_12-07_144208_silent",
+    "label": "prod_12-07_144208_silent",
+    "model": "deepseek-v4.1-flash",
+    "shape": null,
+    "families": [],
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "diag": {},
+    "strip_n": 0,
+    "strip_len": 2258,
+    "strip_hash": "007b07dda65d2738"
+   }
+  ]
+ }
+}

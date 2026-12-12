@@ -236,12 +236,12 @@ fn junk_re() -> &'static Regex {
 // ── 小工具 ──────────────────────────────────────────────────────────────
 
 /// 字节下标 → 码点下标（TS 侧是 UTF-16 下标，Rust 侧统一用码点；见模块注释）
-struct CpIndex {
+pub(crate) struct CpIndex {
     starts: Vec<usize>,
 }
 
 impl CpIndex {
-    fn new(text: &str) -> Self {
+    pub(crate) fn new(text: &str) -> Self {
         let mut starts: Vec<usize> = Vec::new();
         for (b, _) in text.char_indices() {
             starts.push(b);
@@ -249,7 +249,7 @@ impl CpIndex {
         Self { starts }
     }
 
-    fn of(&self, byte: usize) -> usize {
+    pub(crate) fn of(&self, byte: usize) -> usize {
         match self.starts.binary_search(&byte) {
             Ok(i) => i,
             Err(i) => i,
@@ -284,7 +284,7 @@ fn attr_name(attrs: &str) -> String {
 }
 
 /// 标签单独占一行时，去掉紧邻开/闭标签的那**一个**换行（保留其余缩进与内容）
-fn trim_tag_value(raw: &str) -> &str {
+pub(crate) fn trim_tag_value(raw: &str) -> &str {
     let mut s = raw;
     if let Some(rest) = s.strip_prefix("\r\n") {
         s = rest;
