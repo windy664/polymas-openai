@@ -86,6 +86,8 @@ CORE = [
     "tools/test_outer_close.py",
     # ⭐ 并发分析器的已知答案自检（Fisher 下界曾算错，差点用假结论解释实测数据）
     "tools/test_analyze_concurrency.py",
+    # ⭐ env 读取点清单不漂移（波次 1 的地基：69 个 POLYMAS_* 收表前先钉住面）
+    "tools/test_env_inventory.py",
     # ℹ️ 变异测试（tools/mut_*.py）**不在本清单里**，它们在 tests.yml 的独立
     #    `mutation` job 里跑（每个套件 step 仍 continue-on-error，只为跑完 7 个套件都能
     #    出汇总；**由末尾 Summarize 一步统一裁定**：任一套件的日志里没有
@@ -149,6 +151,8 @@ ZH = {
     "tools/test_outer_close.py": "DSML 信封概率变体：缺 </invoke> 靠 </calls> 收口 / 缺 </calls> 靠参数收尾 / 漏一侧竖线 / 丢 <invoke> 行按参数键反推（多候选必须拒派）；两侧都无竖线的 <DSML calls> 不算标签",
     # ── 分析工具自检 ──
     "tools/test_analyze_concurrency.py": "并发分析器已知答案自检：Fisher 精确检验下界 / Wilson 置信区间（分析器自己会错 ⇒ 必须有对照答案）",
+    # ── 配置面 ──
+    "tools/test_env_inventory.py": "env 读取点清单：与源码不漂移 + 变量数 69 + 没有白名单外的死变量 + 每处引用都有明确读法",
 }
 
 

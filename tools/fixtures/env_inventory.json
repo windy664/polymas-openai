@@ -1,0 +1,1225 @@
+{
+ "meta": {
+  "count_sites": 83,
+  "count_vars": 69,
+  "generated_by": "tools/gen_env_inventory.py",
+  "note": "机械盘点，不判断缺省值对错；缺省值以源码行里能看见的为准"
+ },
+ "vars": [
+  {
+   "kinds": [
+    "direct",
+    "str"
+   ],
+   "name": "POLYMAS_ADDR",
+   "read_sites": 2,
+   "sites": [
+    {
+     "code": "const addr = env[\"POLYMAS_ADDR\"] || (\"127.0.0.1:\" + DEFAULT_SHADOW_PORT);",
+     "default": null,
+     "file": "src/main.ts",
+     "kind": "direct",
+     "line": 186
+    },
+    {
+     "code": "addr: envGet(env, \"POLYMAS_ADDR\", \"127.0.0.1:8080\"),",
+     "default": "\"127.0.0.1:8080\"",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 71
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw"
+   ],
+   "name": "POLYMAS_AGENT_EXTRA_PROMPT",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return pyStrip(rawEnv(\"POLYMAS_AGENT_EXTRA_PROMPT\"));",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 201
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_AGENT_LANE_MODEL",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const v = (env[\"POLYMAS_AGENT_LANE_MODEL\"] ?? \"0\");",
+     "default": null,
+     "file": "src/server/handler.ts",
+     "kind": "direct",
+     "line": 160
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw"
+   ],
+   "name": "POLYMAS_AGENT_SOFT_PROTOCOL",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const v = pyLower(pyStrip(rawEnv(\"POLYMAS_AGENT_SOFT_PROTOCOL\") || \"0\"));",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 131
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "notfalsy"
+   ],
+   "name": "POLYMAS_AGENT_TOOL_HINT",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return envNotFalsy(\"POLYMAS_AGENT_TOOL_HINT\", \"1\");",
+     "default": "\"1\"",
+     "file": "src/prompt/switches.ts",
+     "kind": "notfalsy",
+     "line": 136
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_ALLOW_PROD_PORT",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "if (port === PROD_PORT && env[\"POLYMAS_ALLOW_PROD_PORT\"] !== \"1\") {",
+     "default": null,
+     "file": "src/main.ts",
+     "kind": "direct",
+     "line": 191
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "str"
+   ],
+   "name": "POLYMAS_API_KEY",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "apiKey: pyStrip(envGet(env, \"POLYMAS_API_KEY\", \"\")) || null,",
+     "default": "\"\"",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 74
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_AUTO_SPEED",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const v = env[\"POLYMAS_AUTO_SPEED\"];",
+     "default": null,
+     "file": "src/catalog/speed.ts",
+     "kind": "direct",
+     "line": 661
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_BROKEN_RETRY",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const raw = env[\"POLYMAS_BROKEN_RETRY\"];",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "direct",
+     "line": 263
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "str"
+   ],
+   "name": "POLYMAS_CAS_TOKEN",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "casToken: pyStrip(envGet(env, \"POLYMAS_CAS_TOKEN\", \"\")),",
+     "default": "\"\"",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 70
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_CLEAN_TIME",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const s = String(env[\"POLYMAS_CLEAN_TIME\"] ?? \"\").trim().toLowerCase();",
+     "default": null,
+     "file": "src/server/handler.ts",
+     "kind": "direct",
+     "line": 168
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "int"
+   ],
+   "name": "POLYMAS_COMPACT_LITE",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return envInt(env, \"POLYMAS_COMPACT_LITE\", 0) > 0;",
+     "default": "0",
+     "file": "src/server/chat.ts",
+     "kind": "int",
+     "line": 116
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw",
+    "registry"
+   ],
+   "name": "POLYMAS_CONTEXT_HEAD_RATIO",
+   "read_sites": 2,
+   "sites": [
+    {
+     "code": "const floatKeys = [\"POLYMAS_CONTEXT_HEAD_RATIO\"];",
+     "default": null,
+     "file": "src/main.ts",
+     "kind": "registry",
+     "line": 167
+    },
+    {
+     "code": "const v = rawEnv(\"POLYMAS_CONTEXT_HEAD_RATIO\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 54
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "str"
+   ],
+   "name": "POLYMAS_COOKIE",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "cookie: pyStrip(envGet(env, \"POLYMAS_COOKIE\", \"\")),",
+     "default": "\"\"",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 67
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "str"
+   ],
+   "name": "POLYMAS_COOKIE_FILE",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "cookieFile: envGet(env, \"POLYMAS_COOKIE_FILE\", defaultCookieFile()),",
+     "default": "defaultCookieFile(",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 64
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_COURSE",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const c = deps.env[\"POLYMAS_COURSE\"];",
+     "default": null,
+     "file": "src/server/chat.ts",
+     "kind": "direct",
+     "line": 415
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw",
+    "registry"
+   ],
+   "name": "POLYMAS_DESC_BUDGET",
+   "read_sites": 2,
+   "sites": [
+    {
+     "code": "\"POLYMAS_DESC_BUDGET\", \"POLYMAS_HIST_TOOL_CHARS\", \"POLYMAS_TOOL_RESULT_CHARS\",",
+     "default": ", \"POLYMAS_TOOL_RESULT_CHARS\"",
+     "file": "src/main.ts",
+     "kind": "registry",
+     "line": 164
+    },
+    {
+     "code": "const raw = rawEnv(\"POLYMAS_DESC_BUDGET\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 71
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw"
+   ],
+   "name": "POLYMAS_DESC_COMPRESS",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const v = pyStrip(rawEnv(\"POLYMAS_DESC_COMPRESS\"));",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 157
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "truthy"
+   ],
+   "name": "POLYMAS_DESC_KEEP_TRIGGER",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return envTruthy(\"POLYMAS_DESC_KEEP_TRIGGER\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "truthy",
+     "line": 179
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "decl"
+   ],
+   "name": "POLYMAS_DUMP_FILE",
+   "read_sites": 0,
+   "sites": [
+    {
+     "code": "export const DUMP_PATH_ENV = \"POLYMAS_DUMP_FILE\";",
+     "default": null,
+     "file": "src/log/dump.ts",
+     "kind": "decl",
+     "line": 21
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "decl"
+   ],
+   "name": "POLYMAS_DUMP_MAX_BYTES",
+   "read_sites": 0,
+   "sites": [
+    {
+     "code": "export const DUMP_MAX_ENV = \"POLYMAS_DUMP_MAX_BYTES\";",
+     "default": null,
+     "file": "src/log/dump.ts",
+     "kind": "decl",
+     "line": 22
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "decl"
+   ],
+   "name": "POLYMAS_DUMP_RESPONSE",
+   "read_sites": 0,
+   "sites": [
+    {
+     "code": "export const DUMP_ENV = \"POLYMAS_DUMP_RESPONSE\";",
+     "default": null,
+     "file": "src/log/dump.ts",
+     "kind": "decl",
+     "line": 20
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_FORWARD_SYSTEM",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const v = env[\"POLYMAS_FORWARD_SYSTEM\"];",
+     "default": null,
+     "file": "src/server/chat.ts",
+     "kind": "direct",
+     "line": 102
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "int"
+   ],
+   "name": "POLYMAS_HEARTBEAT",
+   "read_sites": 2,
+   "sites": [
+    {
+     "code": "heartbeatInterval: () => envInt(env, \"POLYMAS_HEARTBEAT\", 0),",
+     "default": "0",
+     "file": "src/cli.ts",
+     "kind": "int",
+     "line": 901
+    },
+    {
+     "code": "heartbeatInterval: () => envInt(env, \"POLYMAS_HEARTBEAT\", 0),",
+     "default": "0",
+     "file": "src/main.ts",
+     "kind": "int",
+     "line": 369
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw",
+    "registry"
+   ],
+   "name": "POLYMAS_HIST_CALL_ARGS_CHARS",
+   "read_sites": 2,
+   "sites": [
+    {
+     "code": "\"POLYMAS_HIST_CALL_ARGS_CHARS\", \"POLYMAS_RETRY_MAX_FIRST_MS\",",
+     "default": ", \"POLYMAS_RETRY_MAX_FIRST_MS\"",
+     "file": "src/main.ts",
+     "kind": "registry",
+     "line": 165
+    },
+    {
+     "code": "const v = rawEnv(\"POLYMAS_HIST_CALL_ARGS_CHARS\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 100
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw",
+    "registry"
+   ],
+   "name": "POLYMAS_HIST_TOOL_CHARS",
+   "read_sites": 2,
+   "sites": [
+    {
+     "code": "\"POLYMAS_DESC_BUDGET\", \"POLYMAS_HIST_TOOL_CHARS\", \"POLYMAS_TOOL_RESULT_CHARS\",",
+     "default": ", \"POLYMAS_TOOL_RESULT_CHARS\"",
+     "file": "src/main.ts",
+     "kind": "registry",
+     "line": 164
+    },
+    {
+     "code": "const v = rawEnv(\"POLYMAS_HIST_TOOL_CHARS\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 90
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_IDLE_RESET_MINUTES",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const raw = env[\"POLYMAS_IDLE_RESET_MINUTES\"];",
+     "default": null,
+     "file": "src/server/idle.ts",
+     "kind": "direct",
+     "line": 17
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_INJECT_ENV",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const v = env[\"POLYMAS_INJECT_ENV\"];",
+     "default": null,
+     "file": "src/server/chat.ts",
+     "kind": "direct",
+     "line": 109
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "int-strict"
+   ],
+   "name": "POLYMAS_KG_TIMEOUT",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "kgTimeout: pyIntStrict(envGet(env, \"POLYMAS_KG_TIMEOUT\", \"600\")),",
+     "default": "\"600\"",
+     "file": "src/upstream/config.ts",
+     "kind": "int-strict",
+     "line": 78
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_KIMI_NATIVE_HISTORY",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const raw = env[\"POLYMAS_KIMI_NATIVE_HISTORY\"];",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "direct",
+     "line": 213
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_KIMI_XTML_TEACH",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const raw = env[\"POLYMAS_KIMI_XTML_TEACH\"];",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "direct",
+     "line": 249
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "decl"
+   ],
+   "name": "POLYMAS_LOG_CONTENT",
+   "read_sites": 0,
+   "sites": [
+    {
+     "code": "export const CONTENT_ENV = \"POLYMAS_LOG_CONTENT\";",
+     "default": null,
+     "file": "src/log/paths.ts",
+     "kind": "decl",
+     "line": 7
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "decl",
+    "direct"
+   ],
+   "name": "POLYMAS_LOG_FILE",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "export const PATH_ENV = \"POLYMAS_LOG_FILE\";",
+     "default": null,
+     "file": "src/log/paths.ts",
+     "kind": "decl",
+     "line": 6
+    },
+    {
+     "code": "const logFile = env[\"POLYMAS_LOG_FILE\"] || \"\";",
+     "default": null,
+     "file": "src/main.ts",
+     "kind": "direct",
+     "line": 210
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw",
+    "registry"
+   ],
+   "name": "POLYMAS_MAX_CONTEXT_CHARS",
+   "read_sites": 2,
+   "sites": [
+    {
+     "code": "\"POLYMAS_MAX_CONTEXT_CHARS\", \"POLYMAS_MAX_DESC_CHARS\", \"POLYMAS_MAX_PARAMS_CHARS\",",
+     "default": ", \"POLYMAS_MAX_PARAMS_CHARS\"",
+     "file": "src/main.ts",
+     "kind": "registry",
+     "line": 163
+    },
+    {
+     "code": "const v = rawEnv(\"POLYMAS_MAX_CONTEXT_CHARS\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 49
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw",
+    "registry"
+   ],
+   "name": "POLYMAS_MAX_DESC_CHARS",
+   "read_sites": 2,
+   "sites": [
+    {
+     "code": "\"POLYMAS_MAX_CONTEXT_CHARS\", \"POLYMAS_MAX_DESC_CHARS\", \"POLYMAS_MAX_PARAMS_CHARS\",",
+     "default": ", \"POLYMAS_MAX_PARAMS_CHARS\"",
+     "file": "src/main.ts",
+     "kind": "registry",
+     "line": 163
+    },
+    {
+     "code": "const v = rawEnv(\"POLYMAS_MAX_DESC_CHARS\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 59
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw",
+    "registry"
+   ],
+   "name": "POLYMAS_MAX_PARAMS_CHARS",
+   "read_sites": 2,
+   "sites": [
+    {
+     "code": "\"POLYMAS_MAX_CONTEXT_CHARS\", \"POLYMAS_MAX_DESC_CHARS\", \"POLYMAS_MAX_PARAMS_CHARS\",",
+     "default": ", \"POLYMAS_MAX_PARAMS_CHARS\"",
+     "file": "src/main.ts",
+     "kind": "registry",
+     "line": 163
+    },
+    {
+     "code": "const v = rawEnv(\"POLYMAS_MAX_PARAMS_CHARS\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 64
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_MAX_REASONING_CHARS",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const v = process.env[\"POLYMAS_MAX_REASONING_CHARS\"];",
+     "default": null,
+     "file": "src/reasoning/gate.ts",
+     "kind": "direct",
+     "line": 23
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "str"
+   ],
+   "name": "POLYMAS_MODEL",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "modelName: envGet(env, \"POLYMAS_MODEL\", \"polymas\"),",
+     "default": "\"polymas\"",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 72
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "truthy"
+   ],
+   "name": "POLYMAS_PLAIN_FINAL",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return envTruthy(\"POLYMAS_PLAIN_FINAL\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "truthy",
+     "line": 118
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "truthy"
+   ],
+   "name": "POLYMAS_PLAN_ASK_HINT",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return envTruthy(\"POLYMAS_PLAN_ASK_HINT\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "truthy",
+     "line": 122
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_PROTO_REPAIR",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const raw = env[\"POLYMAS_PROTO_REPAIR\"];",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "direct",
+     "line": 297
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "truthy"
+   ],
+   "name": "POLYMAS_QUEST_REAL_USER",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return envTruthy(\"POLYMAS_QUEST_REAL_USER\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "truthy",
+     "line": 126
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "decl",
+    "direct"
+   ],
+   "name": "POLYMAS_REQLOG_FILE",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "export const IN_PATH_ENV = \"POLYMAS_REQLOG_FILE\";",
+     "default": null,
+     "file": "src/log/paths.ts",
+     "kind": "decl",
+     "line": 8
+    },
+    {
+     "code": "const reqLogFile = env[\"POLYMAS_REQLOG_FILE\"] || \"\";",
+     "default": null,
+     "file": "src/main.ts",
+     "kind": "direct",
+     "line": 211
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "decl"
+   ],
+   "name": "POLYMAS_REQLOG_FULL",
+   "read_sites": 0,
+   "sites": [
+    {
+     "code": "export const FULL_ENV = \"POLYMAS_REQLOG_FULL\";",
+     "default": null,
+     "file": "src/log/paths.ts",
+     "kind": "decl",
+     "line": 9
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct",
+    "registry"
+   ],
+   "name": "POLYMAS_RETRY_MAX_FIRST_MS",
+   "read_sites": 2,
+   "sites": [
+    {
+     "code": "\"POLYMAS_HIST_CALL_ARGS_CHARS\", \"POLYMAS_RETRY_MAX_FIRST_MS\",",
+     "default": ", \"POLYMAS_RETRY_MAX_FIRST_MS\"",
+     "file": "src/main.ts",
+     "kind": "registry",
+     "line": 165
+    },
+    {
+     "code": "const raw = env[\"POLYMAS_RETRY_MAX_FIRST_MS\"];",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "direct",
+     "line": 322
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "str"
+   ],
+   "name": "POLYMAS_SCHOOL_ID",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "schoolId: pyStrip(envGet(env, \"POLYMAS_SCHOOL_ID\", \"\")),",
+     "default": "\"\"",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 81
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "str"
+   ],
+   "name": "POLYMAS_SIDECAR_CONTAINER",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "sidecarContainer: envGet(env, \"POLYMAS_SIDECAR_CONTAINER\", DEFAULT_SIDECAR_CONTAINER),",
+     "default": "DEFAULT_SIDECAR_CONTAINER",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 66
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "str"
+   ],
+   "name": "POLYMAS_SIDECAR_SSH",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "sidecarSsh: envGet(env, \"POLYMAS_SIDECAR_SSH\", DEFAULT_SIDECAR_SSH),",
+     "default": "DEFAULT_SIDECAR_SSH",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 65
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "decl"
+   ],
+   "name": "POLYMAS_SPEED_FILE",
+   "read_sites": 0,
+   "sites": [
+    {
+     "code": "export const PATH_ENV = \"POLYMAS_SPEED_FILE\";",
+     "default": null,
+     "file": "src/catalog/speed.ts",
+     "kind": "decl",
+     "line": 26
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_STREAM_EMPTY_GUARD",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "const v = env[\"POLYMAS_STREAM_EMPTY_GUARD\"];",
+     "default": null,
+     "file": "src/server/handler.ts",
+     "kind": "direct",
+     "line": 142
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "decl"
+   ],
+   "name": "POLYMAS_SYSTEM_PROMPT",
+   "read_sites": 0,
+   "sites": [
+    {
+     "code": "export const SYSTEM_PROMPT_ENV = \"POLYMAS_SYSTEM_PROMPT\";",
+     "default": null,
+     "file": "src/upstream/consts.ts",
+     "kind": "decl",
+     "line": 16
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "decl"
+   ],
+   "name": "POLYMAS_TIER_FILE",
+   "read_sites": 0,
+   "sites": [
+    {
+     "code": "export const TIER_FILE_ENV = \"POLYMAS_TIER_FILE\";",
+     "default": null,
+     "file": "src/catalog/catalog.ts",
+     "kind": "decl",
+     "line": 596
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "int-strict"
+   ],
+   "name": "POLYMAS_TIMEOUT",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "timeout: pyIntStrict(envGet(env, \"POLYMAS_TIMEOUT\", \"120\")),",
+     "default": "\"120\"",
+     "file": "src/upstream/config.ts",
+     "kind": "int-strict",
+     "line": 75
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "int-strict"
+   ],
+   "name": "POLYMAS_TIMEOUT_LONG",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "timeoutLong: pyIntStrict(envGet(env, \"POLYMAS_TIMEOUT_LONG\", \"600\")),",
+     "default": "\"600\"",
+     "file": "src/upstream/config.ts",
+     "kind": "int-strict",
+     "line": 76
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "int-strict"
+   ],
+   "name": "POLYMAS_TIMEOUT_LONG_CHARS",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "timeoutLongChars: pyIntStrict(envGet(env, \"POLYMAS_TIMEOUT_LONG_CHARS\", \"60000\")),",
+     "default": "\"60000\"",
+     "file": "src/upstream/config.ts",
+     "kind": "int-strict",
+     "line": 77
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "str"
+   ],
+   "name": "POLYMAS_TOKEN",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "token: pyStrip(envGet(env, \"POLYMAS_TOKEN\", \"\")),",
+     "default": "\"\"",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 68
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw"
+   ],
+   "name": "POLYMAS_TOOL_BLOCK_AT",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return pyLower(pyStrip(rawEnv(\"POLYMAS_TOOL_BLOCK_AT\"))) === \"head\";",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 192
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "truthy"
+   ],
+   "name": "POLYMAS_TOOL_EXAMPLE_FAKE",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return envTruthy(\"POLYMAS_TOOL_EXAMPLE_FAKE\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "truthy",
+     "line": 167
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "truthy"
+   ],
+   "name": "POLYMAS_TOOL_FENCE",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return envTruthy(\"POLYMAS_TOOL_FENCE\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "truthy",
+     "line": 114
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw"
+   ],
+   "name": "POLYMAS_TOOL_ORDER",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return pyLower(pyStrip(rawEnv(\"POLYMAS_TOOL_ORDER\"))) === \"head\";",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 188
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "truthy"
+   ],
+   "name": "POLYMAS_TOOL_PROTO_FENCE",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return envTruthy(\"POLYMAS_TOOL_PROTO_FENCE\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "truthy",
+     "line": 184
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw",
+    "registry"
+   ],
+   "name": "POLYMAS_TOOL_RESULT_CHARS",
+   "read_sites": 2,
+   "sites": [
+    {
+     "code": "\"POLYMAS_DESC_BUDGET\", \"POLYMAS_HIST_TOOL_CHARS\", \"POLYMAS_TOOL_RESULT_CHARS\",",
+     "default": ", \"POLYMAS_TOOL_RESULT_CHARS\"",
+     "file": "src/main.ts",
+     "kind": "registry",
+     "line": 164
+    },
+    {
+     "code": "const v = rawEnv(\"POLYMAS_TOOL_RESULT_CHARS\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 109
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "notfalsy"
+   ],
+   "name": "POLYMAS_TOOL_SCAFFOLD",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return envNotFalsy(\"POLYMAS_TOOL_SCAFFOLD\", \"1\");",
+     "default": "\"1\"",
+     "file": "src/prompt/switches.ts",
+     "kind": "notfalsy",
+     "line": 140
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw",
+    "truthy"
+   ],
+   "name": "POLYMAS_TOOL_SCHEMA_RAW",
+   "read_sites": 2,
+   "sites": [
+    {
+     "code": "const v = rawEnv(\"POLYMAS_TOOL_SCHEMA_RAW\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 151
+    },
+    {
+     "code": "if (v !== undefined && v !== \"\") return envTruthy(\"POLYMAS_TOOL_SCHEMA_RAW\");",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "truthy",
+     "line": 152
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "raw"
+   ],
+   "name": "POLYMAS_TOOL_WORDING",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "return pyLower(pyStrip(rawEnv(\"POLYMAS_TOOL_WORDING\"))) === \"plain\";",
+     "default": null,
+     "file": "src/prompt/switches.ts",
+     "kind": "raw",
+     "line": 196
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "str"
+   ],
+   "name": "POLYMAS_TRACE_DIR",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "traceDir: pyStrip(envGet(env, \"POLYMAS_TRACE_DIR\", \"\")),",
+     "default": "\"\"",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 80
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "direct"
+   ],
+   "name": "POLYMAS_TRACE_MAX_BYTES",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "maxBytes: traceMaxBytes(this.env[\"POLYMAS_TRACE_MAX_BYTES\"] ?? null),",
+     "default": null,
+     "file": "src/gateway/gateway.ts",
+     "kind": "direct",
+     "line": 246
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "str"
+   ],
+   "name": "POLYMAS_USER_NID",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "userNid: pyStrip(envGet(env, \"POLYMAS_USER_NID\", \"\")),",
+     "default": "\"\"",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 79
+    }
+   ]
+  },
+  {
+   "kinds": [
+    "str"
+   ],
+   "name": "POLYMAS_ZHSUID",
+   "read_sites": 1,
+   "sites": [
+    {
+     "code": "zhsuid: pyStrip(envGet(env, \"POLYMAS_ZHSUID\", \"\")),",
+     "default": "\"\"",
+     "file": "src/upstream/config.ts",
+     "kind": "str",
+     "line": 69
+    }
+   ]
+  }
+ ]
+}
