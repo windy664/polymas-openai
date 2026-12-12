@@ -244,7 +244,11 @@ fn production_fragments_match_ts() {
         let text = c["fragment"].as_str().unwrap_or("").to_owned();
         let allowed: Vec<String> = c["allowed"]
             .as_array()
-            .map(|a| a.iter().map(|x| x.as_str().unwrap_or("").to_owned()).collect())
+            .map(|a| {
+                a.iter()
+                    .map(|x| x.as_str().unwrap_or("").to_owned())
+                    .collect()
+            })
             .unwrap_or_default();
         let set = c["tool_set"].as_str().unwrap_or("");
         let tools = prod["tool_sets"].get(set).cloned().unwrap_or(Value::Null);
