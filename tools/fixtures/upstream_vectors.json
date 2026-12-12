@@ -1,0 +1,797 @@
+{
+ "meta": {
+  "generated_by": "tools/gen_upstream_vectors.mjs",
+  "headers": 4,
+  "bodies": 8,
+  "sse": 14,
+  "folds": 4,
+  "note": "期望来自 TS 实现；sse 的 chunks 是 base64 字节，分块边界是判据的一部分"
+ },
+ "headers": [
+  {
+   "id": "plain",
+   "why": "普通凭证 + 非 sse",
+   "cfg": {
+    "cookie": "ai-poly=abc; x=1",
+    "token": "T0KEN",
+    "zhsuid": "u1"
+   },
+   "sse": false,
+   "built": [
+    [
+     "Cookie",
+     "ai-poly=abc; x=1"
+    ],
+    [
+     "Authorization",
+     "T0KEN"
+    ],
+    [
+     "Zhsuid",
+     "u1"
+    ],
+    [
+     "Content-Type",
+     "application/json;charset=UTF-8"
+    ],
+    [
+     "accept",
+     "application/json, text/plain, */*"
+    ],
+    [
+     "Accept-Language",
+     "zh-CN"
+    ],
+    [
+     "Origin",
+     "https://hike-teaching-center.polymas.com"
+    ],
+    [
+     "Referer",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "route",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "User-Agent",
+     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    ]
+   ],
+   "wire": [
+    [
+     "Cookie",
+     "ai-poly=abc; x=1"
+    ],
+    [
+     "Authorization",
+     "T0KEN"
+    ],
+    [
+     "Zhsuid",
+     "u1"
+    ],
+    [
+     "Content-type",
+     "application/json;charset=UTF-8"
+    ],
+    [
+     "Accept",
+     "application/json, text/plain, */*"
+    ],
+    [
+     "Accept-language",
+     "zh-CN"
+    ],
+    [
+     "Origin",
+     "https://hike-teaching-center.polymas.com"
+    ],
+    [
+     "Referer",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "Route",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "User-agent",
+     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    ]
+   ]
+  },
+  {
+   "id": "sse",
+   "why": "sse 变体的 accept 不同",
+   "cfg": {
+    "cookie": "ai-poly=abc",
+    "token": "T",
+    "zhsuid": "u"
+   },
+   "sse": true,
+   "built": [
+    [
+     "Cookie",
+     "ai-poly=abc"
+    ],
+    [
+     "Authorization",
+     "T"
+    ],
+    [
+     "Zhsuid",
+     "u"
+    ],
+    [
+     "Content-Type",
+     "application/json;charset=UTF-8"
+    ],
+    [
+     "accept",
+     "text/event-stream"
+    ],
+    [
+     "Accept-Language",
+     "zh-CN"
+    ],
+    [
+     "Origin",
+     "https://hike-teaching-center.polymas.com"
+    ],
+    [
+     "Referer",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "route",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "User-Agent",
+     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    ]
+   ],
+   "wire": [
+    [
+     "Cookie",
+     "ai-poly=abc"
+    ],
+    [
+     "Authorization",
+     "T"
+    ],
+    [
+     "Zhsuid",
+     "u"
+    ],
+    [
+     "Content-type",
+     "application/json;charset=UTF-8"
+    ],
+    [
+     "Accept",
+     "text/event-stream"
+    ],
+    [
+     "Accept-language",
+     "zh-CN"
+    ],
+    [
+     "Origin",
+     "https://hike-teaching-center.polymas.com"
+    ],
+    [
+     "Referer",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "Route",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "User-agent",
+     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    ]
+   ]
+  },
+  {
+   "id": "chinese-cookie",
+   "why": "中文 cookie ⇒ urllib latin-1 兜底把非 ASCII 落成 ?，且键名 capitalize",
+   "cfg": {
+    "cookie": "name=中文; v=1",
+    "token": "T",
+    "zhsuid": "u"
+   },
+   "sse": false,
+   "built": [
+    [
+     "Cookie",
+     "name=中文; v=1"
+    ],
+    [
+     "Authorization",
+     "T"
+    ],
+    [
+     "Zhsuid",
+     "u"
+    ],
+    [
+     "Content-Type",
+     "application/json;charset=UTF-8"
+    ],
+    [
+     "accept",
+     "application/json, text/plain, */*"
+    ],
+    [
+     "Accept-Language",
+     "zh-CN"
+    ],
+    [
+     "Origin",
+     "https://hike-teaching-center.polymas.com"
+    ],
+    [
+     "Referer",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "route",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "User-Agent",
+     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    ]
+   ],
+   "wire": [
+    [
+     "Cookie",
+     "name=??; v=1"
+    ],
+    [
+     "Authorization",
+     "T"
+    ],
+    [
+     "Zhsuid",
+     "u"
+    ],
+    [
+     "Content-type",
+     "application/json;charset=UTF-8"
+    ],
+    [
+     "Accept",
+     "application/json, text/plain, */*"
+    ],
+    [
+     "Accept-language",
+     "zh-CN"
+    ],
+    [
+     "Origin",
+     "https://hike-teaching-center.polymas.com"
+    ],
+    [
+     "Referer",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "Route",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "User-agent",
+     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    ]
+   ]
+  },
+  {
+   "id": "empty",
+   "why": "空凭证也要带这几个 header（值是空串）",
+   "cfg": {
+    "cookie": "",
+    "token": "",
+    "zhsuid": ""
+   },
+   "sse": false,
+   "built": [
+    [
+     "Cookie",
+     ""
+    ],
+    [
+     "Authorization",
+     ""
+    ],
+    [
+     "Zhsuid",
+     ""
+    ],
+    [
+     "Content-Type",
+     "application/json;charset=UTF-8"
+    ],
+    [
+     "accept",
+     "application/json, text/plain, */*"
+    ],
+    [
+     "Accept-Language",
+     "zh-CN"
+    ],
+    [
+     "Origin",
+     "https://hike-teaching-center.polymas.com"
+    ],
+    [
+     "Referer",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "route",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "User-Agent",
+     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    ]
+   ],
+   "wire": [
+    [
+     "Cookie",
+     ""
+    ],
+    [
+     "Authorization",
+     ""
+    ],
+    [
+     "Zhsuid",
+     ""
+    ],
+    [
+     "Content-type",
+     "application/json;charset=UTF-8"
+    ],
+    [
+     "Accept",
+     "application/json, text/plain, */*"
+    ],
+    [
+     "Accept-language",
+     "zh-CN"
+    ],
+    [
+     "Origin",
+     "https://hike-teaching-center.polymas.com"
+    ],
+    [
+     "Referer",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "Route",
+     "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+    ],
+    [
+     "User-agent",
+     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    ]
+   ]
+  }
+ ],
+ "bodies": [
+  {
+   "id": "basic",
+   "why": "普通问句：键序就是字节序（appCode/userNid/question/metadata/msgId）",
+   "input": {
+    "appCode": "app",
+    "question": "你好",
+    "model": "deepseek-v4.1-flash",
+    "userNid": "uid-1",
+    "now": 1765500000,
+    "rand": "1234567890"
+   },
+   "env": {},
+   "json": "{\"appCode\": \"app\", \"userNid\": \"uid-1\", \"question\": \"你好\", \"metadata\": {\"fromUserNid\": \"app\", \"toUserNid\": \"uid-1\", \"optPlatform\": \"Web\", \"msgId\": \"1234567890-1765500000-123456\", \"msgKey\": \"1234567890_12345678_1765500000\", \"msgTime\": 1765500000, \"traceId\": \"1234567890\", \"redirectVisual\": false, \"scenarioType\": \"DAILY_CHAT\", \"model\": \"deepseek-v4.1-flash\", \"prompt\": \"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\", \"webRetrieve\": 1, \"configMsg\": {\"webRetrieve\": 1, \"useTools\": 1, \"model\": \"deepseek-v4.1-flash\", \"bizCode\": \"hike_teach_center\", \"agentInstanceId\": \"\", \"useMcp\": 0, \"useAgent\": 0, \"mcpNidList\": []}, \"metadata\": {\"agentResults\": [], \"cleanDate\": \"\", \"originQuestion\": \"你好\", \"fileIds\": [], \"sourceQuestion\": \"你好\"}, \"bizCode\": \"hike_teach_center\", \"sourceOriginQuestion\": \"你好\"}, \"msgId\": \"1234567890-1765500000-123456\"}",
+   "msg_id": "1234567890-1765500000-123456"
+  },
+  {
+   "id": "clean-time",
+   "why": "cleanTime 非空 ⇒ 追加在 configMsg 末尾",
+   "input": {
+    "appCode": "app",
+    "question": "q",
+    "model": "m",
+    "userNid": "u",
+    "cleanTime": "2026-12-12 20:00:00",
+    "now": 1765500001,
+    "rand": "9876543210"
+   },
+   "env": {},
+   "json": "{\"appCode\": \"app\", \"userNid\": \"u\", \"question\": \"q\", \"metadata\": {\"fromUserNid\": \"app\", \"toUserNid\": \"u\", \"optPlatform\": \"Web\", \"msgId\": \"9876543210-1765500001-987654\", \"msgKey\": \"9876543210_98765432_1765500001\", \"msgTime\": 1765500001, \"traceId\": \"9876543210\", \"redirectVisual\": false, \"scenarioType\": \"DAILY_CHAT\", \"model\": \"m\", \"prompt\": \"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\", \"webRetrieve\": 1, \"configMsg\": {\"webRetrieve\": 1, \"useTools\": 1, \"model\": \"m\", \"bizCode\": \"hike_teach_center\", \"agentInstanceId\": \"\", \"useMcp\": 0, \"useAgent\": 0, \"mcpNidList\": [], \"cleanTime\": \"2026-12-12 20:00:00\"}, \"metadata\": {\"agentResults\": [], \"cleanDate\": \"\", \"originQuestion\": \"q\", \"fileIds\": [], \"sourceQuestion\": \"q\"}, \"bizCode\": \"hike_teach_center\", \"sourceOriginQuestion\": \"q\"}, \"msgId\": \"9876543210-1765500001-987654\"}",
+   "msg_id": "9876543210-1765500001-987654"
+  },
+  {
+   "id": "clean-time-empty",
+   "why": "cleanTime 是空串 ⇒ 不带这个键",
+   "input": {
+    "appCode": "app",
+    "question": "q",
+    "model": "m",
+    "userNid": "u",
+    "cleanTime": "",
+    "now": 1,
+    "rand": "1111111111"
+   },
+   "env": {},
+   "json": "{\"appCode\": \"app\", \"userNid\": \"u\", \"question\": \"q\", \"metadata\": {\"fromUserNid\": \"app\", \"toUserNid\": \"u\", \"optPlatform\": \"Web\", \"msgId\": \"1111111111-1-111111\", \"msgKey\": \"1111111111_11111111_1\", \"msgTime\": 1, \"traceId\": \"1111111111\", \"redirectVisual\": false, \"scenarioType\": \"DAILY_CHAT\", \"model\": \"m\", \"prompt\": \"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\", \"webRetrieve\": 1, \"configMsg\": {\"webRetrieve\": 1, \"useTools\": 1, \"model\": \"m\", \"bizCode\": \"hike_teach_center\", \"agentInstanceId\": \"\", \"useMcp\": 0, \"useAgent\": 0, \"mcpNidList\": []}, \"metadata\": {\"agentResults\": [], \"cleanDate\": \"\", \"originQuestion\": \"q\", \"fileIds\": [], \"sourceQuestion\": \"q\"}, \"bizCode\": \"hike_teach_center\", \"sourceOriginQuestion\": \"q\"}, \"msgId\": \"1111111111-1-111111\"}",
+   "msg_id": "1111111111-1-111111"
+  },
+  {
+   "id": "env-task",
+   "why": "POLYMAS_SYSTEM_PROMPT=task ⇒ 换成 TASK_PROMPT",
+   "input": {
+    "appCode": "app",
+    "question": "q",
+    "model": "m",
+    "userNid": "u",
+    "now": 2,
+    "rand": "2222222222"
+   },
+   "env": {
+    "POLYMAS_SYSTEM_PROMPT": " task "
+   },
+   "json": "{\"appCode\": \"app\", \"userNid\": \"u\", \"question\": \"q\", \"metadata\": {\"fromUserNid\": \"app\", \"toUserNid\": \"u\", \"optPlatform\": \"Web\", \"msgId\": \"2222222222-2-222222\", \"msgKey\": \"2222222222_22222222_2\", \"msgTime\": 2, \"traceId\": \"2222222222\", \"redirectVisual\": false, \"scenarioType\": \"DAILY_CHAT\", \"model\": \"m\", \"prompt\": \"本轮以当前任务为准：若对话记录里有未完成的任务，直接继续执行下一步；只有任务确实完成时才给最终答复。\", \"webRetrieve\": 1, \"configMsg\": {\"webRetrieve\": 1, \"useTools\": 1, \"model\": \"m\", \"bizCode\": \"hike_teach_center\", \"agentInstanceId\": \"\", \"useMcp\": 0, \"useAgent\": 0, \"mcpNidList\": []}, \"metadata\": {\"agentResults\": [], \"cleanDate\": \"\", \"originQuestion\": \"q\", \"fileIds\": [], \"sourceQuestion\": \"q\"}, \"bizCode\": \"hike_teach_center\", \"sourceOriginQuestion\": \"q\"}, \"msgId\": \"2222222222-2-222222\"}",
+   "msg_id": "2222222222-2-222222"
+  },
+  {
+   "id": "env-custom",
+   "why": "custom:<文本> ⇒ 用它（原串切前 7 个字符）",
+   "input": {
+    "appCode": "app",
+    "question": "q",
+    "model": "m",
+    "userNid": "u",
+    "now": 3,
+    "rand": "3333333333"
+   },
+   "env": {
+    "POLYMAS_SYSTEM_PROMPT": "custom:  你是一个测试助手  "
+   },
+   "json": "{\"appCode\": \"app\", \"userNid\": \"u\", \"question\": \"q\", \"metadata\": {\"fromUserNid\": \"app\", \"toUserNid\": \"u\", \"optPlatform\": \"Web\", \"msgId\": \"3333333333-3-333333\", \"msgKey\": \"3333333333_33333333_3\", \"msgTime\": 3, \"traceId\": \"3333333333\", \"redirectVisual\": false, \"scenarioType\": \"DAILY_CHAT\", \"model\": \"m\", \"prompt\": \"你是一个测试助手\", \"webRetrieve\": 1, \"configMsg\": {\"webRetrieve\": 1, \"useTools\": 1, \"model\": \"m\", \"bizCode\": \"hike_teach_center\", \"agentInstanceId\": \"\", \"useMcp\": 0, \"useAgent\": 0, \"mcpNidList\": []}, \"metadata\": {\"agentResults\": [], \"cleanDate\": \"\", \"originQuestion\": \"q\", \"fileIds\": [], \"sourceQuestion\": \"q\"}, \"bizCode\": \"hike_teach_center\", \"sourceOriginQuestion\": \"q\"}, \"msgId\": \"3333333333-3-333333\"}",
+   "msg_id": "3333333333-3-333333"
+  },
+  {
+   "id": "env-custom-empty",
+   "why": "custom: 后面是空的 ⇒ 回落 SYSTEM_PROMPT",
+   "input": {
+    "appCode": "app",
+    "question": "q",
+    "model": "m",
+    "userNid": "u",
+    "now": 4,
+    "rand": "4444444444"
+   },
+   "env": {
+    "POLYMAS_SYSTEM_PROMPT": "custom:   "
+   },
+   "json": "{\"appCode\": \"app\", \"userNid\": \"u\", \"question\": \"q\", \"metadata\": {\"fromUserNid\": \"app\", \"toUserNid\": \"u\", \"optPlatform\": \"Web\", \"msgId\": \"4444444444-4-444444\", \"msgKey\": \"4444444444_44444444_4\", \"msgTime\": 4, \"traceId\": \"4444444444\", \"redirectVisual\": false, \"scenarioType\": \"DAILY_CHAT\", \"model\": \"m\", \"prompt\": \"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\", \"webRetrieve\": 1, \"configMsg\": {\"webRetrieve\": 1, \"useTools\": 1, \"model\": \"m\", \"bizCode\": \"hike_teach_center\", \"agentInstanceId\": \"\", \"useMcp\": 0, \"useAgent\": 0, \"mcpNidList\": []}, \"metadata\": {\"agentResults\": [], \"cleanDate\": \"\", \"originQuestion\": \"q\", \"fileIds\": [], \"sourceQuestion\": \"q\"}, \"bizCode\": \"hike_teach_center\", \"sourceOriginQuestion\": \"q\"}, \"msgId\": \"4444444444-4-444444\"}",
+   "msg_id": "4444444444-4-444444"
+  },
+  {
+   "id": "env-garbage",
+   "why": "写错的值 ⇒ SYSTEM_PROMPT（不误改行为）",
+   "input": {
+    "appCode": "app",
+    "question": "q",
+    "model": "m",
+    "userNid": "u",
+    "now": 5,
+    "rand": "5555555555"
+   },
+   "env": {
+    "POLYMAS_SYSTEM_PROMPT": "persona"
+   },
+   "json": "{\"appCode\": \"app\", \"userNid\": \"u\", \"question\": \"q\", \"metadata\": {\"fromUserNid\": \"app\", \"toUserNid\": \"u\", \"optPlatform\": \"Web\", \"msgId\": \"5555555555-5-555555\", \"msgKey\": \"5555555555_55555555_5\", \"msgTime\": 5, \"traceId\": \"5555555555\", \"redirectVisual\": false, \"scenarioType\": \"DAILY_CHAT\", \"model\": \"m\", \"prompt\": \"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\", \"webRetrieve\": 1, \"configMsg\": {\"webRetrieve\": 1, \"useTools\": 1, \"model\": \"m\", \"bizCode\": \"hike_teach_center\", \"agentInstanceId\": \"\", \"useMcp\": 0, \"useAgent\": 0, \"mcpNidList\": []}, \"metadata\": {\"agentResults\": [], \"cleanDate\": \"\", \"originQuestion\": \"q\", \"fileIds\": [], \"sourceQuestion\": \"q\"}, \"bizCode\": \"hike_teach_center\", \"sourceOriginQuestion\": \"q\"}, \"msgId\": \"5555555555-5-555555\"}",
+   "msg_id": "5555555555-5-555555"
+  },
+  {
+   "id": "multiline-question",
+   "why": "问句带换行/引号/emoji ⇒ dumps 的转义规则",
+   "input": {
+    "appCode": "app",
+    "question": "第一行\n第二行 \"引号\" 😀",
+    "model": "m",
+    "userNid": "u",
+    "now": 6,
+    "rand": "6666666666"
+   },
+   "env": {},
+   "json": "{\"appCode\": \"app\", \"userNid\": \"u\", \"question\": \"第一行\\n第二行 \\\"引号\\\" 😀\", \"metadata\": {\"fromUserNid\": \"app\", \"toUserNid\": \"u\", \"optPlatform\": \"Web\", \"msgId\": \"6666666666-6-666666\", \"msgKey\": \"6666666666_66666666_6\", \"msgTime\": 6, \"traceId\": \"6666666666\", \"redirectVisual\": false, \"scenarioType\": \"DAILY_CHAT\", \"model\": \"m\", \"prompt\": \"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\", \"webRetrieve\": 1, \"configMsg\": {\"webRetrieve\": 1, \"useTools\": 1, \"model\": \"m\", \"bizCode\": \"hike_teach_center\", \"agentInstanceId\": \"\", \"useMcp\": 0, \"useAgent\": 0, \"mcpNidList\": []}, \"metadata\": {\"agentResults\": [], \"cleanDate\": \"\", \"originQuestion\": \"第一行\\n第二行 \\\"引号\\\" 😀\", \"fileIds\": [], \"sourceQuestion\": \"第一行\\n第二行 \\\"引号\\\" 😀\"}, \"bizCode\": \"hike_teach_center\", \"sourceOriginQuestion\": \"第一行\\n第二行 \\\"引号\\\" 😀\"}, \"msgId\": \"6666666666-6-666666\"}",
+   "msg_id": "6666666666-6-666666"
+  }
+ ],
+ "sse": [
+  {
+   "id": "simple",
+   "why": "单个完整事件",
+   "chunks": [
+    "ZXZlbnQ6IEFOU1dFUgpkYXRhOiB7InRleHQiOiAiaGkifQoK"
+   ],
+   "events": [
+    [
+     "answer",
+     "hi"
+    ]
+   ],
+   "error": null
+  },
+  {
+   "id": "split-lines",
+   "why": "TCP 把 data 行切成两半 ⇒ 必须拼回一行",
+   "chunks": [
+    "ZXZlbnQ6IEFOUw==",
+    "V0VSCmRhdA==",
+    "YTogeyI=",
+    "dGV4dCI6ICJoZWxsbyB3b3JsZCJ9Cgo="
+   ],
+   "events": [
+    [
+     "answer",
+     "hello world"
+    ]
+   ],
+   "error": null
+  },
+  {
+   "id": "split-multibyte",
+   "why": "分块切在多字节汉字中间 ⇒ 逐行 decode 后仍正确",
+   "chunks": [
+    "ZXZlbnQ6IEFOU1dFUgpkYXRhOiB7InRleHQiOiAi5A==",
+    "uK0=",
+    "5paH",
+    "5rWL6K+VIn0KCg=="
+   ],
+   "events": [
+    [
+     "answer",
+     "中文测试"
+    ]
+   ],
+   "error": null
+  },
+  {
+   "id": "crlf",
+   "why": "CRLF 行尾 ⇒ strip 去掉 \\r",
+   "chunks": [
+    "ZXZlbnQ6IEFOU1dFUg0KZGF0YTogeyJ0ZXh0IjogImEifQ0KDQo="
+   ],
+   "events": [
+    [
+     "answer",
+     "a"
+    ]
+   ],
+   "error": null
+  },
+  {
+   "id": "many-events",
+   "why": "reasoning + answer + 未知事件名",
+   "chunks": [
+    "ZXZlbnQ6IFJFQVNPTklORwpkYXRhOiB7InRleHQiOiAi5oOzIn0KCmV2ZW50OiBBTlNXRVIKZGF0YTogeyJ0ZXh0IjogIuetlCJ9CgpldmVudDogT1RIRVIKZGF0YTogeyJ0ZXh0IjogIngifQoK"
+   ],
+   "events": [
+    [
+     "reasoning",
+     "想"
+    ],
+    [
+     "answer",
+     "答"
+    ],
+    [
+     "OTHER",
+     "x"
+    ]
+   ],
+   "error": null
+  },
+  {
+   "id": "out-complete",
+   "why": "OUT_COMPLETE 带全量文本",
+   "chunks": [
+    "ZXZlbnQ6IE9VVF9DT01QTEVURQpkYXRhOiB7InRleHQiOiAi5YWo5paHIn0KCg=="
+   ],
+   "events": [
+    [
+     "out_complete",
+     "全文"
+    ]
+   ],
+   "error": null
+  },
+  {
+   "id": "broken-json",
+   "why": "data 不是合法 JSON ⇒ 合成 __sse_parse_error__ 留痕（不许静默丢）",
+   "chunks": [
+    "ZXZlbnQ6IEFOU1dFUgpkYXRhOiB7InRleHQiOiAieCIgCgo="
+   ],
+   "events": [
+    [
+     "__sse_parse_error__",
+     "{\"text\": \"x\""
+    ]
+   ],
+   "error": null
+  },
+  {
+   "id": "empty-data",
+   "why": "事件没带 data ⇒ 静默跳过（正常空事件）",
+   "chunks": [
+    "ZXZlbnQ6IEFOU1dFUgoK"
+   ],
+   "events": [],
+   "error": null
+  },
+  {
+   "id": "empty-event",
+   "why": "event: 后面没内容 ⇒ ev 为空串 ⇒ 不触发",
+   "chunks": [
+    "ZXZlbnQ6CmRhdGE6IHsidGV4dCI6ICJ4In0KCg=="
+   ],
+   "events": [],
+   "error": null
+  },
+  {
+   "id": "lowercase-answer",
+   "why": "小写 answer 落 else 分支（事件名大小写敏感）",
+   "chunks": [
+    "ZXZlbnQ6IGFuc3dlcgpkYXRhOiB7InRleHQiOiAieCJ9Cgo="
+   ],
+   "events": [
+    [
+     "answer",
+     "x"
+    ]
+   ],
+   "error": null
+  },
+  {
+   "id": "non-dict",
+   "why": "载荷是数组 ⇒ Python 抛 AttributeError；出错前的事件要保留",
+   "chunks": [
+    "ZXZlbnQ6IEFOU1dFUgpkYXRhOiB7InRleHQiOiAib2sifQoKZXZlbnQ6IEFOU1dFUgpkYXRhOiBbMSwyXQoK"
+   ],
+   "events": [
+    [
+     "answer",
+     "ok"
+    ]
+   ],
+   "error": "non_dict_payload"
+  },
+  {
+   "id": "no-trailing-newline",
+   "why": "EOF 前的半行也要处理（readline 在 EOF 返回残余）",
+   "chunks": [
+    "ZXZlbnQ6IEFOU1dFUgpkYXRhOiB7InRleHQiOiAidGFpbCJ9"
+   ],
+   "events": [],
+   "error": null
+  },
+  {
+   "id": "comments",
+   "why": "注释行/未知前缀不动状态",
+   "chunks": [
+    "OiBrZWVwYWxpdmUKZm9vOiBiYXIKZXZlbnQ6IEFOU1dFUgpkYXRhOiB7InRleHQiOiAieSJ9Cgo="
+   ],
+   "events": [
+    [
+     "answer",
+     "y"
+    ]
+   ],
+   "error": null
+  },
+  {
+   "id": "invalid-utf8",
+   "why": "非法 UTF-8 字节 ⇒ replace 成 U+FFFD（不中断）",
+   "chunks": [
+    "ZXZlbnQ6IEFOU1dFUgpkYXRhOiB7InRleHQiOiAi/yJ9Cgo="
+   ],
+   "events": [
+    [
+     "answer",
+     "�"
+    ]
+   ],
+   "error": null
+  }
+ ],
+ "folds": [
+  {
+   "id": "fold-answer-reasoning",
+   "events": [
+    [
+     "reasoning",
+     "想"
+    ],
+    [
+     "answer",
+     "答"
+    ],
+    [
+     "answer",
+     "案"
+    ]
+   ],
+   "result": {
+    "answer": "答案",
+    "reasoning": "想",
+    "events": []
+   }
+  },
+  {
+   "id": "fold-out-complete",
+   "events": [
+    [
+     "OUT_COMPLETE",
+     "全文"
+    ],
+    [
+     "answer",
+     "增"
+    ]
+   ],
+   "result": {
+    "answer": "增",
+    "reasoning": "",
+    "events": [
+     "OUT_COMPLETE"
+    ]
+   }
+  },
+  {
+   "id": "fold-out-complete-only",
+   "events": [
+    [
+     "out_complete",
+     "全文"
+    ]
+   ],
+   "result": {
+    "answer": "全文",
+    "reasoning": "",
+    "events": [
+     "OUT_COMPLETE"
+    ]
+   }
+  },
+  {
+   "id": "fold-unknown",
+   "events": [
+    [
+     "OTHER",
+     "x"
+    ],
+    [
+     "answer",
+     "y"
+    ]
+   ],
+   "result": {
+    "answer": "y",
+    "reasoning": "",
+    "events": [
+     "OTHER"
+    ]
+   }
+  }
+ ]
+}

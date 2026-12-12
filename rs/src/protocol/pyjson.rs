@@ -663,3 +663,52 @@ fn write_value(v: &PyVal, out: &mut String) -> Result<(), DumpError> {
     }
     Ok(())
 }
+
+// ── Python str 语义（upstream 层用得到）─────────────────────────────────
+
+/// Python `s[start:end]`（**按码点**，支持负数下标；end 可省）。
+///
+/// - 负数从尾部倒数；
+/// - start 超过长度 ⇒ 空串；end 超过长度 ⇒ 截到长度；
+/// - start >= end ⇒ 空串。
+pub fn py_slice(s: &str, start: i64, end: Option<i64>) -> String {
+    let chars: Vec<char> = s.chars().collect();
+    let len = chars.len() as i64;
+    let norm = |i: i64| -> i64 { if i < 0 { (len + i).max(0) } else { i.min(len) } };
+    let a = norm(start);
+    let b = end.map(norm).unwrap_or(len);
+    if a >= b {
+        return String::new();
+    }
+    chars[a as usize..b as usize].iter().collect()
+}
+
+/// Python 的真值判定（`if v:`）：0 / "" / [] / {} / None / False 都是假。
+pub fn py_truthy(v: &PyVal) -> bool {
+    match v {
+        PyVal::None => false,
+        PyVal::Bool(b) => *b,
+        PyVal::Num(n) => {
+            if n.is_float {
+                n.raw.parse::<f64>().map(|f| f != 0.0).unwrap_or(false)
+            } else {
+                n.raw.parse::<i64>().map(|i| i != 0).unwrap_or(true)
+            }
+        }
+        PyVal::Str(s) => !s.is_empty(),
+        PyVal::List(l) => !l.is_empty(),
+        PyVal::Dict(d) => !d.is_empty(),
+    }
+}
+
+/// Python `str(v)`（够用版：只覆盖协议层会遇到的类型）
+pub fn py_str(v: &PyVal) -> String {
+    match v {
+        PyVal::Str(s) => s.clone(),
+        PyVal::None => "None".to_owned(),
+        PyVal::Bool(true) => "True".to_owned(),
+        PyVal::Bool(false) => "False".to_owned(),
+        PyVal::Num(n) => n.raw.clone(),
+        other => py_dumps(other).unwrap_or_default(),
+    }
+}
