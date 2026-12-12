@@ -1,0 +1,368 @@
+{
+ "meta": {
+  "generated_by": "tools/gen_pytext_vectors.mjs",
+  "decode": 14,
+  "split": 11,
+  "unquote": 10,
+  "b64": 7,
+  "note": "期望来自 TS 实现；字节存数值数组（长不透明串会被 content check 拦）"
+ },
+ "decode": [
+  {
+   "id": "ascii",
+   "bytes": [
+    104,
+    101,
+    108,
+    108,
+    111
+   ],
+   "replace": "hello",
+   "strict": "hello"
+  },
+  {
+   "id": "chinese",
+   "bytes": [
+    228,
+    184,
+    173,
+    230,
+    150,
+    135,
+    230,
+    181,
+    139,
+    232,
+    175,
+    149
+   ],
+   "replace": "中文测试",
+   "strict": "中文测试"
+  },
+  {
+   "id": "emoji",
+   "bytes": [
+    240,
+    159,
+    152,
+    128
+   ],
+   "replace": "😀",
+   "strict": "😀"
+  },
+  {
+   "id": "lone-continuation",
+   "bytes": [
+    128,
+    65
+   ],
+   "replace": "�A",
+   "strict": null
+  },
+  {
+   "id": "overlong-c0",
+   "bytes": [
+    192,
+    128
+   ],
+   "replace": "��",
+   "strict": null
+  },
+  {
+   "id": "overlong-c1",
+   "bytes": [
+    193,
+    191
+   ],
+   "replace": "��",
+   "strict": null
+  },
+  {
+   "id": "f5-out-of-range",
+   "bytes": [
+    245,
+    128,
+    128,
+    128
+   ],
+   "replace": "����",
+   "strict": null
+  },
+  {
+   "id": "surrogate-ed",
+   "bytes": [
+    237,
+    160,
+    128
+   ],
+   "replace": "���",
+   "strict": null
+  },
+  {
+   "id": "f4-too-big",
+   "bytes": [
+    244,
+    144,
+    128,
+    128
+   ],
+   "replace": "����",
+   "strict": null
+  },
+  {
+   "id": "truncated-2",
+   "bytes": [
+    228,
+    184
+   ],
+   "replace": "�",
+   "strict": null
+  },
+  {
+   "id": "truncated-3",
+   "bytes": [
+    240,
+    159
+   ],
+   "replace": "�",
+   "strict": null
+  },
+  {
+   "id": "bad-continuation-mid",
+   "bytes": [
+    228,
+    65,
+    184
+   ],
+   "replace": "�A�",
+   "strict": null
+  },
+  {
+   "id": "mixed",
+   "bytes": [
+    97,
+    255,
+    98,
+    228,
+    184,
+    173,
+    99
+   ],
+   "replace": "a�b中c",
+   "strict": null
+  },
+  {
+   "id": "empty",
+   "bytes": [],
+   "replace": "",
+   "strict": ""
+  }
+ ],
+ "split": [
+  {
+   "id": "lf",
+   "input": "a\nb\n",
+   "out": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "id": "crlf",
+   "input": "a\r\nb\r\n",
+   "out": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "id": "cr",
+   "input": "a\rb",
+   "out": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "id": "vt-ff",
+   "input": "a\u000bb\fc",
+   "out": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  {
+   "id": "file-separators",
+   "input": "a\u001cb\u001dc\u001ed",
+   "out": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ]
+  },
+  {
+   "id": "nel",
+   "input": "ab",
+   "out": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "id": "line-seps",
+   "input": "a b c",
+   "out": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  {
+   "id": "trailing-no-empty",
+   "input": "a\n",
+   "out": [
+    "a"
+   ]
+  },
+  {
+   "id": "empty",
+   "input": "",
+   "out": []
+  },
+  {
+   "id": "only-breaks",
+   "input": "\n\n",
+   "out": [
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "mixed",
+   "input": "第一行\r\n第二行\n第三行",
+   "out": [
+    "第一行",
+    "第二行",
+    "第三行"
+   ]
+  }
+ ],
+ "unquote": [
+  {
+   "id": "utf8",
+   "input": "%E4%B8%AD",
+   "out": "中"
+  },
+  {
+   "id": "bad-hex",
+   "input": "%zz",
+   "out": "%zz"
+  },
+  {
+   "id": "lone-percent",
+   "input": "a%",
+   "out": "a%"
+  },
+  {
+   "id": "ascii-hex",
+   "input": "%41",
+   "out": "A"
+  },
+  {
+   "id": "mixed",
+   "input": "%E4%B8%ADabc",
+   "out": "中abc"
+  },
+  {
+   "id": "no-percent",
+   "input": "abc",
+   "out": "abc"
+  },
+  {
+   "id": "double-percent",
+   "input": "100%25",
+   "out": "100%"
+  },
+  {
+   "id": "plus-not-space",
+   "input": "a+b",
+   "out": "a+b"
+  },
+  {
+   "id": "non-ascii-passthrough",
+   "input": "中文%41",
+   "out": "中文A"
+  },
+  {
+   "id": "truncated-utf8",
+   "input": "%E4%B8",
+   "out": "�"
+  }
+ ],
+ "b64": [
+  {
+   "id": "plain",
+   "input": "aGVsbG8=",
+   "out": [
+    104,
+    101,
+    108,
+    108,
+    111
+   ]
+  },
+  {
+   "id": "urlsafe",
+   "input": "aGVsbG8td29ybGQ",
+   "out": [
+    104,
+    101,
+    108,
+    108,
+    111,
+    45,
+    119,
+    111,
+    114,
+    108,
+    100
+   ]
+  },
+  {
+   "id": "dashes",
+   "input": "_-_-",
+   "out": []
+  },
+  {
+   "id": "illegal-chars",
+   "input": "aG!Vs*bG8=",
+   "out": [
+    104,
+    101,
+    108,
+    108,
+    111
+   ]
+  },
+  {
+   "id": "no-padding",
+   "input": "aGk",
+   "out": [
+    104,
+    105
+   ]
+  },
+  {
+   "id": "leftover-one",
+   "input": "a",
+   "out": null
+  },
+  {
+   "id": "empty",
+   "input": "",
+   "out": []
+  }
+ ]
+}
