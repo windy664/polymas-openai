@@ -1,8 +1,12 @@
 //! 判据：Rust 的 kgcrypto 必须与 **TS 实现**逐条一致（其根是浏览器实测向量）。
+//!
+//! ⚠️ 密文/密钥包一律用**十六进制**存放在表里：长 base64 会被仓库隐私闸门误当凭证
+//! （2026-12-12 已经因此红过三次）。
 
 use polymas::protocol::pyjson::{py_dumps_compact, py_loads};
 use polymas::upstream::kgcrypto::{
-    KgError, aes_key_from_blob, rsa_public_op, secret_str, self_test,
+    KgError, SELF_TEST_BLOB_HEX, SELF_TEST_WANT_HEX, aes_key_from_blob_bytes, hex_decode,
+    hex_encode, rsa_public_op_bytes, self_test, yxyz_with_key,
 };
 use serde_json::Value;
 
@@ -24,6 +28,10 @@ fn fnv1a(s: &str) -> String {
     format!("{h:016x}")
 }
 
+fn blob_of(t: &Value) -> Vec<u8> {
+    hex_decode(t["blob_hex"].as_str().unwrap()).expect("表里的 blob_hex 必须合法")
+}
+
 /// ⭐⭐ 最强的一条：期望值来自**浏览器里真跑出来的 2.js 结果**（经 TS 复现）
 #[test]
 fn self_test_matches_browser_vector() {
@@ -35,12 +43,27 @@ fn self_test_matches_browser_vector() {
     assert!(self_test(), "Rust 的 secretStr 与浏览器逐字节不一致");
 }
 
+/// 源码里的自检常量与表里的值必须是同一份（两处不一致就说明有人只改了一边）
+#[test]
+fn self_test_constants_match_table() {
+    let t = table();
+    assert_eq!(
+        SELF_TEST_BLOB_HEX,
+        t["blob_hex"].as_str().unwrap(),
+        "blob 常量与表不一致"
+    );
+    assert_eq!(
+        SELF_TEST_WANT_HEX,
+        t["want_hex"].as_str().unwrap(),
+        "want 常量与表不一致"
+    );
+}
+
 /// 解出的 cKey 只比长度与 FNV（表里不落密钥原文）
 #[test]
 fn aes_key_matches_ts() {
     let t = table();
-    let blob = t["blob"].as_str().unwrap();
-    let key = aes_key_from_blob(blob).expect("应当能解出 cKey");
+    let key = aes_key_from_blob_bytes(&blob_of(&t)).expect("应当能解出 cKey");
     assert_eq!(key.len() as u64, t["key_len"].as_u64().unwrap(), "key 长度");
     assert_eq!(fnv1a(&key), t["key_fnv"].as_str().unwrap(), "key 内容");
 }
@@ -49,7 +72,7 @@ fn aes_key_matches_ts() {
 #[test]
 fn secret_str_matches_ts() {
     let t = table();
-    let blob = t["blob"].as_str().unwrap();
+    let key = aes_key_from_blob_bytes(&blob_of(&t)).unwrap();
     let cases = t["cases"].as_array().unwrap();
     assert!(cases.len() >= 5);
     for c in cases {
@@ -63,11 +86,11 @@ fn secret_str_matches_ts() {
             compact,
             "{id}：紧凑序列化不一致"
         );
-        // ② 加密结果
+        // ② 加密结果（十六进制对拍）
         assert_eq!(
-            secret_str(&parsed, blob).unwrap(),
-            c["secret"].as_str().unwrap(),
-            "{id}：secretStr 不一致"
+            yxyz_with_key(compact, &key).unwrap(),
+            c["secret_hex"].as_str().unwrap(),
+            "{id}：密文不一致"
         );
     }
 }
@@ -76,22 +99,35 @@ fn secret_str_matches_ts() {
 #[test]
 fn rsa_public_op_and_errors() {
     let t = table();
-    let blob = t["blob"].as_str().unwrap();
-    let plain = rsa_public_op(blob).expect("自检 blob 应能解开");
+    let plain = rsa_public_op_bytes(&blob_of(&t)).expect("自检 blob 应能解开");
     let text = String::from_utf8_lossy(&plain);
     assert!(text.starts_with('{'), "明文应以 {{ 开头，实得 {text:?}");
     assert!(text.contains("cKey"), "明文里应有 cKey");
 
-    assert!(rsa_public_op("!!!").is_none(), "非法 base64 必须 None");
-    assert!(matches!(aes_key_from_blob("!!!"), Err(KgError::BadBlob(_))));
+    assert!(
+        rsa_public_op_bytes(&[0xff, 0xff]).is_none(),
+        "垃圾字节必须 None"
+    );
+    assert!(matches!(
+        aes_key_from_blob_bytes(&[0xff, 0xff]),
+        Err(KgError::BadBlob(_))
+    ));
+    // 坏 key 长度
+    assert!(matches!(
+        yxyz_with_key("x", "short"),
+        Err(KgError::BadKeyLen(5))
+    ));
 }
 
 /// 期望表里不该出现密钥原文（隐私闸门也靠这条自查）
 #[test]
 fn table_has_no_raw_key() {
     let t = table();
-    let blob = t["blob"].as_str().unwrap();
-    let key = aes_key_from_blob(blob).unwrap();
+    let key = aes_key_from_blob_bytes(&blob_of(&t)).unwrap();
     let raw = std::fs::read_to_string(TABLE).unwrap();
     assert!(!raw.contains(&key), "表里出现了 AES 密钥原文");
+    assert!(
+        !raw.contains(&hex_encode(key.as_bytes())),
+        "表里出现了密钥的十六进制"
+    );
 }

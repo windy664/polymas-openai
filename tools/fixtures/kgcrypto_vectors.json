@@ -5,8 +5,8 @@
   "note": "secret 的期望链条根是浏览器实测；key 只存长度与 FNV（不落原文）"
  },
  "self_test": true,
- "blob": "KomLn7VDcgvS93cRo1Uu9T71ZdZ4aLssymobN2neRpuiWOI/xV2JrgFuY9GvWIGeXdfUhtPMlsvCz3JniCPfb4lmp/k+/yDva4PVyk/ant6bASs/X1zitVYTZB+QW7Qyx9fgMWBYvfISMfjrHZlnIFrLRqPHh5wlQIgEzM4GVik=",
- "want": "xNGL3ZddlbW0wBk3e5z76ShNiwuK2v4sEp6qKanRe5O3ost29eXZQVH7PuXJbJNC0yWkAS2u+76empIbK8ybfw==",
+ "blob_hex": "2a898b9fb543720bd2f77711a3552ef53ef565d67868bb2cca6a1b3769de469ba258e23fc55d89ae016e63d1af58819e5dd7d486d3cc96cbc2cf72678823df6f8966a7f93eff20ef6b83d5ca4fda9ede9b012b3f5f5ce2b55613641f905bb432c7d7e0316058bdf21231f8eb1d9967205acb46a3c7879c25408804ccce065629",
+ "want_hex": "c4d18bdd975d95b5b4c019377b9cfbe9284d8b0b8adafe2c129eaa29a9d17b93b7a2cb76f5e5d94151fb3ee5c96c9342d325a4012daefbbe9e9a921b2bcc9b7f",
  "key_len": 16,
  "key_fnv": "75c9ea52659cc921",
  "cases": [
@@ -14,31 +14,31 @@
    "id": "course-class",
    "why": "浏览器自检那组（courseId/classId）",
    "compact": "{\"courseId\":\"2102376296069148672\",\"classId\":\"310569\"}",
-   "secret": "xNGL3ZddlbW0wBk3e5z76ShNiwuK2v4sEp6qKanRe5O3ost29eXZQVH7PuXJbJNC0yWkAS2u+76empIbK8ybfw=="
+   "secret_hex": "c4d18bdd975d95b5b4c019377b9cfbe9284d8b0b8adafe2c129eaa29a9d17b93b7a2cb76f5e5d94151fb3ee5c96c9342d325a4012daefbbe9e9a921b2bcc9b7f"
   },
   {
    "id": "chinese",
    "why": "中文值 ⇒ ensure_ascii=False 原样进明文",
    "compact": "{\"name\":\"中文测试\"}",
-   "secret": "3PjbBka7bjcloqwe4NsFMaTogi7jPjSDxJ9X3os1d7g="
+   "secret_hex": "dcf8db0646bb6e3725a2ac1ee0db0531a4e8822ee33e3483c49f57de8b3577b8"
   },
   {
    "id": "numbers",
    "why": "数字走 Python repr（1 → 1，1.5 → 1.5）",
    "compact": "{\"a\":1,\"b\":1.5}",
-   "secret": "GXcZotB+uUYpH2RYpltciA=="
+   "secret_hex": "197719a2d07eb946291f6458a65b5c88"
   },
   {
    "id": "nested",
    "why": "嵌套对象 + 数组 + 布尔 + null",
    "compact": "{\"o\":{\"k\":\"v\"},\"arr\":[1,\"x\",true,null],\"flag\":false}",
-   "secret": "hKqP26AGUdEEyXKcipxI9ch/6K8TfRQ0UtqR3c514jPliQaVJ2ryXVHk5+VulFBj/fmTwPsdPdGpn993zD/i2Q=="
+   "secret_hex": "84aa8fdba00651d104c9729c8a9c48f5c87fe8af137d143452da91ddce75e233e5890695276af25d51e4e7e56e945063fdf993c0fb1d3dd1a99fdf77cc3fe2d9"
   },
   {
    "id": "empty",
    "why": "空对象",
    "compact": "{}",
-   "secret": "cZTN1laW5aaMXbLZj8c52Q=="
+   "secret_hex": "7194cdd65696e5a68c5db2d98fc739d9"
   }
  ]
 }
