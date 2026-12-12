@@ -29,6 +29,9 @@ num-traits = "0.2"
 png = "0.17"
 # 保序字典：Python dict 的键序参与 pyDumps 与日志对拍（§6.5）
 indexmap = "2"
+# 标签信封的规则是 20+ 条**按生产实证**长出来的正则（TS 侧就是 RegExp）⇒
+# 手写扫描器等于重写一遍规则；regex 是最不容易改错的那条路。
+regex = "1"
 
 [dev-dependencies]
 # 只用于读判据期望表（tests/fixtures/*.json），不进 lib。

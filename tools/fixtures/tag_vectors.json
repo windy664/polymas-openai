@@ -1,0 +1,4820 @@
+{
+ "meta": {
+  "generated_by": "tools/gen_tag_vectors.mjs",
+  "count": 48,
+  "corpus_count": 199,
+  "note": "期望来自 TS 实现（在跑的那份）；不许手改，改语义先改 tags.ts 再重跑"
+ },
+ "cases": [
+  {
+   "id": "single-prop",
+   "why": "④ 工具有且仅有一个参数 ⇒ body 直接当该参数",
+   "text": "<tool name=\"read\">\n/etc/hosts\n</tool>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     37
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"/etc/hosts\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"read\">\n/etc/hosts\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"read\">\n/etc/hosts\n</tool>"
+  },
+  {
+   "id": "tag-attrs",
+   "why": "① 开标签上的属性（除 name）当参数",
+   "text": "<tool name=\"bash\" command=\"ls -l\" timeout=\"30\">\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     55
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "bash",
+      "{\"command\": \"ls -l\", \"timeout\": 30}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"bash\" command=\"ls -l\" timeout=\"30\">\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"bash\" command=\"ls -l\" timeout=\"30\">\n</tool>"
+  },
+  {
+   "id": "arg-tag",
+   "why": "② <arg name=\"k\">…</arg> 覆盖属性",
+   "text": "<tool name=\"bash\" command=\"ignored\">\n<arg name=\"command\">\nls\n</arg>\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     75
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "bash",
+      "{\"command\": \"ls\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "<tool name=\"bash\" command=\"ignored\">\n<arg name=\"command\">\nls\n</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"bash\" command=\"ignored\">\n<arg name=\"command\">\nls\n</arg>\n</tool>"
+  },
+  {
+   "id": "argument-key",
+   "why": "参数开标签漂移成 <argument key=…>（XTML 味）",
+   "text": "<tool name=\"bash\">\n<argument key=\"command\">\npwd\n</argument>\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     67
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "bash",
+      "{\"command\": \"pwd\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "<tool name=\"bash\">\n<argument key=\"command\">\npwd\n</argument>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"bash\">\n<argument key=\"command\">\npwd\n</argument>\n</tool>"
+  },
+  {
+   "id": "parameter-tag",
+   "why": "参数开标签漂移成 <parameter name=…>（Qwen 味）",
+   "text": "<tool name=\"edit\">\n<parameter name=\"path\">\na.txt\n</parameter>\n<parameter name=\"content\">\nx\n</parameter>\n</tool>",
+   "allowed": [
+    "edit"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "edit",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     111
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "edit",
+      "{\"path\": \"a.txt\", \"content\": \"x\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n\n",
+   "strip_dangling": "<tool name=\"edit\">\n<parameter name=\"path\">\na.txt\n</parameter>\n<parameter name=\"content\">\nx\n</parameter>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"edit\">\n<parameter name=\"path\">\na.txt\n</parameter>\n<parameter name=\"content\">\nx\n</parameter>\n</tool>"
+  },
+  {
+   "id": "dsml-prefix",
+   "why": "参数标签带 DSML 前缀（deepseek 混写）",
+   "text": "<tool name=\"read\">\n<｜DSML｜ parameter name=\"path\">\nb.txt\n</｜DSML｜ parameter>\n</tool>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     83
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"b.txt\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"read\">\n<｜DSML｜ parameter name=\"path\">\nb.txt\n</｜DSML｜ parameter>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"read\">\n<｜DSML｜ parameter name=\"path\">\nb.txt\n</｜DSML｜ parameter>\n</tool>"
+  },
+  {
+   "id": "foreign-block-close",
+   "why": "块收尾写成 </invoke>（缺 </tool>）",
+   "text": "<tool name=\"read\">\n<arg name=\"path\">\nc.txt\n</arg>\n</invoke>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     59
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"c.txt\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "\n<arg name=\"path\">\nc.txt\n</arg>\n",
+   "strip_dangling_aggressive": "\n<arg name=\"path\">\nc.txt\n</arg>\n"
+  },
+  {
+   "id": "junk-after-close",
+   "why": "收尾之后紧跟外来残片 ⇒ 一并剥掉",
+   "text": "<tool name=\"read\">\n<arg name=\"path\">d.txt</arg>\n</tool></function>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     66
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"d.txt\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "<tool name=\"read\">\n<arg name=\"path\">d.txt</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"read\">\n<arg name=\"path\">d.txt</arg>\n</tool>"
+  },
+  {
+   "id": "json-body",
+   "why": "③ body 本身是 JSON 对象 ⇒ 当参数表",
+   "text": "<tool name=\"bash\">\n{\"command\": \"echo hi\", \"timeout\": 5}\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     63
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "bash",
+      "{\"command\": \"echo hi\", \"timeout\": 5}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {
+    "args_json_body": [
+     "bash"
+    ]
+   },
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"bash\">\n{\"command\": \"echo hi\", \"timeout\": 5}\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"bash\">\n{\"command\": \"echo hi\", \"timeout\": 5}\n</tool>"
+  },
+  {
+   "id": "json-body-unknown-key",
+   "why": "③ 的拒绝面：JSON 体里有 schema 外的键",
+   "text": "<tool name=\"bash\">\n{\"cmd\": \"echo hi\"}\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     45
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "bash",
+      "reason": "arg_unknown_keys"
+     }
+    ],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"bash\">\n{\"cmd\": \"echo hi\"}\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"bash\">\n{\"cmd\": \"echo hi\"}\n</tool>"
+  },
+  {
+   "id": "single-required",
+   "why": "⑤ 没有「唯一参数」但「唯一必填」⇒ 也算得出",
+   "text": "<tool name=\"edit\">\njust a string\n</tool>",
+   "allowed": [
+    "edit"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "edit",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     40
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "edit",
+      "reason": "arg_ambiguous"
+     }
+    ],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"edit\">\njust a string\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"edit\">\njust a string\n</tool>"
+  },
+  {
+   "id": "ambiguous",
+   "why": "判不出参数 ⇒ 拒派（宁可明说）",
+   "text": "<tool name=\"flag\">\nwhatever\n</tool>",
+   "allowed": [
+    "flag"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "flag",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "on": {
+         "type": "boolean"
+        },
+        "n": {
+         "type": "number"
+        },
+        "obj": {
+         "type": "object"
+        }
+       },
+       "required": []
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     35
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "flag",
+      "reason": "arg_ambiguous"
+     }
+    ],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"flag\">\nwhatever\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"flag\">\nwhatever\n</tool>"
+  },
+  {
+   "id": "coerce-int",
+   "why": "按 schema 转 integer",
+   "text": "<tool name=\"bash\">\n<arg name=\"command\">e</arg>\n<arg name=\"timeout\">30</arg>\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     83
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "bash",
+      "{\"command\": \"e\", \"timeout\": 30}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n\n",
+   "strip_dangling": "<tool name=\"bash\">\n<arg name=\"command\">e</arg>\n<arg name=\"timeout\">30</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"bash\">\n<arg name=\"command\">e</arg>\n<arg name=\"timeout\">30</arg>\n</tool>"
+  },
+  {
+   "id": "coerce-int-fallback",
+   "why": "转不动 ⇒ 原样保留字符串 + diag（不许静默丢）",
+   "text": "<tool name=\"bash\">\n<arg name=\"command\">e</arg>\n<arg name=\"timeout\">soon</arg>\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     85
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "bash",
+      "{\"command\": \"e\", \"timeout\": \"soon\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {
+    "arg_type_fallback": [
+     "bash.timeout"
+    ]
+   },
+   "strip_all": "\n\n",
+   "strip_dangling": "<tool name=\"bash\">\n<arg name=\"command\">e</arg>\n<arg name=\"timeout\">soon</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"bash\">\n<arg name=\"command\">e</arg>\n<arg name=\"timeout\">soon</arg>\n</tool>"
+  },
+  {
+   "id": "coerce-bool",
+   "why": "按 schema 转 boolean",
+   "text": "<tool name=\"flag\">\n<arg name=\"on\">TRUE</arg>\n<arg name=\"n\">1.5</arg>\n</tool>",
+   "allowed": [
+    "flag"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "flag",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "on": {
+         "type": "boolean"
+        },
+        "n": {
+         "type": "number"
+        },
+        "obj": {
+         "type": "object"
+        }
+       },
+       "required": []
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     76
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "flag",
+      "{\"on\": true, \"n\": 1.5}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n\n",
+   "strip_dangling": "<tool name=\"flag\">\n<arg name=\"on\">TRUE</arg>\n<arg name=\"n\">1.5</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"flag\">\n<arg name=\"on\">TRUE</arg>\n<arg name=\"n\">1.5</arg>\n</tool>"
+  },
+  {
+   "id": "truncated",
+   "why": "没闭合 ⇒ 整块拒派（半截命令不许执行）",
+   "text": "<tool name=\"bash\">\n<arg name=\"command\">\nrm -rf /",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     48
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "bash",
+      "reason": "truncated_tag"
+     }
+    ],
+    "truncated": true
+   },
+   "diag": {},
+   "strip_all": "\n\nrm -rf /",
+   "strip_dangling": "\n\nrm -rf /",
+   "strip_dangling_aggressive": "\n\nrm -rf /"
+  },
+  {
+   "id": "name-rejected",
+   "why": "白名单外 ⇒ 拒派",
+   "text": "<tool name=\"nope\">\nx\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     28
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "nope",
+      "reason": "name_rejected"
+     }
+    ],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"nope\">\nx\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"nope\">\nx\n</tool>"
+  },
+  {
+   "id": "no-name",
+   "why": "开标签没名字 ⇒ 拒派",
+   "text": "<tool>\nx\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     16
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "?",
+      "reason": "no_name"
+     }
+    ],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool>\nx\n</tool>",
+   "strip_dangling_aggressive": "<tool>\nx\n</tool>"
+  },
+  {
+   "id": "inline-mention",
+   "why": "行内「提到」标签不算调用（不许吃掉正文）",
+   "text": "正文里说一句 <tool name=\"bash\"> 但不是调用",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [],
+   "expect": {
+    "calls": [],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "正文里说一句  但不是调用",
+   "strip_dangling": "正文里说一句  但不是调用",
+   "strip_dangling_aggressive": "正文里说一句  但不是调用"
+  },
+  {
+   "id": "two-blocks",
+   "why": "多个块 ⇒ 多个调用，顺序保持",
+   "text": "<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</tool>\n<tool name=\"read\">\n<arg name=\"path\">b</arg>\n</tool>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     51
+    ],
+    [
+     52,
+     103
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"a\"}"
+     ],
+     [
+      "read",
+      "{\"path\": \"b\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n\n\n",
+   "strip_dangling": "<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</tool>\n<tool name=\"read\">\n<arg name=\"path\">b</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</tool>\n<tool name=\"read\">\n<arg name=\"path\">b</arg>\n</tool>"
+  },
+  {
+   "id": "nested",
+   "why": "嵌套开标签：只派最后一个（不许跨块吞）",
+   "text": "<tool name=\"read\">\n<tool name=\"read\">\n<arg name=\"path\">x</arg>\n</tool>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     70
+    ],
+    [
+     19,
+     70
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"x\"}"
+     ],
+     [
+      "read",
+      "{\"path\": \"x\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "\n<tool name=\"read\">\n<arg name=\"path\">x</arg>\n</tool>",
+   "strip_dangling_aggressive": "\n<tool name=\"read\">\n<arg name=\"path\">x</arg>\n</tool>"
+  },
+  {
+   "id": "arg-unclosed",
+   "why": "参数开标签有、收尾没 ⇒ 拒派",
+   "text": "<tool name=\"bash\">\n<arg name=\"command\">ls\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     49
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "bash",
+      "reason": "arg_unclosed"
+     }
+    ],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"bash\">\nls\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"bash\">\nls\n</tool>"
+  },
+  {
+   "id": "zero-width",
+   "why": "标签名里夹零宽字符的收尾也认",
+   "text": "<tool name=\"read\">\n<arg name=\"path\">z</arg>\n</in​voke>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     54
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "read",
+      "reason": "truncated_tag"
+     }
+    ],
+    "truncated": true
+   },
+   "diag": {},
+   "strip_all": "\n</in​voke>",
+   "strip_dangling": "\n<arg name=\"path\">z</arg>\n</in​voke>",
+   "strip_dangling_aggressive": "\n<arg name=\"path\">z</arg>\n</in​voke>"
+  },
+  {
+   "id": "empty",
+   "why": "空正文",
+   "text": "",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [],
+   "expect": {
+    "calls": [],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "",
+   "strip_dangling_aggressive": ""
+  },
+  {
+   "id": "single-required-1of2",
+   "why": "⑤ 两个参数、只有一个必填 ⇒ 用那一个",
+   "text": "<tool name=\"edit1\">\nbody text\n</tool>",
+   "allowed": [
+    "edit1"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "edit1",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     37
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "edit1",
+      "{\"path\": \"body text\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {
+    "args_single_required": [
+     "edit1"
+    ]
+   },
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"edit1\">\nbody text\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"edit1\">\nbody text\n</tool>"
+  },
+  {
+   "id": "attr-quotes",
+   "why": "属性值的三种引号形态（双/单/无）",
+   "text": "<tool name='bash' command=ls timeout='30'>\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     50
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "bash",
+      "{\"command\": \"ls\", \"timeout\": 30}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name='bash' command=ls timeout='30'>\n</tool>",
+   "strip_dangling_aggressive": "<tool name='bash' command=ls timeout='30'>\n</tool>"
+  },
+  {
+   "id": "name-with-spaces",
+   "why": "name 两侧空白要 strip",
+   "text": "<tool name=\"  bash  \">\n<arg name=\"command\">ls</arg>\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     59
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "bash",
+      "{\"command\": \"ls\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "<tool name=\"  bash  \">\n<arg name=\"command\">ls</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"  bash  \">\n<arg name=\"command\">ls</arg>\n</tool>"
+  },
+  {
+   "id": "uppercase-tag",
+   "why": "标签大小写不敏感",
+   "text": "<TOOL NAME=\"bash\">\n<ARG NAME=\"command\">ls</ARG>\n</TOOL>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     55
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "?",
+      "reason": "no_name"
+     }
+    ],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "<TOOL NAME=\"bash\">\n<ARG NAME=\"command\">ls</ARG>\n</TOOL>",
+   "strip_dangling_aggressive": "<TOOL NAME=\"bash\">\n<ARG NAME=\"command\">ls</ARG>\n</TOOL>"
+  },
+  {
+   "id": "args-suffix-close",
+   "why": "</args> 这类变体也算参数收尾（</arg[a-z]*>）",
+   "text": "<tool name=\"bash\">\n<arg name=\"command\">ls\n</args>\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     57
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "bash",
+      "{\"command\": \"ls\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"bash\">\nls\n</args>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"bash\">\nls\n</args>\n</tool>"
+  },
+  {
+   "id": "arg-no-name",
+   "why": "参数开标签没名字 ⇒ 拒派（不许瞎认）",
+   "text": "<tool name=\"bash\">\n<arg>\nls\n</arg>\n</tool>",
+   "allowed": [
+    "bash"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     42
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "bash",
+      "reason": "arg_no_name"
+     }
+    ],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "<tool name=\"bash\">\n<arg>\nls\n</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"bash\">\n<arg>\nls\n</arg>\n</tool>"
+  },
+  {
+   "id": "arg-close-parameter",
+   "why": "开 <arg> 收 </parameter>（混写）",
+   "text": "<tool name=\"read\">\n<arg name=\"path\">p\n</parameter>\n</tool>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     58
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"p\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "<tool name=\"read\">\np\n\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"read\">\np\n\n</tool>"
+  },
+  {
+   "id": "json-body-array",
+   "why": "③ body 是 JSON 数组 ⇒ 不是 dict ⇒ 退回单参数规则",
+   "text": "<tool name=\"read\">\n[\"x\"]\n</tool>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     32
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"[\\\"x\\\"]\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"read\">\n[\"x\"]\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"read\">\n[\"x\"]\n</tool>"
+  },
+  {
+   "id": "json-body-not-json",
+   "why": "③ body 不是 JSON ⇒ 退回单参数规则",
+   "text": "<tool name=\"read\">\n{not json}\n</tool>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     37
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"{not json}\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"read\">\n{not json}\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"read\">\n{not json}\n</tool>"
+  },
+  {
+   "id": "coerce-object-ok",
+   "why": "type=object 且 body 是合法 JSON ⇒ 转成对象值",
+   "text": "<tool name=\"obj\">\n<arg name=\"payload\">\n{\"a\": 1}\n</arg>\n<arg name=\"n\">2.5</arg>\n</tool>",
+   "allowed": [
+    "obj"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "obj",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "payload": {
+         "type": "object"
+        },
+        "n": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "payload"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     86
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "obj",
+      "{\"payload\": {\"a\": 1}, \"n\": 2.5}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n\n",
+   "strip_dangling": "<tool name=\"obj\">\n<arg name=\"payload\">\n{\"a\": 1}\n</arg>\n<arg name=\"n\">2.5</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"obj\">\n<arg name=\"payload\">\n{\"a\": 1}\n</arg>\n<arg name=\"n\">2.5</arg>\n</tool>"
+  },
+  {
+   "id": "coerce-object-bad",
+   "why": "type=object 但 JSON 非法 ⇒ 原样字符串 + arg_json_fallback",
+   "text": "<tool name=\"obj\">\n<arg name=\"payload\">\n{oops}\n</arg>\n</tool>",
+   "allowed": [
+    "obj"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "obj",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "payload": {
+         "type": "object"
+        },
+        "n": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "payload"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     60
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "obj",
+      "{\"payload\": \"{oops}\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {
+    "arg_json_fallback": [
+     "obj.payload"
+    ]
+   },
+   "strip_all": "\n",
+   "strip_dangling": "<tool name=\"obj\">\n<arg name=\"payload\">\n{oops}\n</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"obj\">\n<arg name=\"payload\">\n{oops}\n</arg>\n</tool>"
+  },
+  {
+   "id": "multiline-value",
+   "why": "参数值跨多行、标签各占一行 ⇒ 只去掉紧邻标签的那个换行",
+   "text": "<tool name=\"edit1\">\n<arg name=\"content\">\n第一行\n  第二行\n</arg>\n</tool>",
+   "allowed": [
+    "edit1"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "edit1",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "content": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     65
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "edit1",
+      "{\"content\": \"第一行\\n  第二行\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "<tool name=\"edit1\">\n<arg name=\"content\">\n第一行\n  第二行\n</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"edit1\">\n<arg name=\"content\">\n第一行\n  第二行\n</arg>\n</tool>"
+  },
+  {
+   "id": "crlf",
+   "why": "CRLF 换行同样只去一个",
+   "text": "<tool name=\"read\">\r\n<arg name=\"path\">\r\nc.txt\r\n</arg>\r\n</tool>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     61
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"c.txt\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\r\n",
+   "strip_dangling": "<tool name=\"read\">\r\n<arg name=\"path\">\r\nc.txt\r\n</arg>\r\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"read\">\r\n<arg name=\"path\">\r\nc.txt\r\n</arg>\r\n</tool>"
+  },
+  {
+   "id": "empty-allowed",
+   "why": "白名单为空 ⇒ 一律拒派",
+   "text": "<tool name=\"bash\">\n<arg name=\"command\">ls</arg>\n</tool>",
+   "allowed": [],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "bash",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        },
+        "timeout": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     55
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "bash",
+      "reason": "name_rejected"
+     }
+    ],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "<tool name=\"bash\">\n<arg name=\"command\">ls</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"bash\">\n<arg name=\"command\">ls</arg>\n</tool>"
+  },
+  {
+   "id": "junk-multi",
+   "why": "块收尾后跟多个外来残片 ⇒ 全部剥掉",
+   "text": "<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</tool>\n</function>\n<tool_call>\n</tool_call>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     88
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"a\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n\n\n",
+   "strip_dangling": "<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</tool>\n\n<tool_call>\n</tool_call>",
+   "strip_dangling_aggressive": "<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</tool>\n\n<tool_call>\n</tool_call>"
+  },
+  {
+   "id": "text-around-block",
+   "why": "调用块前后各有正文 ⇒ spans 只覆盖块",
+   "text": "前面的正文\n<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</tool>\n后面的正文",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     6,
+     57
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"a\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "前面的正文\n\n\n后面的正文",
+   "strip_dangling": "前面的正文\n<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</tool>\n后面的正文",
+   "strip_dangling_aggressive": "前面的正文\n<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</tool>\n后面的正文"
+  },
+  {
+   "id": "attr-overridden-by-arg",
+   "why": "同名参数：<arg> 覆盖开标签属性",
+   "text": "<tool name=\"read\" path=\"from-attr\">\n<arg name=\"path\">from-arg</arg>\n</tool>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     75
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"from-arg\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "<tool name=\"read\" path=\"from-attr\">\n<arg name=\"path\">from-arg</arg>\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"read\" path=\"from-attr\">\n<arg name=\"path\">from-arg</arg>\n</tool>"
+  },
+  {
+   "id": "three-levels",
+   "why": "三层嵌套开标签（上游写残的极端形状）",
+   "text": "<tool name=\"read\">\n<tool name=\"read\">\n<tool name=\"read\">\n<arg name=\"path\">x</arg>\n</tool>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     89
+    ],
+    [
+     19,
+     89
+    ],
+    [
+     38,
+     89
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"x\"}"
+     ],
+     [
+      "read",
+      "{\"path\": \"x\"}"
+     ],
+     [
+      "read",
+      "{\"path\": \"x\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n",
+   "strip_dangling": "\n\n<tool name=\"read\">\n<arg name=\"path\">x</arg>\n</tool>",
+   "strip_dangling_aggressive": "\n\n<tool name=\"read\">\n<arg name=\"path\">x</arg>\n</tool>"
+  },
+  {
+   "id": "no-props",
+   "why": "工具没有任何参数（schema 空）且 body 空 ⇒ 派出空参数表",
+   "text": "<tool name=\"noop\">\n</tool>",
+   "allowed": [
+    "noop"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "noop",
+      "parameters": {
+       "type": "object",
+       "properties": {},
+       "required": []
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     26
+    ]
+   ],
+   "expect": {
+    "calls": [],
+    "blocked": [
+     {
+      "name": "noop",
+      "reason": "arg_ambiguous"
+     }
+    ],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "",
+   "strip_dangling": "<tool name=\"noop\">\n</tool>",
+   "strip_dangling_aggressive": "<tool name=\"noop\">\n</tool>"
+  },
+  {
+   "id": "foreign-close-zw",
+   "why": "零宽字符在标签名**之前**才被容忍（</invoke>）",
+   "text": "<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</​invoke>",
+   "allowed": [
+    "read"
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ],
+   "spans": [
+    [
+     0,
+     54
+    ]
+   ],
+   "expect": {
+    "calls": [
+     [
+      "read",
+      "{\"path\": \"a\"}"
+     ]
+    ],
+    "blocked": [],
+    "truncated": false
+   },
+   "diag": {},
+   "strip_all": "\n</​invoke>",
+   "strip_dangling": "\n<arg name=\"path\">a</arg>\n</​invoke>",
+   "strip_dangling_aggressive": "\n<arg name=\"path\">a</arg>\n</​invoke>"
+  }
+ ],
+ "strips": [
+  {
+   "id": "strip-whole-block",
+   "text": "你好\n<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</tool>\n再见",
+   "strip_all": "你好\n\n\n再见",
+   "strip_dangling": "你好\n<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</tool>\n再见",
+   "strip_dangling_aggressive": "你好\n<tool name=\"read\">\n<arg name=\"path\">a</arg>\n</tool>\n再见"
+  },
+  {
+   "id": "strip-orphan-arg",
+   "text": "派发后残留\n<arg name=\"path\">a</arg>",
+   "strip_all": "派发后残留\n",
+   "strip_dangling": "派发后残留\n<arg name=\"path\">a</arg>",
+   "strip_dangling_aggressive": "派发后残留\n<arg name=\"path\">a</arg>"
+  },
+  {
+   "id": "strip-dangling-open",
+   "text": "头\n<tool name=\"read\">\n尾",
+   "strip_all": "头\n\n尾",
+   "strip_dangling": "头\n\n尾",
+   "strip_dangling_aggressive": "头\n\n尾"
+  },
+  {
+   "id": "strip-backtick",
+   "text": "正文讨论 <arg> 与 </arg> 但不该被吃：`</parameter>`",
+   "strip_all": "正文讨论  但不该被吃：``",
+   "strip_dangling": "正文讨论 <arg> 与 </arg> 但不该被吃：`</parameter>`",
+   "strip_dangling_aggressive": "正文讨论 <arg> 与 </arg> 但不该被吃：``"
+  }
+ ],
+ "corpus": {
+  "allowed": [
+   "edit",
+   "glob",
+   "grep",
+   "question",
+   "read",
+   "shell",
+   "skill",
+   "subagent",
+   "todowrite",
+   "webfetch",
+   "websearch",
+   "write",
+   "execute"
+  ],
+  "count": 199,
+  "items": [
+   {
+    "id": "0001",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 9400,
+    "strip_all_hash": "ec8e003be9bbb7d0",
+    "strip_dangling_len": 9400,
+    "strip_dangling_hash": "ec8e003be9bbb7d0"
+   },
+   {
+    "id": "0002",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 12639,
+    "strip_all_hash": "d2953ae6c748abd4",
+    "strip_dangling_len": 12639,
+    "strip_dangling_hash": "d2953ae6c748abd4"
+   },
+   {
+    "id": "0003",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3694,
+    "strip_all_hash": "6c42044e59b792a2",
+    "strip_dangling_len": 3694,
+    "strip_dangling_hash": "6c42044e59b792a2"
+   },
+   {
+    "id": "0004",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 8815,
+    "strip_all_hash": "90421f0a3fdc76bd",
+    "strip_dangling_len": 8815,
+    "strip_dangling_hash": "90421f0a3fdc76bd"
+   },
+   {
+    "id": "0005",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 14806,
+    "strip_all_hash": "5842ef7b29207571",
+    "strip_dangling_len": 14806,
+    "strip_dangling_hash": "5842ef7b29207571"
+   },
+   {
+    "id": "0006",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 4602,
+    "strip_all_hash": "345715d725580446",
+    "strip_dangling_len": 4602,
+    "strip_dangling_hash": "345715d725580446"
+   },
+   {
+    "id": "0007",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 16084,
+    "strip_all_hash": "e9fa92828ac5559a",
+    "strip_dangling_len": 16084,
+    "strip_dangling_hash": "e9fa92828ac5559a"
+   },
+   {
+    "id": "0008",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 4500,
+    "strip_all_hash": "52da05494d7b032a",
+    "strip_dangling_len": 4500,
+    "strip_dangling_hash": "52da05494d7b032a"
+   },
+   {
+    "id": "0009",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 8117,
+    "strip_all_hash": "cf8f4673d2100f2d",
+    "strip_dangling_len": 8117,
+    "strip_dangling_hash": "cf8f4673d2100f2d"
+   },
+   {
+    "id": "0010",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 11439,
+    "strip_all_hash": "d89b100293a10a62",
+    "strip_dangling_len": 11439,
+    "strip_dangling_hash": "d89b100293a10a62"
+   },
+   {
+    "id": "0011",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 6885,
+    "strip_all_hash": "0a2aa6cdfe27f7c5",
+    "strip_dangling_len": 6885,
+    "strip_dangling_hash": "0a2aa6cdfe27f7c5"
+   },
+   {
+    "id": "0012",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 16018,
+    "strip_all_hash": "693ff16364937159",
+    "strip_dangling_len": 16018,
+    "strip_dangling_hash": "693ff16364937159"
+   },
+   {
+    "id": "0013",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 6493,
+    "strip_all_hash": "ccfb3bf1f6a9c808",
+    "strip_dangling_len": 6493,
+    "strip_dangling_hash": "ccfb3bf1f6a9c808"
+   },
+   {
+    "id": "0014",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 9027,
+    "strip_all_hash": "849be6cdbf19ce8e",
+    "strip_dangling_len": 9027,
+    "strip_dangling_hash": "849be6cdbf19ce8e"
+   },
+   {
+    "id": "0015",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 9311,
+    "strip_all_hash": "1725dd98f605966c",
+    "strip_dangling_len": 9311,
+    "strip_dangling_hash": "1725dd98f605966c"
+   },
+   {
+    "id": "0016",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 10360,
+    "strip_all_hash": "a59cd91867df2970",
+    "strip_dangling_len": 10360,
+    "strip_dangling_hash": "a59cd91867df2970"
+   },
+   {
+    "id": "0017",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 6028,
+    "strip_all_hash": "272bd426f6f70251",
+    "strip_dangling_len": 6028,
+    "strip_dangling_hash": "272bd426f6f70251"
+   },
+   {
+    "id": "0018",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 9238,
+    "strip_all_hash": "aedf108f07a8e027",
+    "strip_dangling_len": 9238,
+    "strip_dangling_hash": "aedf108f07a8e027"
+   },
+   {
+    "id": "0019",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 8813,
+    "strip_all_hash": "975b2da5872d791a",
+    "strip_dangling_len": 8813,
+    "strip_dangling_hash": "975b2da5872d791a"
+   },
+   {
+    "id": "0020",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 6159,
+    "strip_all_hash": "8db191f209035dd5",
+    "strip_dangling_len": 6159,
+    "strip_dangling_hash": "8db191f209035dd5"
+   },
+   {
+    "id": "0021",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 5998,
+    "strip_all_hash": "474b544d3d918e10",
+    "strip_dangling_len": 5998,
+    "strip_dangling_hash": "474b544d3d918e10"
+   },
+   {
+    "id": "0022",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 12948,
+    "strip_all_hash": "1b9679cd1dba3662",
+    "strip_dangling_len": 12948,
+    "strip_dangling_hash": "1b9679cd1dba3662"
+   },
+   {
+    "id": "0023",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3171,
+    "strip_all_hash": "abd52c21a3a40173",
+    "strip_dangling_len": 3171,
+    "strip_dangling_hash": "abd52c21a3a40173"
+   },
+   {
+    "id": "0024",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1697,
+    "strip_all_hash": "df2ae87b50bb2bc7",
+    "strip_dangling_len": 1697,
+    "strip_dangling_hash": "df2ae87b50bb2bc7"
+   },
+   {
+    "id": "0025",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 19391,
+    "strip_all_hash": "aae25f507bf71c0d",
+    "strip_dangling_len": 19391,
+    "strip_dangling_hash": "aae25f507bf71c0d"
+   },
+   {
+    "id": "0026",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 9224,
+    "strip_all_hash": "0776b0493878a4ab",
+    "strip_dangling_len": 9224,
+    "strip_dangling_hash": "0776b0493878a4ab"
+   },
+   {
+    "id": "0027",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 58,
+    "strip_all_hash": "e7cd1abac7f0be82",
+    "strip_dangling_len": 58,
+    "strip_dangling_hash": "e7cd1abac7f0be82"
+   },
+   {
+    "id": "0028",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 58,
+    "strip_all_hash": "e7cd1abac7f0be82",
+    "strip_dangling_len": 58,
+    "strip_dangling_hash": "e7cd1abac7f0be82"
+   },
+   {
+    "id": "0029",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 9385,
+    "strip_all_hash": "c0f22485571cfe43",
+    "strip_dangling_len": 9385,
+    "strip_dangling_hash": "c0f22485571cfe43"
+   },
+   {
+    "id": "0030",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 15059,
+    "strip_all_hash": "60eee71b51e8639b",
+    "strip_dangling_len": 15059,
+    "strip_dangling_hash": "60eee71b51e8639b"
+   },
+   {
+    "id": "0031",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 70,
+    "strip_all_hash": "d828f1d0eb77ae34",
+    "strip_dangling_len": 70,
+    "strip_dangling_hash": "d828f1d0eb77ae34"
+   },
+   {
+    "id": "0032",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3627,
+    "strip_all_hash": "b3cea2929b6f85fb",
+    "strip_dangling_len": 3627,
+    "strip_dangling_hash": "b3cea2929b6f85fb"
+   },
+   {
+    "id": "0033",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 9462,
+    "strip_all_hash": "e2f742909e49f97d",
+    "strip_dangling_len": 9462,
+    "strip_dangling_hash": "e2f742909e49f97d"
+   },
+   {
+    "id": "0034",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 6126,
+    "strip_all_hash": "916df25619e7ae7a",
+    "strip_dangling_len": 6126,
+    "strip_dangling_hash": "916df25619e7ae7a"
+   },
+   {
+    "id": "0035",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 16341,
+    "strip_all_hash": "53dabd915862e66a",
+    "strip_dangling_len": 16341,
+    "strip_dangling_hash": "53dabd915862e66a"
+   },
+   {
+    "id": "0036",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1738,
+    "strip_all_hash": "aac6daa2b5a352c3",
+    "strip_dangling_len": 1738,
+    "strip_dangling_hash": "aac6daa2b5a352c3"
+   },
+   {
+    "id": "0037",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 58,
+    "strip_all_hash": "e7cd1abac7f0be82",
+    "strip_dangling_len": 58,
+    "strip_dangling_hash": "e7cd1abac7f0be82"
+   },
+   {
+    "id": "0038",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 9813,
+    "strip_all_hash": "bc894e08b3cfd5be",
+    "strip_dangling_len": 9813,
+    "strip_dangling_hash": "bc894e08b3cfd5be"
+   },
+   {
+    "id": "0039",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 4465,
+    "strip_all_hash": "8e0e76667a171e44",
+    "strip_dangling_len": 4465,
+    "strip_dangling_hash": "8e0e76667a171e44"
+   },
+   {
+    "id": "0040",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 11212,
+    "strip_all_hash": "a3236f656a4d8718",
+    "strip_dangling_len": 11212,
+    "strip_dangling_hash": "a3236f656a4d8718"
+   },
+   {
+    "id": "0041",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3718,
+    "strip_all_hash": "be804d86735d18e0",
+    "strip_dangling_len": 3718,
+    "strip_dangling_hash": "be804d86735d18e0"
+   },
+   {
+    "id": "0042",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 7348,
+    "strip_all_hash": "f06fedc657e80aef",
+    "strip_dangling_len": 7348,
+    "strip_dangling_hash": "f06fedc657e80aef"
+   },
+   {
+    "id": "0043",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3096,
+    "strip_all_hash": "0222d686ed8778e8",
+    "strip_dangling_len": 3096,
+    "strip_dangling_hash": "0222d686ed8778e8"
+   },
+   {
+    "id": "0044",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3632,
+    "strip_all_hash": "8bfd54cc8767ce9a",
+    "strip_dangling_len": 3632,
+    "strip_dangling_hash": "8bfd54cc8767ce9a"
+   },
+   {
+    "id": "0045",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 433,
+    "strip_all_hash": "427ff261a5d79418",
+    "strip_dangling_len": 433,
+    "strip_dangling_hash": "427ff261a5d79418"
+   },
+   {
+    "id": "0046",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3798,
+    "strip_all_hash": "8414fc14c9b8fa27",
+    "strip_dangling_len": 3798,
+    "strip_dangling_hash": "8414fc14c9b8fa27"
+   },
+   {
+    "id": "0047",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 999,
+    "strip_all_hash": "fabca0d20116c06b",
+    "strip_dangling_len": 999,
+    "strip_dangling_hash": "fabca0d20116c06b"
+   },
+   {
+    "id": "0048",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 9297,
+    "strip_all_hash": "3b3b67802604b8b8",
+    "strip_dangling_len": 9297,
+    "strip_dangling_hash": "3b3b67802604b8b8"
+   },
+   {
+    "id": "0049",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3092,
+    "strip_all_hash": "a776c9124d46bdf7",
+    "strip_dangling_len": 3092,
+    "strip_dangling_hash": "a776c9124d46bdf7"
+   },
+   {
+    "id": "0050",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1136,
+    "strip_all_hash": "ee603133f592f29b",
+    "strip_dangling_len": 1136,
+    "strip_dangling_hash": "ee603133f592f29b"
+   },
+   {
+    "id": "0051",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3255,
+    "strip_all_hash": "9100894734b6ffbc",
+    "strip_dangling_len": 3255,
+    "strip_dangling_hash": "9100894734b6ffbc"
+   },
+   {
+    "id": "0052",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1756,
+    "strip_all_hash": "3bb7ba038607c40c",
+    "strip_dangling_len": 1756,
+    "strip_dangling_hash": "3bb7ba038607c40c"
+   },
+   {
+    "id": "0053",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 6006,
+    "strip_all_hash": "44b537cf0aca7454",
+    "strip_dangling_len": 6006,
+    "strip_dangling_hash": "44b537cf0aca7454"
+   },
+   {
+    "id": "0054",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3259,
+    "strip_all_hash": "8de6b731231dba5d",
+    "strip_dangling_len": 3259,
+    "strip_dangling_hash": "8de6b731231dba5d"
+   },
+   {
+    "id": "0055",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 208,
+    "strip_all_hash": "d54f0bdca763b300",
+    "strip_dangling_len": 208,
+    "strip_dangling_hash": "d54f0bdca763b300"
+   },
+   {
+    "id": "0056",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2963,
+    "strip_all_hash": "2095a9b6af5b91d1",
+    "strip_dangling_len": 2963,
+    "strip_dangling_hash": "2095a9b6af5b91d1"
+   },
+   {
+    "id": "0057",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3480,
+    "strip_all_hash": "a16f0d28206569cc",
+    "strip_dangling_len": 3480,
+    "strip_dangling_hash": "a16f0d28206569cc"
+   },
+   {
+    "id": "0058",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3140,
+    "strip_all_hash": "22f1ec61cb2e8b90",
+    "strip_dangling_len": 3140,
+    "strip_dangling_hash": "22f1ec61cb2e8b90"
+   },
+   {
+    "id": "0059",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 4102,
+    "strip_all_hash": "b90ff097a3e54b19",
+    "strip_dangling_len": 4102,
+    "strip_dangling_hash": "b90ff097a3e54b19"
+   },
+   {
+    "id": "0060",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1760,
+    "strip_all_hash": "be7bf7fee5375de6",
+    "strip_dangling_len": 1760,
+    "strip_dangling_hash": "be7bf7fee5375de6"
+   },
+   {
+    "id": "0061",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3220,
+    "strip_all_hash": "7e45d95141ad0e96",
+    "strip_dangling_len": 3220,
+    "strip_dangling_hash": "7e45d95141ad0e96"
+   },
+   {
+    "id": "0062",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2258,
+    "strip_all_hash": "cc5e47faf86377d3",
+    "strip_dangling_len": 2258,
+    "strip_dangling_hash": "cc5e47faf86377d3"
+   },
+   {
+    "id": "0063",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 6638,
+    "strip_all_hash": "de9c85f9bfbe9ebd",
+    "strip_dangling_len": 6638,
+    "strip_dangling_hash": "de9c85f9bfbe9ebd"
+   },
+   {
+    "id": "0064",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 5524,
+    "strip_all_hash": "73a1d70cd9de8cb3",
+    "strip_dangling_len": 5524,
+    "strip_dangling_hash": "73a1d70cd9de8cb3"
+   },
+   {
+    "id": "0065",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1153,
+    "strip_all_hash": "69d35fc95eb5fc5f",
+    "strip_dangling_len": 1153,
+    "strip_dangling_hash": "69d35fc95eb5fc5f"
+   },
+   {
+    "id": "0066",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1643,
+    "strip_all_hash": "ac88f25155259d77",
+    "strip_dangling_len": 1643,
+    "strip_dangling_hash": "ac88f25155259d77"
+   },
+   {
+    "id": "0067",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1743,
+    "strip_all_hash": "eb68e4c92e9f3cfd",
+    "strip_dangling_len": 1743,
+    "strip_dangling_hash": "eb68e4c92e9f3cfd"
+   },
+   {
+    "id": "0068",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2892,
+    "strip_all_hash": "b535029128a0a462",
+    "strip_dangling_len": 2892,
+    "strip_dangling_hash": "b535029128a0a462"
+   },
+   {
+    "id": "0069",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 7502,
+    "strip_all_hash": "ffe6b54fc84bf491",
+    "strip_dangling_len": 7502,
+    "strip_dangling_hash": "ffe6b54fc84bf491"
+   },
+   {
+    "id": "0070",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 5508,
+    "strip_all_hash": "490a6451949b4ffd",
+    "strip_dangling_len": 5508,
+    "strip_dangling_hash": "490a6451949b4ffd"
+   },
+   {
+    "id": "0071",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2251,
+    "strip_all_hash": "94e2dad06430469a",
+    "strip_dangling_len": 2251,
+    "strip_dangling_hash": "94e2dad06430469a"
+   },
+   {
+    "id": "0072",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3031,
+    "strip_all_hash": "37fc7d73166349e9",
+    "strip_dangling_len": 3031,
+    "strip_dangling_hash": "37fc7d73166349e9"
+   },
+   {
+    "id": "0073",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2812,
+    "strip_all_hash": "03352d24b5eb9b02",
+    "strip_dangling_len": 2812,
+    "strip_dangling_hash": "03352d24b5eb9b02"
+   },
+   {
+    "id": "0074",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2854,
+    "strip_all_hash": "977f0d552529ce66",
+    "strip_dangling_len": 2854,
+    "strip_dangling_hash": "977f0d552529ce66"
+   },
+   {
+    "id": "0075",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3127,
+    "strip_all_hash": "b4ede93435922da2",
+    "strip_dangling_len": 3127,
+    "strip_dangling_hash": "b4ede93435922da2"
+   },
+   {
+    "id": "0076",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 4922,
+    "strip_all_hash": "faec96f49af7d5c5",
+    "strip_dangling_len": 4922,
+    "strip_dangling_hash": "faec96f49af7d5c5"
+   },
+   {
+    "id": "0077",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1603,
+    "strip_all_hash": "8b9c49ed8aa9e3e7",
+    "strip_dangling_len": 1603,
+    "strip_dangling_hash": "8b9c49ed8aa9e3e7"
+   },
+   {
+    "id": "0078",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 186,
+    "strip_all_hash": "fe747bf7868003c5",
+    "strip_dangling_len": 186,
+    "strip_dangling_hash": "fe747bf7868003c5"
+   },
+   {
+    "id": "0079",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 4322,
+    "strip_all_hash": "aee9f79f95e1c231",
+    "strip_dangling_len": 4322,
+    "strip_dangling_hash": "aee9f79f95e1c231"
+   },
+   {
+    "id": "0080",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1706,
+    "strip_all_hash": "64bb802b5838e7fd",
+    "strip_dangling_len": 1706,
+    "strip_dangling_hash": "64bb802b5838e7fd"
+   },
+   {
+    "id": "0081",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2796,
+    "strip_all_hash": "089321cd13e49d35",
+    "strip_dangling_len": 2796,
+    "strip_dangling_hash": "089321cd13e49d35"
+   },
+   {
+    "id": "0082",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 10379,
+    "strip_all_hash": "08b4b564e26366da",
+    "strip_dangling_len": 10379,
+    "strip_dangling_hash": "08b4b564e26366da"
+   },
+   {
+    "id": "0083",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 5128,
+    "strip_all_hash": "8de0637b51e08c28",
+    "strip_dangling_len": 5128,
+    "strip_dangling_hash": "8de0637b51e08c28"
+   },
+   {
+    "id": "0084",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 6849,
+    "strip_all_hash": "5489b128f6e70242",
+    "strip_dangling_len": 6849,
+    "strip_dangling_hash": "5489b128f6e70242"
+   },
+   {
+    "id": "0085",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2312,
+    "strip_all_hash": "18d94825bcc6cb15",
+    "strip_dangling_len": 2312,
+    "strip_dangling_hash": "18d94825bcc6cb15"
+   },
+   {
+    "id": "0086",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 9413,
+    "strip_all_hash": "221139f1e8dccc63",
+    "strip_dangling_len": 9413,
+    "strip_dangling_hash": "221139f1e8dccc63"
+   },
+   {
+    "id": "0087",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1717,
+    "strip_all_hash": "c11434972302b199",
+    "strip_dangling_len": 1717,
+    "strip_dangling_hash": "c11434972302b199"
+   },
+   {
+    "id": "0088",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 8370,
+    "strip_all_hash": "6a18c4454560d41c",
+    "strip_dangling_len": 8370,
+    "strip_dangling_hash": "6a18c4454560d41c"
+   },
+   {
+    "id": "0089",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1051,
+    "strip_all_hash": "4cfc9a9b3095c754",
+    "strip_dangling_len": 1051,
+    "strip_dangling_hash": "4cfc9a9b3095c754"
+   },
+   {
+    "id": "0090",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 8842,
+    "strip_all_hash": "1d07c5ab76f4390d",
+    "strip_dangling_len": 8842,
+    "strip_dangling_hash": "1d07c5ab76f4390d"
+   },
+   {
+    "id": "0091",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2348,
+    "strip_all_hash": "16e7b581bd62e7f1",
+    "strip_dangling_len": 2348,
+    "strip_dangling_hash": "16e7b581bd62e7f1"
+   },
+   {
+    "id": "0092",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 714,
+    "strip_all_hash": "97c16713a96bfca7",
+    "strip_dangling_len": 714,
+    "strip_dangling_hash": "97c16713a96bfca7"
+   },
+   {
+    "id": "0093",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2766,
+    "strip_all_hash": "e8233873f009085c",
+    "strip_dangling_len": 2766,
+    "strip_dangling_hash": "e8233873f009085c"
+   },
+   {
+    "id": "0094",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2705,
+    "strip_all_hash": "438088cdc1e42b70",
+    "strip_dangling_len": 2705,
+    "strip_dangling_hash": "438088cdc1e42b70"
+   },
+   {
+    "id": "0095",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3511,
+    "strip_all_hash": "01719f9a5c7d2a5d",
+    "strip_dangling_len": 3511,
+    "strip_dangling_hash": "01719f9a5c7d2a5d"
+   },
+   {
+    "id": "0096",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1198,
+    "strip_all_hash": "1fcf5346890b28e7",
+    "strip_dangling_len": 1198,
+    "strip_dangling_hash": "1fcf5346890b28e7"
+   },
+   {
+    "id": "0097",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3405,
+    "strip_all_hash": "a030423ad02e82af",
+    "strip_dangling_len": 3405,
+    "strip_dangling_hash": "a030423ad02e82af"
+   },
+   {
+    "id": "0098",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 905,
+    "strip_all_hash": "af01eb0d8e28991a",
+    "strip_dangling_len": 905,
+    "strip_dangling_hash": "af01eb0d8e28991a"
+   },
+   {
+    "id": "0099",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 199,
+    "strip_all_hash": "b8ec8f43140111e0",
+    "strip_dangling_len": 199,
+    "strip_dangling_hash": "b8ec8f43140111e0"
+   },
+   {
+    "id": "0100",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1002,
+    "strip_all_hash": "abbecab979b5ffa1",
+    "strip_dangling_len": 1002,
+    "strip_dangling_hash": "abbecab979b5ffa1"
+   },
+   {
+    "id": "0101",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 550,
+    "strip_all_hash": "28a64b5f1d4bba19",
+    "strip_dangling_len": 550,
+    "strip_dangling_hash": "28a64b5f1d4bba19"
+   },
+   {
+    "id": "0102",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2057,
+    "strip_all_hash": "cd39eba75a26c3df",
+    "strip_dangling_len": 2057,
+    "strip_dangling_hash": "cd39eba75a26c3df"
+   },
+   {
+    "id": "0103",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 394,
+    "strip_all_hash": "ec37417abb16268d",
+    "strip_dangling_len": 394,
+    "strip_dangling_hash": "ec37417abb16268d"
+   },
+   {
+    "id": "0104",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3646,
+    "strip_all_hash": "9017888075773ac6",
+    "strip_dangling_len": 3646,
+    "strip_dangling_hash": "9017888075773ac6"
+   },
+   {
+    "id": "0105",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 4155,
+    "strip_all_hash": "5181a362230653f7",
+    "strip_dangling_len": 4155,
+    "strip_dangling_hash": "5181a362230653f7"
+   },
+   {
+    "id": "0106",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 6819,
+    "strip_all_hash": "d964683a68452d43",
+    "strip_dangling_len": 6819,
+    "strip_dangling_hash": "d964683a68452d43"
+   },
+   {
+    "id": "0107",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 6135,
+    "strip_all_hash": "3778c7d63f89f8a5",
+    "strip_dangling_len": 6135,
+    "strip_dangling_hash": "3778c7d63f89f8a5"
+   },
+   {
+    "id": "0108",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1180,
+    "strip_all_hash": "be3dc458bba9fe76",
+    "strip_dangling_len": 1180,
+    "strip_dangling_hash": "be3dc458bba9fe76"
+   },
+   {
+    "id": "0109",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 8543,
+    "strip_all_hash": "a7d199297a2846a1",
+    "strip_dangling_len": 8543,
+    "strip_dangling_hash": "a7d199297a2846a1"
+   },
+   {
+    "id": "0110",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1948,
+    "strip_all_hash": "cfac63f4848c6065",
+    "strip_dangling_len": 1948,
+    "strip_dangling_hash": "cfac63f4848c6065"
+   },
+   {
+    "id": "0111",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 157,
+    "strip_all_hash": "554abc1a1f18b184",
+    "strip_dangling_len": 157,
+    "strip_dangling_hash": "554abc1a1f18b184"
+   },
+   {
+    "id": "0112",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3192,
+    "strip_all_hash": "79a9fc83b05ddd96",
+    "strip_dangling_len": 3192,
+    "strip_dangling_hash": "79a9fc83b05ddd96"
+   },
+   {
+    "id": "0113",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3522,
+    "strip_all_hash": "9e4701d48b8b6ea4",
+    "strip_dangling_len": 3522,
+    "strip_dangling_hash": "9e4701d48b8b6ea4"
+   },
+   {
+    "id": "0114",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1490,
+    "strip_all_hash": "e54480c8434fcd01",
+    "strip_dangling_len": 1490,
+    "strip_dangling_hash": "e54480c8434fcd01"
+   },
+   {
+    "id": "0115",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1864,
+    "strip_all_hash": "2e8588a5cb47aa50",
+    "strip_dangling_len": 1864,
+    "strip_dangling_hash": "2e8588a5cb47aa50"
+   },
+   {
+    "id": "0116",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1072,
+    "strip_all_hash": "ef2d8af01158ecad",
+    "strip_dangling_len": 1072,
+    "strip_dangling_hash": "ef2d8af01158ecad"
+   },
+   {
+    "id": "0117",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3063,
+    "strip_all_hash": "d12dea08ca408c33",
+    "strip_dangling_len": 3063,
+    "strip_dangling_hash": "d12dea08ca408c33"
+   },
+   {
+    "id": "0118",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2971,
+    "strip_all_hash": "ea339c9c9d445fa0",
+    "strip_dangling_len": 2971,
+    "strip_dangling_hash": "ea339c9c9d445fa0"
+   },
+   {
+    "id": "0119",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 50,
+    "strip_all_hash": "b29ec71b1002e43c",
+    "strip_dangling_len": 2121,
+    "strip_dangling_hash": "8e851e5c199d567e"
+   },
+   {
+    "id": "0120",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2336,
+    "strip_all_hash": "4b1d02ba48c01bc8",
+    "strip_dangling_len": 2336,
+    "strip_dangling_hash": "4b1d02ba48c01bc8"
+   },
+   {
+    "id": "0121",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 5051,
+    "strip_all_hash": "a165a3c339d4562e",
+    "strip_dangling_len": 5051,
+    "strip_dangling_hash": "a165a3c339d4562e"
+   },
+   {
+    "id": "0122",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 12453,
+    "strip_all_hash": "ba504fc9a205bce3",
+    "strip_dangling_len": 12453,
+    "strip_dangling_hash": "ba504fc9a205bce3"
+   },
+   {
+    "id": "0123",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2022,
+    "strip_all_hash": "19d316db7724d960",
+    "strip_dangling_len": 2022,
+    "strip_dangling_hash": "19d316db7724d960"
+   },
+   {
+    "id": "0124",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2756,
+    "strip_all_hash": "db9c34a768c58f2d",
+    "strip_dangling_len": 2756,
+    "strip_dangling_hash": "db9c34a768c58f2d"
+   },
+   {
+    "id": "0125",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 727,
+    "strip_all_hash": "ffd71c009d1f92f6",
+    "strip_dangling_len": 727,
+    "strip_dangling_hash": "ffd71c009d1f92f6"
+   },
+   {
+    "id": "0126",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2520,
+    "strip_all_hash": "34434143750132b1",
+    "strip_dangling_len": 2520,
+    "strip_dangling_hash": "34434143750132b1"
+   },
+   {
+    "id": "0127",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2256,
+    "strip_all_hash": "537aa0bf2ca4e7a0",
+    "strip_dangling_len": 2256,
+    "strip_dangling_hash": "537aa0bf2ca4e7a0"
+   },
+   {
+    "id": "0128",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1862,
+    "strip_all_hash": "f046587f9f69567d",
+    "strip_dangling_len": 1862,
+    "strip_dangling_hash": "f046587f9f69567d"
+   },
+   {
+    "id": "0129",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1391,
+    "strip_all_hash": "b8356b440852abef",
+    "strip_dangling_len": 1391,
+    "strip_dangling_hash": "b8356b440852abef"
+   },
+   {
+    "id": "0130",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 13175,
+    "strip_all_hash": "37e52dc5f0e9d54a",
+    "strip_dangling_len": 13175,
+    "strip_dangling_hash": "37e52dc5f0e9d54a"
+   },
+   {
+    "id": "0131",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2238,
+    "strip_all_hash": "a2203b05b3abb7a7",
+    "strip_dangling_len": 2238,
+    "strip_dangling_hash": "a2203b05b3abb7a7"
+   },
+   {
+    "id": "0132",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3298,
+    "strip_all_hash": "dbee23bb93a45b8f",
+    "strip_dangling_len": 3298,
+    "strip_dangling_hash": "dbee23bb93a45b8f"
+   },
+   {
+    "id": "0133",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 5930,
+    "strip_all_hash": "3c81691f5daf678d",
+    "strip_dangling_len": 5930,
+    "strip_dangling_hash": "3c81691f5daf678d"
+   },
+   {
+    "id": "0134",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1173,
+    "strip_all_hash": "2f30d8b5b4a78a94",
+    "strip_dangling_len": 1173,
+    "strip_dangling_hash": "2f30d8b5b4a78a94"
+   },
+   {
+    "id": "0135",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 4317,
+    "strip_all_hash": "249da1ad49e2fe1b",
+    "strip_dangling_len": 4317,
+    "strip_dangling_hash": "249da1ad49e2fe1b"
+   },
+   {
+    "id": "0136",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2940,
+    "strip_all_hash": "bc6f804da8d4c0de",
+    "strip_dangling_len": 2940,
+    "strip_dangling_hash": "bc6f804da8d4c0de"
+   },
+   {
+    "id": "0137",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3245,
+    "strip_all_hash": "10e3d20d4653eaf9",
+    "strip_dangling_len": 3245,
+    "strip_dangling_hash": "10e3d20d4653eaf9"
+   },
+   {
+    "id": "0138",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 12089,
+    "strip_all_hash": "c9cb35624e2c9f91",
+    "strip_dangling_len": 12089,
+    "strip_dangling_hash": "c9cb35624e2c9f91"
+   },
+   {
+    "id": "0139",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 908,
+    "strip_all_hash": "c8d5c6ba5080e2e8",
+    "strip_dangling_len": 908,
+    "strip_dangling_hash": "c8d5c6ba5080e2e8"
+   },
+   {
+    "id": "0140",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2584,
+    "strip_all_hash": "862c84c94c476089",
+    "strip_dangling_len": 2584,
+    "strip_dangling_hash": "862c84c94c476089"
+   },
+   {
+    "id": "0141",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 70,
+    "strip_all_hash": "d828f1d0eb77ae34",
+    "strip_dangling_len": 70,
+    "strip_dangling_hash": "d828f1d0eb77ae34"
+   },
+   {
+    "id": "0142",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 417,
+    "strip_all_hash": "f9503991509211c7",
+    "strip_dangling_len": 417,
+    "strip_dangling_hash": "f9503991509211c7"
+   },
+   {
+    "id": "0143",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 964,
+    "strip_all_hash": "697b8de51bc98b6b",
+    "strip_dangling_len": 964,
+    "strip_dangling_hash": "697b8de51bc98b6b"
+   },
+   {
+    "id": "0144",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1714,
+    "strip_all_hash": "7fd61dcb6b5c1440",
+    "strip_dangling_len": 1714,
+    "strip_dangling_hash": "7fd61dcb6b5c1440"
+   },
+   {
+    "id": "0145",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 884,
+    "strip_all_hash": "30cd845836169318",
+    "strip_dangling_len": 884,
+    "strip_dangling_hash": "30cd845836169318"
+   },
+   {
+    "id": "0146",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 870,
+    "strip_all_hash": "661bef6f4b325faa",
+    "strip_dangling_len": 870,
+    "strip_dangling_hash": "661bef6f4b325faa"
+   },
+   {
+    "id": "0147",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 519,
+    "strip_all_hash": "c777d56dcd8a9b98",
+    "strip_dangling_len": 519,
+    "strip_dangling_hash": "c777d56dcd8a9b98"
+   },
+   {
+    "id": "0148",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1342,
+    "strip_all_hash": "f0324f15ae25b214",
+    "strip_dangling_len": 1342,
+    "strip_dangling_hash": "f0324f15ae25b214"
+   },
+   {
+    "id": "0149",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 772,
+    "strip_all_hash": "0a2a12d1fda5f339",
+    "strip_dangling_len": 772,
+    "strip_dangling_hash": "0a2a12d1fda5f339"
+   },
+   {
+    "id": "0150",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 516,
+    "strip_all_hash": "47b535566a4f6388",
+    "strip_dangling_len": 516,
+    "strip_dangling_hash": "47b535566a4f6388"
+   },
+   {
+    "id": "0151",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 5790,
+    "strip_all_hash": "dad847557867c368",
+    "strip_dangling_len": 5790,
+    "strip_dangling_hash": "dad847557867c368"
+   },
+   {
+    "id": "0152",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 364,
+    "strip_all_hash": "fb5eb8825aa7a9ce",
+    "strip_dangling_len": 364,
+    "strip_dangling_hash": "fb5eb8825aa7a9ce"
+   },
+   {
+    "id": "0153",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 4841,
+    "strip_all_hash": "7767be5c7af849c7",
+    "strip_dangling_len": 4841,
+    "strip_dangling_hash": "7767be5c7af849c7"
+   },
+   {
+    "id": "0154",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 405,
+    "strip_all_hash": "ee0a54f0d0dcacab",
+    "strip_dangling_len": 405,
+    "strip_dangling_hash": "ee0a54f0d0dcacab"
+   },
+   {
+    "id": "0155",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 219,
+    "strip_all_hash": "df5f1a3159d0f3a3",
+    "strip_dangling_len": 219,
+    "strip_dangling_hash": "df5f1a3159d0f3a3"
+   },
+   {
+    "id": "0156",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 8844,
+    "strip_all_hash": "4a4d4b9f8dc056ab",
+    "strip_dangling_len": 8844,
+    "strip_dangling_hash": "4a4d4b9f8dc056ab"
+   },
+   {
+    "id": "0157",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 4642,
+    "strip_all_hash": "004d5ef361dc9b53",
+    "strip_dangling_len": 4642,
+    "strip_dangling_hash": "004d5ef361dc9b53"
+   },
+   {
+    "id": "0158",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 713,
+    "strip_all_hash": "90d157bd1b844834",
+    "strip_dangling_len": 713,
+    "strip_dangling_hash": "90d157bd1b844834"
+   },
+   {
+    "id": "0159",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1296,
+    "strip_all_hash": "84322a1cdca6fd49",
+    "strip_dangling_len": 1296,
+    "strip_dangling_hash": "84322a1cdca6fd49"
+   },
+   {
+    "id": "0160",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 4980,
+    "strip_all_hash": "b2ed0c0a54b5699e",
+    "strip_dangling_len": 4980,
+    "strip_dangling_hash": "b2ed0c0a54b5699e"
+   },
+   {
+    "id": "0161",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 664,
+    "strip_all_hash": "bcec87925721dc88",
+    "strip_dangling_len": 664,
+    "strip_dangling_hash": "bcec87925721dc88"
+   },
+   {
+    "id": "0162",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1163,
+    "strip_all_hash": "5a120ae8689e5942",
+    "strip_dangling_len": 1163,
+    "strip_dangling_hash": "5a120ae8689e5942"
+   },
+   {
+    "id": "0163",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 11881,
+    "strip_all_hash": "a7aab3d87c636379",
+    "strip_dangling_len": 11881,
+    "strip_dangling_hash": "a7aab3d87c636379"
+   },
+   {
+    "id": "0164",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 395,
+    "strip_all_hash": "48485cdd56c33a56",
+    "strip_dangling_len": 395,
+    "strip_dangling_hash": "48485cdd56c33a56"
+   },
+   {
+    "id": "0165",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 387,
+    "strip_all_hash": "a48c5ea7f1a0ee5f",
+    "strip_dangling_len": 387,
+    "strip_dangling_hash": "a48c5ea7f1a0ee5f"
+   },
+   {
+    "id": "0166",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 296,
+    "strip_all_hash": "dbdf813c246b47b4",
+    "strip_dangling_len": 296,
+    "strip_dangling_hash": "dbdf813c246b47b4"
+   },
+   {
+    "id": "0167",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 574,
+    "strip_all_hash": "54759db4a5577697",
+    "strip_dangling_len": 574,
+    "strip_dangling_hash": "54759db4a5577697"
+   },
+   {
+    "id": "0168",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 574,
+    "strip_all_hash": "ad64c18f5a532ced",
+    "strip_dangling_len": 574,
+    "strip_dangling_hash": "ad64c18f5a532ced"
+   },
+   {
+    "id": "0169",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1040,
+    "strip_all_hash": "826b5d6a3ecea6bb",
+    "strip_dangling_len": 1040,
+    "strip_dangling_hash": "826b5d6a3ecea6bb"
+   },
+   {
+    "id": "0170",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2196,
+    "strip_all_hash": "5cb568dc4044f95a",
+    "strip_dangling_len": 2196,
+    "strip_dangling_hash": "5cb568dc4044f95a"
+   },
+   {
+    "id": "0171",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2010,
+    "strip_all_hash": "c01bb863c8d3cf74",
+    "strip_dangling_len": 2010,
+    "strip_dangling_hash": "c01bb863c8d3cf74"
+   },
+   {
+    "id": "0172",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 755,
+    "strip_all_hash": "e121550fd219e164",
+    "strip_dangling_len": 755,
+    "strip_dangling_hash": "e121550fd219e164"
+   },
+   {
+    "id": "0173",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 185,
+    "strip_all_hash": "23366a4e0791c26f",
+    "strip_dangling_len": 5071,
+    "strip_dangling_hash": "d57838b08d2c1704"
+   },
+   {
+    "id": "0174",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 753,
+    "strip_all_hash": "8eda9da597d72d47",
+    "strip_dangling_len": 753,
+    "strip_dangling_hash": "8eda9da597d72d47"
+   },
+   {
+    "id": "0175",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 5577,
+    "strip_all_hash": "40768872e2784b51",
+    "strip_dangling_len": 5577,
+    "strip_dangling_hash": "40768872e2784b51"
+   },
+   {
+    "id": "0176",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 660,
+    "strip_all_hash": "bdc546cf71cd1f85",
+    "strip_dangling_len": 660,
+    "strip_dangling_hash": "bdc546cf71cd1f85"
+   },
+   {
+    "id": "0177",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 754,
+    "strip_all_hash": "4b0920f5452d2523",
+    "strip_dangling_len": 754,
+    "strip_dangling_hash": "4b0920f5452d2523"
+   },
+   {
+    "id": "0178",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 348,
+    "strip_all_hash": "8f5fe8ec0be4e1d3",
+    "strip_dangling_len": 348,
+    "strip_dangling_hash": "8f5fe8ec0be4e1d3"
+   },
+   {
+    "id": "0179",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2147,
+    "strip_all_hash": "6d83d6a1d67ef990",
+    "strip_dangling_len": 2147,
+    "strip_dangling_hash": "6d83d6a1d67ef990"
+   },
+   {
+    "id": "0180",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1376,
+    "strip_all_hash": "522ad4b92131dd6e",
+    "strip_dangling_len": 1376,
+    "strip_dangling_hash": "522ad4b92131dd6e"
+   },
+   {
+    "id": "0181",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 2197,
+    "strip_all_hash": "f60adb7b1ca8e8d3",
+    "strip_dangling_len": 2197,
+    "strip_dangling_hash": "f60adb7b1ca8e8d3"
+   },
+   {
+    "id": "0182",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1390,
+    "strip_all_hash": "7eaf8daa27535f94",
+    "strip_dangling_len": 1390,
+    "strip_dangling_hash": "7eaf8daa27535f94"
+   },
+   {
+    "id": "0183",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1086,
+    "strip_all_hash": "0141e0ed1d7657d6",
+    "strip_dangling_len": 1086,
+    "strip_dangling_hash": "0141e0ed1d7657d6"
+   },
+   {
+    "id": "0184",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 392,
+    "strip_all_hash": "08a7248ea44ef98c",
+    "strip_dangling_len": 392,
+    "strip_dangling_hash": "08a7248ea44ef98c"
+   },
+   {
+    "id": "0185",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 290,
+    "strip_all_hash": "3cb297493e1411fd",
+    "strip_dangling_len": 290,
+    "strip_dangling_hash": "3cb297493e1411fd"
+   },
+   {
+    "id": "0186",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1647,
+    "strip_all_hash": "84ca27707a13407f",
+    "strip_dangling_len": 1647,
+    "strip_dangling_hash": "84ca27707a13407f"
+   },
+   {
+    "id": "0187",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1977,
+    "strip_all_hash": "0a452e0b4e34307f",
+    "strip_dangling_len": 1977,
+    "strip_dangling_hash": "0a452e0b4e34307f"
+   },
+   {
+    "id": "0188",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 3228,
+    "strip_all_hash": "b369c0f2d684dd6a",
+    "strip_dangling_len": 3228,
+    "strip_dangling_hash": "b369c0f2d684dd6a"
+   },
+   {
+    "id": "0189",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1440,
+    "strip_all_hash": "e08bf9c823281dfb",
+    "strip_dangling_len": 1440,
+    "strip_dangling_hash": "e08bf9c823281dfb"
+   },
+   {
+    "id": "0190",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 896,
+    "strip_all_hash": "3706a3408215147f",
+    "strip_dangling_len": 896,
+    "strip_dangling_hash": "3706a3408215147f"
+   },
+   {
+    "id": "0191",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 688,
+    "strip_all_hash": "893c4d401a853d54",
+    "strip_dangling_len": 688,
+    "strip_dangling_hash": "893c4d401a853d54"
+   },
+   {
+    "id": "0192",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1294,
+    "strip_all_hash": "a88bbc7d6c5f8a85",
+    "strip_dangling_len": 1294,
+    "strip_dangling_hash": "a88bbc7d6c5f8a85"
+   },
+   {
+    "id": "0193",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1128,
+    "strip_all_hash": "770e297e5d449908",
+    "strip_dangling_len": 1128,
+    "strip_dangling_hash": "770e297e5d449908"
+   },
+   {
+    "id": "0194",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 9882,
+    "strip_all_hash": "58f34b9f666cc6a4",
+    "strip_dangling_len": 9882,
+    "strip_dangling_hash": "58f34b9f666cc6a4"
+   },
+   {
+    "id": "0195",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1098,
+    "strip_all_hash": "fd4542eff8bbc806",
+    "strip_dangling_len": 1098,
+    "strip_dangling_hash": "fd4542eff8bbc806"
+   },
+   {
+    "id": "0196",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 898,
+    "strip_all_hash": "cb65a5327bbd7ad2",
+    "strip_dangling_len": 898,
+    "strip_dangling_hash": "cb65a5327bbd7ad2"
+   },
+   {
+    "id": "0197",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 487,
+    "strip_all_hash": "f97f86a8ead8f8ab",
+    "strip_dangling_len": 487,
+    "strip_dangling_hash": "f97f86a8ead8f8ab"
+   },
+   {
+    "id": "0198",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 185,
+    "strip_all_hash": "23366a4e0791c26f",
+    "strip_dangling_len": 5071,
+    "strip_dangling_hash": "d57838b08d2c1704"
+   },
+   {
+    "id": "0199",
+    "spans": [],
+    "expect": {
+     "calls": [],
+     "blocked": [],
+     "truncated": false
+    },
+    "strip_all_len": 1390,
+    "strip_all_hash": "7eaf8daa27535f94",
+    "strip_dangling_len": 1390,
+    "strip_dangling_hash": "7eaf8daa27535f94"
+   }
+  ]
+ }
+}
