@@ -1,4 +1,4 @@
-// kgcrypto.ts —— 智慧树图谱课平台的请求加密（polymas_crypto.py 的逐字移植）
+// kgcrypto.ts —— 图谱课平台的请求加密（polymas_crypto.py 的逐字移植）
 //
 // ⭐ 契约全部来自 base2.zhihuishu.com/js/2.js 的实测（2026-11-30），不是照文档猜的。
 //
