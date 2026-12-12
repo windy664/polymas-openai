@@ -6,3 +6,4 @@
 //! 波次 0 只有 `cas`（从 Ru41 零改动搬入的 1,028 行 + 验证码样本判据）。
 
 pub mod cas;
+pub mod config;
