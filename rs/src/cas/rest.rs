@@ -14,7 +14,7 @@
 //!
 //! ⚠️ 两条与生产语义强相关的细节，别「优化」掉：
 //! - TGT 必须是 `TGT-` 前缀（否则按 `data.code` 判被拒，缺 code 时是 `UNKNOWN`）；
-//! - `service` 可能自带 query（智慧树那条就带）⇒ 追加 ticket 必须走 URL 规则。
+//! - `service` 可能自带 query（图谱课那条就带）⇒ 追加 ticket 必须走 URL 规则。
 
 use base64::Engine as _;
 
@@ -287,7 +287,7 @@ mod tests {
         );
     }
 
-    /// ⭐ service 可能自带 query（智慧树那条就带）⇒ 必须按 URL 规则追加，不许硬拼 "?ticket="
+    /// ⭐ service 可能自带 query（图谱课那条就带）⇒ 必须按 URL 规则追加，不许硬拼 "?ticket="
     #[test]
     fn apply_url_respects_existing_query() {
         assert_eq!(
@@ -421,7 +421,7 @@ mod tests {
 
     #[test]
     fn truncate_counts_code_points() {
-        assert_eq!(truncate("智慧树单点登录", 3), "智慧树…");
+        assert_eq!(truncate("图谱课单点登录", 3), "图谱课…");
         assert_eq!(truncate("abc", 10), "abc");
     }
 

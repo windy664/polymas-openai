@@ -34,7 +34,7 @@ indexmap = "2"
 regex = "1"
 # CAS 验证码是 data URI（"data:image/png;base64,..."）⇒ 要标准 base64 解码
 base64 = "0.22"
-# 换 ST 之后要往 service 追加 ?ticket=，而 service 本身可能带 query（智慧树那条就带）
+# 换 ST 之后要往 service 追加 ?ticket=，而 service 本身可能带 query（图谱课那条就带）
 # ⇒ 不能硬拼 "?ticket="，必须按 URL 规则追加
 url = "2"
 
