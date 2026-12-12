@@ -26,6 +26,18 @@ export const USER_AGENT =
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 " +
   "(KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
 
+
+// ── 图谱课平台（另一套，主机 / 鉴权 / 请求体语法都不同）──
+export const KG_AI_RUN = "https://kg-ai-run.upstream.example.com/run/gateway/t";
+export const KG_DIFY = "https://kg-dify-proxy.upstream.example.com/dify/gateway/t/dify/v1";
+/** DeepSeek 模式（同平台另一条路；⚠️ 实测本账号 500，业务侧未开通） */
+export const KG_DEEPSEEK_URL =
+  "https://kg-dify-proxy.upstream.example.com/dify/gateway/t/deepseek/deepseek-qa-v2";
+export const KG_ORIGIN = "https://upstream-web.upstream.example.com";
+export const KG_MAPUID_URL = KG_AI_RUN + "/common/course/get-course-mapUid";
+/** 图谱课「AI 学伴」路（能切模型，但不查课程知识库） */
+export const KG_ASSISTANT_API = "https://ai-course-assistant-api.upstream.example.com";
+
 export const DEFAULT_SIDECAR_SSH = "sidecar@192.0.2.10";
 export const DEFAULT_SIDECAR_CONTAINER = "ru41-sidecar";
 export const SIDECAR_CONTAINER_CANDIDATES: readonly string[] = ["ru41-sidecar", "clever_cannon"];
