@@ -380,31 +380,36 @@
  "jwt": [
   {
    "id": "user-nid",
-   "token": "hdr.eyJ1c2VyTmlkIjoidTEifQ.sig",
+   "payload": "{\"userNid\":\"u1\"}",
+   "literal": null,
    "field": "userNid",
    "out": "u1"
   },
   {
    "id": "login-id",
-   "token": "hdr.eyJsb2dpbklkIjoiTDkifQ.sig",
+   "payload": "{\"loginId\":\"L9\"}",
+   "literal": null,
    "field": "loginId",
    "out": "L9"
   },
   {
    "id": "missing-field",
-   "token": "hdr.eyJ4IjoxfQ.sig",
+   "payload": "{\"x\":1}",
+   "literal": null,
    "field": "userNid",
    "out": ""
   },
   {
    "id": "not-dict",
-   "token": "hdr.WzEsMl0.sig",
+   "payload": "[1,2]",
+   "literal": null,
    "field": "userNid",
    "out": ""
   },
   {
    "id": "wrong-dots",
-   "token": "a.b",
+   "payload": null,
+   "literal": "a.b",
    "field": "userNid",
    "out": ""
   }
@@ -511,11 +516,11 @@
     "credSource": "env"
    },
    "mapping": {
-    "ai-poly": "hdr.eyJ1c2VyTmlkIjoidTkifQ.sig",
+    "ai-poly": "tok-f",
     "AI-POLY-UINFO": "%7B%22userId%22%3A%22z9%22%7D",
     "zhs-jt-cas": "cas9"
    },
-   "expect": "{\"cookie\":\"ai-poly=hdr.eyJ1c2VyTmlkIjoidTkifQ.sig; zhs-jt-cas=cas9\",\"token\":\"hdr.eyJ1c2VyTmlkIjoidTkifQ.sig\",\"zhsuid\":\"z9\",\"casToken\":\"cas9\",\"userNid\":\"u9\",\"schoolId\":\"school-1\",\"credSource\":\"env\"}"
+   "expect": "{\"cookie\":\"ai-poly=tok-f; zhs-jt-cas=cas9\",\"token\":\"tok-f\",\"zhsuid\":\"z9\",\"casToken\":\"cas9\",\"userNid\":\"\",\"schoolId\":\"school-1\",\"credSource\":\"env\"}"
   },
   {
    "id": "keeps-existing",
@@ -603,7 +608,7 @@
   {
    "id": "file",
    "cfg": {
-    "cookieFile": "/tmp/load-ADoJHF/cookies.json",
+    "cookieFile": "/tmp/polymas-fixture/cookies.json",
     "sidecarSsh": "sidecar@host",
     "sidecarContainer": "ct",
     "cookie": "",
@@ -623,9 +628,9 @@
     "credSource": "env"
    },
    "stub": "file",
-   "expect_cfg": "{\"cookie\":\"ai-poly=tf; aic-zhs-u=zf\",\"token\":\"tf\",\"zhsuid\":\"zf\",\"casToken\":\"\",\"userNid\":\"\",\"schoolId\":\"school-1\",\"credSource\":\"file:/tmp/load-ADoJHF/cookies.json\"}",
-   "message": "cookie 文件 /tmp/load-ADoJHF/cookies.json",
-   "credSource": "file:/tmp/load-ADoJHF/cookies.json"
+   "expect_cfg": "{\"cookie\":\"ai-poly=tf; aic-zhs-u=zf\",\"token\":\"tf\",\"zhsuid\":\"zf\",\"casToken\":\"\",\"userNid\":\"\",\"schoolId\":\"school-1\",\"credSource\":\"file:/tmp/polymas-fixture/cookies.json\"}",
+   "message": "cookie 文件 /tmp/polymas-fixture/cookies.json",
+   "credSource": "file:/tmp/polymas-fixture/cookies.json"
   },
   {
    "id": "sidecar",

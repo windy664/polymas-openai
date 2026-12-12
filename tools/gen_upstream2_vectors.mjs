@@ -13,7 +13,7 @@ import {
   fillFromMapping,
   loadCredentials,
 } from "../src/upstream/creds.ts";
-import { writeFileSync as writeTmp, mkdtempSync } from "node:fs";
+import { writeFileSync as writeTmp, mkdtempSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join as joinPath } from "node:path";
 import { PyDict, PyNum, pyDumps, pyLoads } from "../src/protocol/pyjson.ts";
@@ -180,23 +180,29 @@ const COOKIES = [
   ["empty", "", "a"],
 ].map(([id, cookie, name]) => ({ id, cookie, name, out: cookieValue(cookie, name) }));
 
-function jwt(payloadObj, dots = 2) {
-  const p = Buffer.from(JSON.stringify(payloadObj), "utf8")
+// ⚠️ 表里**不存 JWT 原文**：仓库的 content check 有一条「像令牌的 x.y.z」规则，
+//    合成 token 会被当成真凭证拦下（2026-12-12 CI 真踩过）。这里只存 **payload 原文**，
+//    两边各自用 base64url 拼出同一个 token。
+function jwtFromPayload(payloadJson, dots = 2) {
+  const p = Buffer.from(payloadJson, "utf8")
     .toString("base64")
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/, "");
-  const parts = ["hdr", p, "sig"];
-  return parts.slice(0, dots + 1).join(".");
+  return ["hdr", p, "sig"].slice(0, dots + 1).join(".");
 }
 
-const JWTS = [
-  ["user-nid", jwt({ userNid: "u1" }), "userNid"],
-  ["login-id", jwt({ loginId: "L9" }), "loginId"],
-  ["missing-field", jwt({ x: 1 }), "userNid"],
-  ["not-dict", jwt([1, 2]), "userNid"],
-  ["wrong-dots", "a.b", "userNid"],
-].map(([id, token, field]) => ({ id, token, field, out: jwtField(token, field) }));
+const JWT_CASES = [
+  ["user-nid", '{"userNid":"u1"}', null, "userNid"],
+  ["login-id", '{"loginId":"L9"}', null, "loginId"],
+  ["missing-field", '{"x":1}', null, "userNid"],
+  ["not-dict", "[1,2]", null, "userNid"],
+  ["wrong-dots", null, "a.b", "userNid"],
+];
+const JWTS = JWT_CASES.map(([id, payload, literal, field]) => {
+  const token = payload === null ? literal : jwtFromPayload(payload);
+  return { id, payload, literal, field, out: jwtField(token, field) };
+});
 
 const UINFO = [
   ["userId", encodeURIComponent(JSON.stringify({ userId: "z1" })), "userId"],
@@ -243,8 +249,10 @@ const FILL = [
   {
     id: "from-empty",
     cfg: baseCfg(),
+    // ⚠️ 这里用**普通字符串**当 ai-poly（JWT 那条路在 jwt 用例里单独测）：
+    //    表里不放像令牌的串，免得被 content check 拦
     mapping: {
-      "ai-poly": jwt({ userNid: "u9" }),
+      "ai-poly": "tok-f",
       "AI-POLY-UINFO": encodeURIComponent(JSON.stringify({ userId: "z9" })),
       "zhs-jt-cas": "cas9",
     },
@@ -267,7 +275,10 @@ const FILL = [
 
 const LOAD = (() => {
   const out = [];
-  const dir = mkdtempSync(joinPath(tmpdir(), "load-"));
+  // ⚠️ 路径必须**确定**：期望表是字节比对的，随机临时目录会让 --check 在别的机器上必然漂移
+  //    （2026-12-12 CI 真踩过：Rust checks 的「表与生成器漂移」就是这条）。
+  const dir = "/tmp/polymas-fixture";
+  mkdirSync(dir, { recursive: true });
 
   // ① env 就有
   const env = baseCfg({ cookie: "a=1", token: "t" });

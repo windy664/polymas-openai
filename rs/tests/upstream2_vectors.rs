@@ -1,5 +1,6 @@
 //! 判据：Rust 的 http / creds 必须与 **TS 实现**逐条一致。
 
+use base64::Engine as _;
 use polymas::protocol::pyjson::{PyNum, PyVal, py_dumps, py_loads};
 use polymas::upstream::config::UpstreamConfig;
 use polymas::upstream::creds::{
@@ -214,13 +215,28 @@ fn cookie_value_matches_ts() {
     }
 }
 
+/// 表里只存 payload ⇒ 这里自己拼 token（base64url(payload) 与 TS 的拼法一致）
+fn jwt_from_payload(payload_json: &str, dots: usize) -> String {
+    let b64 = base64::engine::general_purpose::STANDARD.encode(payload_json.as_bytes());
+    let p = b64
+        .replace('+', "-")
+        .replace('/', "_")
+        .trim_end_matches('=')
+        .to_owned();
+    ["hdr", p.as_str(), "sig"][..=dots.min(2)].join(".")
+}
+
 #[test]
 fn jwt_field_matches_ts() {
     let t = table();
     for c in t["jwt"].as_array().unwrap() {
         let id = c["id"].as_str().unwrap();
+        let token = match c["payload"].as_str() {
+            Some(p) => jwt_from_payload(p, 2),
+            None => c["literal"].as_str().unwrap().to_owned(),
+        };
         assert_eq!(
-            jwt_field(c["token"].as_str().unwrap(), c["field"].as_str().unwrap()),
+            jwt_field(&token, c["field"].as_str().unwrap()),
             c["out"].as_str().unwrap(),
             "{id}"
         );
