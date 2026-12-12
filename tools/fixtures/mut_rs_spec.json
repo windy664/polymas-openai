@@ -1,0 +1,397 @@
+{
+ "generator": "手工编写（锚点是 Rust 源码逐字片段）；test = 要跑的 cargo 测试目标",
+ "mutations": [
+  {
+   "label": "chars-per-token-4-to-3",
+   "file": "rs/src/openai/tokens.rs",
+   "old": "pub const CHARS_PER_TOKEN: usize = 4;",
+   "new": "pub const CHARS_PER_TOKEN: usize = 3;",
+   "why": "换算基数写错 ⇒ 所有 token 计数偏移",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "round-point-five-up",
+   "file": "rs/src/openai/tokens.rs",
+   "old": "    } else if (f as i64) % 2 == 0 {\n        f\n    } else {\n        f + 1.0\n    }",
+   "new": "    } else {\n        f + 1.0\n    }",
+   "why": "银行家舍入退化成四舍五入（round(2.5) 从 2 变 3）",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "count-bytes-not-codepoints",
+   "file": "rs/src/openai/tokens.rs",
+   "old": "            let n = py_round_half_even(py_len(t) as f64 / CHARS_PER_TOKEN as f64);",
+   "new": "            let n = py_round_half_even(t.len() as f64 / CHARS_PER_TOKEN as f64);",
+   "why": "Python len() 数码点；改成字节数 ⇒ emoji 计数翻倍",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "usage-key-order",
+   "file": "rs/src/openai/tokens.rs",
+   "old": "    d.set(\"prompt_tokens\", PyVal::Num(PyNum::from_i64(p)));\n    d.set(\"completion_tokens\", PyVal::Num(PyNum::from_i64(c)));",
+   "new": "    d.set(\"completion_tokens\", PyVal::Num(PyNum::from_i64(c)));\n    d.set(\"prompt_tokens\", PyVal::Num(PyNum::from_i64(p)));",
+   "why": "usage 的键序是契约（客户端按序显示）",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "indent-ignores-level",
+   "file": "rs/src/openai/pydump.rs",
+   "old": "    let mut out = String::new();\n    dump_indent(v, indent, 0, &mut out)?;",
+   "new": "    let mut out = String::new();\n    dump_indent(v, 2, 0, &mut out)?;",
+   "why": "indent 参数被写死 ⇒ indent=0/1/3/4 全错",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "indent-key-separator",
+   "file": "rs/src/openai/pydump.rs",
+   "old": "                out.push_str(\": \");",
+   "new": "                out.push_str(\":\");",
+   "why": "Python 的 key_separator 带空格（只有 item_separator 变）",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "int-num-floor",
+   "file": "rs/src/openai/pydump.rs",
+   "old": "    n.trunc() as i64",
+   "new": "    n.floor() as i64",
+   "why": "Python int() 向零截断；floor 会让负数差 1（created 不会有负，但语义必须对）",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "utf8-len-codepoints",
+   "file": "rs/src/openai/pydump.rs",
+   "old": "pub fn py_utf8_len(s: &str) -> usize {\n    s.len()\n}",
+   "new": "pub fn py_utf8_len(s: &str) -> usize {\n    s.chars().count()\n}",
+   "why": "这里要的是**字节**数（Content-Length 口径），不是字符数",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "frame-id",
+   "file": "rs/src/openai/frames.rs",
+   "old": "pub const FRAME_ID: &str = \"chatcmpl-polymas\";",
+   "new": "pub const FRAME_ID: &str = \"chatcmpl-polymas2\";",
+   "why": "帧 id 变了客户端可能当成另一条流",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "frame-compact-separators",
+   "file": "rs/src/openai/frames.rs",
+   "old": "    s.push_str(&py_dumps(&PyVal::Dict(chunk.clone())).expect(\"帧里只有 i64 / str，dumps 不会失败\"));",
+   "new": "    s.push_str(&py_dumps_compact(&PyVal::Dict(chunk.clone())).expect(\"帧里只有 i64 / str，dumps 不会失败\"));",
+   "why": "Python json.dumps 默认带空格；紧凑分隔符会让帧字节不同",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "usage-chunk-key-order",
+   "file": "rs/src/openai/frames.rs",
+   "old": "    chunk.set(\"choices\", PyVal::List(Vec::new()));\n    chunk.set(\"usage\", usage.clone());",
+   "new": "    chunk.set(\"usage\", usage.clone());\n    chunk.set(\"choices\", PyVal::List(Vec::new()));",
+   "why": "usage 帧的 choices 在 usage **之前**",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "chunk-size-off-by-one",
+   "file": "rs/src/openai/frames.rs",
+   "old": "        let end = (i + size).min(cps.len());",
+   "new": "        let end = (i + size + 1).min(cps.len());",
+   "why": "切块宽度 40 是实测口径（41 会改变分帧位置）",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "empty-answer-no-fallback",
+   "file": "rs/src/openai/frames.rs",
+   "old": "    let pieces = if found.is_empty() {\n        vec![answer.to_owned()]\n    } else {\n        found\n    };",
+   "new": "    let pieces = found;",
+   "why": "Python `re.findall(...) or [answer]`：空串也必须发一个空 content 帧",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "error-frame-spaced",
+   "file": "rs/src/openai/frames.rs",
+   "old": "    s.push_str(&py_dumps_compact(&PyVal::Dict(root)).expect(\"error 帧只有 str，dumps 不会失败\"));",
+   "new": "    s.push_str(&py_dumps(&PyVal::Dict(root)).expect(\"error 帧只有 str，dumps 不会失败\"));",
+   "why": "error 帧来自 JS JSON.stringify（**不带空格**），跟 json.dumps 不一样",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "tool-call-always-function",
+   "file": "rs/src/openai/frames.rs",
+   "old": "    if !func.is_empty() {",
+   "new": "    if true {",
+   "why": "func 空时不许写 \"function\": {}（条件字段）",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "created-not-truncated",
+   "file": "rs/src/openai/frames.rs",
+   "old": "    d.set(\n        \"created\",\n        PyVal::Num(PyNum::from_i64(py_int_num(created_secs))),\n    );",
+   "new": "    d.set(\"created\", PyVal::Num(PyNum::new(format!(\"{created_secs:.2}\"))));",
+   "why": "Python int(time.time()) ⇒ created 必须是整数",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "hb-strict-greater",
+   "file": "rs/src/openai/heartbeat.rs",
+   "old": "                    let due = self.on_heartbeat.is_some() && (self.now)() - last >= self.interval;",
+   "new": "                    let due = self.on_heartbeat.is_some() && (self.now)() - last > self.interval;",
+   "why": "边界的 >= 改 > 会让「刚好够间隔」这一次不发心跳",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "hb-no-short-circuit",
+   "file": "rs/src/openai/heartbeat.rs",
+   "old": "                    let due = self.on_heartbeat.is_some() && (self.now)() - last >= self.interval;",
+   "new": "                    let due = (self.now)() - last >= self.interval;",
+   "why": "没有回调时也要取时钟 ⇒ 违反 Python 的短路语义（null-on-heartbeat 的时钟序列抓它）",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "hb-ignores-interval",
+   "file": "rs/src/openai/heartbeat.rs",
+   "old": "                    let due = self.on_heartbeat.is_some() && (self.now)() - last >= self.interval;",
+   "new": "                    let due = self.on_heartbeat.is_some();",
+   "why": "只要超时就发 ⇒ 静默期门槛失效，心跳刷屏",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "hb-last-not-refreshed-after-fire",
+   "file": "rs/src/openai/heartbeat.rs",
+   "old": "                    if due && let Some(cb) = self.on_heartbeat.as_mut() {\n                        cb();\n                        self.last = Some((self.now)());\n                    }",
+   "new": "                    if due && let Some(cb) = self.on_heartbeat.as_mut() {\n                        cb();\n                        self.last = Some(last);\n                    }",
+   "why": "发完心跳没刷新 last ⇒ 下一次超时会多发一次（two-heartbeats 抓它）",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "hb-last-not-refreshed-on-item",
+   "file": "rs/src/openai/heartbeat.rs",
+   "old": "                Some(HbEvent::Item(v)) => {\n                    self.last = Some((self.now)());\n                    return Ok(Some(v));\n                }",
+   "new": "                Some(HbEvent::Item(v)) => {\n                    self.last = Some(last);\n                    return Ok(Some(v));\n                }",
+   "why": "拿到 item 不刷新 last ⇒ 繁忙时反而发心跳",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "hb-swallow-error",
+   "file": "rs/src/openai/heartbeat.rs",
+   "old": "                Some(HbEvent::Err(e)) => {\n                    self.done = true;\n                    return Err(e);\n                }",
+   "new": "                Some(HbEvent::Err(_e)) => {\n                    self.done = true;\n                    return Ok(None);\n                }",
+   "why": "纪律③：异常不许被心跳吞成「正常结束」",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "hb-interval-zero-goes-queue",
+   "file": "rs/src/openai/heartbeat.rs",
+   "old": "        if self.interval <= 0.0 {",
+   "new": "        if false {",
+   "why": "interval<=0 必须走直通（不动队列、不取时钟）",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "hb-poll-default",
+   "file": "rs/src/openai/heartbeat.rs",
+   "old": "    pub const DEFAULT_POLL: f64 = 0.5;",
+   "new": "    pub const DEFAULT_POLL: f64 = 1.0;",
+   "why": "Python 写死 poll=0.5（心跳的检查粒度）",
+   "test": "openai_vectors"
+  },
+  {
+   "label": "fixed1-half-up",
+   "file": "rs/src/log/format.rs",
+   "old": "    let round_up = twice > den || (twice == den && (&q % 2) != BigInt::ZERO);",
+   "new": "    let round_up = twice >= den;",
+   "why": "%.1f 退化成四舍五入（1.25 会给 1.3）",
+   "test": "log_vectors"
+  },
+  {
+   "label": "fixed1-drop-neg-zero",
+   "file": "rs/src/log/format.rs",
+   "old": "    let neg = x < 0.0 || x.is_sign_negative();\n    let q = round_scaled_half_even(x.abs(), 1); // 单位：0.1",
+   "new": "    let neg = x < 0.0;\n    let q = round_scaled_half_even(x.abs(), 1); // 单位：0.1",
+   "why": "-0.0 要显示成 -0.0（is_sign_negative 不能丢）",
+   "test": "log_vectors"
+  },
+  {
+   "label": "round-to-digits-plus-one",
+   "file": "rs/src/log/format.rs",
+   "old": "    let n = num * BigInt::from(10).pow(digits);",
+   "new": "    let n = num * BigInt::from(10).pow(digits + 1);",
+   "why": "round(x, n) 的 10^n 缩放写错 ⇒ 小数位整体偏移",
+   "test": "log_vectors"
+  },
+  {
+   "label": "int-str-keep-underscore",
+   "file": "rs/src/log/format.rs",
+   "old": "    let t = s.trim_matches(is_py_strip_ws).replace('_', \"\");",
+   "new": "    let t = s.trim_matches(is_py_strip_ws);",
+   "why": "Python int('1_000') == 1000（数字间下划线合法）",
+   "test": "log_vectors"
+  },
+  {
+   "label": "int-str-accept-garbage",
+   "file": "rs/src/log/format.rs",
+   "old": "    if !digits_ok {\n        return Err(PyError::value(format!(\n            \"invalid literal for int() with base 10: {}\",\n            py_repr_str(s)\n        )));\n    }",
+   "new": "    if !digits_ok {\n        return Ok(BigInt::ZERO);\n    }",
+   "why": "非法字面量必须抛 ValueError；改成返回 0 就是「把坏数据当成功」（静默失败）",
+   "test": "log_vectors"
+  },
+  {
+   "label": "int-or-zero-no-falsy",
+   "file": "rs/src/log/format.rs",
+   "old": "    if !py_truthy(v) {\n        return Ok(BigInt::ZERO);\n    }",
+   "new": "    if false {\n        return Ok(BigInt::ZERO);\n    }",
+   "why": "int(x or 0)：None / False / \"\" 都该是 0，不是 TypeError",
+   "test": "log_vectors"
+  },
+  {
+   "label": "as-float-accept-string",
+   "file": "rs/src/log/format.rs",
+   "old": "        other => Err(PyError::type_err(format!(\n            \"unsupported operand type(s) for /: '{}' and 'float'\",\n            py_type_name(other)\n        ))),",
+   "new": "        _other => Ok(0.0),",
+   "why": "字符串 / 容器做除法必须抛 TypeError（日志里 think_ms 可能是字符串）",
+   "test": "log_vectors"
+  },
+  {
+   "label": "scale-threshold-1000",
+   "file": "rs/src/log/format.rs",
+   "old": "    if n >= BigInt::from(10000) {",
+   "new": "    if n >= BigInt::from(1000) {",
+   "why": "_scale 的 1 万阈值",
+   "test": "log_vectors"
+  },
+  {
+   "label": "scale-divisor-1000",
+   "file": "rs/src/log/format.rs",
+   "old": "        let f = n.to_f64().unwrap_or(f64::NAN) / 10000.0;",
+   "new": "        let f = n.to_f64().unwrap_or(f64::NAN) / 1000.0;",
+   "why": "199670 要显示成 20.0万，不是 199.7万",
+   "test": "log_vectors"
+  },
+  {
+   "label": "hms-offset-sign",
+   "file": "rs/src/log/format.rs",
+   "old": "    let secs = epoch_secs.floor() as i64 + offset_secs;",
+   "new": "    let secs = epoch_secs.floor() as i64 - offset_secs;",
+   "why": "东八区应当是 +8 小时",
+   "test": "log_vectors"
+  },
+  {
+   "label": "hms-wrong-modulus",
+   "file": "rs/src/log/format.rs",
+   "old": "    let s = secs.rem_euclid(86400);",
+   "new": "    let s = secs.rem_euclid(3600);",
+   "why": "跨天回绕必须按一天 86400 秒",
+   "test": "log_vectors"
+  },
+  {
+   "label": "paths-off-not-off",
+   "file": "rs/src/log/paths.rs",
+   "old": "fn is_off(e: &str) -> bool {\n    e == \"off\" || e == \"none\" || e == \"-\"\n}",
+   "new": "fn is_off(_e: &str) -> bool {\n    false\n}",
+   "why": "off / none / - 必须关掉日志",
+   "test": "log_vectors"
+  },
+  {
+   "label": "paths-no-trim",
+   "file": "rs/src/log/paths.rs",
+   "old": "    py_strip(env.get(name).map(String::as_str).unwrap_or(\"\")).to_owned()",
+   "new": "    env.get(name).map(|s| s.as_str()).unwrap_or(\"\").to_owned()",
+   "why": "环境变量要 strip（'  /var/log/a  ' 不该带空格落盘）",
+   "test": "log_vectors"
+  },
+  {
+   "label": "paths-content-default-on",
+   "file": "rs/src/log/paths.rs",
+   "old": "pub fn content_enabled(env: &Env) -> bool {\n    let e = env_or(env, CONTENT_ENV);\n    !(e.is_empty() || e == \"0\")\n}",
+   "new": "pub fn content_enabled(_env: &Env) -> bool {\n    true\n}",
+   "why": "**缺省不记正文**（未设 ⇒ 关）；写成恒 true 就是隐私事故",
+   "test": "log_vectors"
+  },
+  {
+   "label": "expanduser-no-home",
+   "file": "rs/src/log/paths.rs",
+   "old": "    match env.get(\"HOME\") {\n        Some(home) if !home.is_empty() => format!(\"{home}{}\", &p[1..]),\n        _ => p.to_owned(),\n    }",
+   "new": "    p.to_owned()",
+   "why": "~/x 要展开到 $HOME",
+   "test": "log_vectors"
+  },
+  {
+   "label": "human-pair-always-arrow",
+   "file": "rs/src/log/human.rs",
+   "old": "    let pair = if model == up {\n        model\n    } else {\n        format!(\"{model}→{up}\")\n    };",
+   "new": "    let pair = format!(\"{model}→{up}\");",
+   "why": "同模型不该画箭头（model→upstream 只在换模型时出现）",
+   "test": "log_vectors"
+  },
+  {
+   "label": "human-ok-mark-space",
+   "file": "rs/src/log/human.rs",
+   "old": "    let mark = if ok != BigInt::ZERO { \"OK \" } else { \"FAIL\" };",
+   "new": "    let mark = if ok != BigInt::ZERO { \"OK\" } else { \"FAIL\" };",
+   "why": "OK 后面那个空格是排版契约（列对齐）",
+   "test": "log_vectors"
+  },
+  {
+   "label": "human-keeps-empty-string",
+   "file": "rs/src/log/human.rs",
+   "old": "            if v.is_none() || matches!(v, PyVal::Str(s) if s.is_empty()) {\n                continue;\n            }\n            parts.push(format!(\"{k}={}\", py_str(v)));",
+   "new": "            if v.is_none() {\n                continue;\n            }\n            parts.push(format!(\"{k}={}\", py_str(v)));",
+   "why": "空串字段不该打印出来（Python: `if v is None or v == \"\"`）",
+   "test": "log_vectors"
+  },
+  {
+   "label": "human-tail-order",
+   "file": "rs/src/log/human.rs",
+   "old": "const TAIL: [&str; 10] = [\n    \"status\",\n    \"tool_calls\",",
+   "new": "const TAIL: [&str; 10] = [\n    \"tool_calls\",\n    \"status\",",
+   "why": "尾部字段顺序是契约（对账脚本按位置取）",
+   "test": "log_vectors"
+  },
+  {
+   "label": "human-error-slice-121",
+   "file": "rs/src/log/human.rs",
+   "old": "        line.push_str(&py_slice(&py_str(get(rec, \"error\")), 0, Some(120)));",
+   "new": "        line.push_str(&py_slice(&py_str(get(rec, \"error\")), 0, Some(121)));",
+   "why": "报错截断是 120 个**码点**",
+   "test": "log_vectors"
+  },
+  {
+   "label": "human-cap-when-zero",
+   "file": "rs/src/log/human.rs",
+   "old": "    if cap != BigInt::ZERO && rc > cap {",
+   "new": "    if rc > cap {",
+   "why": "cap == 0 表示「不判断封顶」，不许打 ✂ 标记",
+   "test": "log_vectors"
+  },
+  {
+   "label": "summarize-chars-bytes",
+   "file": "rs/src/log/summarize.rs",
+   "old": "            PyVal::Str(s) => py_len(s) as u64, // ⚠️ 码点数",
+   "new": "            PyVal::Str(s) => s.len() as u64, // ⚠️ 码点数",
+   "why": "chars_by_role 数的是码点，不是字节",
+   "test": "log_vectors"
+  },
+  {
+   "label": "summarize-tool-name-no-fallback",
+   "file": "rs/src/log/summarize.rs",
+   "old": "        names.push(PyVal::Str(py_str(py_or(\n            py_or(get(f, \"name\"), get(t, \"name\")),\n            &PyVal::Str(\"?\".to_owned()),\n        ))));",
+   "new": "        names.push(PyVal::Str(py_str(py_or(\n            get(f, \"name\"),\n            &PyVal::Str(\"?\".to_owned()),\n        ))));",
+   "why": "function 里没 name 时要退回外层 name",
+   "test": "log_vectors"
+  },
+  {
+   "label": "summarize-ignored-keeps-read",
+   "file": "rs/src/log/summarize.rs",
+   "old": "        .filter(|k| !READ_KEYS.contains(&k.as_str()))",
+   "new": "        .filter(|_k| true)",
+   "why": "ignored_keys 只该装「客户端发了但网关没用」的键",
+   "test": "log_vectors"
+  },
+  {
+   "label": "shape-counts-nondict",
+   "file": "rs/src/log/summarize.rs",
+   "old": "                if let PyVal::Dict(d) = it {\n                    types.push(py_str(py_or(\n                        get(d, \"type\"),\n                        &PyVal::Str(\"text\".to_owned()),\n                    )));\n                }",
+   "new": "                if let PyVal::Dict(d) = it {\n                    types.push(py_str(py_or(\n                        get(d, \"type\"),\n                        &PyVal::Str(\"text\".to_owned()),\n                    )));\n                } else {\n                    types.push(\"text\".to_owned());\n                }",
+   "why": "列表里的非 dict 元素直接跳过（不占位）",
+   "test": "log_vectors"
+  }
+ ]
+}

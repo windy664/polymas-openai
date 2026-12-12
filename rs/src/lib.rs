@@ -7,6 +7,7 @@
 
 pub mod cas;
 pub mod config;
+pub mod log;
 pub mod openai;
 pub mod protocol;
 pub mod upstream;

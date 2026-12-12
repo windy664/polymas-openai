@@ -7,6 +7,7 @@ pub mod bareargs;
 pub mod index;
 pub mod native;
 pub mod pyjson;
+pub mod pystr;
 pub mod repair;
 pub mod tags;
 pub mod usable;

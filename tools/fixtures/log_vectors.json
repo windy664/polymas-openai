@@ -1,0 +1,695 @@
+{
+ "meta": {
+  "generated_by": "tools/gen_log_vectors.mjs",
+  "paths": 16,
+  "expand": 4,
+  "fixed1": 13,
+  "round": 10,
+  "int_str": 13,
+  "int_or_zero": 12,
+  "as_float": 8,
+  "scale": 8,
+  "hms": 7,
+  "human": 11,
+  "summarize": 6,
+  "shape": 8,
+  "note": "行 / 摘要一律 hex 或 pyDumps 字符串；hms 在期望行里是 @HMS@（时区不进表）"
+ },
+ "paths": [
+  {
+   "id": "default",
+   "env": {},
+   "default_path": "~/.local/share/polymas-openai/requests.jsonl",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "off",
+   "env": {
+    "POLYMAS_LOG_FILE": "off"
+   },
+   "default_path": "",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "none-lower",
+   "env": {
+    "POLYMAS_LOG_FILE": "none"
+   },
+   "default_path": "",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "dash",
+   "env": {
+    "POLYMAS_LOG_FILE": "-"
+   },
+   "default_path": "",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "case-sensitive",
+   "env": {
+    "POLYMAS_LOG_FILE": "NONE"
+   },
+   "default_path": "NONE",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "padded",
+   "env": {
+    "POLYMAS_LOG_FILE": "  /var/log/a.jsonl \t"
+   },
+   "default_path": "/var/log/a.jsonl",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "tilde",
+   "env": {
+    "POLYMAS_LOG_FILE": "~/a.jsonl",
+    "HOME": "/home/u"
+   },
+   "default_path": "~/a.jsonl",
+   "incoming_path": "/home/u/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "tilde-no-home",
+   "env": {
+    "POLYMAS_LOG_FILE": "~/a.jsonl"
+   },
+   "default_path": "~/a.jsonl",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "in-off",
+   "env": {
+    "POLYMAS_REQLOG_FILE": "off"
+   },
+   "default_path": "~/.local/share/polymas-openai/requests.jsonl",
+   "incoming_path": "",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "in-custom",
+   "env": {
+    "POLYMAS_REQLOG_FILE": "/tmp/in.jsonl"
+   },
+   "default_path": "~/.local/share/polymas-openai/requests.jsonl",
+   "incoming_path": "/tmp/in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "content-0",
+   "env": {
+    "POLYMAS_LOG_CONTENT": "0"
+   },
+   "default_path": "~/.local/share/polymas-openai/requests.jsonl",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "content-padded-0",
+   "env": {
+    "POLYMAS_LOG_CONTENT": " 0 "
+   },
+   "default_path": "~/.local/share/polymas-openai/requests.jsonl",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "content-1",
+   "env": {
+    "POLYMAS_LOG_CONTENT": "1"
+   },
+   "default_path": "~/.local/share/polymas-openai/requests.jsonl",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": true,
+   "full_enabled": false
+  },
+  {
+   "id": "content-empty",
+   "env": {
+    "POLYMAS_LOG_CONTENT": ""
+   },
+   "default_path": "~/.local/share/polymas-openai/requests.jsonl",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "full-0",
+   "env": {
+    "POLYMAS_REQLOG_FULL": "0"
+   },
+   "default_path": "~/.local/share/polymas-openai/requests.jsonl",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": false
+  },
+  {
+   "id": "full-yes",
+   "env": {
+    "POLYMAS_REQLOG_FULL": "yes"
+   },
+   "default_path": "~/.local/share/polymas-openai/requests.jsonl",
+   "incoming_path": "~/.local/share/polymas-openai/requests_in.jsonl",
+   "content_enabled": false,
+   "full_enabled": true
+  }
+ ],
+ "expand": [
+  {
+   "id": "plain",
+   "p": "/a/b",
+   "env": {},
+   "out": "/a/b"
+  },
+  {
+   "id": "tilde-home",
+   "p": "~/a",
+   "env": {
+    "HOME": "/home/u"
+   },
+   "out": "/home/u/a"
+  },
+  {
+   "id": "tilde-no-env",
+   "p": "~/a",
+   "env": {},
+   "out": "~/a"
+  },
+  {
+   "id": "tilde-only",
+   "p": "~",
+   "env": {
+    "HOME": "/home/u"
+   },
+   "out": "/home/u"
+  }
+ ],
+ "fixed1": [
+  {
+   "n": 0,
+   "out": "0.0"
+  },
+  {
+   "n": 1.25,
+   "out": "1.2"
+  },
+  {
+   "n": 1.35,
+   "out": "1.4"
+  },
+  {
+   "n": 2.675,
+   "out": "2.7"
+  },
+  {
+   "n": 0.05,
+   "out": "0.1"
+  },
+  {
+   "n": 1.05,
+   "out": "1.1"
+  },
+  {
+   "n": 1234.56,
+   "out": "1234.6"
+  },
+  {
+   "n": 1e-7,
+   "out": "0.0"
+  },
+  {
+   "n": 19.967,
+   "out": "20.0"
+  },
+  {
+   "n": 9.99,
+   "out": "10.0"
+  },
+  {
+   "n": 2.5,
+   "out": "2.5"
+  },
+  {
+   "n": 123456789.95,
+   "out": "123456790.0"
+  },
+  {
+   "n": 0,
+   "neg_zero": true,
+   "out": "-0.0"
+  }
+ ],
+ "round": [
+  {
+   "x": 1797071820.62,
+   "digits": 3,
+   "out": 1797071820.62
+  },
+  {
+   "x": 0.0005,
+   "digits": 3,
+   "out": 0.001
+  },
+  {
+   "x": 2.6745,
+   "digits": 3,
+   "out": 2.675
+  },
+  {
+   "x": 1.0005,
+   "digits": 3,
+   "out": 1
+  },
+  {
+   "x": -1.0005,
+   "digits": 3,
+   "out": -1
+  },
+  {
+   "x": 12345.6789,
+   "digits": 3,
+   "out": 12345.679
+  },
+  {
+   "x": 0.1,
+   "digits": 0,
+   "out": 0
+  },
+  {
+   "x": 2.5,
+   "digits": 0,
+   "out": 2
+  },
+  {
+   "x": 1.005,
+   "digits": 2,
+   "out": 1
+  },
+  {
+   "x": 3.5,
+   "digits": 0,
+   "out": 4
+  }
+ ],
+ "int_str": [
+  {
+   "s": "0",
+   "ok": "0"
+  },
+  {
+   "s": "-12",
+   "ok": "-12"
+  },
+  {
+   "s": "1_000",
+   "ok": "1000"
+  },
+  {
+   "s": "+7",
+   "ok": "7"
+  },
+  {
+   "s": " 42 ",
+   "ok": "42"
+  },
+  {
+   "s": "１２",
+   "py_name": "ValueError",
+   "msg": "invalid literal for int() with base 10: '１２'"
+  },
+  {
+   "s": "abc",
+   "py_name": "ValueError",
+   "msg": "invalid literal for int() with base 10: 'abc'"
+  },
+  {
+   "s": "",
+   "py_name": "ValueError",
+   "msg": "invalid literal for int() with base 10: ''"
+  },
+  {
+   "s": "12.5",
+   "py_name": "ValueError",
+   "msg": "invalid literal for int() with base 10: '12.5'"
+  },
+  {
+   "s": "  ",
+   "py_name": "ValueError",
+   "msg": "invalid literal for int() with base 10: '\\x20\\x20'"
+  },
+  {
+   "s": "\t9\n",
+   "ok": "9"
+  },
+  {
+   "s": "--3",
+   "py_name": "ValueError",
+   "msg": "invalid literal for int() with base 10: '--3'"
+  },
+  {
+   "s": "+",
+   "py_name": "ValueError",
+   "msg": "invalid literal for int() with base 10: '+'"
+  }
+ ],
+ "int_or_zero": [
+  {
+   "json": "null",
+   "ok": "0"
+  },
+  {
+   "json": "true",
+   "ok": "1"
+  },
+  {
+   "json": "false",
+   "ok": "0"
+  },
+  {
+   "json": "0",
+   "ok": "0"
+  },
+  {
+   "json": "1",
+   "ok": "1"
+  },
+  {
+   "json": "0",
+   "ok": "0"
+  },
+  {
+   "json": "1.5",
+   "ok": "1"
+  },
+  {
+   "json": "\"42\"",
+   "ok": "42"
+  },
+  {
+   "json": "\" 7 \"",
+   "ok": "7"
+  },
+  {
+   "json": "\"\"",
+   "ok": "0"
+  },
+  {
+   "json": "\"abc\"",
+   "py_name": "ValueError",
+   "msg": "invalid literal for int() with base 10: 'abc'"
+  },
+  {
+   "json": "1e+21",
+   "ok": "1000000000000000000000"
+  }
+ ],
+ "as_float": [
+  {
+   "json": "true",
+   "ok": 1
+  },
+  {
+   "json": "false",
+   "ok": 0
+  },
+  {
+   "json": "0",
+   "ok": 0
+  },
+  {
+   "json": "1.5",
+   "ok": 1.5
+  },
+  {
+   "json": "\"x\"",
+   "py_name": "TypeError",
+   "msg": "unsupported operand type(s) for /: 'str' and 'float'"
+  },
+  {
+   "json": "[]",
+   "py_name": "TypeError",
+   "msg": "unsupported operand type(s) for /: 'list' and 'float'"
+  },
+  {
+   "json": "{}",
+   "py_name": "TypeError",
+   "msg": "unsupported operand type(s) for /: 'dict' and 'float'"
+  },
+  {
+   "json": "null",
+   "py_name": "TypeError",
+   "msg": "unsupported operand type(s) for /: 'NoneType' and 'float'"
+  }
+ ],
+ "scale": [
+  {
+   "json": "0",
+   "out": "0"
+  },
+  {
+   "json": "9999",
+   "out": "9999"
+  },
+  {
+   "json": "10000",
+   "out": "1.0万"
+  },
+  {
+   "json": "199670",
+   "out": "20.0万"
+  },
+  {
+   "json": "-1",
+   "out": "-1"
+  },
+  {
+   "json": "\" 20000 \"",
+   "out": "2.0万"
+  },
+  {
+   "json": "999999999999",
+   "out": "100000000.0万"
+  },
+  {
+   "json": "100000000",
+   "out": "10000.0万"
+  }
+ ],
+ "hms": [
+  {
+   "epoch": 0,
+   "offset": 0,
+   "tz": "UTC",
+   "hms": "00:00:00"
+  },
+  {
+   "epoch": 0,
+   "offset": 28800,
+   "tz": "Asia/Shanghai",
+   "hms": "08:00:00"
+  },
+  {
+   "epoch": 1797071820,
+   "offset": 0,
+   "tz": "UTC",
+   "hms": "10:37:00"
+  },
+  {
+   "epoch": 1797071820,
+   "offset": 28800,
+   "tz": "Asia/Shanghai",
+   "hms": "18:37:00"
+  },
+  {
+   "epoch": 1797071820.99,
+   "offset": 28800,
+   "tz": "Asia/Shanghai",
+   "hms": "18:37:00"
+  },
+  {
+   "epoch": -1,
+   "offset": 0,
+   "tz": "UTC",
+   "hms": "23:59:59"
+  },
+  {
+   "epoch": 86399,
+   "offset": 0,
+   "tz": "UTC",
+   "hms": "23:59:59"
+  }
+ ],
+ "human": [
+  {
+   "id": "req-full",
+   "cap": "0",
+   "rec_json": "{\"ts\": 1797071820.123, \"event\": \"request\", \"ok\": 1, \"model\": \"kimi-k3.1-pro\", \"upstream\": \"kimi-k3.1-pro\", \"ms\": 12345, \"first_r_ms\": 800, \"think_ms\": null, \"prompt_chars\": 199670, \"tokens_in\": 10, \"tokens_out\": 20, \"reasoning_chars\": 50000, \"status\": 200, \"tool_calls\": 0, \"error\": \"上游超时\"}",
+   "expect_hex": "5b706f6c796d61732d7265715d2040484d5340204f4b20206b696d692d6b332e312d70726f20e294822031322e337320e2948220e9a696e5ad97302e3820e6809de880832d20e294822032302e30e4b887e5ad9720e2948220696e3d3130206f75743d323020e2948220e6809de880833d352e30e4b887e5ad9720e29482207374617475733d32303020746f6f6c5f63616c6c733d3020e2948220e29aa020e4b88ae6b8b8e8b685e697b6"
+  },
+  {
+   "id": "req-diff-model",
+   "cap": "0",
+   "rec_json": "{\"ts\": 1, \"event\": \"request\", \"ok\": 1, \"model\": \"glm-5.3\", \"upstream\": \"kimi-k3.1-pro\", \"ms\": 1500}",
+   "expect_hex": "5b706f6c796d61732d7265715d2040484d5340204f4b2020676c6d2d352e33e286926b696d692d6b332e312d70726f20e2948220312e357320e2948220e9a696e5ad972d20e6809de880832d20e294822030e5ad9720e2948220696e3d4e6f6e65206f75743d4e6f6e6520e2948220e6809de880833d30e5ad97"
+  },
+  {
+   "id": "req-fail",
+   "cap": "0",
+   "rec_json": "{\"ts\": 1, \"event\": \"request\", \"ok\": 0, \"model\": \"m\", \"upstream\": \"m\", \"ms\": 0}",
+   "expect_hex": "5b706f6c796d61732d7265715d2040484d5340204641494c206d20e2948220302e307320e2948220e9a696e5ad972d20e6809de880832d20e294822030e5ad9720e2948220696e3d4e6f6e65206f75743d4e6f6e6520e2948220e6809de880833d30e5ad97"
+  },
+  {
+   "id": "req-missing-optional",
+   "cap": "0",
+   "rec_json": "{\"ts\": 1, \"event\": \"request\", \"ok\": 1, \"ms\": 2000}",
+   "expect_hex": "5b706f6c796d61732d7265715d2040484d5340204f4b20202d20e2948220322e307320e2948220e9a696e5ad972d20e6809de880832d20e294822030e5ad9720e2948220696e3d4e6f6e65206f75743d4e6f6e6520e2948220e6809de880833d30e5ad97"
+  },
+  {
+   "id": "req-cap-hit",
+   "cap": "50000",
+   "rec_json": "{\"ts\": 1, \"event\": \"request\", \"ok\": 1, \"model\": \"m\", \"upstream\": \"m\", \"ms\": 1, \"reasoning_chars\": 60000}",
+   "expect_hex": "5b706f6c796d61732d7265715d2040484d5340204f4b20206d20e2948220302e307320e2948220e9a696e5ad972d20e6809de880832d20e294822030e5ad9720e2948220696e3d4e6f6e65206f75743d4e6f6e6520e2948220e6809de880833d362e30e4b887e5ad9720e2948220e29c82e6809de88083e5b081e9a1b628e5aea2e688b7e7abafe58faae694b6e588b0e5898d352e30e4b887e5ad9729"
+  },
+  {
+   "id": "req-cap-zero",
+   "cap": "0",
+   "rec_json": "{\"ts\": 1, \"event\": \"request\", \"ok\": 1, \"model\": \"m\", \"upstream\": \"m\", \"ms\": 1, \"reasoning_chars\": 60000}",
+   "expect_hex": "5b706f6c796d61732d7265715d2040484d5340204f4b20206d20e2948220302e307320e2948220e9a696e5ad972d20e6809de880832d20e294822030e5ad9720e2948220696e3d4e6f6e65206f75743d4e6f6e6520e2948220e6809de880833d362e30e4b887e5ad97"
+  },
+  {
+   "id": "req-error-long",
+   "cap": "0",
+   "rec_json": "{\"ts\": 1, \"event\": \"request\", \"ok\": 0, \"model\": \"m\", \"upstream\": \"m\", \"ms\": 1, \"error\": \"错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错错\"}",
+   "expect_hex": "5b706f6c796d61732d7265715d2040484d5340204641494c206d20e2948220302e307320e2948220e9a696e5ad972d20e6809de880832d20e294822030e5ad9720e2948220696e3d4e6f6e65206f75743d4e6f6e6520e2948220e6809de880833d30e5ad9720e2948220e29aa020e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499e99499"
+  },
+  {
+   "id": "req-think-string",
+   "cap": "0",
+   "rec_json": "{\"ts\": 1, \"event\": \"request\", \"ok\": 1, \"model\": \"m\", \"upstream\": \"m\", \"ms\": 1, \"think_ms\": \"abc\"}",
+   "py_name": "TypeError",
+   "msg": "unsupported operand type(s) for /: 'str' and 'float'"
+  },
+  {
+   "id": "ev-basic",
+   "cap": "0",
+   "rec_json": "{\"ts\": 1.5, \"event\": \"warn\", \"a\": 1, \"b\": null, \"c\": \"\", \"d\": [1, 2], \"e\": {\"x\": 1}, \"f\": true, \"g\": \"中文 空格\", \"h\": 3.25}",
+   "expect_hex": "5b706f6c796d61732d7761726e5d2040484d534020613d3120643d5b312c20325d20653d7b2778273a20317d20663d5472756520673de4b8ade6968720e7a9bae6a0bc20683d332e3235"
+  },
+  {
+   "id": "ev-no-name",
+   "cap": "0",
+   "rec_json": "{\"ts\": 1, \"a\": 1}",
+   "expect_hex": "5b706f6c796d61732d65765d2040484d534020613d31"
+  },
+  {
+   "id": "ev-null-name",
+   "cap": "0",
+   "rec_json": "{\"ts\": 1, \"event\": null, \"a\": 1}",
+   "expect_hex": "5b706f6c796d61732d4e6f6e655d2040484d534020613d31"
+  }
+ ],
+ "summarize": [
+  {
+   "id": "minimal",
+   "body_json": "{\"model\": \"kimi-k3.1-pro\", \"messages\": [{\"role\": \"user\", \"content\": \"帮我看一下作业\"}], \"stream\": true}",
+   "env": {},
+   "expect": "{\"body_bytes\": 110, \"top_keys\": [\"messages\", \"model\", \"stream\"], \"ignored_keys\": [], \"model\": \"kimi-k3.1-pro\", \"max_completion_tokens\": null, \"max_tokens\": null, \"stream\": true, \"agent\": false, \"tools_count\": 0, \"tools_names\": [], \"tools_bytes\": 2, \"msgs_count\": 1, \"roles\": [\"user\"], \"content_shapes\": [\"str\"], \"chars_by_role\": {\"user\": 7}, \"tool_calls_in\": 0, \"tool_msgs\": 0}"
+  },
+  {
+   "id": "tools-and-content",
+   "body_json": "{\"model\": \"glm-5.3\", \"messages\": [{\"role\": \"system\", \"content\": \"  你是助手  \"}, {\"role\": \"user\", \"content\": \"帮我查一下\"}, {\"role\": \"tool\", \"content\": \"结果\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"search\"}}, {\"type\": \"function\", \"name\": \"fallback\"}], \"max_tokens\": 4096, \"stream\": false}",
+   "env": {},
+   "expect": "{\"body_bytes\": 316, \"top_keys\": [\"max_tokens\", \"messages\", \"model\", \"stream\", \"tools\"], \"ignored_keys\": [\"max_tokens\"], \"model\": \"glm-5.3\", \"max_completion_tokens\": null, \"max_tokens\": 4096, \"stream\": false, \"agent\": true, \"tools_count\": 2, \"tools_names\": [\"search\", \"fallback\"], \"tools_bytes\": 96, \"msgs_count\": 3, \"roles\": [\"system\", \"user\", \"tool\"], \"content_shapes\": [\"str\", \"str\", \"str\"], \"chars_by_role\": {\"system\": 8, \"user\": 5, \"tool\": 2}, \"tool_calls_in\": 0, \"tool_msgs\": 1}"
+  },
+  {
+   "id": "content-off",
+   "body_json": "{\"model\": \"glm-5.3\", \"messages\": [{\"role\": \"system\", \"content\": \"  你是助手  \"}, {\"role\": \"user\", \"content\": \"帮我查一下\"}]}",
+   "env": {
+    "POLYMAS_LOG_CONTENT": "0"
+   },
+   "expect": "{\"body_bytes\": 133, \"top_keys\": [\"messages\", \"model\"], \"ignored_keys\": [], \"model\": \"glm-5.3\", \"max_completion_tokens\": null, \"max_tokens\": null, \"stream\": false, \"agent\": false, \"tools_count\": 0, \"tools_names\": [], \"tools_bytes\": 2, \"msgs_count\": 2, \"roles\": [\"system\", \"user\"], \"content_shapes\": [\"str\", \"str\"], \"chars_by_role\": {\"system\": 8, \"user\": 5}, \"tool_calls_in\": 0, \"tool_msgs\": 0}"
+  },
+  {
+   "id": "shapes",
+   "body_json": "{\"model\": \"m\", \"messages\": [{\"role\": \"user\", \"content\": [{\"type\": \"text\"}, {\"not\": \"a-dict\"}, {\"type\": null}]}, {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"a\"}, {\"id\": \"b\"}]}, {\"role\": null, \"content\": 42}, \"not-a-dict\"], \"tools\": [{\"function\": {\"name\": \"x\"}}, \"loose\"]}",
+   "env": {},
+   "expect": "{\"body_bytes\": 286, \"top_keys\": [\"messages\", \"model\", \"tools\"], \"ignored_keys\": [], \"model\": \"m\", \"max_completion_tokens\": null, \"max_tokens\": null, \"stream\": false, \"agent\": true, \"tools_count\": 1, \"tools_names\": [\"x\"], \"tools_bytes\": 29, \"msgs_count\": 3, \"roles\": [\"user\", \"assistant\", \"?\"], \"content_shapes\": [\"list[text,text,text]\", \"str\", \"int\"], \"chars_by_role\": {\"user\": 53, \"assistant\": 0, \"?\": 2}, \"tool_calls_in\": 2, \"tool_msgs\": 0}"
+  },
+  {
+   "id": "empty",
+   "body_json": "{}",
+   "env": {},
+   "expect": "{\"body_bytes\": 2, \"top_keys\": [], \"ignored_keys\": [], \"model\": \"\", \"max_completion_tokens\": null, \"max_tokens\": null, \"stream\": false, \"agent\": false, \"tools_count\": 0, \"tools_names\": [], \"tools_bytes\": 2, \"msgs_count\": 0, \"roles\": [], \"content_shapes\": [], \"chars_by_role\": {}, \"tool_calls_in\": 0, \"tool_msgs\": 0}"
+  },
+  {
+   "id": "extra-keys",
+   "body_json": "{\"model\": \"m\", \"messages\": [], \"temperature\": 0.7, \"top_p\": 0.9}",
+   "env": {},
+   "expect": "{\"body_bytes\": 64, \"top_keys\": [\"messages\", \"model\", \"temperature\", \"top_p\"], \"ignored_keys\": [\"temperature\", \"top_p\"], \"model\": \"m\", \"max_completion_tokens\": null, \"max_tokens\": null, \"stream\": false, \"agent\": false, \"tools_count\": 0, \"tools_names\": [], \"tools_bytes\": 2, \"msgs_count\": 0, \"roles\": [], \"content_shapes\": [], \"chars_by_role\": {}, \"tool_calls_in\": 0, \"tool_msgs\": 0}"
+  }
+ ],
+ "shape": [
+  {
+   "id": "str",
+   "value_json": "\"abc\"",
+   "out": "str"
+  },
+  {
+   "id": "list-mixed",
+   "value_json": "[{\"type\": \"text\"}, {\"not\": \"dict\"}, {\"type\": null}, {\"type\": \"image\"}]",
+   "out": "list[text,text,text,image]"
+  },
+  {
+   "id": "list-nondict",
+   "value_json": "[{\"type\": \"text\"}, \"loose\", 42, null, [\"nested\"], false, {\"type\": \"image\"}]",
+   "out": "list[text,image]"
+  },
+  {
+   "id": "list-empty",
+   "value_json": "[]",
+   "out": "list[]"
+  },
+  {
+   "id": "none",
+   "value_json": "null",
+   "out": "none"
+  },
+  {
+   "id": "num",
+   "value_json": "1.5",
+   "out": "float"
+  },
+  {
+   "id": "dict",
+   "value_json": "{\"a\": 1}",
+   "out": "dict"
+  },
+  {
+   "id": "bool",
+   "value_json": "true",
+   "out": "bool"
+  }
+ ]
+}
