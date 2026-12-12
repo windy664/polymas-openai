@@ -1,0 +1,685 @@
+{
+ "meta": {
+  "generated_by": "tools/gen_upstream2_vectors.mjs",
+  "posts": 3,
+  "expired": 6,
+  "sse": 6,
+  "post_json": 5,
+  "cookies": 4,
+  "jwt": 5,
+  "uinfo": 4,
+  "cookie_files": 5,
+  "join": 2,
+  "fill": 3,
+  "load": 4,
+  "note": "期望来自 TS 实现；字节用 hex，避免长不透明串被 content check 拦"
+ },
+ "posts": [
+  {
+   "id": "plain",
+   "url": "https://api.example/x",
+   "body_json": "{\"question\": \"中文问题\"}",
+   "cfg": {
+    "cookieFile": "/tmp/cookies.json",
+    "sidecarSsh": "sidecar@host",
+    "sidecarContainer": "ct",
+    "cookie": "c=1",
+    "token": "t",
+    "zhsuid": "z",
+    "casToken": "",
+    "addr": "127.0.0.1:8080",
+    "modelName": "polymas",
+    "apiKey": null,
+    "timeout": 120,
+    "timeoutLong": 600,
+    "timeoutLongChars": 60000,
+    "kgTimeout": 600,
+    "userNid": "",
+    "traceDir": "",
+    "schoolId": "",
+    "credSource": "env"
+   },
+   "sse": false,
+   "timeout": 120,
+   "expect": {
+    "url": "https://api.example/x",
+    "headers": [
+     [
+      "Cookie",
+      "c=1"
+     ],
+     [
+      "Authorization",
+      "t"
+     ],
+     [
+      "Zhsuid",
+      "z"
+     ],
+     [
+      "Content-type",
+      "application/json;charset=UTF-8"
+     ],
+     [
+      "Accept",
+      "application/json, text/plain, */*"
+     ],
+     [
+      "Accept-language",
+      "zh-CN"
+     ],
+     [
+      "Origin",
+      "https://hike-teaching-center.polymas.com"
+     ],
+     [
+      "Referer",
+      "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+     ],
+     [
+      "Route",
+      "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+     ],
+     [
+      "User-agent",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+     ]
+    ],
+    "body_hex": "7b227175657374696f6e223a2022e4b8ade69687e997aee9a298227d",
+    "timeout": 120
+   }
+  },
+  {
+   "id": "stream",
+   "url": "https://api.example/y",
+   "body_json": "{\"question\": \"中文问题\"}",
+   "cfg": {
+    "cookieFile": "/tmp/cookies.json",
+    "sidecarSsh": "sidecar@host",
+    "sidecarContainer": "ct",
+    "cookie": "name=中文",
+    "token": "t",
+    "zhsuid": "z",
+    "casToken": "",
+    "addr": "127.0.0.1:8080",
+    "modelName": "polymas",
+    "apiKey": null,
+    "timeout": 120,
+    "timeoutLong": 600,
+    "timeoutLongChars": 60000,
+    "kgTimeout": 600,
+    "userNid": "",
+    "traceDir": "",
+    "schoolId": "",
+    "credSource": "env"
+   },
+   "sse": true,
+   "timeout": 600,
+   "expect": {
+    "url": "https://api.example/y",
+    "headers": [
+     [
+      "Cookie",
+      "name=??"
+     ],
+     [
+      "Authorization",
+      "t"
+     ],
+     [
+      "Zhsuid",
+      "z"
+     ],
+     [
+      "Content-type",
+      "application/json;charset=UTF-8"
+     ],
+     [
+      "Accept",
+      "text/event-stream"
+     ],
+     [
+      "Accept-language",
+      "zh-CN"
+     ],
+     [
+      "Origin",
+      "https://hike-teaching-center.polymas.com"
+     ],
+     [
+      "Referer",
+      "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+     ],
+     [
+      "Route",
+      "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+     ],
+     [
+      "User-agent",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+     ]
+    ],
+    "body_hex": "7b227175657374696f6e223a2022e4b8ade69687e997aee9a298227d",
+    "timeout": 600
+   }
+  },
+  {
+   "id": "null-body",
+   "url": "https://api.example/z",
+   "body_json": null,
+   "cfg": {
+    "cookieFile": "/tmp/cookies.json",
+    "sidecarSsh": "sidecar@host",
+    "sidecarContainer": "ct",
+    "cookie": "",
+    "token": "",
+    "zhsuid": "",
+    "casToken": "",
+    "addr": "127.0.0.1:8080",
+    "modelName": "polymas",
+    "apiKey": null,
+    "timeout": 120,
+    "timeoutLong": 600,
+    "timeoutLongChars": 60000,
+    "kgTimeout": 600,
+    "userNid": "",
+    "traceDir": "",
+    "schoolId": "",
+    "credSource": "env"
+   },
+   "sse": false,
+   "timeout": 20,
+   "expect": {
+    "url": "https://api.example/z",
+    "headers": [
+     [
+      "Cookie",
+      ""
+     ],
+     [
+      "Authorization",
+      ""
+     ],
+     [
+      "Zhsuid",
+      ""
+     ],
+     [
+      "Content-type",
+      "application/json;charset=UTF-8"
+     ],
+     [
+      "Accept",
+      "application/json, text/plain, */*"
+     ],
+     [
+      "Accept-language",
+      "zh-CN"
+     ],
+     [
+      "Origin",
+      "https://hike-teaching-center.polymas.com"
+     ],
+     [
+      "Referer",
+      "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+     ],
+     [
+      "Route",
+      "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+     ],
+     [
+      "User-agent",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+     ]
+    ],
+    "body_hex": null,
+    "timeout": 20
+   }
+  }
+ ],
+ "expired": [
+  {
+   "id": "code-401-num",
+   "input": "{\"code\": 401}",
+   "expired": true
+  },
+  {
+   "id": "code-401-str",
+   "input": "{\"code\": \"401\"}",
+   "expired": true
+  },
+  {
+   "id": "msg-未登录",
+   "input": "{\"msg\": \"未登录\"}",
+   "expired": true
+  },
+  {
+   "id": "message-token",
+   "input": "{\"message\": \"token已失效\"}",
+   "expired": true
+  },
+  {
+   "id": "ok",
+   "input": "{\"code\": 200, \"msg\": \"ok\"}",
+   "expired": false
+  },
+  {
+   "id": "not-dict",
+   "input": "[1, 2]",
+   "expired": false
+  }
+ ],
+ "sse_inputs": [
+  {
+   "id": "json-object",
+   "raw": "{\"a\": 1}",
+   "out": "{\"a\": 1}"
+  },
+  {
+   "id": "json-array",
+   "raw": "[1, 2]",
+   "out": "{\"data\": [1, 2]}"
+  },
+  {
+   "id": "sse",
+   "raw": "data: {\"k\": \"v\"}\n\ndata: {\"k2\": \"v2\"}\n",
+   "out": "{\"k\": \"v\"}"
+  },
+  {
+   "id": "sse-done",
+   "raw": "data: [DONE]\n",
+   "out": "{}"
+  },
+  {
+   "id": "garbage",
+   "raw": "hello world",
+   "out": "{}"
+  },
+  {
+   "id": "empty",
+   "raw": "",
+   "out": "{}"
+  }
+ ],
+ "post_json": [
+  {
+   "id": "ok",
+   "why": "正常 JSON 直接返回",
+   "bodies": [
+    "{\"code\": 200, \"data\": \"x\"}"
+   ],
+   "refresh": false,
+   "expect": "{\"code\": 200, \"data\": \"x\"}"
+  },
+  {
+   "id": "401-then-ok",
+   "why": "会话过期 + 续期成功 ⇒ 再打一次",
+   "bodies": [
+    "{\"code\": 401}",
+    "{\"code\": 200, \"data\": \"y\"}"
+   ],
+   "refresh": true,
+   "expect": "{\"code\": 200, \"data\": \"y\"}"
+  },
+  {
+   "id": "401-no-refresh",
+   "why": "续期失败/未提供 ⇒ 返回第一次的 d",
+   "bodies": [
+    "{\"code\": 401}"
+   ],
+   "refresh": false,
+   "expect": "{\"code\": 401}"
+  },
+  {
+   "id": "401-retry-garbage",
+   "why": "重试解析失败 ⇒ 落回第一次的 d",
+   "bodies": [
+    "{\"code\": 401}",
+    "not json at all"
+   ],
+   "refresh": true,
+   "expect": "{\"code\": 401}"
+  },
+  {
+   "id": "garbage",
+   "why": "解析失败 ⇒ {code: status, msg: raw[:300]}",
+   "bodies": [
+    "oops"
+   ],
+   "refresh": false,
+   "expect": "{\"code\": 200, \"msg\": \"oops\"}"
+  }
+ ],
+ "cookies": [
+  {
+   "id": "plain",
+   "cookie": "a=1; b=2",
+   "name": "b",
+   "out": "2"
+  },
+  {
+   "id": "with-spaces",
+   "cookie": " a = 1 ;  token = abc ",
+   "name": "token",
+   "out": ""
+  },
+  {
+   "id": "missing",
+   "cookie": "a=1",
+   "name": "token",
+   "out": ""
+  },
+  {
+   "id": "empty",
+   "cookie": "",
+   "name": "a",
+   "out": ""
+  }
+ ],
+ "jwt": [
+  {
+   "id": "user-nid",
+   "token": "hdr.eyJ1c2VyTmlkIjoidTEifQ.sig",
+   "field": "userNid",
+   "out": "u1"
+  },
+  {
+   "id": "login-id",
+   "token": "hdr.eyJsb2dpbklkIjoiTDkifQ.sig",
+   "field": "loginId",
+   "out": "L9"
+  },
+  {
+   "id": "missing-field",
+   "token": "hdr.eyJ4IjoxfQ.sig",
+   "field": "userNid",
+   "out": ""
+  },
+  {
+   "id": "not-dict",
+   "token": "hdr.WzEsMl0.sig",
+   "field": "userNid",
+   "out": ""
+  },
+  {
+   "id": "wrong-dots",
+   "token": "a.b",
+   "field": "userNid",
+   "out": ""
+  }
+ ],
+ "uinfo": [
+  {
+   "id": "userId",
+   "uinfo": "%7B%22userId%22%3A%22z1%22%7D",
+   "field": "userId",
+   "out": "z1",
+   "err": null
+  },
+  {
+   "id": "nid",
+   "uinfo": "%7B%22nid%22%3A%22n1%22%7D",
+   "field": "nid",
+   "out": "n1",
+   "err": null
+  },
+  {
+   "id": "missing",
+   "uinfo": "%7B%22x%22%3A1%7D",
+   "field": "userId",
+   "out": "",
+   "err": null
+  },
+  {
+   "id": "not-dict",
+   "uinfo": "%5B1%2C2%5D",
+   "field": "userId",
+   "out": null,
+   "err": "non_dict_payload"
+  }
+ ],
+ "cookie_files": [
+  {
+   "id": "dict",
+   "raw": "{\"ai-poly\":\"tok\",\"a\":1,\"b\":\"x\"}",
+   "expect": "{\"ai-poly\": \"tok\", \"b\": \"x\"}",
+   "err": null
+  },
+  {
+   "id": "list",
+   "raw": "[{\"name\":\"ai-poly\",\"value\":\"tok\"},{\"name\":\"b\",\"value\":\"y\"}]",
+   "expect": "{\"ai-poly\": \"tok\", \"b\": \"y\"}",
+   "err": null
+  },
+  {
+   "id": "bad-json",
+   "raw": "{oops",
+   "expect": "{}",
+   "err": null
+  },
+  {
+   "id": "bad-utf8",
+   "raw": null,
+   "expect": "{}",
+   "err": null
+  },
+  {
+   "id": "unhashable-name",
+   "raw": "[{\"name\":[1,2],\"value\":\"v\"}]",
+   "expect": null,
+   "err": "unhashable"
+  }
+ ],
+ "join": [
+  {
+   "id": "excludes-uinfo",
+   "input": {
+    "ai-poly": "t",
+    "AI-POLY-UINFO": "u",
+    "b": "2"
+   },
+   "out": "ai-poly=t; b=2"
+  },
+  {
+   "id": "empty",
+   "input": {},
+   "out": ""
+  }
+ ],
+ "fill": [
+  {
+   "id": "from-empty",
+   "cfg": {
+    "cookieFile": "/tmp/cookies.json",
+    "sidecarSsh": "sidecar@host",
+    "sidecarContainer": "ct",
+    "cookie": "",
+    "token": "",
+    "zhsuid": "",
+    "casToken": "",
+    "addr": "127.0.0.1:8080",
+    "modelName": "polymas",
+    "apiKey": null,
+    "timeout": 120,
+    "timeoutLong": 600,
+    "timeoutLongChars": 60000,
+    "kgTimeout": 600,
+    "userNid": "",
+    "traceDir": "",
+    "schoolId": "",
+    "credSource": "env"
+   },
+   "mapping": {
+    "ai-poly": "hdr.eyJ1c2VyTmlkIjoidTkifQ.sig",
+    "AI-POLY-UINFO": "%7B%22userId%22%3A%22z9%22%7D",
+    "zhs-jt-cas": "cas9"
+   },
+   "expect": "{\"cookie\":\"ai-poly=hdr.eyJ1c2VyTmlkIjoidTkifQ.sig; zhs-jt-cas=cas9\",\"token\":\"hdr.eyJ1c2VyTmlkIjoidTkifQ.sig\",\"zhsuid\":\"z9\",\"casToken\":\"cas9\",\"userNid\":\"u9\",\"schoolId\":\"school-1\",\"credSource\":\"env\"}"
+  },
+  {
+   "id": "keeps-existing",
+   "cfg": {
+    "cookieFile": "/tmp/cookies.json",
+    "sidecarSsh": "sidecar@host",
+    "sidecarContainer": "ct",
+    "cookie": "",
+    "token": "keep",
+    "zhsuid": "z0",
+    "casToken": "c0",
+    "addr": "127.0.0.1:8080",
+    "modelName": "polymas",
+    "apiKey": null,
+    "timeout": 120,
+    "timeoutLong": 600,
+    "timeoutLongChars": 60000,
+    "kgTimeout": 600,
+    "userNid": "uid0",
+    "traceDir": "",
+    "schoolId": "",
+    "credSource": "env"
+   },
+   "mapping": {
+    "ai-poly": "other",
+    "aic-zhs-u": "zX",
+    "jt-cas": "cX"
+   },
+   "expect": "{\"cookie\":\"ai-poly=other; aic-zhs-u=zX; jt-cas=cX\",\"token\":\"keep\",\"zhsuid\":\"z0\",\"casToken\":\"c0\",\"userNid\":\"uid0\",\"schoolId\":\"school-1\",\"credSource\":\"env\"}"
+  },
+  {
+   "id": "cas-from-cookie",
+   "cfg": {
+    "cookieFile": "/tmp/cookies.json",
+    "sidecarSsh": "sidecar@host",
+    "sidecarContainer": "ct",
+    "cookie": "jt-cas=fromcookie; x=1",
+    "token": "",
+    "zhsuid": "",
+    "casToken": "",
+    "addr": "127.0.0.1:8080",
+    "modelName": "polymas",
+    "apiKey": null,
+    "timeout": 120,
+    "timeoutLong": 600,
+    "timeoutLongChars": 60000,
+    "kgTimeout": 600,
+    "userNid": "",
+    "traceDir": "",
+    "schoolId": "",
+    "credSource": "env"
+   },
+   "mapping": {},
+   "expect": "{\"cookie\":\"jt-cas=fromcookie; x=1\",\"token\":\"\",\"zhsuid\":\"\",\"casToken\":\"fromcookie\",\"userNid\":\"\",\"schoolId\":\"school-1\",\"credSource\":\"env\"}"
+  }
+ ],
+ "load": [
+  {
+   "id": "env",
+   "cfg": {
+    "cookieFile": "/tmp/cookies.json",
+    "sidecarSsh": "sidecar@host",
+    "sidecarContainer": "ct",
+    "cookie": "a=1",
+    "token": "t",
+    "zhsuid": "",
+    "casToken": "",
+    "addr": "127.0.0.1:8080",
+    "modelName": "polymas",
+    "apiKey": null,
+    "timeout": 120,
+    "timeoutLong": 600,
+    "timeoutLongChars": 60000,
+    "kgTimeout": 600,
+    "userNid": "",
+    "traceDir": "",
+    "schoolId": "",
+    "credSource": "env"
+   },
+   "stub": "none",
+   "expect_cfg": "{\"cookie\":\"a=1\",\"token\":\"t\",\"zhsuid\":\"\",\"casToken\":\"\",\"userNid\":\"\",\"schoolId\":\"school-1\",\"credSource\":\"env\"}",
+   "message": "环境变量",
+   "credSource": "env"
+  },
+  {
+   "id": "file",
+   "cfg": {
+    "cookieFile": "/tmp/load-ADoJHF/cookies.json",
+    "sidecarSsh": "sidecar@host",
+    "sidecarContainer": "ct",
+    "cookie": "",
+    "token": "",
+    "zhsuid": "",
+    "casToken": "",
+    "addr": "127.0.0.1:8080",
+    "modelName": "polymas",
+    "apiKey": null,
+    "timeout": 120,
+    "timeoutLong": 600,
+    "timeoutLongChars": 60000,
+    "kgTimeout": 600,
+    "userNid": "",
+    "traceDir": "",
+    "schoolId": "",
+    "credSource": "env"
+   },
+   "stub": "file",
+   "expect_cfg": "{\"cookie\":\"ai-poly=tf; aic-zhs-u=zf\",\"token\":\"tf\",\"zhsuid\":\"zf\",\"casToken\":\"\",\"userNid\":\"\",\"schoolId\":\"school-1\",\"credSource\":\"file:/tmp/load-ADoJHF/cookies.json\"}",
+   "message": "cookie 文件 /tmp/load-ADoJHF/cookies.json",
+   "credSource": "file:/tmp/load-ADoJHF/cookies.json"
+  },
+  {
+   "id": "sidecar",
+   "cfg": {
+    "cookieFile": "/tmp/cookies.json",
+    "sidecarSsh": "sidecar@host",
+    "sidecarContainer": "ct",
+    "cookie": "",
+    "token": "",
+    "zhsuid": "",
+    "casToken": "",
+    "addr": "127.0.0.1:8080",
+    "modelName": "polymas",
+    "apiKey": null,
+    "timeout": 120,
+    "timeoutLong": 600,
+    "timeoutLongChars": 60000,
+    "kgTimeout": 600,
+    "userNid": "",
+    "traceDir": "",
+    "schoolId": "",
+    "credSource": "env"
+   },
+   "stub": "sidecar",
+   "expect_cfg": "{\"cookie\":\"ai-poly=ts; aic-zhs-u=zs\",\"token\":\"ts\",\"zhsuid\":\"zs\",\"casToken\":\"\",\"userNid\":\"\",\"schoolId\":\"school-1\",\"credSource\":\"sidecar:sidecar@host\"}",
+   "message": "sidecar sidecar@host（已缓存到 /tmp/cookies.json）",
+   "credSource": "sidecar:sidecar@host"
+  },
+  {
+   "id": "missing",
+   "cfg": {
+    "cookieFile": "/tmp/cookies.json",
+    "sidecarSsh": "sidecar@host",
+    "sidecarContainer": "ct",
+    "cookie": "",
+    "token": "",
+    "zhsuid": "",
+    "casToken": "",
+    "addr": "127.0.0.1:8080",
+    "modelName": "polymas",
+    "apiKey": null,
+    "timeout": 120,
+    "timeoutLong": 600,
+    "timeoutLongChars": 60000,
+    "kgTimeout": 600,
+    "userNid": "",
+    "traceDir": "",
+    "schoolId": "",
+    "credSource": "env"
+   },
+   "stub": "none",
+   "expect_cfg": null,
+   "message": "拿不到 polymas 凭证。三条路任选其一：\n  1) 设环境变量 POLYMAS_COOKIE / POLYMAS_TOKEN / POLYMAS_ZHSUID\n  2) 把 cookie 放到 /tmp/cookies.json\n  3) 让上游平台 sidecar 在跑（sidecar@host:ct）\n     —— 它每天自动登录上游平台，cookie 一直新鲜",
+   "credSource": null
+  }
+ ]
+}

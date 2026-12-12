@@ -7,7 +7,9 @@
 pub mod body;
 pub mod config;
 pub mod consts;
+pub mod creds;
 pub mod headers;
+pub mod http;
 pub mod kgcrypto;
 pub mod pytext;
 pub mod sse;
