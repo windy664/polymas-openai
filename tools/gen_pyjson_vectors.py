@@ -132,7 +132,8 @@ def build() -> dict:
     return {
         "meta": {
             "generated_by": "tools/gen_pyjson_vectors.py",
-            "python": sys.version.split()[0],
+            # ⚠️ 故意不记 python 版本：CI 是 3.12、开发机是 3.14，
+            #    记进去 ⇒ --check 的字节比对在 CI 上必然漂移（2026-12-12 真踩过）。
             "count": len(loads) + len(strips) + len(lowers) + 1,
             "note": "期望值来自 CPython 标准库（json / str），不许手改；改语义先改本脚本",
         },
@@ -157,11 +158,11 @@ def main() -> int:
         if OUT.read_text(encoding="utf-8") != text:
             print("⛔ 表与生成器漂移：重跑 python3 tools/gen_pyjson_vectors.py")
             return 1
-        print(f"OK 表与生成器一致（{data['meta']['count']} 条，python {data['meta']['python']}）")
+        print(f"OK 表与生成器一致（{data['meta']['count']} 条）")
         return 0
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(text, encoding="utf-8")
-    print(f"写出 {OUT.relative_to(ROOT)}（{data['meta']['count']} 条，python {data['meta']['python']}）")
+    print(f"写出 {OUT.relative_to(ROOT)}（{data['meta']['count']} 条；python {sys.version.split()[0]}，不入表）")
     return 0
 
 

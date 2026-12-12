@@ -282,8 +282,7 @@
  "meta": {
   "count": 64,
   "generated_by": "tools/gen_pyjson_vectors.py",
-  "note": "期望值来自 CPython 标准库（json / str），不许手改；改语义先改本脚本",
-  "python": "3.14.10"
+  "note": "期望值来自 CPython 标准库（json / str），不许手改；改语义先改本脚本"
  },
  "sorted": {
   "inputs": [
