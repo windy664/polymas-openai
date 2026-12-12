@@ -32,6 +32,11 @@ indexmap = "2"
 # 标签信封的规则是 20+ 条**按生产实证**长出来的正则（TS 侧就是 RegExp）⇒
 # 手写扫描器等于重写一遍规则；regex 是最不容易改错的那条路。
 regex = "1"
+# CAS 验证码是 data URI（"data:image/png;base64,..."）⇒ 要标准 base64 解码
+base64 = "0.22"
+# 换 ST 之后要往 service 追加 ?ticket=，而 service 本身可能带 query（智慧树那条就带）
+# ⇒ 不能硬拼 "?ticket="，必须按 URL 规则追加
+url = "2"
 
 [dev-dependencies]
 # 只用于读判据期望表（tests/fixtures/*.json），不进 lib。

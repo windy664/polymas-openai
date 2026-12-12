@@ -12,6 +12,7 @@
 //! 唯一差异是下面这行 import 路径（`super::` → 同目录）与文末判据。
 
 mod cas_templates;
+pub mod rest;
 
 use cas_templates::GLYPH_TEMPLATES;
 use num_bigint::BigUint;
