@@ -204,6 +204,7 @@ jobs:
           node tools/gen_pytext_vectors.mjs --check
           node tools/gen_kgcrypto_vectors.mjs --check
           node tools/gen_upstream2_vectors.mjs --check
+          node tools/gen_refresh_vectors.mjs --check
       # 格式守门：fmt 单独跑不会失败，必须 --check 才把「格式不一致」当错误退出
       - name: Format check
         working-directory: rs

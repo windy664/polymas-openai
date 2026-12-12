@@ -304,7 +304,8 @@ fn fill_from_mapping_matches_ts() {
     for c in t["fill"].as_array().unwrap() {
         let id = c["id"].as_str().unwrap();
         let mut cfg = cfg_from(&c["cfg"]);
-        let m = py_loads(&serde_json::to_string(&c["mapping"]).unwrap()).unwrap();
+        // ⚠️ mapping 存的是 pyDumps 字符串（经 serde_json 会丢插入序 ⇒ cookie 串顺序会变）
+        let m = py_loads(c["mapping_json"].as_str().unwrap()).unwrap();
         let mut school = || "school-1".to_owned();
         fill_from_mapping(&mut cfg, m.as_dict().unwrap(), Some(&mut school));
         // 表里是 TS 的 JSON 字符串 ⇒ 解析成 Value 再比（键序无关）

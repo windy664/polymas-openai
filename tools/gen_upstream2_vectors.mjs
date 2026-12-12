@@ -270,7 +270,8 @@ const FILL = [
 ].map((c) => {
   const cfg = { ...c.cfg };
   fillFromMapping(cfg, val(c.mapping), () => "school-1");
-  return { id: c.id, cfg: c.cfg, mapping: c.mapping, expect: cfgDump(cfg) };
+  // ⚠️ mapping 存 pyDumps 字符串（joinCookieString 依赖插入序）
+  return { id: c.id, cfg: c.cfg, mapping_json: pyDumps(val(c.mapping)), expect: cfgDump(cfg) };
 });
 
 const LOAD = (() => {

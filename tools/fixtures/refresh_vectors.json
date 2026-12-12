@@ -1,0 +1,134 @@
+{
+ "meta": {
+  "generated_by": "tools/gen_refresh_vectors.mjs",
+  "apply": 2,
+  "valid": 4,
+  "refresh": 5,
+  "note": "命令构造（ssh argv）不在本表：TS 未导出，改由 Rust 单测用硬编码 argv 钉住"
+ },
+ "apply": [
+  {
+   "id": "full",
+   "cookie_json": "{\"ai-poly\": \"tok\", \"aic-zhs-u\": \"z1\", \"zhs-jt-cas\": \"c1\", \"x\": \"1\"}",
+   "expect": "{\"cookie\":\"ai-poly=tok; aic-zhs-u=z1; zhs-jt-cas=c1; x=1\",\"token\":\"tok\",\"zhsuid\":\"z1\",\"casToken\":\"c1\",\"credSource\":\"sidecar:sidecar@host\"}"
+  },
+  {
+   "id": "jt-cas-fallback",
+   "cookie_json": "{\"ai-poly\": \"tok\", \"jt-cas\": \"c2\"}",
+   "expect": "{\"cookie\":\"ai-poly=tok; jt-cas=c2\",\"token\":\"tok\",\"zhsuid\":\"\",\"casToken\":\"c2\",\"credSource\":\"sidecar:sidecar@host\"}"
+  }
+ ],
+ "valid": [
+  {
+   "id": "code-200",
+   "body": "{\"code\": 200, \"data\": 1}",
+   "ok": true
+  },
+  {
+   "id": "code-200-string",
+   "body": "{\"code\": \"200\"}",
+   "ok": false
+  },
+  {
+   "id": "code-201",
+   "body": "{\"code\": 201}",
+   "ok": false
+  },
+  {
+   "id": "garbage",
+   "body": "not json",
+   "ok": false
+  }
+ ],
+ "refresh": [
+  {
+   "id": "jar-ok",
+   "plan": {
+    "jars_json": [
+     "{\"ai-poly\": \"t1\", \"aic-zhs-u\": \"z1\"}"
+    ],
+    "trigger": false,
+    "validBodies": [
+     "{\"code\": 200}"
+    ]
+   },
+   "ok": true,
+   "fetches": 1,
+   "triggers": 0,
+   "posts": 1,
+   "expect": "{\"cookie\":\"ai-poly=t1; aic-zhs-u=z1\",\"token\":\"t1\",\"zhsuid\":\"z1\",\"casToken\":\"\",\"credSource\":\"sidecar:sidecar@host\"}"
+  },
+  {
+   "id": "jar-then-refresh",
+   "plan": {
+    "jars_json": [
+     "{\"ai-poly\": \"old\", \"aic-zhs-u\": \"z0\"}",
+     "{\"ai-poly\": \"new\", \"aic-zhs-u\": \"z2\"}"
+    ],
+    "trigger": true,
+    "validBodies": [
+     "{\"code\": 401}",
+     "{\"code\": 200}"
+    ]
+   },
+   "ok": true,
+   "fetches": 2,
+   "triggers": 1,
+   "posts": 2,
+   "expect": "{\"cookie\":\"ai-poly=new; aic-zhs-u=z2\",\"token\":\"new\",\"zhsuid\":\"z2\",\"casToken\":\"\",\"credSource\":\"sidecar:sidecar@host\"}"
+  },
+  {
+   "id": "trigger-fail",
+   "plan": {
+    "jars_json": [
+     "{\"ai-poly\": \"old\"}"
+    ],
+    "trigger": false,
+    "validBodies": [
+     "{\"code\": 401}"
+    ]
+   },
+   "ok": false,
+   "fetches": 1,
+   "triggers": 1,
+   "posts": 1,
+   "expect": "{\"cookie\":\"ai-poly=old\",\"token\":\"old\",\"zhsuid\":\"\",\"casToken\":\"\",\"credSource\":\"sidecar:sidecar@host\"}"
+  },
+  {
+   "id": "jar-empty-after",
+   "plan": {
+    "jars_json": [
+     null,
+     null
+    ],
+    "trigger": true,
+    "validBodies": [
+     "{\"code\": 200}"
+    ]
+   },
+   "ok": false,
+   "fetches": 2,
+   "triggers": 1,
+   "posts": 0,
+   "expect": "{\"cookie\":\"\",\"token\":\"\",\"zhsuid\":\"\",\"casToken\":\"\",\"credSource\":\"env\"}"
+  },
+  {
+   "id": "valid-fail-after",
+   "plan": {
+    "jars_json": [
+     "{\"ai-poly\": \"a\"}",
+     "{\"ai-poly\": \"b\"}"
+    ],
+    "trigger": true,
+    "validBodies": [
+     "{\"code\": 401}"
+    ]
+   },
+   "ok": false,
+   "fetches": 2,
+   "triggers": 1,
+   "posts": 2,
+   "expect": "{\"cookie\":\"ai-poly=b\",\"token\":\"b\",\"zhsuid\":\"\",\"casToken\":\"\",\"credSource\":\"sidecar:sidecar@host\"}"
+  }
+ ]
+}

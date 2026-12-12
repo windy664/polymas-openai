@@ -23,6 +23,9 @@ pub const KG_DEEPSEEK_URL: &str =
 pub const KG_ORIGIN: &str = "https://upstream-web.upstream.example.com";
 pub const KG_ASSISTANT_API: &str = "https://ai-course-assistant-api.upstream.example.com";
 
+/// sidecar 容器名的候选（指定的名不存在时依次尝试）
+pub const SIDECAR_CONTAINER_CANDIDATES: &[&str] = &["ru41-sidecar", "clever_cannon"];
+
 pub const WANTED_COOKIES: &[&str] = &[
     "ai-poly",
     "polymas-token",

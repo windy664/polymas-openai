@@ -515,11 +515,7 @@
     "schoolId": "",
     "credSource": "env"
    },
-   "mapping": {
-    "ai-poly": "tok-f",
-    "AI-POLY-UINFO": "%7B%22userId%22%3A%22z9%22%7D",
-    "zhs-jt-cas": "cas9"
-   },
+   "mapping_json": "{\"ai-poly\": \"tok-f\", \"AI-POLY-UINFO\": \"%7B%22userId%22%3A%22z9%22%7D\", \"zhs-jt-cas\": \"cas9\"}",
    "expect": "{\"cookie\":\"ai-poly=tok-f; zhs-jt-cas=cas9\",\"token\":\"tok-f\",\"zhsuid\":\"z9\",\"casToken\":\"cas9\",\"userNid\":\"\",\"schoolId\":\"school-1\",\"credSource\":\"env\"}"
   },
   {
@@ -544,11 +540,7 @@
     "schoolId": "",
     "credSource": "env"
    },
-   "mapping": {
-    "ai-poly": "other",
-    "aic-zhs-u": "zX",
-    "jt-cas": "cX"
-   },
+   "mapping_json": "{\"ai-poly\": \"other\", \"aic-zhs-u\": \"zX\", \"jt-cas\": \"cX\"}",
    "expect": "{\"cookie\":\"ai-poly=other; aic-zhs-u=zX; jt-cas=cX\",\"token\":\"keep\",\"zhsuid\":\"z0\",\"casToken\":\"c0\",\"userNid\":\"uid0\",\"schoolId\":\"school-1\",\"credSource\":\"env\"}"
   },
   {
@@ -573,7 +565,7 @@
     "schoolId": "",
     "credSource": "env"
    },
-   "mapping": {},
+   "mapping_json": "{}",
    "expect": "{\"cookie\":\"jt-cas=fromcookie; x=1\",\"token\":\"\",\"zhsuid\":\"\",\"casToken\":\"fromcookie\",\"userNid\":\"\",\"schoolId\":\"school-1\",\"credSource\":\"env\"}"
   }
  ],
