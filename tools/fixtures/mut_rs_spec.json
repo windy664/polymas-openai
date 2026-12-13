@@ -904,6 +904,126 @@
    "new": "                .collect::<Vec<_>>()\n                .join(\";\")",
    "why": "reason 里多工具分隔符从逗号变分号 ⇒ 机读字段漂移",
    "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "fm-lower-off",
+   "file": "rs/src/prompt/family.rs",
+   "old": "let c = py_lower(model_code);",
+   "new": "let c = model_code.to_owned();",
+   "why": "不再 lower ⇒ 大写型号码（DeepSeek-… / KIMI-K3…）全掉回空家族",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-deepseek-prefix",
+   "file": "rs/src/prompt/family.rs",
+   "old": "if c.contains(\"deepseek\") {",
+   "new": "if c.starts_with(\"deepseek\") {",
+   "why": "包含退化成前缀 ⇒ xdeepseekx 这类带前后缀的型号漏判",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-kimi-k2",
+   "file": "rs/src/prompt/family.rs",
+   "old": "if c.starts_with(\"kimi-k3\") {",
+   "new": "if c.starts_with(\"kimi-k2\") {",
+   "why": "kimi 家族认错代际 ⇒ k3 掉回空家族（XTML 教学不触发）",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-glm-contains",
+   "file": "rs/src/prompt/family.rs",
+   "old": "if c.starts_with(\"glm-5\") {",
+   "new": "if c.contains(\"glm-5\") {",
+   "why": "前缀退化成包含 ⇒ 带前导空格的型号被误判成 glm",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-qwen37",
+   "file": "rs/src/prompt/family.rs",
+   "old": "if c.starts_with(\"qwen3.8\") {",
+   "new": "if c.starts_with(\"qwen3.7\") {",
+   "why": "qwen 家族认错版本 ⇒ qwen3.8 漏判",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-hist-prose",
+   "file": "rs/src/prompt/family.rs",
+   "old": "ProtoFamily::Deepseek => HistCallFmt::Dsml,",
+   "new": "ProtoFamily::Deepseek => HistCallFmt::Prose,",
+   "why": "deepseek 历史退回散文 ⇒「教的」与「示范的」两套打架",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-native-deepseek",
+   "file": "rs/src/prompt/family.rs",
+   "old": "family == ProtoFamily::Kimi",
+   "new": "family == ProtoFamily::Deepseek",
+   "why": "原生历史登记错家族 ⇒ kimi 不走原生、deepseek 误走",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-empty-some",
+   "file": "rs/src/prompt/family.rs",
+   "old": "        _ => None,\n    }\n}",
+   "new": "        _ => Some(String::new()),\n    }\n}",
+   "why": "没依据的家族也返回空骨架 ⇒ 调用方不再退回 <tool> 骨架",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-kimi-teach-ignored",
+   "file": "rs/src/prompt/family.rs",
+   "old": "ProtoFamily::Kimi if kimi_xtml_teach => {",
+   "new": "ProtoFamily::Kimi => {",
+   "why": "无视教学开关 ⇒ 默认 off 时也把 XTML 发给上游",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-dsml-flag-flip",
+   "file": "rs/src/prompt/family.rs",
+   "old": "s.push_str(if is_str { \"true\" } else { \"false\" });",
+   "new": "s.push_str(if is_str { \"false\" } else { \"true\" });",
+   "why": "DSML 参数的 string 标记反了 ⇒ 字符串参数被当 JSON 字面量",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-calls-space",
+   "file": "rs/src/prompt/family.rs",
+   "old": "const D_CALLS_OPEN: &str = concat!(\"<\\u{ff5c}DSML\\u{ff5c}\", \" calls>\\n\");",
+   "new": "const D_CALLS_OPEN: &str = concat!(\"<\\u{ff5c}DSML\\u{ff5c}\", \"calls>\\n\");",
+   "why": "块名少前导空格（官方是 \" calls\"）⇒ 信封与官方形状不一致",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-where-dropped",
+   "file": "rs/src/prompt/family.rs",
+   "old": "let tail = format!(\"· 工具名换成{where_word}清单里的真实工具名。\\n{COMMON_TAIL}\");",
+   "new": "let tail = format!(\"· 工具名换成清单里的真实工具名。\\n{COMMON_TAIL}\");",
+   "why": "方向词丢失 ⇒ 模型不知道清单在上面还是下面",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-qwen-value",
+   "file": "rs/src/prompt/family.rs",
+   "old": "push_qwen_param(&mut s, \"参数名\", \"值\");",
+   "new": "push_qwen_param(&mut s, \"参数名\", \"值2\");",
+   "why": "qwen 示例值被改 ⇒ 骨架与官方 chat_template 示范不一致",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-asstr-deepseek",
+   "file": "rs/src/prompt/family.rs",
+   "old": "Self::Deepseek => \"deepseek\",",
+   "new": "Self::Deepseek => \"DeepSeek\",",
+   "why": "家族标签大小写漂移 ⇒ 日志/期望表对不上",
+   "test": "prompt_family_vectors"
+  },
+  {
+   "label": "fm-hist-str",
+   "file": "rs/src/prompt/family.rs",
+   "old": "Self::Dsml => \"dsml\",",
+   "new": "Self::Dsml => \"DSML\",",
+   "why": "历史呈现标签大小写漂移 ⇒ 调用方按 \"dsml\" 比较时失效",
+   "test": "prompt_family_vectors"
   }
  ]
 }
