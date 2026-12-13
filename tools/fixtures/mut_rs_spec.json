@@ -2496,6 +2496,158 @@
    "new": "            out.push(format!(\"{ins}\\n\\n\"));",
    "why": "前置的工具块被放到末尾",
    "test": "prompt_build_vectors"
+  },
+  {
+   "label": "gp-model-lower",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "    let k = code.to_lowercase();",
+   "new": "    let k = code.to_owned();",
+   "why": "查表不做小写归一 ⇒ GLM-5.3 落兜底",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-model-fallback",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "        .unwrap_or(DEFAULT_MODEL_INFO)",
+   "new": "        .unwrap_or(KG)",
+   "why": "未收录模型落到 kg 档（tools=false）",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-kg-tools",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "    (\"kg-kimi\", KG),",
+   "new": "    (\"kg-kimi\", STD),",
+   "why": "kg-kimi 被标成支持工具",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-default-input",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "pub const DEFAULT_MODEL_INFO: ModelInfo = ModelInfo {\n    context: 64000,\n    input: 56000,",
+   "new": "pub const DEFAULT_MODEL_INFO: ModelInfo = ModelInfo {\n    context: 64000,\n    input: 64000,",
+   "why": "兜底 input 与窗口一样大（没有输出余量）",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-effort-trim",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "        let t = js_trim(p);",
+   "new": "        let t = p;",
+   "why": "档位不再 trim（保留空格）",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-effort-empty",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "        if !t.is_empty() {\n            out.push(t.to_owned());\n        }",
+   "new": "        if true {\n            out.push(t.to_owned());\n        }",
+   "why": "空档位也被收进清单",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-effort-nonstring",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "    let PyVal::Str(s) = v else {\n        return Vec::new();\n    };",
+   "new": "    let PyVal::Str(s) = v else {\n        return vec![\"x\".to_owned()];\n    };",
+   "why": "非字符串也造出一个档位",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-enrich-copy",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "    for (k, v) in m.iter() {\n        out.set(k.clone(), v.clone());\n    }",
+   "new": "    for (k, _v) in m.iter() {\n        out.set(k.clone(), PyVal::None);\n    }",
+   "why": "enrich 把原记录的值抹成 null",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-enrich-input",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "    lim.set(\"input\", PyVal::Num(PyNum::new(info.input.to_string())));",
+   "new": "    lim.set(\"input\", PyVal::Num(PyNum::new(info.context.to_string())));",
+   "why": "input 报成总窗口（没有输出余量）",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-enrich-supported",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "    rs.set(\"supported\", PyVal::Bool(!efforts.is_empty()));",
+   "new": "    rs.set(\"supported\", PyVal::Bool(true));",
+   "why": "没有档位也说 supported=true",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-enrich-effort",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "        PyVal::List(efforts.into_iter().map(PyVal::Str).collect()),",
+   "new": "        PyVal::List(Vec::new()),",
+   "why": "档位清单被清空",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-enrich-tools",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "    cap.set(\"tools\", PyVal::Bool(info.tools));",
+   "new": "    cap.set(\"tools\", PyVal::Bool(true));",
+   "why": "能力表 tools 恒 true",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-enrich-multimodal",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "    cap.set(\"multimodal\", PyVal::Bool(info.multimodal));",
+   "new": "    cap.set(\"multimodal\", PyVal::Bool(true));",
+   "why": "能力表 multimodal 恒 true",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-preset-of",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "        if p.id == c {\n            return *p;\n        }",
+   "new": "        if true {\n            return *p;\n        }",
+   "why": "presetOf 恒返回第一条",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-preset-field",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "        context_field: \"context\",",
+   "new": "        context_field: \"ctx\",",
+   "why": "mcode 的窗口字段名写错",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-detect-opencode",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "    if ua.contains(\"opencode\") {",
+   "new": "    if false && ua.contains(\"opencode\") {",
+   "why": "opencode 指纹不再识别",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-detect-path",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "    if path.starts_with(\"/v1/messages\") {",
+   "new": "    if path.contains(\"/v1/messages\") {",
+   "why": "端点判定从「前缀」放宽成「包含」",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-detect-stain",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "    if stain == \"ts\" || stain == \"python\" {",
+   "new": "    if stain == \"ts\" {",
+   "why": "python 的 stainless 指纹失效",
+   "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "gp-detect-ualower",
+   "file": "rs/src/gateway/presets.rs",
+   "old": "    let ua = get(\"user-agent\").to_lowercase();",
+   "new": "    let ua = get(\"user-agent\");",
+   "why": "UA 不再小写归一 ⇒ 大写指纹漏判",
+   "test": "gateway_presets_vectors"
   }
  ]
 }
