@@ -1,0 +1,1442 @@
+{
+  "headerOf": [
+    {
+      "headers": {},
+      "name": "Authorization",
+      "expect": ""
+    },
+    {
+      "headers": {},
+      "name": "x-a",
+      "expect": ""
+    },
+    {
+      "headers": {},
+      "name": "missing",
+      "expect": ""
+    },
+    {
+      "headers": {
+        "Authorization": "Bearer k"
+      },
+      "name": "Authorization",
+      "expect": "Bearer k"
+    },
+    {
+      "headers": {
+        "Authorization": "Bearer k"
+      },
+      "name": "x-a",
+      "expect": ""
+    },
+    {
+      "headers": {
+        "Authorization": "Bearer k"
+      },
+      "name": "missing",
+      "expect": ""
+    },
+    {
+      "headers": {
+        "authorization": "bearer k"
+      },
+      "name": "Authorization",
+      "expect": "bearer k"
+    },
+    {
+      "headers": {
+        "authorization": "bearer k"
+      },
+      "name": "x-a",
+      "expect": ""
+    },
+    {
+      "headers": {
+        "authorization": "bearer k"
+      },
+      "name": "missing",
+      "expect": ""
+    },
+    {
+      "headers": {
+        "X-A": ""
+      },
+      "name": "Authorization",
+      "expect": ""
+    },
+    {
+      "headers": {
+        "X-A": ""
+      },
+      "name": "x-a",
+      "expect": ""
+    },
+    {
+      "headers": {
+        "X-A": ""
+      },
+      "name": "missing",
+      "expect": ""
+    },
+    {
+      "headers": {
+        "x-a": "1"
+      },
+      "name": "Authorization",
+      "expect": ""
+    },
+    {
+      "headers": {
+        "x-a": "1"
+      },
+      "name": "x-a",
+      "expect": "1"
+    },
+    {
+      "headers": {
+        "x-a": "1"
+      },
+      "name": "missing",
+      "expect": ""
+    }
+  ],
+  "headerHas": [
+    {
+      "headers": {},
+      "name": "Authorization",
+      "expect": false
+    },
+    {
+      "headers": {},
+      "name": "x-a",
+      "expect": false
+    },
+    {
+      "headers": {},
+      "name": "missing",
+      "expect": false
+    },
+    {
+      "headers": {
+        "Authorization": "Bearer k"
+      },
+      "name": "Authorization",
+      "expect": true
+    },
+    {
+      "headers": {
+        "Authorization": "Bearer k"
+      },
+      "name": "x-a",
+      "expect": false
+    },
+    {
+      "headers": {
+        "Authorization": "Bearer k"
+      },
+      "name": "missing",
+      "expect": false
+    },
+    {
+      "headers": {
+        "authorization": "bearer k"
+      },
+      "name": "Authorization",
+      "expect": true
+    },
+    {
+      "headers": {
+        "authorization": "bearer k"
+      },
+      "name": "x-a",
+      "expect": false
+    },
+    {
+      "headers": {
+        "authorization": "bearer k"
+      },
+      "name": "missing",
+      "expect": false
+    },
+    {
+      "headers": {
+        "X-A": ""
+      },
+      "name": "Authorization",
+      "expect": false
+    },
+    {
+      "headers": {
+        "X-A": ""
+      },
+      "name": "x-a",
+      "expect": true
+    },
+    {
+      "headers": {
+        "X-A": ""
+      },
+      "name": "missing",
+      "expect": false
+    },
+    {
+      "headers": {
+        "x-a": "1"
+      },
+      "name": "Authorization",
+      "expect": false
+    },
+    {
+      "headers": {
+        "x-a": "1"
+      },
+      "name": "x-a",
+      "expect": true
+    },
+    {
+      "headers": {
+        "x-a": "1"
+      },
+      "name": "missing",
+      "expect": false
+    }
+  ],
+  "envInt": [
+    {
+      "env": {},
+      "name": "K",
+      "def": 7,
+      "expect": 7
+    },
+    {
+      "env": {
+        "K": ""
+      },
+      "name": "K",
+      "def": 7,
+      "expect": 7
+    },
+    {
+      "env": {
+        "K": "5"
+      },
+      "name": "K",
+      "def": 7,
+      "expect": 5
+    },
+    {
+      "env": {
+        "K": " 5 "
+      },
+      "name": "K",
+      "def": 7,
+      "expect": 5
+    },
+    {
+      "env": {
+        "K": "-3"
+      },
+      "name": "K",
+      "def": 7,
+      "expect": -3
+    },
+    {
+      "env": {
+        "K": "+4"
+      },
+      "name": "K",
+      "def": 7,
+      "expect": 4
+    },
+    {
+      "env": {
+        "K": "1_000"
+      },
+      "name": "K",
+      "def": 7,
+      "expect": 1000
+    },
+    {
+      "env": {
+        "K": "1__0"
+      },
+      "name": "K",
+      "def": 7,
+      "expect": 7
+    },
+    {
+      "env": {
+        "K": "_1"
+      },
+      "name": "K",
+      "def": 7,
+      "expect": 7
+    },
+    {
+      "env": {
+        "K": "1_"
+      },
+      "name": "K",
+      "def": 7,
+      "expect": 7
+    },
+    {
+      "env": {
+        "K": "1.5"
+      },
+      "name": "K",
+      "def": 7,
+      "expect": 7
+    },
+    {
+      "env": {
+        "K": "x"
+      },
+      "name": "K",
+      "def": 7,
+      "expect": 7
+    },
+    {
+      "env": {
+        "K": "999999999999999999999"
+      },
+      "name": "K",
+      "def": 7,
+      "expect": 7
+    },
+    {
+      "env": {
+        "K": "9007199254740993"
+      },
+      "name": "K",
+      "def": 7,
+      "expect": 7
+    }
+  ],
+  "jsonResponse": [
+    {
+      "code": 200,
+      "input": "{\"a\":1}",
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "8"
+          ]
+        ],
+        "body": "{\"a\": 1}"
+      }
+    },
+    {
+      "code": 404,
+      "input": "\"x\"",
+      "expect": {
+        "status": 404,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "3"
+          ]
+        ],
+        "body": "\"x\""
+      }
+    },
+    {
+      "code": 500,
+      "input": "{\"text\":\"中文\"}",
+      "expect": {
+        "status": 500,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "18"
+          ]
+        ],
+        "body": "{\"text\": \"中文\"}"
+      }
+    },
+    {
+      "code": 200,
+      "input": "null",
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "4"
+          ]
+        ],
+        "body": "null"
+      }
+    },
+    {
+      "code": 200,
+      "input": "{\"键\":[1,2],\"b\":true}",
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "26"
+          ]
+        ],
+        "body": "{\"键\": [1, 2], \"b\": true}"
+      }
+    }
+  ],
+  "checkAuth": [
+    {
+      "key": "",
+      "headers": {},
+      "expect": null
+    },
+    {
+      "key": "k",
+      "headers": {},
+      "expect": "401"
+    },
+    {
+      "key": "k",
+      "headers": {
+        "Authorization": "Bearer k"
+      },
+      "expect": null
+    },
+    {
+      "key": "k",
+      "headers": {
+        "Authorization": "  Bearer k  "
+      },
+      "expect": null
+    },
+    {
+      "key": "k",
+      "headers": {
+        "authorization": "Bearer k"
+      },
+      "expect": null
+    },
+    {
+      "key": "k",
+      "headers": {
+        "Authorization": "Bearer x"
+      },
+      "expect": "401"
+    },
+    {
+      "key": "k",
+      "headers": {
+        "Authorization": "xxkxx"
+      },
+      "expect": "401"
+    }
+  ],
+  "streamEmptyGuardOn": [
+    {
+      "env": {},
+      "expect": true
+    },
+    {
+      "env": {
+        "POLYMAS_STREAM_EMPTY_GUARD": ""
+      },
+      "expect": true
+    },
+    {
+      "env": {
+        "POLYMAS_STREAM_EMPTY_GUARD": "0"
+      },
+      "expect": false
+    },
+    {
+      "env": {
+        "POLYMAS_STREAM_EMPTY_GUARD": " 0 "
+      },
+      "expect": false
+    },
+    {
+      "env": {
+        "POLYMAS_STREAM_EMPTY_GUARD": "1"
+      },
+      "expect": true
+    }
+  ],
+  "lane": [
+    {
+      "env": {},
+      "expect": "off"
+    },
+    {
+      "env": {
+        "POLYMAS_AGENT_LANE_MODEL": "0"
+      },
+      "expect": "off"
+    },
+    {
+      "env": {
+        "POLYMAS_AGENT_LANE_MODEL": "1"
+      },
+      "expect": "tool-history"
+    },
+    {
+      "env": {
+        "POLYMAS_AGENT_LANE_MODEL": "on"
+      },
+      "expect": "tool-history"
+    },
+    {
+      "env": {
+        "POLYMAS_AGENT_LANE_MODEL": " TRUE "
+      },
+      "expect": "tool-history"
+    },
+    {
+      "env": {
+        "POLYMAS_AGENT_LANE_MODEL": "yes"
+      },
+      "expect": "tool-history"
+    },
+    {
+      "env": {
+        "POLYMAS_AGENT_LANE_MODEL": "no"
+      },
+      "expect": "off"
+    },
+    {
+      "env": {
+        "POLYMAS_AGENT_LANE_MODEL": "x"
+      },
+      "expect": "off"
+    }
+  ],
+  "clean": [
+    {
+      "env": {},
+      "expect": "off"
+    },
+    {
+      "env": {
+        "POLYMAS_CLEAN_TIME": "off"
+      },
+      "expect": "off"
+    },
+    {
+      "env": {
+        "POLYMAS_CLEAN_TIME": "agent"
+      },
+      "expect": "agent"
+    },
+    {
+      "env": {
+        "POLYMAS_CLEAN_TIME": "always"
+      },
+      "expect": "always"
+    },
+    {
+      "env": {
+        "POLYMAS_CLEAN_TIME": " AGENT "
+      },
+      "expect": "agent"
+    },
+    {
+      "env": {
+        "POLYMAS_CLEAN_TIME": "x"
+      },
+      "expect": "off"
+    }
+  ],
+  "fmtEvents": [
+    {
+      "input": "[]",
+      "expect": ""
+    },
+    {
+      "input": "[[\"A\",\"1\"]]",
+      "expect": "A=1"
+    },
+    {
+      "input": "[[\"A\",\"1\"],[\"B\",\"\"],[\"C\",\"3\"],[\"D\",\"4\"],[\"E\",\"5\"]]",
+      "expect": "A=1; B; C=3; D=4"
+    },
+    {
+      "input": "[[\"X\",\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"]]",
+      "expect": "X=yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    },
+    {
+      "input": "[[\"\",\"t\"]]",
+      "expect": "=t"
+    }
+  ],
+  "handleGet": [
+    {
+      "label": "404",
+      "req": {
+        "path": "/nope"
+      },
+      "gw": {},
+      "deps": {},
+      "expect": {
+        "status": 404,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "22"
+          ]
+        ],
+        "body": "{\"error\": \"not found\"}"
+      }
+    },
+    {
+      "label": "health 默认",
+      "req": {
+        "path": "/health"
+      },
+      "gw": {},
+      "deps": {},
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "249"
+          ]
+        ],
+        "body": "{\"status\": \"ok\", \"code_fresh\": null, \"started_at\": \"s\", \"source_newest\": \"n\", \"stale_files\": [], \"agent_lane_mode\": \"off\", \"clean_time_mode\": \"off\", \"idle_reset_minutes\": 0, \"kimi_native_history\": \"off\", \"broken_retry\": \"off\", \"proto_repair\": \"off\"}"
+      }
+    },
+    {
+      "label": "health 模式",
+      "req": {
+        "path": "/health?x=1"
+      },
+      "gw": {},
+      "deps": {
+        "env": {
+          "POLYMAS_AGENT_LANE_MODEL": "1",
+          "POLYMAS_CLEAN_TIME": "always",
+          "POLYMAS_KIMI_NATIVE_HISTORY": "ab",
+          "POLYMAS_BROKEN_RETRY": "on",
+          "POLYMAS_PROTO_REPAIR": "on",
+          "POLYMAS_IDLE_RESET_MINUTES": "5"
+        },
+        "fresh": {
+          "fresh": true,
+          "started_at_iso": "a",
+          "source_newest_iso": "b",
+          "stale_files": [
+            "x"
+          ]
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "261"
+          ]
+        ],
+        "body": "{\"status\": \"ok\", \"code_fresh\": true, \"started_at\": \"a\", \"source_newest\": \"b\", \"stale_files\": [\"x\"], \"agent_lane_mode\": \"tool-history\", \"clean_time_mode\": \"always\", \"idle_reset_minutes\": 5, \"kimi_native_history\": \"ab\", \"broken_retry\": \"on\", \"proto_repair\": \"on\"}"
+      }
+    },
+    {
+      "label": "models 全量",
+      "req": {
+        "path": "/v1/models"
+      },
+      "gw": {
+        "models": [
+          "{\"modelCode\":\"glm-5.3\",\"modelName\":\"GLM\",\"kind\":\"combo\",\"reasoningEffort\":\"low,high\"}",
+          "{\"modelCode\":\"kg-kimi\",\"modelName\":\"KIMI\",\"kind\":\"kg\"}",
+          "{\"modelCode\":\"\",\"modelName\":\"空码\"}",
+          "{\"modelCode\":\"no-kind\",\"modelName\":\"无 kind\"}",
+          "5"
+        ],
+        "hasStatic": true,
+        "staticAliases": "{\"glm\":\"glm-5.3\",\"netsec-glm\":\"网络空间安全导论/glm-5.3\",\"kg-bot\":\"kg-bot\"}",
+        "hasProbed": true,
+        "probed": {
+          "aliases": "{\"wlkjaqdl\":\"网络空间安全导论\",\"cs-kimi\":\"程序设计基础/kg-kimi\"}",
+          "codes": [
+            "glm-5.3",
+            "kg-kimi"
+          ]
+        },
+        "hasCourses": true,
+        "courses": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\",\"termName\":\"T\",\"classId\":\"k\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"翻转课\",\"courseType\":\"spocCourse\",\"linkUrl\":\"u\"}]"
+      },
+      "deps": {},
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2469"
+          ]
+        ],
+        "body": "{\"object\": \"list\", \"data\": [{\"id\": \"polymas\", \"object\": \"model\", \"owned_by\": \"polymas\", \"kind\": \"default\"}, {\"id\": \"glm-5.3\", \"object\": \"model\", \"owned_by\": \"polymas\", \"display_name\": \"GLM\", \"kind\": \"combo\", \"reasoning_effort\": [\"low\", \"high\"], \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": true, \"multimodal\": false, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\"]}}}, {\"id\": \"kg-kimi\", \"object\": \"model\", \"owned_by\": \"polymas\", \"display_name\": \"KIMI\", \"kind\": \"kg\", \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": false, \"multimodal\": false, \"reasoning\": {\"supported\": false, \"effort\": []}}}, {\"id\": \"no-kind\", \"object\": \"model\", \"owned_by\": \"polymas\", \"display_name\": \"无 kind\", \"kind\": \"upstream\", \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": true, \"multimodal\": false, \"reasoning\": {\"supported\": false, \"effort\": []}}}, {\"id\": \"glm\", \"object\": \"model\", \"owned_by\": \"polymas\", \"probed\": false, \"kind\": \"course\", \"display_name\": \"glm-5.3（别名 glm）\"}, {\"id\": \"netsec-glm\", \"object\": \"model\", \"owned_by\": \"polymas\", \"probed\": false, \"kind\": \"combo\", \"display_name\": \"网络空间安全导论/glm-5.3（别名 netsec-glm）\"}, {\"id\": \"kg-bot\", \"object\": \"model\", \"owned_by\": \"polymas\", \"probed\": false, \"kind\": \"course\", \"display_name\": \"kg-bot（别名 kg-bot）\"}, {\"id\": \"wlkjaqdl\", \"object\": \"model\", \"owned_by\": \"polymas\", \"probed\": true, \"kind\": \"course\", \"display_name\": \"网络空间安全导论（自动探测）\"}, {\"id\": \"cs-kimi\", \"object\": \"model\", \"owned_by\": \"polymas\", \"probed\": true, \"kind\": \"combo\", \"display_name\": \"程序设计基础/kg-kimi（自动探测）\"}], \"polymas_courses\": [{\"name\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\", \"model_syntax\": \"polymas/网络空间安全导论\", \"can_switch_model\": true, \"kg_models\": null, \"switch_note\": \"\"}, {\"name\": \"高等数学I(理)\", \"courseType\": \"mapCourse\", \"model_syntax\": \"polymas/高等数学I(理)\", \"can_switch_model\": false, \"kg_models\": [\"kg-bot\", \"kg-damingbai\", \"kg-deepseek\", \"kg-doubao\", \"kg-kimi\", \"kg-tongyi\", \"kg-wenxin\"], \"switch_note\": \"AI 学伴路可切模型（kg-*），但**不查课程知识库**；不指定模型时走 Dify 路（查课程库、模型固定）\"}, {\"name\": \"翻转课\", \"courseType\": \"spocCourse\", \"model_syntax\": \"polymas/翻转课\", \"can_switch_model\": false, \"kg_models\": null, \"switch_note\": \"\"}]}"
+      }
+    },
+    {
+      "label": "models 需鉴权",
+      "req": {
+        "path": "/v1/models"
+      },
+      "gw": {
+        "apiKey": "k"
+      },
+      "deps": {},
+      "expect": {
+        "status": 401,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "76"
+          ]
+        ],
+        "body": "{\"error\": {\"message\": \"无效的 API key\", \"type\": \"invalid_request_error\"}}"
+      }
+    },
+    {
+      "label": "models 鉴权通过",
+      "req": {
+        "path": "/v1/models",
+        "headers": {
+          "Authorization": "Bearer k"
+        }
+      },
+      "gw": {
+        "apiKey": "k",
+        "models": [
+          "{\"modelCode\":\"glm-5.3\",\"modelName\":\"GLM\",\"kind\":\"combo\",\"reasoningEffort\":\"low,high\"}",
+          "{\"modelCode\":\"kg-kimi\",\"modelName\":\"KIMI\",\"kind\":\"kg\"}",
+          "{\"modelCode\":\"\",\"modelName\":\"空码\"}",
+          "{\"modelCode\":\"no-kind\",\"modelName\":\"无 kind\"}",
+          "5"
+        ]
+      },
+      "deps": {},
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "982"
+          ]
+        ],
+        "body": "{\"object\": \"list\", \"data\": [{\"id\": \"polymas\", \"object\": \"model\", \"owned_by\": \"polymas\", \"kind\": \"default\"}, {\"id\": \"glm-5.3\", \"object\": \"model\", \"owned_by\": \"polymas\", \"display_name\": \"GLM\", \"kind\": \"combo\", \"reasoning_effort\": [\"low\", \"high\"], \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": true, \"multimodal\": false, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\"]}}}, {\"id\": \"kg-kimi\", \"object\": \"model\", \"owned_by\": \"polymas\", \"display_name\": \"KIMI\", \"kind\": \"kg\", \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": false, \"multimodal\": false, \"reasoning\": {\"supported\": false, \"effort\": []}}}, {\"id\": \"no-kind\", \"object\": \"model\", \"owned_by\": \"polymas\", \"display_name\": \"无 kind\", \"kind\": \"upstream\", \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": true, \"multimodal\": false, \"reasoning\": {\"supported\": false, \"effort\": []}}}], \"polymas_courses\": []}"
+      }
+    },
+    {
+      "label": "models 上游抛错",
+      "req": {
+        "path": "/v1/models"
+      },
+      "gw": {
+        "upstreamErr": true
+      },
+      "deps": {},
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "131"
+          ]
+        ],
+        "body": "{\"object\": \"list\", \"data\": [{\"id\": \"polymas\", \"object\": \"model\", \"owned_by\": \"polymas\", \"kind\": \"default\"}], \"polymas_courses\": []}"
+      }
+    },
+    {
+      "label": "models 无可选能力",
+      "req": {
+        "path": "/v1/models"
+      },
+      "gw": {
+        "models": [
+          "{\"modelCode\":\"glm-5.3\",\"modelName\":\"GLM\",\"kind\":\"combo\",\"reasoningEffort\":\"low,high\"}",
+          "{\"modelCode\":\"kg-kimi\",\"modelName\":\"KIMI\",\"kind\":\"kg\"}",
+          "{\"modelCode\":\"\",\"modelName\":\"空码\"}",
+          "{\"modelCode\":\"no-kind\",\"modelName\":\"无 kind\"}",
+          "5"
+        ]
+      },
+      "deps": {},
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "982"
+          ]
+        ],
+        "body": "{\"object\": \"list\", \"data\": [{\"id\": \"polymas\", \"object\": \"model\", \"owned_by\": \"polymas\", \"kind\": \"default\"}, {\"id\": \"glm-5.3\", \"object\": \"model\", \"owned_by\": \"polymas\", \"display_name\": \"GLM\", \"kind\": \"combo\", \"reasoning_effort\": [\"low\", \"high\"], \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": true, \"multimodal\": false, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\"]}}}, {\"id\": \"kg-kimi\", \"object\": \"model\", \"owned_by\": \"polymas\", \"display_name\": \"KIMI\", \"kind\": \"kg\", \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": false, \"multimodal\": false, \"reasoning\": {\"supported\": false, \"effort\": []}}}, {\"id\": \"no-kind\", \"object\": \"model\", \"owned_by\": \"polymas\", \"display_name\": \"无 kind\", \"kind\": \"upstream\", \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": true, \"multimodal\": false, \"reasoning\": {\"supported\": false, \"effort\": []}}}], \"polymas_courses\": []}"
+      }
+    },
+    {
+      "label": "poly models 成功",
+      "req": {
+        "path": "/polymas/models?course=polymas%2F%E8%AF%BE"
+      },
+      "gw": {
+        "models": [
+          "{\"modelCode\":\"glm-5.3\",\"modelName\":\"GLM\",\"kind\":\"combo\",\"reasoningEffort\":\"low,high\"}",
+          "{\"modelCode\":\"kg-kimi\",\"modelName\":\"KIMI\",\"kind\":\"kg\"}",
+          "{\"modelCode\":\"\",\"modelName\":\"空码\"}",
+          "{\"modelCode\":\"no-kind\",\"modelName\":\"无 kind\"}",
+          "5"
+        ]
+      },
+      "deps": {},
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "932"
+          ]
+        ],
+        "body": "{\"models\": [{\"modelCode\": \"glm-5.3\", \"modelName\": \"GLM\", \"kind\": \"combo\", \"reasoningEffort\": \"low,high\", \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": true, \"multimodal\": false, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\"]}}}, {\"modelCode\": \"kg-kimi\", \"modelName\": \"KIMI\", \"kind\": \"kg\", \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": false, \"multimodal\": false, \"reasoning\": {\"supported\": false, \"effort\": []}}}, {\"modelCode\": \"\", \"modelName\": \"空码\", \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": true, \"multimodal\": false, \"reasoning\": {\"supported\": false, \"effort\": []}}}, {\"modelCode\": \"no-kind\", \"modelName\": \"无 kind\", \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": true, \"multimodal\": false, \"reasoning\": {\"supported\": false, \"effort\": []}}}, 5]}"
+      }
+    },
+    {
+      "label": "poly models 失败",
+      "req": {
+        "path": "/polymas/models"
+      },
+      "gw": {
+        "upstreamErr": true
+      },
+      "deps": {},
+      "expect": {
+        "status": 500,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "39"
+          ]
+        ],
+        "body": "{\"error\": {\"message\": \"upstream boom\"}}"
+      }
+    },
+    {
+      "label": "poly courses 全类型",
+      "req": {
+        "path": "/polymas/courses"
+      },
+      "gw": {
+        "hasCourses": true,
+        "courses": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\",\"termName\":\"T\",\"classId\":\"k\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"翻转课\",\"courseType\":\"spocCourse\",\"linkUrl\":\"u\"}]",
+        "hasAgents": true,
+        "agents": {
+          "c1": {
+            "appCode": "app1",
+            "appName": "助教"
+          }
+        },
+        "hasMap": true,
+        "mapInfoData": {
+          "c2": {
+            "mapUid": "u",
+            "scMapUid": "s",
+            "mapName": "m",
+            "mapCredit": 4,
+            "mapClassHour": 72,
+            "mapAttr": "a",
+            "extra": 1
+          }
+        }
+      },
+      "deps": {},
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "711"
+          ]
+        ],
+        "body": "{\"courses\": [{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\", \"termName\": \"T\", \"classId\": \"k\", \"kind\": \"hikeAiCourse\", \"agent\": {\"appCode\": \"app1\", \"appName\": \"助教\"}}, {\"courseId\": \"c2\", \"courseName\": \"高等数学I(理)\", \"courseType\": \"mapCourse\", \"termName\": null, \"classId\": null, \"kind\": \"mapCourse\", \"map\": {\"mapUid\": \"u\", \"scMapUid\": \"s\", \"mapName\": \"m\", \"mapCredit\": 4, \"mapClassHour\": 72, \"mapAttr\": \"a\"}}, {\"courseId\": \"c3\", \"courseName\": \"翻转课\", \"courseType\": \"spocCourse\", \"termName\": null, \"classId\": null, \"kind\": \"spocCourse\", \"linkUrl\": \"u\", \"note\": \"翻转课：AI 在上游平台主站那侧，本账号未配置 AI 助教 ⇒ 暂不可用\"}]}"
+      }
+    },
+    {
+      "label": "poly courses map 抛错",
+      "req": {
+        "path": "/polymas/courses"
+      },
+      "gw": {
+        "hasCourses": true,
+        "courses": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\",\"termName\":\"T\",\"classId\":\"k\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"翻转课\",\"courseType\":\"spocCourse\",\"linkUrl\":\"u\"}]",
+        "hasAgents": true,
+        "agents": {
+          "c1": {
+            "appCode": "app1",
+            "appName": "助教"
+          }
+        },
+        "hasMap": true,
+        "mapErr": true
+      },
+      "deps": {},
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "623"
+          ]
+        ],
+        "body": "{\"courses\": [{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\", \"termName\": \"T\", \"classId\": \"k\", \"kind\": \"hikeAiCourse\", \"agent\": {\"appCode\": \"app1\", \"appName\": \"助教\"}}, {\"courseId\": \"c2\", \"courseName\": \"高等数学I(理)\", \"courseType\": \"mapCourse\", \"termName\": null, \"classId\": null, \"kind\": \"mapCourse\", \"error\": \"map boom\"}, {\"courseId\": \"c3\", \"courseName\": \"翻转课\", \"courseType\": \"spocCourse\", \"termName\": null, \"classId\": null, \"kind\": \"spocCourse\", \"linkUrl\": \"u\", \"note\": \"翻转课：AI 在上游平台主站那侧，本账号未配置 AI 助教 ⇒ 暂不可用\"}]}"
+      }
+    },
+    {
+      "label": "poly courses agent 抛错",
+      "req": {
+        "path": "/polymas/courses"
+      },
+      "gw": {
+        "hasCourses": true,
+        "courses": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\",\"termName\":\"T\",\"classId\":\"k\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"翻转课\",\"courseType\":\"spocCourse\",\"linkUrl\":\"u\"}]",
+        "hasAgents": true,
+        "agentErr": true,
+        "hasMap": true,
+        "mapInfoData": {
+          "c2": {
+            "mapUid": "u",
+            "scMapUid": "s",
+            "mapName": "m",
+            "mapCredit": 4,
+            "mapClassHour": 72,
+            "mapAttr": "a",
+            "extra": 1
+          }
+        }
+      },
+      "deps": {},
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "683"
+          ]
+        ],
+        "body": "{\"courses\": [{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\", \"termName\": \"T\", \"classId\": \"k\", \"kind\": \"hikeAiCourse\", \"error\": \"agent boom\"}, {\"courseId\": \"c2\", \"courseName\": \"高等数学I(理)\", \"courseType\": \"mapCourse\", \"termName\": null, \"classId\": null, \"kind\": \"mapCourse\", \"map\": {\"mapUid\": \"u\", \"scMapUid\": \"s\", \"mapName\": \"m\", \"mapCredit\": 4, \"mapClassHour\": 72, \"mapAttr\": \"a\"}}, {\"courseId\": \"c3\", \"courseName\": \"翻转课\", \"courseType\": \"spocCourse\", \"termName\": null, \"classId\": null, \"kind\": \"spocCourse\", \"linkUrl\": \"u\", \"note\": \"翻转课：AI 在上游平台主站那侧，本账号未配置 AI 助教 ⇒ 暂不可用\"}]}"
+      }
+    },
+    {
+      "label": "poly env 成功",
+      "req": {
+        "path": "/polymas/env"
+      },
+      "gw": {},
+      "deps": {
+        "envReport": {
+          "k": 1
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "8"
+          ]
+        ],
+        "body": "{\"k\": 1}"
+      }
+    },
+    {
+      "label": "poly env 失败",
+      "req": {
+        "path": "/polymas/env"
+      },
+      "gw": {},
+      "deps": {
+        "envErr": true
+      },
+      "expect": {
+        "status": 500,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "34"
+          ]
+        ],
+        "body": "{\"error\": {\"message\": \"env boom\"}}"
+      }
+    }
+  ],
+  "handlePostEarly": [
+    {
+      "label": "路径不对",
+      "path": "/v1/other",
+      "apiKey": "",
+      "headers": {},
+      "body": [],
+      "expect": {
+        "resp": {
+          "status": 404,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json; charset=utf-8"
+            ],
+            [
+              "Content-Length",
+              "22"
+            ]
+          ],
+          "body": "{\"error\": \"not found\"}"
+        },
+        "req": null,
+        "logFields": null
+      }
+    },
+    {
+      "label": "需要鉴权",
+      "path": "/v1/chat/completions",
+      "apiKey": "k",
+      "headers": {},
+      "body": [],
+      "expect": {
+        "resp": {
+          "status": 401,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json; charset=utf-8"
+            ],
+            [
+              "Content-Length",
+              "76"
+            ]
+          ],
+          "body": "{\"error\": {\"message\": \"无效的 API key\", \"type\": \"invalid_request_error\"}}"
+        },
+        "req": null,
+        "logFields": null
+      }
+    },
+    {
+      "label": "无 Content-Length 空体",
+      "path": "/v1/chat/completions",
+      "apiKey": "",
+      "headers": {},
+      "body": [],
+      "expect": {
+        "resp": null,
+        "req": "{}",
+        "logFields": null
+      }
+    },
+    {
+      "label": "正常",
+      "path": "/v1/chat/completions",
+      "apiKey": "",
+      "headers": {
+        "content-length": "24"
+      },
+      "body": [
+        123,
+        34,
+        109,
+        111,
+        100,
+        101,
+        108,
+        34,
+        58,
+        34,
+        109,
+        34,
+        44,
+        34,
+        116,
+        111,
+        111,
+        108,
+        115,
+        34,
+        58,
+        91,
+        93,
+        125
+      ],
+      "expect": {
+        "resp": null,
+        "req": "{\"model\": \"m\", \"tools\": []}",
+        "logFields": null
+      }
+    },
+    {
+      "label": "CL 大于体长",
+      "path": "/v1/chat/completions",
+      "apiKey": "",
+      "headers": {
+        "Content-Length": "999"
+      },
+      "body": [
+        123,
+        34,
+        109,
+        111,
+        100,
+        101,
+        108,
+        34,
+        58,
+        34,
+        109,
+        34,
+        125
+      ],
+      "expect": {
+        "resp": null,
+        "req": "{\"model\": \"m\"}",
+        "logFields": null
+      }
+    },
+    {
+      "label": "CL 截断成坏 JSON",
+      "path": "/v1/chat/completions",
+      "apiKey": "",
+      "headers": {
+        "Content-Length": "3"
+      },
+      "body": [
+        123,
+        34,
+        109,
+        111,
+        100,
+        101,
+        108,
+        34,
+        58,
+        34,
+        109,
+        34,
+        125
+      ],
+      "expect": {
+        "resp": {
+          "status": 400,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json; charset=utf-8"
+            ],
+            [
+              "Content-Length",
+              "34"
+            ]
+          ],
+          "body": "{\"error\": {\"message\": \"bad json\"}}"
+        },
+        "req": null,
+        "logFields": null
+      }
+    },
+    {
+      "label": "CL 负数读全",
+      "path": "/v1/chat/completions",
+      "apiKey": "",
+      "headers": {
+        "Content-Length": "-1"
+      },
+      "body": [
+        123,
+        34,
+        109,
+        111,
+        100,
+        101,
+        108,
+        34,
+        58,
+        34,
+        109,
+        34,
+        125
+      ],
+      "expect": {
+        "resp": null,
+        "req": "{\"model\": \"m\"}",
+        "logFields": null
+      }
+    },
+    {
+      "label": "非法 UTF-8",
+      "path": "/v1/chat/completions",
+      "apiKey": "",
+      "headers": {
+        "Content-Length": "2"
+      },
+      "body": [
+        255,
+        254
+      ],
+      "expect": {
+        "resp": {
+          "status": 400,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json; charset=utf-8"
+            ],
+            [
+              "Content-Length",
+              "34"
+            ]
+          ],
+          "body": "{\"error\": {\"message\": \"bad json\"}}"
+        },
+        "req": null,
+        "logFields": null
+      }
+    },
+    {
+      "label": "坏 JSON",
+      "path": "/v1/chat/completions",
+      "apiKey": "",
+      "headers": {
+        "Content-Length": "5"
+      },
+      "body": [
+        123,
+        111,
+        111,
+        112,
+        115
+      ],
+      "expect": {
+        "resp": {
+          "status": 400,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json; charset=utf-8"
+            ],
+            [
+              "Content-Length",
+              "34"
+            ]
+          ],
+          "body": "{\"error\": {\"message\": \"bad json\"}}"
+        },
+        "req": null,
+        "logFields": null
+      }
+    },
+    {
+      "label": "非 dict JSON",
+      "path": "/v1/chat/completions",
+      "apiKey": "",
+      "headers": {
+        "Content-Length": "5"
+      },
+      "body": [
+        91,
+        49,
+        44,
+        50,
+        93
+      ],
+      "expect": {
+        "resp": {
+          "status": 400,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json; charset=utf-8"
+            ],
+            [
+              "Content-Length",
+              "34"
+            ]
+          ],
+          "body": "{\"error\": {\"message\": \"bad json\"}}"
+        },
+        "req": null,
+        "logFields": null
+      }
+    },
+    {
+      "label": "tools 非数组（stream=1）",
+      "path": "/v1/chat/completions",
+      "apiKey": "",
+      "headers": {
+        "Content-Length": "26"
+      },
+      "body": [
+        123,
+        34,
+        116,
+        111,
+        111,
+        108,
+        115,
+        34,
+        58,
+        123,
+        125,
+        44,
+        34,
+        115,
+        116,
+        114,
+        101,
+        97,
+        109,
+        34,
+        58,
+        116,
+        114,
+        117,
+        101,
+        125
+      ],
+      "expect": {
+        "resp": {
+          "status": 400,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json; charset=utf-8"
+            ],
+            [
+              "Content-Length",
+              "80"
+            ]
+          ],
+          "body": "{\"error\": {\"message\": \"tools 必须是数组\", \"type\": \"invalid_request_error\"}}"
+        },
+        "req": null,
+        "logFields": "{\"status\": 400, \"ok\": 0, \"error\": \"tools 必须是数组\", \"stream\": 1}"
+      }
+    },
+    {
+      "label": "tools 非数组（stream 缺）",
+      "path": "/v1/chat/completions",
+      "apiKey": "",
+      "headers": {
+        "Content-Length": "13"
+      },
+      "body": [
+        123,
+        34,
+        116,
+        111,
+        111,
+        108,
+        115,
+        34,
+        58,
+        34,
+        120,
+        34,
+        125
+      ],
+      "expect": {
+        "resp": {
+          "status": 400,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json; charset=utf-8"
+            ],
+            [
+              "Content-Length",
+              "80"
+            ]
+          ],
+          "body": "{\"error\": {\"message\": \"tools 必须是数组\", \"type\": \"invalid_request_error\"}}"
+        },
+        "req": null,
+        "logFields": "{\"status\": 400, \"ok\": 0, \"error\": \"tools 必须是数组\", \"stream\": 0}"
+      }
+    }
+  ]
+}

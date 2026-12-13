@@ -226,6 +226,7 @@ jobs:
           node tools/gen_gateway_runtime_vectors.mjs --check
           node tools/gen_gateway_upstreamclient_vectors.mjs --check
           node tools/gen_gateway_tsgateway_vectors.mjs --check
+          node tools/gen_server_handler_vectors.mjs --check
           node tools/gen_gateway_select_vectors.mjs --check
           node tools/gen_catalog_vectors.mjs --check
           node tools/gen_rs_gb2312.mjs --check

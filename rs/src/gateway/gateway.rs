@@ -710,6 +710,30 @@ impl crate::server::ChatGateway for TsGateway {
     }
 }
 
+impl crate::server::handler::HandlerGateway for TsGateway {
+    fn api_key(&self) -> String {
+        TsGateway::api_key(self)
+    }
+    fn upstream_models(&mut self, course: &str) -> Result<Vec<PyVal>, String> {
+        TsGateway::upstream_models(self, course).map_err(|e| e.message().to_owned())
+    }
+    fn static_aliases(&self) -> Option<PyVal> {
+        Some(TsGateway::static_aliases(self))
+    }
+    fn probed_aliases(&self) -> Option<(PyVal, Vec<String>)> {
+        Some(TsGateway::probed_aliases(self))
+    }
+    fn courses(&self) -> Option<Vec<PyVal>> {
+        Some(TsGateway::courses(self))
+    }
+    fn agent_of_course(&self, cid: &str) -> Result<PyVal, String> {
+        Ok(TsGateway::agent_of_course(self, cid))
+    }
+    fn map_info(&self, cid: &str) -> Result<PyVal, String> {
+        TsGateway::map_info(self, cid).map_err(|e| e.message().to_owned())
+    }
+}
+
 impl StreamGateway for TsGateway {
     fn ask_stream(
         &mut self,

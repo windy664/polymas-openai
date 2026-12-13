@@ -3960,6 +3960,278 @@
    "new": "        let joined = ans.join(\"\");",
    "why": "askStream 不再写 trace",
    "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "hd-headerof-case",
+   "file": "rs/src/server/handler.rs",
+   "old": "        if k.to_lowercase() == want {",
+   "new": "        if *k == want {",
+   "why": "header 查找变成大小写敏感",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-headerhas-case",
+   "file": "rs/src/server/handler.rs",
+   "old": "    h.keys().any(|k| k.to_lowercase() == want)",
+   "new": "    h.keys().any(|k| *k == want)",
+   "why": "headerHas 大小写敏感",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-envint-underscore",
+   "file": "rs/src/server/handler.rs",
+   "old": "        } else if chars[i] == '_' && run > 0 && i + 1 < chars.len() && chars[i + 1].is_ascii_digit()\n        {",
+   "new": "        } else if chars[i] == '_' {",
+   "why": "下划线位置规则失效",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-envint-empty",
+   "file": "rs/src/server/handler.rs",
+   "old": "    if v.is_empty() {\n        return def;\n    }",
+   "new": "    if v.is_empty() {\n        return 0;\n    }",
+   "why": "空值不再退回默认",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-envint-safe",
+   "file": "rs/src/server/handler.rs",
+   "old": "        Ok(n) if n.unsigned_abs() <= (1u64 << 53) => n,",
+   "new": "        Ok(n) => n,",
+   "why": "超出安全整数也接受",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-json-contentlen",
+   "file": "rs/src/server/handler.rs",
+   "old": "            (\"Content-Length\".to_owned(), raw.len().to_string()),",
+   "new": "            (\"Content-Length\".to_owned(), text.chars().count().to_string()),",
+   "why": "Content-Length 用字符数而不是字节数",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-json-contenttype",
+   "file": "rs/src/server/handler.rs",
+   "old": "                \"application/json; charset=utf-8\".to_owned(),",
+   "new": "                \"application/json\".to_owned(),",
+   "why": "Content-Type 少了 charset",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-auth-bearer",
+   "file": "rs/src/server/handler.rs",
+   "old": "    if got == format!(\"Bearer {key}\") {",
+   "new": "    if got.contains(&key) {",
+   "why": "鉴权从精确比较变成包含",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-auth-trim",
+   "file": "rs/src/server/handler.rs",
+   "old": "    let got = header_of(&req.headers, \"Authorization\").trim().to_owned();",
+   "new": "    let got = header_of(&req.headers, \"Authorization\");",
+   "why": "Authorization 不再 trim",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-guard",
+   "file": "rs/src/server/handler.rs",
+   "old": "        .trim()\n        != \"0\"\n}",
+   "new": "        .trim()\n        == \"1\"\n}",
+   "why": "空答复保护的开关语义变了",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-lane",
+   "file": "rs/src/server/handler.rs",
+   "old": "    if matches!(s.as_str(), \"1\" | \"on\" | \"true\" | \"yes\") {",
+   "new": "    if matches!(s.as_str(), \"1\" | \"on\" | \"true\") {",
+   "why": "yes 不再识别",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-clean",
+   "file": "rs/src/server/handler.rs",
+   "old": "        _ => \"off\".to_owned(),\n    }\n}",
+   "new": "        _ => \"agent\".to_owned(),\n    }\n}",
+   "why": "未知 clean_time 值落到 agent",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-fmt-take",
+   "file": "rs/src/server/handler.rs",
+   "old": "        .take(4)",
+   "new": "        .take(3)",
+   "why": "事件最多只显示 3 条",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-fmt-emptytext",
+   "file": "rs/src/server/handler.rs",
+   "old": "            if text.is_empty() {\n                kind.clone()\n            } else {\n                format!(\"{kind}={text}\")\n            }",
+   "new": "            format!(\"{kind}={text}\")",
+   "why": "空文本也输出等号",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-health-lane",
+   "file": "rs/src/server/handler.rs",
+   "old": "        d.set(\"agent_lane_mode\", PyVal::Str(agent_lane_mode(&env)));",
+   "new": "        d.set(\"agent_lane_mode\", PyVal::Str(\"off\".to_owned()));",
+   "why": "health 的泳道模式写死 off",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-health-clean",
+   "file": "rs/src/server/handler.rs",
+   "old": "        d.set(\"clean_time_mode\", PyVal::Str(clean_time_mode(&env)));",
+   "new": "        d.set(\"clean_time_mode\", PyVal::Str(\"off\".to_owned()));",
+   "why": "health 的 cleanTime 模式写死 off",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-models-firstkind",
+   "file": "rs/src/server/handler.rs",
+   "old": "        first.set(\"kind\", PyVal::Str(\"default\".to_owned()));",
+   "new": "        first.set(\"kind\", PyVal::Str(\"x\".to_owned()));",
+   "why": "默认模型行的 kind 写错",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-models-effort",
+   "file": "rs/src/server/handler.rs",
+   "old": "                    let parts: Vec<PyVal> = py_str(&eff)\n                        .split(',')\n                        .map(|p| PyVal::Str(p.to_owned()))\n                        .collect();",
+   "new": "                    let parts: Vec<PyVal> = vec![PyVal::Str(py_str(&eff))];",
+   "why": "reasoning_effort 不再按逗号切",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-models-limit",
+   "file": "rs/src/server/handler.rs",
+   "old": "                row.set(\n                    \"limit\",\n                    enriched.get(\"limit\").cloned().unwrap_or(PyVal::None),\n                );",
+   "new": "                row.set(\"limit\", PyVal::None);",
+   "why": "模型行不带 limit",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-models-rowkind",
+   "file": "rs/src/server/handler.rs",
+   "old": "                row.set(\n                    \"kind\",\n                    if py_truthy(&kind_v) {\n                        kind_v\n                    } else {\n                        PyVal::Str(\"upstream\".to_owned())\n                    },\n                );",
+   "new": "                row.set(\"kind\", kind_v);",
+   "why": "缺 kind 时不再补 upstream",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-models-static",
+   "file": "rs/src/server/handler.rs",
+   "old": "        if let Some(PyVal::Dict(st)) = gw.static_aliases() {",
+   "new": "        if let Some(PyVal::Dict(st)) = Option::<PyVal>::None {",
+   "why": "静态别名不再进模型清单",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-models-probed",
+   "file": "rs/src/server/handler.rs",
+   "old": "        if let Some((PyVal::Dict(probed), codes)) = gw.probed_aliases() {",
+   "new": "        if let Some((PyVal::Dict(probed), codes)) = Option::<(PyVal, Vec<String>)>::None {",
+   "why": "探测别名不再进模型清单",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-models-kind",
+   "file": "rs/src/server/handler.rs",
+   "old": "                let kind = if target.contains('/') {\n                    \"combo\"\n                } else if code_set.contains(&target) {\n                    \"model\"\n                } else {\n                    \"course\"\n                };",
+   "new": "                let kind = \"course\";",
+   "why": "探测别名的 kind 恒 course",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-models-display",
+   "file": "rs/src/server/handler.rs",
+   "old": "                    PyVal::Str(format!(\"{target}（别名 {alias}）\")),",
+   "new": "                    PyVal::Str(format!(\"{alias}\")),",
+   "why": "静态别名 display_name 格式变了",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-courses-mapbranch",
+   "file": "rs/src/server/handler.rs",
+   "old": "            if ctype == \"mapCourse\" {",
+   "new": "            if ctype == \"x\" {",
+   "why": "图谱课分支不再命中",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-courses-mapkeys",
+   "file": "rs/src/server/handler.rs",
+   "old": "    \"mapClassHour\",\n    \"mapAttr\",\n];",
+   "new": "    \"mapClassHour\",\n];",
+   "why": "图谱课信息少一个键",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-courses-agent",
+   "file": "rs/src/server/handler.rs",
+   "old": "                match gw.agent_of_course(&cid) {\n                    Ok(a) => row.set(\"agent\", a),\n                    Err(e) => row.set(\"error\", PyVal::Str(e)),\n                }",
+   "new": "                if let Ok(a) = gw.agent_of_course(&cid) {\n                    row.set(\"agent\", a);\n                }",
+   "why": "学伴失败不再留 error",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-courses-spoc",
+   "file": "rs/src/server/handler.rs",
+   "old": "                        \"翻转课：AI 在上游平台主站那侧，本账号未配置 AI 助教 ⇒ 暂不可用\".to_owned(),",
+   "new": "                        \"翻转课\".to_owned(),",
+   "why": "翻转课 note 被改短",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-post-path",
+   "file": "rs/src/server/handler.rs",
+   "old": "    if req.path != \"/v1/chat/completions\" {",
+   "new": "    if false {",
+   "why": "任何路径都进 chat 早退",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-post-slice",
+   "file": "rs/src/server/handler.rs",
+   "old": "    let slice: &[u8] = if n < 0 {\n        raw\n    } else {\n        &raw[..raw.len().min(n as usize)]\n    };",
+   "new": "    let slice: &[u8] = raw;",
+   "why": "Content-Length 截断失效",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-post-emptyjson",
+   "file": "rs/src/server/handler.rs",
+   "old": "    let parsed = match py_loads(if text.is_empty() { \"{}\" } else { &text }) {",
+   "new": "    let parsed = match py_loads(&text) {",
+   "why": "空体不再当 {}",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-post-nondict",
+   "file": "rs/src/server/handler.rs",
+   "old": "    let PyVal::Dict(parsed) = parsed else {\n        return PostEarly {\n            resp: Some(json_response(400, &err_obj(\"bad json\", None))),",
+   "new": "    let PyVal::Dict(parsed) = parsed else {\n        return PostEarly {\n            resp: Some(json_response(422, &err_obj(\"bad json\", None))),",
+   "why": "非 dict JSON 的状态码变了",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-post-tools",
+   "file": "rs/src/server/handler.rs",
+   "old": "    if let Some(v) = &raw_tools\n        && !matches!(v, PyVal::List(_))\n    {",
+   "new": "    if let Some(v) = &raw_tools\n        && matches!(v, PyVal::Str(_))\n    {",
+   "why": "只有字符串 tools 才算非法（dict 漏判）",
+   "test": "server_handler_vectors"
+  },
+  {
+   "label": "hd-post-logstream",
+   "file": "rs/src/server/handler.rs",
+   "old": "                if py_truthy(parsed.get(\"stream\").unwrap_or(&PyVal::None)) {\n                    \"1\"\n                } else {\n                    \"0\"\n                },",
+   "new": "                \"0\",",
+   "why": "日志里的 stream 恒 0",
+   "test": "server_handler_vectors"
   }
  ]
 }
