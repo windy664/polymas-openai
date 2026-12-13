@@ -76,5 +76,11 @@
   "file": "src/protocol/degeneration.ts",
   "old": "const TOKEN_SRC = \"(?:\" + CLOSER_SRC + \"|\" + OPEN_FRAG_SRC + \"|\" + FRAG_SRC + \")\";",
   "new": "const TOKEN_SRC = \"(?:\" + CLOSER_SRC + \"|\" + OPEN_FRAG_SRC + \")\";"
+ },
+ {
+  "label": "s_junk_char_closer_off",
+  "file": "src/protocol/degeneration.ts",
+  "old": "const JUNK = \"[^<>\\\\s]{0,4}\";",
+  "new": "const JUNK = \"[\\\\uFF5C|]{0,2}\";"
  }
 ]

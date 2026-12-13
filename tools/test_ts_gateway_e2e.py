@@ -883,6 +883,9 @@ def main() -> int:
     check(WANT_LOOP_CLOSER not in (sp.get("text") or ""),
           "标签汤：整条 SSE 里一个闭合标签都没有",
           "实际 %r" % ((sp.get("text") or "")[:200],))
+    check("爪DSML" not in (sp.get("text") or ""),
+          "标签汤：新变体 </爪DSML>（夹垃圾字）也没漏出去",
+          "实际 %r" % ((sp.get("text") or "")[:200],))
     check("\uff5cDSML\uff5c>" not in (sp.get("text") or ""),
           "标签汤：连「无 < 残片」也没漏出去",
           "实际 %r" % ((sp.get("text") or "")[:200],))

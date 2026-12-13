@@ -840,7 +840,9 @@ async function main() {
   //   旧规则只认闭合标签、且中间只许空白 ⇒ 一个都抓不到，整锅端给客户端。
   const SOUP_OPEN = "<" + LOOP_B + "DSML" + LOOP_B + " calls>";
   const SOUP_FRAG = LOOP_B + "DSML" + LOOP_B + ">";
-  const SOUP_GROUP = [LOOP_CL, SOUP_OPEN, LOOP_CL, SOUP_FRAG].join("\n");
+  // ⭐ 2026-12-13 用户发现的新变体：`</爪DSML>`（即 `</(文字)DSML>`）—— 夹一个垃圾字也要认
+  const SOUP_JUNK = "</爪DSML>";
+  const SOUP_GROUP = [LOOP_CL, SOUP_OPEN, SOUP_JUNK, SOUP_FRAG].join("\n");
   const SOUP_REP = 50; // 每组 4 个退化记号 ⇒ 共 200 个
   stLoop.sseChunks = [sse([
     ["ANSWER", LOOP_REAL + "\n" + Array.from({ length: SOUP_REP }, () => SOUP_GROUP).join("\n")],

@@ -27,8 +27,15 @@ export const STRAY_CLOSER_MIN_RUN = 3;
 /** 累计数到多少个孤立闭合标签 ⇒ 熔断（停止读上游） */
 export const LOOP_TRIP_CLOSERS = 512;
 
-const BARS = "[\uFF5C|]{0,2}";
-const CLOSER_SRC = "<\\/[ \\t]*" + BARS + "[ \\t]*DSML[ \\t]*" + BARS + "[ \\t]*>";
+/**
+ * 「垃圾字符」：夹在 </ 与 DSML 之间、或 DSML 与 > 之间的东西。
+ * ⭐⭐ 2026-12-13 用户发现的新变体：</爪DSML>（模型把某个字塞进去，即 </(文字)DSML>）。
+ *   实证形状：</爪DSML> / <爪DSML> / 爪DSML>。
+ * ⇒ 允许 0~4 个「非空白、非尖括号」字符（全角竖线也算在内），三种退化记号共用同一套；
+ *   合法标签（<invoke> / <calls> / </invoke>）里根本没有 DSML 字样 ⇒ 不受影响。
+ */
+const JUNK = "[^<>\\s]{0,4}";
+const CLOSER_SRC = "<\\/[ \\t]*" + JUNK + "DSML" + JUNK + "[ \\t]*>";
 
 /**
  * ⭐⭐ 2026-12-13 二次事故的真形状：退化不是清一色闭合标签，而是「标签汤」。
@@ -39,8 +46,8 @@ const CLOSER_SRC = "<\\/[ \\t]*" + BARS + "[ \\t]*DSML[ \\t]*" + BARS + "[ \\t]*
  *     · 连 < 都丢了的碎片： ｜DSML｜> / |DSML|> / DSML｜>
  *   ⇒ 三种都算退化记号，连片 ≥3 个整片删；有正文打断就不算连片（合法块不受影响）。
  */
-const OPEN_FRAG_SRC = "<[ \\t]*" + BARS + "[ \\t]*DSML[ \\t]*" + BARS + "?[ \\t]*[A-Za-z_]{0,10}[ \\t]*>";
-const FRAG_SRC = BARS + "[ \\t]*DSML[ \\t]*" + BARS + "?[ \\t]*>";
+const OPEN_FRAG_SRC = "<[ \\t]*" + JUNK + "DSML" + JUNK + "[ \\t]*[A-Za-z_]{0,10}[ \\t]*>";
+const FRAG_SRC = JUNK + "DSML" + JUNK + "[ \\t]*>";
 
 /** 单个无名闭合标签（含漏写一侧竖线的写法） */
 const STRAY_CLOSER_RE = new RegExp(CLOSER_SRC, "g");
