@@ -1,0 +1,445 @@
+{
+  "stripHtml": [
+    {
+      "input": "",
+      "expect": ""
+    },
+    {
+      "input": "abc",
+      "expect": "abc"
+    },
+    {
+      "input": "  abc  ",
+      "expect": "abc"
+    },
+    {
+      "input": "<p>abc</p>",
+      "expect": "abc"
+    },
+    {
+      "input": "<div>甲</div><li>乙</li><tr>丙</tr>",
+      "expect": "甲\n乙\n丙"
+    },
+    {
+      "input": "a<br>b",
+      "expect": "a\nb"
+    },
+    {
+      "input": "a<br/>b",
+      "expect": "a\nb"
+    },
+    {
+      "input": "a<br />b",
+      "expect": "a\nb"
+    },
+    {
+      "input": "a<BR>b",
+      "expect": "ab"
+    },
+    {
+      "input": "a<BR/>b",
+      "expect": "ab"
+    },
+    {
+      "input": "<span class=\"x\">文字</span>",
+      "expect": "文字"
+    },
+    {
+      "input": "a < b",
+      "expect": "a < b"
+    },
+    {
+      "input": "a <b c",
+      "expect": "a <b c"
+    },
+    {
+      "input": "<>x",
+      "expect": "<>x"
+    },
+    {
+      "input": "&nbsp;a&nbsp;",
+      "expect": "a"
+    },
+    {
+      "input": "&amp;&lt;&gt;",
+      "expect": "&<>"
+    },
+    {
+      "input": "<p>&nbsp;</p>",
+      "expect": ""
+    },
+    {
+      "input": "<p>\n甲\n</p>",
+      "expect": "甲"
+    },
+    {
+      "input": "甲<p>乙</p>丙",
+      "expect": "甲乙\n丙"
+    },
+    {
+      "input": "<script>1</script>",
+      "expect": "1"
+    },
+    {
+      "input": "</p>",
+      "expect": ""
+    },
+    {
+      "input": "</div>",
+      "expect": ""
+    }
+  ],
+  "isEmptyAnswer": [
+    {
+      "input": "",
+      "expect": true
+    },
+    {
+      "input": "   ",
+      "expect": true
+    },
+    {
+      "input": "\t\n",
+      "expect": true
+    },
+    {
+      "input": "<p></p>",
+      "expect": true
+    },
+    {
+      "input": "<br>",
+      "expect": true
+    },
+    {
+      "input": "&nbsp;",
+      "expect": true
+    },
+    {
+      "input": "&nbsp; \n",
+      "expect": true
+    },
+    {
+      "input": "x",
+      "expect": false
+    },
+    {
+      "input": "﻿",
+      "expect": true
+    },
+    {
+      "input": "",
+      "expect": true
+    },
+    {
+      "input": "　",
+      "expect": true
+    },
+    {
+      "input": "<p>﻿</p>",
+      "expect": true
+    },
+    {
+      "input": "​",
+      "expect": false
+    }
+  ],
+  "isErrorObject": [
+    {
+      "input": "{\"error\":\"x\"}",
+      "expect": true
+    },
+    {
+      "input": "{\"error\":null}",
+      "expect": true
+    },
+    {
+      "input": "{\"errorx\":1}",
+      "expect": false
+    },
+    {
+      "input": "{}",
+      "expect": false
+    },
+    {
+      "input": "[]",
+      "expect": false
+    },
+    {
+      "input": "null",
+      "expect": false
+    },
+    {
+      "input": "{\"a\":1,\"error\":2}",
+      "expect": true
+    },
+    {
+      "input": "not json",
+      "expect": false
+    },
+    {
+      "input": "{\"error\":NaN}",
+      "expect": true
+    },
+    {
+      "input": "NaN",
+      "expect": false
+    },
+    {
+      "input": "\"error\"",
+      "expect": false
+    },
+    {
+      "input": "  {\"error\":1}  ",
+      "expect": true
+    }
+  ],
+  "isRefusal": [
+    {
+      "input": "我无法回答",
+      "expect": true
+    },
+    {
+      "input": "我不能",
+      "expect": false
+    },
+    {
+      "input": "抱歉，我不能帮你",
+      "expect": true
+    },
+    {
+      "input": "<p>无法提供</p>",
+      "expect": true
+    },
+    {
+      "input": "这超出我的能力范围",
+      "expect": true
+    },
+    {
+      "input": "课程范围外的问题",
+      "expect": true
+    },
+    {
+      "input": "我不太确定这个问题",
+      "expect": true
+    },
+    {
+      "input": "我无法回答，也无法提供",
+      "expect": true
+    },
+    {
+      "input": "正常回答",
+      "expect": false
+    },
+    {
+      "input": "",
+      "expect": false
+    }
+  ],
+  "isEcho": [
+    {
+      "answer": "abcdefg",
+      "prompt": "abcdefg",
+      "expect": true
+    },
+    {
+      "answer": "abcdef",
+      "prompt": "abcdef",
+      "expect": false
+    },
+    {
+      "answer": "abcdefg",
+      "prompt": "abcdef",
+      "expect": false
+    },
+    {
+      "answer": "abcdefgh",
+      "prompt": "abcdefghi",
+      "expect": false
+    },
+    {
+      "answer": "<p>abcdefg</p>",
+      "prompt": "abcdefg",
+      "expect": true
+    },
+    {
+      "answer": "abcdefg",
+      "prompt": "<p>abcdefg</p>",
+      "expect": true
+    },
+    {
+      "answer": "😀😀😀😀😀😀😀",
+      "prompt": "😀😀😀😀😀😀😀",
+      "expect": true
+    },
+    {
+      "answer": "",
+      "prompt": "",
+      "expect": false
+    },
+    {
+      "answer": "abcdefg",
+      "prompt": "abcdefg ",
+      "expect": true
+    }
+  ],
+  "isDegenerate": [
+    {
+      "input": "",
+      "expect": true
+    },
+    {
+      "input": "   ",
+      "expect": true
+    },
+    {
+      "input": "!!!",
+      "expect": true
+    },
+    {
+      "input": "。。。",
+      "expect": true
+    },
+    {
+      "input": "  \n ",
+      "expect": true
+    },
+    {
+      "input": "中文",
+      "expect": false
+    },
+    {
+      "input": "abc",
+      "expect": false
+    },
+    {
+      "input": "123",
+      "expect": false
+    },
+    {
+      "input": "!!!中文",
+      "expect": false
+    },
+    {
+      "input": "a_b",
+      "expect": false
+    },
+    {
+      "input": "🙂",
+      "expect": true
+    },
+    {
+      "input": "🙂中文",
+      "expect": false
+    },
+    {
+      "input": "<p>!!!</p>",
+      "expect": true
+    },
+    {
+      "input": "０１２",
+      "expect": false
+    },
+    {
+      "input": "١٢٣",
+      "expect": false
+    }
+  ],
+  "isPersonaTakeover": [
+    {
+      "input": "我是你的助手",
+      "expect": true
+    },
+    {
+      "input": "作为你的老师",
+      "expect": true
+    },
+    {
+      "input": "作为一位助手",
+      "expect": true
+    },
+    {
+      "input": "我是您的学生",
+      "expect": true
+    },
+    {
+      "input": "作为您的助手？",
+      "expect": false
+    },
+    {
+      "input": "作为您的助手?",
+      "expect": false
+    },
+    {
+      "input": "作为您的助手。",
+      "expect": true
+    },
+    {
+      "input": "作为您的助手很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很很",
+      "expect": false
+    },
+    {
+      "input": "正常回答",
+      "expect": false
+    },
+    {
+      "input": "我是你的啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊",
+      "expect": true
+    },
+    {
+      "input": "<p>我是你的助手</p>",
+      "expect": true
+    }
+  ],
+  "isBadAnswer": [
+    {
+      "answer": "",
+      "prompt": "问",
+      "expect": true
+    },
+    {
+      "answer": "<p></p>",
+      "prompt": "问",
+      "expect": true
+    },
+    {
+      "answer": "{\"error\":1}",
+      "prompt": "问",
+      "expect": true
+    },
+    {
+      "answer": "我无法回答",
+      "prompt": "问",
+      "expect": true
+    },
+    {
+      "answer": "abcdefg",
+      "prompt": "abcdefg",
+      "expect": true
+    },
+    {
+      "answer": "!!!",
+      "prompt": "问",
+      "expect": true
+    },
+    {
+      "answer": "我是你的助手",
+      "prompt": "问",
+      "expect": true
+    },
+    {
+      "answer": "正常回答",
+      "prompt": "问",
+      "expect": false
+    },
+    {
+      "answer": "作为您的助手？",
+      "prompt": "问",
+      "expect": false
+    },
+    {
+      "answer": "你好，这是正常回答",
+      "prompt": "问",
+      "expect": false
+    }
+  ]
+}

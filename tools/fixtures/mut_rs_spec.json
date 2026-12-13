@@ -3208,6 +3208,158 @@
    "new": "    let aliases = build_combined_aliases(courses, &codes_v)\n        .map(PyVal::Dict)\n        .unwrap_or_else(|_| PyVal::List(Vec::new()));",
    "why": "别名构建失败时形状写错（应空 dict）",
    "test": "gateway_select_vectors"
+  },
+  {
+   "label": "ba-br",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "Regex::new(\"<br\\\\s*/?>\")",
+   "new": "Regex::new(\"<br>\")",
+   "why": "<br/> / <br /> 不再换行",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-close",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "Regex::new(\"</(p|div|li|tr)>\")",
+   "new": "Regex::new(\"</(p|div)>\")",
+   "why": "li/tr 闭合标签不再换行",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-tag",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "Regex::new(\"<[^>]+>\")",
+   "new": "Regex::new(\"<[^>]+\")",
+   "why": "标签正则不再要求闭合 >",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-nbsp",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "        .replace(\"&nbsp;\", \" \")",
+   "new": "        .replace(\"&nbsp;\", \"&nbsp;\")",
+   "why": "&nbsp; 不再变空格",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-amp",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "        .replace(\"&amp;\", \"&\")",
+   "new": "        .replace(\"&amp;\", \"&amp;\")",
+   "why": "&amp; 不再解码",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-lt",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "        .replace(\"&lt;\", \"<\")",
+   "new": "        .replace(\"&lt;\", \"&lt;\")",
+   "why": "&lt; 不再解码",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-gt",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "        .replace(\"&gt;\", \">\")",
+   "new": "        .replace(\"&gt;\", \"&gt;\")",
+   "why": "&gt; 不再解码",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-strip",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "    out = py_strip(&out).to_owned();\n    out",
+   "new": "    let _ = py_strip(&out);\n    out",
+   "why": "strip_html 不再 strip 两端",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-empty-trim",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "    js_trim(&strip_html(a)).is_empty()",
+   "new": "    py_strip(&strip_html(a)).is_empty()",
+   "why": "空答复判定用 Python strip（漏掉 BOM）",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-error-key",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "        Ok(PyVal::Dict(d)) => d.has(\"error\"),",
+   "new": "        Ok(PyVal::Dict(d)) => d\n            .get(\"error\")\n            .is_some_and(|v| !matches!(v, PyVal::None)),",
+   "why": "error 键值为 null 时不再算错误对象",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-error-any",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "        Ok(PyVal::Dict(d)) => d.has(\"error\"),\n        _ => false,",
+   "new": "        Ok(_) => true,\n        _ => false,",
+   "why": "任何合法 JSON 都被当错误对象",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-refusal-skip",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "    REFUSAL_KEYS.iter().any(|k| t.contains(k))",
+   "new": "    REFUSAL_KEYS.iter().skip(1).any(|k| t.contains(k))",
+   "why": "第一个拒绝关键词失效",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-echo-ge",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "    py_len(&t) > 6 && py_len(&p) > 6 && t == p",
+   "new": "    py_len(&t) >= 6 && py_len(&p) >= 6 && t == p",
+   "why": "回声判定长度阈值放宽到 6",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-echo-eq",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "    py_len(&t) > 6 && py_len(&p) > 6 && t == p",
+   "new": "    py_len(&t) > 6 && py_len(&p) > 6 && (t == p || true)",
+   "why": "不再要求答复与提问相同",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-degen-empty",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "    if t.is_empty() {\n        return true;\n    }",
+   "new": "    if t.is_empty() {\n        return false;\n    }",
+   "why": "空答复不再算退化",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-persona-hit",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "    let hit = PERSONA.iter().any(|p| t.contains(p));",
+   "new": "    let hit = PERSONA.iter().skip(1).any(|p| t.contains(p));",
+   "why": "第一个 persona 短语失效",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-persona-len",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "    hit && py_len(&t) < 120 && !t.contains('？') && !t.contains('?')",
+   "new": "    hit && py_len(&t) < 12 && !t.contains('？') && !t.contains('?')",
+   "why": "接管判定长度阈值写错",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-persona-q",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "    hit && py_len(&t) < 120 && !t.contains('？') && !t.contains('?')",
+   "new": "    hit && py_len(&t) < 120 && !t.contains('？')",
+   "why": "半角问号不再排除接管",
+   "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "ba-bad-refusal",
+   "file": "rs/src/gateway/badanswer.rs",
+   "old": "        || is_refusal(answer)\n        || is_echo(answer, prompt)",
+   "new": "        || is_echo(answer, prompt)",
+   "why": "is_bad_answer 漏掉拒绝判据",
+   "test": "gateway_badanswer_vectors"
   }
  ]
 }
