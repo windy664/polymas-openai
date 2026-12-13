@@ -3584,6 +3584,182 @@
    "new": "        rec.set(\"ts\", PyVal::Num(PyNum::new(o.now.to_string())));",
    "why": "trace 时间戳不再按 Python float repr",
    "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "uc-encode-keep",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "            || matches!(c, '-' | '_' | '.' | '!' | '~' | '*' | '\\'' | '(' | ')');",
+   "new": "            || matches!(c, '-' | '_' | '.');",
+   "why": "JS encodeURIComponent 的保留集少了 !~*'()",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-encode-hex",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "            out.push_str(&format!(\"%{b:02X}\"));",
+   "new": "            out.push_str(&format!(\"%{b:02x}\"));",
+   "why": "百分号编码用了小写十六进制",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-expired-msg",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        if m.is_some_and(py_truthy) {\n            py_str(m.unwrap())\n        } else {\n            py_str(o.get(\"message\").unwrap_or(&PyVal::None))\n        }",
+   "new": "        py_str(o.get(\"message\").unwrap_or(&PyVal::None))",
+   "why": "过期文案不再优先取 msg",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-refresh-retry",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "            if ok {\n                let req = self.make_post(path, body);",
+   "new": "            if false && ok {\n                let req = self.make_post(path, body);",
+   "why": "续期成功后不再重打",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-auth-class",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "                return Err(UpstreamError::auth_expired(&Self::expired_msg(&d)));\n            }\n            let ok = (self.refresh.as_mut().unwrap())();\n            if ok {\n                let req = self.make_post(path, body);",
+   "new": "                return Err(UpstreamError::Transport(Self::expired_msg(&d)));\n            }\n            let ok = (self.refresh.as_mut().unwrap())();\n            if ok {\n                let req = self.make_post(path, body);",
+   "why": "凭证作废的错误类名写错",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-list-status",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        body.set(\"status\", PyVal::Num(PyNum::new(\"2\")));",
+   "new": "        body.set(\"status\", PyVal::Num(PyNum::new(\"1\")));",
+   "why": "课程列表请求 status 写错",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-list-size",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        body.set(\"size\", PyVal::Num(PyNum::new(\"16\")));",
+   "new": "        body.set(\"size\", PyVal::Num(PyNum::new(\"15\")));",
+   "why": "课程列表分页大小写错",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-list-data",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        match data.get(\"list\") {",
+   "new": "        match data.get(\"items\") {",
+   "why": "读错了课程列表字段",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-term-id",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "                if py_truthy(tid) {\n                    return Ok(py_str(tid));\n                }",
+   "new": "                if false {\n                    return Ok(py_str(tid));\n                }",
+   "why": "termId 永远取不到",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-agent-code",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        if !py_truthy(&code) {\n            return Ok(PyVal::None);\n        }",
+   "new": "        if false {\n            return Ok(PyVal::None);\n        }",
+   "why": "没有 appCode 也继续往下走",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-agent-appname",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        out.set(\"appName\", d.get(\"appName\").cloned().unwrap_or(PyVal::None));",
+   "new": "        out.set(\"appName\", PyVal::None);",
+   "why": "学伴名丢了",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-agent-isv5",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        out.set(\n            \"isV5\",\n            PyVal::Bool(py_truthy(d.get(\"isV5\").unwrap_or(&PyVal::None))),\n        );",
+   "new": "        out.set(\"isV5\", PyVal::Bool(false));",
+   "why": "isV5 恒 false",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-agent-friend",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "                    if py_str(id.get(\"appType\").unwrap_or(&PyVal::None)) == \"AUTO_SMART_ROBOT\" {",
+   "new": "                    if py_str(id.get(\"appType\").unwrap_or(&PyVal::None)) == \"OTHER\" {",
+   "why": "挑错了学伴条目",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-models",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        match m {\n            Some(PyVal::List(v)) => Ok(PyVal::List(v)),\n            _ => Ok(PyVal::List(Vec::new())),\n        }",
+   "new": "        Ok(PyVal::List(Vec::new()))",
+   "why": "模型清单恒为空",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-post-headers",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "            &build_headers(&self.cfg, false),\n            self.cfg.timeout,\n        )",
+   "new": "            &build_headers(&self.cfg, true),\n            self.cfg.timeout,\n        )",
+   "why": "POST 用了 SSE 的 accept 头",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-get-headers",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        let headers = build_headers(&self.cfg, false);\n        let resp = self.net.get(&url, &headers, self.cfg.timeout)?;",
+   "new": "        let headers = build_headers(&self.cfg, true);\n        let resp = self.net.get(&url, &headers, self.cfg.timeout)?;",
+   "why": "GET 用了 SSE 的 accept 头",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-stream-headers",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "            &build_headers(&self.cfg, true),\n            timeout,\n        );",
+   "new": "            &build_headers(&self.cfg, false),\n            timeout,\n        );",
+   "why": "SSE 请求用了普通 accept 头",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-chat-feed",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        for chunk in &resp.chunks {\n            parser.feed(chunk)?;\n            out.extend(parser.drain());\n        }",
+   "new": "        for _chunk in &resp.chunks {\n            out.extend(parser.drain());\n        }",
+   "why": "SSE 分块没喂给解析器",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-chat-once",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        let evs = self.chat_events(body, timeout)?;\n        Ok(fold_events(&evs))",
+   "new": "        let _evs = self.chat_events(body, timeout)?;\n        Ok(ChatOnceResult::default())",
+   "why": "chatOnce 不再折叠事件",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-clean-set",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        self.clean_time = if ct.is_empty() {\n            String::new()\n        } else {\n            ct.to_owned()\n        };",
+   "new": "        self.clean_time = String::new();",
+   "why": "set_clean_time 不再保存",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-clean-take",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        std::mem::take(&mut self.clean_time)",
+   "new": "        self.clean_time.clone()",
+   "why": "take_clean_time 不再读走即清",
+   "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "uc-mapinfo",
+   "file": "rs/src/gateway/upstreamclient.rs",
+   "old": "        Err(UpstreamError::not_implemented(\"图谱课 MapCourse 客户端\"))",
+   "new": "        Err(UpstreamError::Transport(\"图谱课 MapCourse 客户端\".into()))",
+   "why": "mapInfo 的错误类名写错",
+   "test": "gateway_upstreamclient_vectors"
   }
  ]
 }

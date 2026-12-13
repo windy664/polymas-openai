@@ -1,0 +1,1986 @@
+{
+  "cfg": {
+    "cookieFile": "/c",
+    "sidecarSsh": "s",
+    "sidecarContainer": "k",
+    "cookie": "ck",
+    "token": "tk",
+    "zhsuid": "z",
+    "casToken": "cas",
+    "addr": "a",
+    "modelName": "m",
+    "apiKey": null,
+    "timeout": 30,
+    "timeoutLong": 60,
+    "timeoutLongChars": 5,
+    "kgTimeout": 20,
+    "userNid": "u1",
+    "traceDir": "/tr",
+    "schoolId": "sch",
+    "credSource": "env"
+  },
+  "scenarios": [
+    {
+      "label": "list_courses 成功",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "listCourses"
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [
+        {
+          "status": 200,
+          "body": "{\"code\":200,\"data\":{\"list\":[{\"courseId\":\"课 1!*'()\",\"courseName\":\"课1\",\"termList\":[{\"termId\":\"t1\"},{\"termId\":\"\"}]},{\"courseId\":\"c2\",\"courseName\":\"课2\",\"termList\":\"x\"}]}}"
+        }
+      ],
+      "get": [],
+      "stream": [],
+      "results": [
+        {
+          "op": "listCourses",
+          "ok": true,
+          "expect": "[{\"courseId\": \"课 1!*'()\", \"courseName\": \"课1\", \"termList\": [{\"termId\": \"t1\"}, {\"termId\": \"\"}]}, {\"courseId\": \"c2\", \"courseName\": \"课2\", \"termList\": \"x\"}]"
+        }
+      ],
+      "requests": [
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/student-course/student/index/queryStudentCourse",
+          "timeout": 30,
+          "body": "{\"keyword\": \"\", \"term\": \"\", \"schoolId\": \"sch\", \"status\": 2, \"page\": 1, \"size\": 16}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    },
+    {
+      "label": "list_courses 非 list",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "listCourses"
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [
+        {
+          "status": 200,
+          "body": "{\"code\":200,\"data\":{\"list\":\"x\"}}"
+        }
+      ],
+      "get": [],
+      "stream": [],
+      "results": [
+        {
+          "op": "listCourses",
+          "ok": true,
+          "expect": "[]"
+        }
+      ],
+      "requests": [
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/student-course/student/index/queryStudentCourse",
+          "timeout": 30,
+          "body": "{\"keyword\": \"\", \"term\": \"\", \"schoolId\": \"sch\", \"status\": 2, \"page\": 1, \"size\": 16}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    },
+    {
+      "label": "list_courses 解析失败回落",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "listCourses"
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [
+        {
+          "status": 500,
+          "body": "<html>oops</html>"
+        }
+      ],
+      "get": [],
+      "stream": [],
+      "results": [
+        {
+          "op": "listCourses",
+          "ok": true,
+          "expect": "[]"
+        }
+      ],
+      "requests": [
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/student-course/student/index/queryStudentCourse",
+          "timeout": 30,
+          "body": "{\"keyword\": \"\", \"term\": \"\", \"schoolId\": \"sch\", \"status\": 2, \"page\": 1, \"size\": 16}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    },
+    {
+      "label": "过期无续期",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "listCourses"
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [
+        {
+          "status": 401,
+          "body": "{\"code\":401,\"msg\":\"未登录\"}"
+        }
+      ],
+      "get": [],
+      "stream": [],
+      "results": [
+        {
+          "op": "listCourses",
+          "ok": false,
+          "expect": null,
+          "pyName": "RuntimeError",
+          "message": "上游凭证已作废（401）：未登录 ⇒ 需要续期（sidecar）"
+        }
+      ],
+      "requests": [
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/student-course/student/index/queryStudentCourse",
+          "timeout": 30,
+          "body": "{\"keyword\": \"\", \"term\": \"\", \"schoolId\": \"sch\", \"status\": 2, \"page\": 1, \"size\": 16}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    },
+    {
+      "label": "过期续期成功重打",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "listCourses"
+        }
+      ],
+      "refresh": true,
+      "transportError": null,
+      "throwPost": false,
+      "post": [
+        {
+          "status": 401,
+          "body": "{\"code\":401,\"msg\":\"未登录\"}"
+        },
+        {
+          "status": 200,
+          "body": "{\"code\":200,\"data\":{\"list\":[{\"courseId\":\"课 1!*'()\",\"courseName\":\"课1\",\"termList\":[{\"termId\":\"t1\"},{\"termId\":\"\"}]},{\"courseId\":\"c2\",\"courseName\":\"课2\",\"termList\":\"x\"}]}}"
+        }
+      ],
+      "get": [],
+      "stream": [],
+      "results": [
+        {
+          "op": "listCourses",
+          "ok": true,
+          "expect": "[{\"courseId\": \"课 1!*'()\", \"courseName\": \"课1\", \"termList\": [{\"termId\": \"t1\"}, {\"termId\": \"\"}]}, {\"courseId\": \"c2\", \"courseName\": \"课2\", \"termList\": \"x\"}]"
+        }
+      ],
+      "requests": [
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/student-course/student/index/queryStudentCourse",
+          "timeout": 30,
+          "body": "{\"keyword\": \"\", \"term\": \"\", \"schoolId\": \"sch\", \"status\": 2, \"page\": 1, \"size\": 16}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        },
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/student-course/student/index/queryStudentCourse",
+          "timeout": 30,
+          "body": "{\"keyword\": \"\", \"term\": \"\", \"schoolId\": \"sch\", \"status\": 2, \"page\": 1, \"size\": 16}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 1
+    },
+    {
+      "label": "过期续期失败",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "listCourses"
+        }
+      ],
+      "refresh": false,
+      "transportError": null,
+      "throwPost": false,
+      "post": [
+        {
+          "status": 401,
+          "body": "{\"code\":401,\"message\":\"m2\"}"
+        }
+      ],
+      "get": [],
+      "stream": [],
+      "results": [
+        {
+          "op": "listCourses",
+          "ok": true,
+          "expect": "[]"
+        }
+      ],
+      "requests": [
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/student-course/student/index/queryStudentCourse",
+          "timeout": 30,
+          "body": "{\"keyword\": \"\", \"term\": \"\", \"schoolId\": \"sch\", \"status\": 2, \"page\": 1, \"size\": 16}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 1
+    },
+    {
+      "label": "过期续期成功但重打仍是坏 JSON",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "listCourses"
+        }
+      ],
+      "refresh": true,
+      "transportError": null,
+      "throwPost": false,
+      "post": [
+        {
+          "status": 401,
+          "body": "{\"code\":401,\"msg\":\"m3\"}"
+        },
+        {
+          "status": 502,
+          "body": "bad"
+        }
+      ],
+      "get": [],
+      "stream": [],
+      "results": [
+        {
+          "op": "listCourses",
+          "ok": true,
+          "expect": "[]"
+        }
+      ],
+      "requests": [
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/student-course/student/index/queryStudentCourse",
+          "timeout": 30,
+          "body": "{\"keyword\": \"\", \"term\": \"\", \"schoolId\": \"sch\", \"status\": 2, \"page\": 1, \"size\": 16}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        },
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/student-course/student/index/queryStudentCourse",
+          "timeout": 30,
+          "body": "{\"keyword\": \"\", \"term\": \"\", \"schoolId\": \"sch\", \"status\": 2, \"page\": 1, \"size\": 16}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 1
+    },
+    {
+      "label": "agent_of_course 全链路",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "agentOfCourse",
+          "arg": "课 1!*'()"
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [
+        {
+          "status": 200,
+          "body": "{\"data\":{\"appName\":\"名\",\"appType\":\"T\",\"appCategory\":\"C\",\"isV5\":1}}"
+        },
+        {
+          "status": 200,
+          "body": "{\"code\":200,\"data\":{\"list\":[{\"courseId\":\"课 1!*'()\",\"courseName\":\"课1\",\"termList\":[{\"termId\":\"t1\"},{\"termId\":\"\"}]},{\"courseId\":\"c2\",\"courseName\":\"课2\",\"termList\":\"x\"}]}}"
+        },
+        {
+          "status": 200,
+          "body": "{\"data\":[{\"appType\":\"OTHER\",\"friendNid\":\"no\"},{\"appType\":\"AUTO_SMART_ROBOT\",\"friendNid\":\"f1\",\"friendNickName\":\"n1\"}]}"
+        }
+      ],
+      "get": [
+        {
+          "status": 200,
+          "body": "{\"data\":{\"code\":\"appX\"}}"
+        }
+      ],
+      "stream": [],
+      "results": [
+        {
+          "op": "agentOfCourse",
+          "ok": true,
+          "expect": "{\"appCode\": \"appX\", \"appName\": \"名\", \"appType\": \"T\", \"appCategory\": \"C\", \"isV5\": true, \"friendNid\": \"f1\", \"friendNickName\": \"n1\"}"
+        }
+      ],
+      "requests": [
+        {
+          "method": "get",
+          "url": "https://cloudapi.polymas.com/basic-course/agentBotCourse/getByCourseId?courseId=%E8%AF%BE%201!*'()",
+          "timeout": 30,
+          "body": null,
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-Type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-Language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        },
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/polymasApp/user/relation/agent/queryAgentDetail",
+          "timeout": 30,
+          "body": "{\"appsCode\": \"appX\"}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        },
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/student-course/student/index/queryStudentCourse",
+          "timeout": 30,
+          "body": "{\"keyword\": \"\", \"term\": \"\", \"schoolId\": \"sch\", \"status\": 2, \"page\": 1, \"size\": 16}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        },
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/polymasApp/user/relation/new/agent/list",
+          "timeout": 30,
+          "body": "{\"userNid\": \"u1\", \"terminalType\": \"PC\", \"term\": \"t1\", \"roleTypeForPC\": \"PC_STUDENT\", \"courseId\": \"课 1!*'()\"}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    },
+    {
+      "label": "agent_of_course 无 code",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "agentOfCourse",
+          "arg": "c9"
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [],
+      "get": [
+        {
+          "status": 200,
+          "body": "{\"data\":{}}"
+        }
+      ],
+      "stream": [],
+      "results": [
+        {
+          "op": "agentOfCourse",
+          "ok": true,
+          "expect": null
+        }
+      ],
+      "requests": [
+        {
+          "method": "get",
+          "url": "https://cloudapi.polymas.com/basic-course/agentBotCourse/getByCourseId?courseId=c9",
+          "timeout": 30,
+          "body": null,
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-Type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-Language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    },
+    {
+      "label": "models list",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "models",
+          "arg": "app1"
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [],
+      "get": [
+        {
+          "status": 200,
+          "body": "{\"data\":{\"models\":[{\"modelCode\":\"m\"}]}}"
+        }
+      ],
+      "stream": [],
+      "results": [
+        {
+          "op": "models",
+          "ok": true,
+          "expect": "[{\"modelCode\": \"m\"}]"
+        }
+      ],
+      "requests": [
+        {
+          "method": "get",
+          "url": "https://cloudapi.polymas.com/chatim/v1/robot/model/properties?appCode=app1",
+          "timeout": 30,
+          "body": null,
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-Type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-Language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    },
+    {
+      "label": "models 非 list",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "models",
+          "arg": "app1"
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [],
+      "get": [
+        {
+          "status": 200,
+          "body": "{\"data\":{\"models\":\"x\"}}"
+        }
+      ],
+      "stream": [],
+      "results": [
+        {
+          "op": "models",
+          "ok": true,
+          "expect": "[]"
+        }
+      ],
+      "requests": [
+        {
+          "method": "get",
+          "url": "https://cloudapi.polymas.com/chatim/v1/robot/model/properties?appCode=app1",
+          "timeout": 30,
+          "body": null,
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-Type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-Language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    },
+    {
+      "label": "chat_events 分块",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "chatEvents",
+          "body": {
+            "q": 1
+          },
+          "timeout": 12
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [],
+      "get": [],
+      "stream": [
+        {
+          "status": 200,
+          "body": "event: ANSWER\ndata: {\"text\": \"你好\"}\n\nevent: ANSWER\ndata: {\"text\": \"世界\"}\n\nevent: OUT_COMPLETE\ndata: {\"text\": \"全量\"}\n\n"
+        }
+      ],
+      "results": [
+        {
+          "op": "chatEvents",
+          "ok": true,
+          "expect": "[[\"answer\", \"你好\"], [\"answer\", \"世界\"], [\"out_complete\", \"全量\"]]"
+        }
+      ],
+      "requests": [
+        {
+          "method": "stream",
+          "url": "https://cloudapi.polymas.com/chatim/v1/robot/chat",
+          "timeout": 12,
+          "body": "{\"q\": 1}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "text/event-stream"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    },
+    {
+      "label": "chat_events 半行拼接",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "chatEvents",
+          "body": {
+            "q": 1
+          },
+          "timeout": 12
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [],
+      "get": [],
+      "stream": [
+        {
+          "status": 200,
+          "body": "event: ANSWER\ndata: {\"text\": \"尾\"}"
+        }
+      ],
+      "results": [
+        {
+          "op": "chatEvents",
+          "ok": true,
+          "expect": "[]"
+        }
+      ],
+      "requests": [
+        {
+          "method": "stream",
+          "url": "https://cloudapi.polymas.com/chatim/v1/robot/chat",
+          "timeout": 12,
+          "body": "{\"q\": 1}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "text/event-stream"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    },
+    {
+      "label": "chat_events 非 dict 载荷",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "chatEvents",
+          "body": {
+            "q": 1
+          },
+          "timeout": 12
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [],
+      "get": [],
+      "stream": [
+        {
+          "status": 200,
+          "body": "event: ANSWER\ndata: [1]\n\n"
+        }
+      ],
+      "results": [
+        {
+          "op": "chatEvents",
+          "ok": false,
+          "expect": null,
+          "pyName": "?",
+          "message": "AttributeError: 非 dict 载荷没有 .get"
+        }
+      ],
+      "requests": [
+        {
+          "method": "stream",
+          "url": "https://cloudapi.polymas.com/chatim/v1/robot/chat",
+          "timeout": 12,
+          "body": "{\"q\": 1}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "text/event-stream"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    },
+    {
+      "label": "chat_once",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "chatOnce",
+          "body": {
+            "q": 1
+          },
+          "timeout": 12
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [],
+      "get": [],
+      "stream": [
+        {
+          "status": 200,
+          "body": "event: REASONING\ndata: {\"text\": \"想\"}\n\nevent: ANSWER\ndata: {\"text\": \"答\"}\n\nevent: ERROR\ndata: {\"text\": \"e\"}\n\n"
+        }
+      ],
+      "results": [
+        {
+          "op": "chatOnce",
+          "ok": true,
+          "expect": "{\"answer\": \"答\", \"reasoning\": \"想\", \"events\": [\"ERROR\"]}"
+        }
+      ],
+      "requests": [
+        {
+          "method": "stream",
+          "url": "https://cloudapi.polymas.com/chatim/v1/robot/chat",
+          "timeout": 12,
+          "body": "{\"q\": 1}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "text/event-stream"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    },
+    {
+      "label": "cleanTime 读走即清",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "setCleanTime",
+          "arg": "a"
+        },
+        {
+          "op": "takeCleanTime"
+        },
+        {
+          "op": "takeCleanTime"
+        },
+        {
+          "op": "setCleanTime",
+          "arg": ""
+        },
+        {
+          "op": "takeCleanTime"
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [],
+      "get": [],
+      "stream": [],
+      "results": [
+        {
+          "op": "setCleanTime",
+          "ok": true,
+          "expect": null
+        },
+        {
+          "op": "takeCleanTime",
+          "ok": true,
+          "expect": "\"a\""
+        },
+        {
+          "op": "takeCleanTime",
+          "ok": true,
+          "expect": "\"\""
+        },
+        {
+          "op": "setCleanTime",
+          "ok": true,
+          "expect": null
+        },
+        {
+          "op": "takeCleanTime",
+          "ok": true,
+          "expect": "\"\""
+        }
+      ],
+      "requests": [],
+      "refreshCount": 0
+    },
+    {
+      "label": "mapInfo 未实现",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "mapInfo",
+          "arg": "c1"
+        }
+      ],
+      "refresh": null,
+      "transportError": null,
+      "throwPost": false,
+      "post": [],
+      "get": [],
+      "stream": [],
+      "results": [
+        {
+          "op": "mapInfo",
+          "ok": false,
+          "expect": null,
+          "pyName": "NotImplementedError",
+          "message": "TS 侧尚未移植：图谱课 MapCourse 客户端"
+        }
+      ],
+      "requests": [],
+      "refreshCount": 0
+    },
+    {
+      "label": "传输错误",
+      "cfg": {
+        "cookieFile": "/c",
+        "sidecarSsh": "s",
+        "sidecarContainer": "k",
+        "cookie": "ck",
+        "token": "tk",
+        "zhsuid": "z",
+        "casToken": "cas",
+        "addr": "a",
+        "modelName": "m",
+        "apiKey": null,
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5,
+        "kgTimeout": 20,
+        "userNid": "u1",
+        "traceDir": "/tr",
+        "schoolId": "sch",
+        "credSource": "env"
+      },
+      "ops": [
+        {
+          "op": "listCourses"
+        }
+      ],
+      "refresh": null,
+      "transportError": "post",
+      "throwPost": true,
+      "post": [
+        {
+          "status": 200,
+          "body": "{}"
+        }
+      ],
+      "get": [],
+      "stream": [],
+      "results": [
+        {
+          "op": "listCourses",
+          "ok": false,
+          "expect": null,
+          "pyName": "?",
+          "message": "net down"
+        }
+      ],
+      "requests": [
+        {
+          "method": "post",
+          "url": "https://cloudapi.polymas.com/student-course/student/index/queryStudentCourse",
+          "timeout": 30,
+          "body": "{\"keyword\": \"\", \"term\": \"\", \"schoolId\": \"sch\", \"status\": 2, \"page\": 1, \"size\": 16}",
+          "headers": [
+            [
+              "Cookie",
+              "ck"
+            ],
+            [
+              "Authorization",
+              "tk"
+            ],
+            [
+              "Zhsuid",
+              "z"
+            ],
+            [
+              "Content-type",
+              "application/json;charset=UTF-8"
+            ],
+            [
+              "Accept",
+              "application/json, text/plain, */*"
+            ],
+            [
+              "Accept-language",
+              "zh-CN"
+            ],
+            [
+              "Origin",
+              "https://hike-teaching-center.polymas.com"
+            ],
+            [
+              "Referer",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "Route",
+              "https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center"
+            ],
+            [
+              "User-agent",
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+            ]
+          ]
+        }
+      ],
+      "refreshCount": 0
+    }
+  ]
+}

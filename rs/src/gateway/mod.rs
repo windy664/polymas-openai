@@ -6,3 +6,4 @@ pub mod badanswer;
 pub mod presets;
 pub mod runtime;
 pub mod select;
+pub mod upstreamclient;
