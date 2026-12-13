@@ -1,0 +1,5493 @@
+{
+  "textOf": [
+    {
+      "input": "{\"role\":\"user\",\"content\":\"  hi  \"}",
+      "ok": true,
+      "expect": "hi"
+    },
+    {
+      "input": "{\"role\":\"user\",\"content\":\"\"}",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "input": "{\"role\":\"user\",\"content\":null}",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "input": "{\"role\":\"user\",\"content\":5}",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "input": "{\"role\":\"user\"}",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "input": "{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"甲\"},{\"type\":\"text\",\"text\":\"乙\"}]}",
+      "ok": true,
+      "expect": "甲\n乙"
+    },
+    {
+      "input": "{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"甲\"},{\"type\":\"image_url\"},{\"text\":\"乙\"}]}",
+      "ok": true,
+      "expect": "甲\n乙"
+    },
+    {
+      "input": "{\"role\":\"user\",\"content\":[\"notdict\"]}",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "input": "{\"role\":\"user\",\"content\":[{\"noText\":1}]}",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "input": "\"not a dict\"",
+      "ok": false,
+      "expect": null
+    }
+  ],
+  "toolCallSummary": [
+    {
+      "env": {},
+      "input": "\"not a dict\"",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {},
+      "input": "{\"role\":\"assistant\"}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {},
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[]}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {},
+      "input": "{\"role\":\"assistant\",\"tool_calls\":\"x\"}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {},
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[5]}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {},
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[{\"function\":5}]}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {},
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"\"}}]}",
+      "ok": true,
+      "expect": "调用工具 ?，参数 "
+    },
+    {
+      "env": {},
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"a\\\": 1}\"}}]}",
+      "ok": true,
+      "expect": "调用工具 read，参数 {\"a\": 1}"
+    },
+    {
+      "env": {},
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"name\":\"a\",\"arguments\":\"11111\"}},{\"function\":{\"name\":\"b\",\"arguments\":\"22\"}},{\"function\":{\"name\":\"c\",\"arguments\":5}}]}",
+      "ok": true,
+      "expect": "调用工具 a，参数 11111；调用工具 b，参数 22；调用工具 c，参数 5"
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "0"
+      },
+      "input": "\"not a dict\"",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "0"
+      },
+      "input": "{\"role\":\"assistant\"}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "0"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[]}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "0"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":\"x\"}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "0"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[5]}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "0"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[{\"function\":5}]}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "0"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"\"}}]}",
+      "ok": true,
+      "expect": "调用工具 ?，参数 "
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "0"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"a\\\": 1}\"}}]}",
+      "ok": true,
+      "expect": "调用工具 read，参数 {\"a\": 1}"
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "0"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"name\":\"a\",\"arguments\":\"11111\"}},{\"function\":{\"name\":\"b\",\"arguments\":\"22\"}},{\"function\":{\"name\":\"c\",\"arguments\":5}}]}",
+      "ok": true,
+      "expect": "调用工具 a，参数 11111；调用工具 b，参数 22；调用工具 c，参数 5"
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "3"
+      },
+      "input": "\"not a dict\"",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "3"
+      },
+      "input": "{\"role\":\"assistant\"}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "3"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[]}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "3"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":\"x\"}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "3"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[5]}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "3"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[{\"function\":5}]}",
+      "ok": true,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "3"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"\"}}]}",
+      "ok": true,
+      "expect": "调用工具 ?，参数 "
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "3"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"a\\\": 1}\"}}]}",
+      "ok": true,
+      "expect": "调用工具 read，参数 {\"a…（已截断，原 8 字）"
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_CALL_ARGS_CHARS": "3"
+      },
+      "input": "{\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"name\":\"a\",\"arguments\":\"11111\"}},{\"function\":{\"name\":\"b\",\"arguments\":\"22\"}},{\"function\":{\"name\":\"c\",\"arguments\":5}}]}",
+      "ok": true,
+      "expect": "调用工具 a，参数 111…（已截断，原 5 字）；调用工具 b，参数 22；调用工具 c，参数 5"
+    }
+  ],
+  "clip": [
+    {
+      "env": {},
+      "parts": [],
+      "limit": 0,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [],
+      "limit": 0,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [],
+      "limit": 0,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [],
+      "limit": 0,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [],
+      "limit": -1,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [],
+      "limit": -1,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [],
+      "limit": -1,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [],
+      "limit": -1,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [],
+      "limit": 1,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [],
+      "limit": 1,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [],
+      "limit": 1,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [],
+      "limit": 1,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [],
+      "limit": 5,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [],
+      "limit": 5,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [],
+      "limit": 5,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [],
+      "limit": 5,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [],
+      "limit": 7,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [],
+      "limit": 7,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [],
+      "limit": 7,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [],
+      "limit": 7,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [],
+      "limit": 100,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [],
+      "limit": 100,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [],
+      "limit": 100,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [],
+      "limit": 100,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [],
+      "limit": 1000,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [],
+      "limit": 1000,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [],
+      "limit": 1000,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [],
+      "limit": 1000,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "a"
+      ],
+      "limit": 0,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 0,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 0,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 0,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "a"
+      ],
+      "limit": -1,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": -1,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": -1,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": -1,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "a"
+      ],
+      "limit": 1,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 1,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 1,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 1,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "a"
+      ],
+      "limit": 5,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 5,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 5,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 5,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "a"
+      ],
+      "limit": 7,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 7,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 7,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 7,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "a"
+      ],
+      "limit": 100,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 100,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 100,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 100,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "a"
+      ],
+      "limit": 1000,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 1000,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 1000,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "a"
+      ],
+      "limit": 1000,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "a"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 0,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 0,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 0,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 0,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": -1,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": -1,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": -1,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": -1,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 1,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 11
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 1,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 11
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 1,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 11
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 1,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 11
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 5,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [
+          "ccc"
+        ],
+        "omitted": 8
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 5,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [
+          "ccc"
+        ],
+        "omitted": 8
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 5,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [
+          "ccc"
+        ],
+        "omitted": 8
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 5,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "aaa"
+        ],
+        "tail": [],
+        "omitted": 8
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 7,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [
+          "ccc"
+        ],
+        "omitted": 8
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 7,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [
+          "bbb",
+          "ccc"
+        ],
+        "omitted": 4
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 7,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "aaa"
+        ],
+        "tail": [
+          "ccc"
+        ],
+        "omitted": 5
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 7,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb"
+        ],
+        "tail": [],
+        "omitted": 4
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 100,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 100,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 100,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 100,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 1000,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 1000,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 1000,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc"
+      ],
+      "limit": 1000,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "aaa",
+          "bbb",
+          "ccc"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 0,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 0,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 0,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 0,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": -1,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": -1,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": -1,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": -1,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 1,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 32
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 1,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 32
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 1,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 32
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 1,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 32
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 5,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 32
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 5,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 32
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 5,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 32
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 5,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 32
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 7,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 32
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 7,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 32
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 7,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 32
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 7,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 32
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 100,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 100,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 100,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 100,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 1000,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 1000,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 1000,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "甲甲甲甲甲甲甲甲甲甲",
+        "乙乙乙乙乙乙乙乙乙乙",
+        "丙丙丙丙丙丙丙丙丙丙"
+      ],
+      "limit": 1000,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "甲甲甲甲甲甲甲甲甲甲",
+          "乙乙乙乙乙乙乙乙乙乙",
+          "丙丙丙丙丙丙丙丙丙丙"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 0,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 0,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 0,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 0,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": -1,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": -1,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": -1,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": -1,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 1,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 101
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 1,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 101
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 1,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 101
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 1,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 101
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 5,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 101
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 5,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 101
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 5,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 101
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 5,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 101
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 7,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 101
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 7,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 101
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 7,
+      "ratio": 0.5,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 101
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 7,
+      "ratio": 1,
+      "expect": {
+        "head": [],
+        "tail": [],
+        "omitted": 101
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 100,
+      "ratio": null,
+      "expect": {
+        "head": [],
+        "tail": [
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "omitted": 51
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 100,
+      "ratio": 0,
+      "expect": {
+        "head": [],
+        "tail": [
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "omitted": 51
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 100,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ],
+        "tail": [
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "omitted": 1
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 100,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ],
+        "tail": [],
+        "omitted": 51
+      }
+    },
+    {
+      "env": {},
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 1000,
+      "ratio": null,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 1000,
+      "ratio": 0,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 1000,
+      "ratio": 0.5,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1"
+      },
+      "parts": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      ],
+      "limit": 1000,
+      "ratio": 1,
+      "expect": {
+        "head": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        ],
+        "tail": [],
+        "omitted": 0
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.2"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc",
+        "ddd"
+      ],
+      "limit": 6,
+      "ratio": null,
+      "ok": true,
+      "expect": {
+        "head": [],
+        "tail": [
+          "ddd"
+        ],
+        "omitted": 12
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.8"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc",
+        "ddd"
+      ],
+      "limit": 6,
+      "ratio": null,
+      "ok": true,
+      "expect": {
+        "head": [
+          "aaa"
+        ],
+        "tail": [],
+        "omitted": 12
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "junk"
+      },
+      "parts": [
+        "aaa",
+        "bbb",
+        "ccc",
+        "ddd"
+      ],
+      "limit": 6,
+      "ratio": null,
+      "ok": false,
+      "expect": null
+    }
+  ],
+  "toolish": [
+    {
+      "input": "",
+      "expect": false
+    },
+    {
+      "input": "hello",
+      "expect": false
+    },
+    {
+      "input": "  <background-result>x",
+      "expect": true
+    },
+    {
+      "input": "  <conversation-checkpoint>",
+      "expect": true
+    },
+    {
+      "input": "<background-result",
+      "expect": true
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx<background-result>",
+      "expect": false
+    },
+    {
+      "input": "pre<background-result>x",
+      "expect": false
+    },
+    {
+      "input": "  pre<conversation-checkpoint>x",
+      "expect": false
+    },
+    {
+      "input": "                                         <background-result>",
+      "expect": true
+    },
+    {
+      "input": "<BACKGROUND-RESULT>",
+      "expect": false
+    }
+  ],
+  "pickQuest": [
+    {
+      "env": {},
+      "label": "空",
+      "messages": "[]",
+      "fallback": "FB",
+      "expect": [
+        -1,
+        "FB"
+      ]
+    },
+    {
+      "env": {},
+      "label": "非数组",
+      "messages": "\"x\"",
+      "fallback": "FB",
+      "expect": [
+        -1,
+        "FB"
+      ]
+    },
+    {
+      "env": {},
+      "label": "无 user",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"a\"}]",
+      "fallback": "FB",
+      "expect": [
+        -1,
+        "FB"
+      ]
+    },
+    {
+      "env": {},
+      "label": "单 user",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "fallback": "FB",
+      "expect": [
+        0,
+        "问"
+      ]
+    },
+    {
+      "env": {},
+      "label": "空 user 跳过",
+      "messages": "[{\"role\":\"user\",\"content\":\"  \"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "fallback": "FB",
+      "expect": [
+        1,
+        "问"
+      ]
+    },
+    {
+      "env": {},
+      "label": "取最后一个",
+      "messages": "[{\"role\":\"user\",\"content\":\"1\"},{\"role\":\"assistant\",\"content\":\"a\"},{\"role\":\"user\",\"content\":\"2\"}]",
+      "fallback": "FB",
+      "expect": [
+        2,
+        "2"
+      ]
+    },
+    {
+      "env": {},
+      "label": "工具型 user",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "fallback": "FB",
+      "expect": [
+        1,
+        "<background-result>x"
+      ]
+    },
+    {
+      "env": {},
+      "label": "工具型 user 全是",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "fallback": "FB",
+      "expect": [
+        0,
+        "<background-result>x"
+      ]
+    },
+    {
+      "env": {},
+      "label": "最后一条 user 为空",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"user\",\"content\":\"  \"}]",
+      "fallback": "FB",
+      "expect": [
+        0,
+        "问"
+      ]
+    },
+    {
+      "env": {},
+      "label": "非 dict 消息",
+      "messages": "[\"x\",{\"role\":\"user\",\"content\":\"问\"}]",
+      "fallback": "FB",
+      "expect": [
+        1,
+        "问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "空",
+      "messages": "[]",
+      "fallback": "FB",
+      "expect": [
+        -1,
+        "FB"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "非数组",
+      "messages": "\"x\"",
+      "fallback": "FB",
+      "expect": [
+        -1,
+        "FB"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "无 user",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"a\"}]",
+      "fallback": "FB",
+      "expect": [
+        -1,
+        "FB"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "单 user",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "fallback": "FB",
+      "expect": [
+        0,
+        "问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "空 user 跳过",
+      "messages": "[{\"role\":\"user\",\"content\":\"  \"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "fallback": "FB",
+      "expect": [
+        1,
+        "问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "取最后一个",
+      "messages": "[{\"role\":\"user\",\"content\":\"1\"},{\"role\":\"assistant\",\"content\":\"a\"},{\"role\":\"user\",\"content\":\"2\"}]",
+      "fallback": "FB",
+      "expect": [
+        2,
+        "2"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "工具型 user",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "fallback": "FB",
+      "expect": [
+        0,
+        "问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "工具型 user 全是",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "fallback": "FB",
+      "expect": [
+        0,
+        "<background-result>x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "最后一条 user 为空",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"user\",\"content\":\"  \"}]",
+      "fallback": "FB",
+      "expect": [
+        0,
+        "问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "非 dict 消息",
+      "messages": "[\"x\",{\"role\":\"user\",\"content\":\"问\"}]",
+      "fallback": "FB",
+      "expect": [
+        1,
+        "问"
+      ]
+    }
+  ],
+  "renderHistoryParts": [
+    {
+      "env": {},
+      "label": "空",
+      "messages": "[]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {},
+      "label": "跳过 lastUser",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": 0,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {},
+      "label": "普通四种角色",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"tool\",\"content\":\"结果\"},{\"role\":\"function\",\"content\":\"旧结果\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] 问",
+        "[助手] 答",
+        "[工具结果] 结果",
+        "[工具结果] 旧结果"
+      ]
+    },
+    {
+      "env": {},
+      "label": "system 不转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] 问"
+      ]
+    },
+    {
+      "env": {},
+      "label": "system 转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"}]",
+      "lastUser": -1,
+      "forwardSystem": true,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[系统设定] 系统",
+        "[系统设定] 开发"
+      ]
+    },
+    {
+      "env": {},
+      "label": "未知角色",
+      "messages": "[{\"role\":\"weird\",\"content\":\"x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] x"
+      ]
+    },
+    {
+      "env": {},
+      "label": "非 dict 抛错",
+      "messages": "[\"x\"]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": false,
+      "expect": null
+    },
+    {
+      "env": {},
+      "label": "assistant 只有 tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 read，参数 {\"p\":\"x\"}"
+      ]
+    },
+    {
+      "env": {},
+      "label": "assistant 正文 + tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"我来\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 我来",
+        "[助手] 调用工具 read，参数 {\"p\":\"x\"}"
+      ]
+    },
+    {
+      "env": {},
+      "label": "工具型 user 标成工具结果",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] <background-result>x"
+      ]
+    },
+    {
+      "env": {},
+      "label": "工具结果超长截断",
+      "messages": "[{\"role\":\"tool\",\"content\":\"11111111111111111111\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[工具结果] 11111111111111111111"
+      ]
+    },
+    {
+      "env": {},
+      "label": "DSML 缺工具名退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"{\\\"a\\\":1}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 ?，参数 {\"a\":1}"
+      ]
+    },
+    {
+      "env": {},
+      "label": "DSML 非字符串参数",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{\\\"n\\\":5,\\\"s\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 {\"n\":5,\"s\":\"x\"}"
+      ]
+    },
+    {
+      "env": {},
+      "label": "DSML 非法参数退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"not json\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 not json"
+      ]
+    },
+    {
+      "env": {},
+      "label": "DSML 空参数对象",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 {}"
+      ]
+    },
+    {
+      "env": {},
+      "label": "空",
+      "messages": "[]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {},
+      "label": "跳过 lastUser",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": 0,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {},
+      "label": "普通四种角色",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"tool\",\"content\":\"结果\"},{\"role\":\"function\",\"content\":\"旧结果\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] 问",
+        "[助手] 答",
+        "[工具结果] 结果",
+        "[工具结果] 旧结果"
+      ]
+    },
+    {
+      "env": {},
+      "label": "system 不转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] 问"
+      ]
+    },
+    {
+      "env": {},
+      "label": "system 转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"}]",
+      "lastUser": -1,
+      "forwardSystem": true,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[系统设定] 系统",
+        "[系统设定] 开发"
+      ]
+    },
+    {
+      "env": {},
+      "label": "未知角色",
+      "messages": "[{\"role\":\"weird\",\"content\":\"x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] x"
+      ]
+    },
+    {
+      "env": {},
+      "label": "非 dict 抛错",
+      "messages": "[\"x\"]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": false,
+      "expect": null
+    },
+    {
+      "env": {},
+      "label": "assistant 只有 tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"p\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {},
+      "label": "assistant 正文 + tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"我来\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 我来",
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"p\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {},
+      "label": "工具型 user 标成工具结果",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] <background-result>x"
+      ]
+    },
+    {
+      "env": {},
+      "label": "工具结果超长截断",
+      "messages": "[{\"role\":\"tool\",\"content\":\"11111111111111111111\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[工具结果] 11111111111111111111"
+      ]
+    },
+    {
+      "env": {},
+      "label": "DSML 缺工具名退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"{\\\"a\\\":1}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 ?，参数 {\"a\":1}"
+      ]
+    },
+    {
+      "env": {},
+      "label": "DSML 非字符串参数",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{\\\"n\\\":5,\\\"s\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n<｜DSML｜ parameter name=\"n\" string=\"false\">5</｜DSML｜ parameter>\n<｜DSML｜ parameter name=\"s\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {},
+      "label": "DSML 非法参数退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"not json\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 not json"
+      ]
+    },
+    {
+      "env": {},
+      "label": "DSML 空参数对象",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "空",
+      "messages": "[]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "跳过 lastUser",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": 0,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "普通四种角色",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"tool\",\"content\":\"结果\"},{\"role\":\"function\",\"content\":\"旧结果\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] 问",
+        "[助手] 答",
+        "[工具结果] 结果",
+        "[工具结果] 旧结果"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "system 不转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] 问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "system 转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"}]",
+      "lastUser": -1,
+      "forwardSystem": true,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[系统设定] 系统",
+        "[系统设定] 开发"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "未知角色",
+      "messages": "[{\"role\":\"weird\",\"content\":\"x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "非 dict 抛错",
+      "messages": "[\"x\"]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": false,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "assistant 只有 tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 read，参数 {\"p\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "assistant 正文 + tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"我来\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 我来",
+        "[助手] 调用工具 read，参数 {\"p\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "工具型 user 标成工具结果",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] <background-result>x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "工具结果超长截断",
+      "messages": "[{\"role\":\"tool\",\"content\":\"11111111111111111111\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[工具结果] 11111111111111111111"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 缺工具名退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"{\\\"a\\\":1}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 ?，参数 {\"a\":1}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 非字符串参数",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{\\\"n\\\":5,\\\"s\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 {\"n\":5,\"s\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 非法参数退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"not json\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 not json"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 空参数对象",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 {}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "空",
+      "messages": "[]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "跳过 lastUser",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": 0,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "普通四种角色",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"tool\",\"content\":\"结果\"},{\"role\":\"function\",\"content\":\"旧结果\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] 问",
+        "[助手] 答",
+        "[工具结果] 结果",
+        "[工具结果] 旧结果"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "system 不转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] 问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "system 转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"}]",
+      "lastUser": -1,
+      "forwardSystem": true,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[系统设定] 系统",
+        "[系统设定] 开发"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "未知角色",
+      "messages": "[{\"role\":\"weird\",\"content\":\"x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "非 dict 抛错",
+      "messages": "[\"x\"]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": false,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "assistant 只有 tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"p\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "assistant 正文 + tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"我来\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 我来",
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"p\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "工具型 user 标成工具结果",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] <background-result>x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "工具结果超长截断",
+      "messages": "[{\"role\":\"tool\",\"content\":\"11111111111111111111\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[工具结果] 11111111111111111111"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 缺工具名退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"{\\\"a\\\":1}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 ?，参数 {\"a\":1}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 非字符串参数",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{\\\"n\\\":5,\\\"s\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n<｜DSML｜ parameter name=\"n\" string=\"false\">5</｜DSML｜ parameter>\n<｜DSML｜ parameter name=\"s\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 非法参数退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"not json\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 not json"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 空参数对象",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "空",
+      "messages": "[]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "跳过 lastUser",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": 0,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "普通四种角色",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"tool\",\"content\":\"结果\"},{\"role\":\"function\",\"content\":\"旧结果\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] 问",
+        "[助手] 答",
+        "[工具结果] 结果",
+        "[工具结果] 旧结果"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "system 不转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] 问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "system 转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"}]",
+      "lastUser": -1,
+      "forwardSystem": true,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[系统设定] 系统",
+        "[系统设定] 开发"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "未知角色",
+      "messages": "[{\"role\":\"weird\",\"content\":\"x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "非 dict 抛错",
+      "messages": "[\"x\"]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": false,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "assistant 只有 tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 read，参数 {\"p\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "assistant 正文 + tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"我来\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 我来",
+        "[助手] 调用工具 read，参数 {\"p\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "工具型 user 标成工具结果",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] <background-result>x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "工具结果超长截断",
+      "messages": "[{\"role\":\"tool\",\"content\":\"11111111111111111111\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[工具结果] 11111…（已截断，原 20 字）"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 缺工具名退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"{\\\"a\\\":1}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 ?，参数 {\"a\":1}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 非字符串参数",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{\\\"n\\\":5,\\\"s\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 {\"n\":5,\"s\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 非法参数退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"not json\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 not json"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 空参数对象",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 {}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "空",
+      "messages": "[]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "跳过 lastUser",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": 0,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "普通四种角色",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"tool\",\"content\":\"结果\"},{\"role\":\"function\",\"content\":\"旧结果\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] 问",
+        "[助手] 答",
+        "[工具结果] 结果",
+        "[工具结果] 旧结果"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "system 不转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] 问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "system 转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"}]",
+      "lastUser": -1,
+      "forwardSystem": true,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[系统设定] 系统",
+        "[系统设定] 开发"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "未知角色",
+      "messages": "[{\"role\":\"weird\",\"content\":\"x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "非 dict 抛错",
+      "messages": "[\"x\"]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": false,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "assistant 只有 tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"p\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "assistant 正文 + tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"我来\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 我来",
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"p\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "工具型 user 标成工具结果",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] <background-result>x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "工具结果超长截断",
+      "messages": "[{\"role\":\"tool\",\"content\":\"11111111111111111111\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[工具结果] 11111…（已截断，原 20 字）"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 缺工具名退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"{\\\"a\\\":1}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 ?，参数 {\"a\":1}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 非字符串参数",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{\\\"n\\\":5,\\\"s\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n<｜DSML｜ parameter name=\"n\" string=\"false\">5</｜DSML｜ parameter>\n<｜DSML｜ parameter name=\"s\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 非法参数退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"not json\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 not json"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 空参数对象",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "空",
+      "messages": "[]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "跳过 lastUser",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": 0,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "普通四种角色",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"tool\",\"content\":\"结果\"},{\"role\":\"function\",\"content\":\"旧结果\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] 问",
+        "[助手] 答",
+        "[工具结果] 结果",
+        "[工具结果] 旧结果"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "system 不转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] 问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "system 转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"}]",
+      "lastUser": -1,
+      "forwardSystem": true,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[系统设定] 系统",
+        "[系统设定] 开发"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "未知角色",
+      "messages": "[{\"role\":\"weird\",\"content\":\"x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "非 dict 抛错",
+      "messages": "[\"x\"]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": false,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "assistant 只有 tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 read，参数 {\"p\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "assistant 正文 + tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"我来\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 我来",
+        "[助手] 调用工具 read，参数 {\"p\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "工具型 user 标成工具结果",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[工具结果] <background-result>x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "工具结果超长截断",
+      "messages": "[{\"role\":\"tool\",\"content\":\"11111111111111111111\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[工具结果] 11111111111111111111"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "DSML 缺工具名退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"{\\\"a\\\":1}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 ?，参数 {\"a\":1}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "DSML 非字符串参数",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{\\\"n\\\":5,\\\"s\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 {\"n\":5,\"s\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "DSML 非法参数退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"not json\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 not json"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "DSML 空参数对象",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 {}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "空",
+      "messages": "[]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "跳过 lastUser",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": 0,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "普通四种角色",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"tool\",\"content\":\"结果\"},{\"role\":\"function\",\"content\":\"旧结果\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] 问",
+        "[助手] 答",
+        "[工具结果] 结果",
+        "[工具结果] 旧结果"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "system 不转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] 问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "system 转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"}]",
+      "lastUser": -1,
+      "forwardSystem": true,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[系统设定] 系统",
+        "[系统设定] 开发"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "未知角色",
+      "messages": "[{\"role\":\"weird\",\"content\":\"x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "非 dict 抛错",
+      "messages": "[\"x\"]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": false,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "assistant 只有 tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"p\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "assistant 正文 + tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"我来\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 我来",
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"p\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "工具型 user 标成工具结果",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[工具结果] <background-result>x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "工具结果超长截断",
+      "messages": "[{\"role\":\"tool\",\"content\":\"11111111111111111111\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[工具结果] 11111111111111111111"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "DSML 缺工具名退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"{\\\"a\\\":1}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 ?，参数 {\"a\":1}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "DSML 非字符串参数",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{\\\"n\\\":5,\\\"s\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n<｜DSML｜ parameter name=\"n\" string=\"false\">5</｜DSML｜ parameter>\n<｜DSML｜ parameter name=\"s\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "DSML 非法参数退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"not json\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 not json"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1"
+      },
+      "label": "DSML 空参数对象",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "空",
+      "messages": "[]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "跳过 lastUser",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": 0,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "普通四种角色",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"tool\",\"content\":\"结果\"},{\"role\":\"function\",\"content\":\"旧结果\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] 问",
+        "[助手] 答",
+        "[工具结果] 结果",
+        "[工具结果] 旧结果"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "system 不转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] 问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "system 转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"}]",
+      "lastUser": -1,
+      "forwardSystem": true,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[系统设定] 系统",
+        "[系统设定] 开发"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "未知角色",
+      "messages": "[{\"role\":\"weird\",\"content\":\"x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "非 dict 抛错",
+      "messages": "[\"x\"]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": false,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "assistant 只有 tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 read，参数 {\"p\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "assistant 正文 + tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"我来\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 我来",
+        "[助手] 调用工具 read，参数 {\"p\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "工具型 user 标成工具结果",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[工具结果] <background-result>x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "工具结果超长截断",
+      "messages": "[{\"role\":\"tool\",\"content\":\"11111111111111111111\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[工具结果] 11111111111111111111"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 缺工具名退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"{\\\"a\\\":1}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 ?，参数 {\"a\":1}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 非字符串参数",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{\\\"n\\\":5,\\\"s\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 {\"n\":5,\"s\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 非法参数退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"not json\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 not json"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 空参数对象",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 {}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "空",
+      "messages": "[]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "跳过 lastUser",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": 0,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "普通四种角色",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"tool\",\"content\":\"结果\"},{\"role\":\"function\",\"content\":\"旧结果\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] 问",
+        "[助手] 答",
+        "[工具结果] 结果",
+        "[工具结果] 旧结果"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "system 不转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] 问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "system 转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"}]",
+      "lastUser": -1,
+      "forwardSystem": true,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[系统设定] 系统",
+        "[系统设定] 开发"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "未知角色",
+      "messages": "[{\"role\":\"weird\",\"content\":\"x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "非 dict 抛错",
+      "messages": "[\"x\"]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": false,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "assistant 只有 tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"p\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "assistant 正文 + tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"我来\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 我来",
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"p\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "工具型 user 标成工具结果",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[工具结果] <background-result>x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "工具结果超长截断",
+      "messages": "[{\"role\":\"tool\",\"content\":\"11111111111111111111\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[工具结果] 11111111111111111111"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 缺工具名退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"{\\\"a\\\":1}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 ?，参数 {\"a\":1}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 非字符串参数",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{\\\"n\\\":5,\\\"s\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n<｜DSML｜ parameter name=\"n\" string=\"false\">5</｜DSML｜ parameter>\n<｜DSML｜ parameter name=\"s\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 非法参数退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"not json\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 not json"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "0"
+      },
+      "label": "DSML 空参数对象",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "空",
+      "messages": "[]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "跳过 lastUser",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": 0,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "普通四种角色",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"tool\",\"content\":\"结果\"},{\"role\":\"function\",\"content\":\"旧结果\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] 问",
+        "[助手] 答",
+        "[工具结果] 结果",
+        "[工具结果] 旧结果"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "system 不转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] 问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "system 转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"}]",
+      "lastUser": -1,
+      "forwardSystem": true,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[系统设定] 系统",
+        "[系统设定] 开发"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "未知角色",
+      "messages": "[{\"role\":\"weird\",\"content\":\"x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[用户] x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "非 dict 抛错",
+      "messages": "[\"x\"]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": false,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "assistant 只有 tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 read，参数 {\"p\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "assistant 正文 + tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"我来\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 我来",
+        "[助手] 调用工具 read，参数 {\"p\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "工具型 user 标成工具结果",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[工具结果] <background-result>x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "工具结果超长截断",
+      "messages": "[{\"role\":\"tool\",\"content\":\"11111111111111111111\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[工具结果] 11111…（已截断，原 20 字）"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 缺工具名退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"{\\\"a\\\":1}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 ?，参数 {\"a\":1}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 非字符串参数",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{\\\"n\\\":5,\\\"s\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 {\"n\":5,\"s\":\"x\"}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 非法参数退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"not json\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 not json"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 空参数对象",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "prose",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 {}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "空",
+      "messages": "[]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "跳过 lastUser",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": 0,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": []
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "普通四种角色",
+      "messages": "[{\"role\":\"user\",\"content\":\"问\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"tool\",\"content\":\"结果\"},{\"role\":\"function\",\"content\":\"旧结果\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] 问",
+        "[助手] 答",
+        "[工具结果] 结果",
+        "[工具结果] 旧结果"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "system 不转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"},{\"role\":\"user\",\"content\":\"问\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] 问"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "system 转发",
+      "messages": "[{\"role\":\"system\",\"content\":\"系统\"},{\"role\":\"developer\",\"content\":\"开发\"}]",
+      "lastUser": -1,
+      "forwardSystem": true,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[系统设定] 系统",
+        "[系统设定] 开发"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "未知角色",
+      "messages": "[{\"role\":\"weird\",\"content\":\"x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[用户] x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "非 dict 抛错",
+      "messages": "[\"x\"]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": false,
+      "expect": null
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "assistant 只有 tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"p\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "assistant 正文 + tool_calls",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"我来\",\"tool_calls\":[{\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"p\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 我来",
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"read\">\n<｜DSML｜ parameter name=\"p\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "工具型 user 标成工具结果",
+      "messages": "[{\"role\":\"user\",\"content\":\"<background-result>x\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[工具结果] <background-result>x"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "工具结果超长截断",
+      "messages": "[{\"role\":\"tool\",\"content\":\"11111111111111111111\"}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[工具结果] 11111…（已截断，原 20 字）"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 缺工具名退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"\",\"arguments\":\"{\\\"a\\\":1}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 ?，参数 {\"a\":1}"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 非字符串参数",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{\\\"n\\\":5,\\\"s\\\":\\\"x\\\"}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n<｜DSML｜ parameter name=\"n\" string=\"false\">5</｜DSML｜ parameter>\n<｜DSML｜ parameter name=\"s\" string=\"true\">x</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 非法参数退回散文",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"not json\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "[助手] 调用工具 shell，参数 not json"
+      ]
+    },
+    {
+      "env": {
+        "POLYMAS_QUEST_REAL_USER": "1",
+        "POLYMAS_HIST_TOOL_CHARS": "5"
+      },
+      "label": "DSML 空参数对象",
+      "messages": "[{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"shell\",\"arguments\":\"{}\"}}]}]",
+      "lastUser": -1,
+      "forwardSystem": false,
+      "fmt": "dsml",
+      "ok": true,
+      "expect": [
+        "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"shell\">\n</｜DSML｜ invoke>\n</｜DSML｜ calls>"
+      ]
+    }
+  ],
+  "formatEnvFacts": [
+    {
+      "facts": "[]",
+      "extra": "",
+      "expect": ""
+    },
+    {
+      "facts": "[]",
+      "extra": "顺手一行",
+      "expect": "\n\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\n顺手一行\n"
+    },
+    {
+      "facts": "[[\"Working directory\",\"/w\"]]",
+      "extra": "",
+      "expect": "\n\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\n- 当前工作目录：/w\n"
+    },
+    {
+      "facts": "[[\"Primary working directory\",\"/p\"]]",
+      "extra": "",
+      "expect": "\n\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\n- 当前工作目录：/p\n"
+    },
+    {
+      "facts": "[[\"Platform\",\"linux\"]]",
+      "extra": "",
+      "expect": "\n\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\n- 平台：linux\n"
+    },
+    {
+      "facts": "[[\"Is directory a git repo\",\"yes\"]]",
+      "extra": "",
+      "expect": "\n\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\n- 当前目录**不是** git 仓库\n"
+    },
+    {
+      "facts": "[[\"Working directory\",\"/w\"],[\"Platform\",\"linux\"],[\"Is directory a git repo\",\"\"],[\"Prefer /tmp\",\"1\"],[\"Prefer other\",\"2\"],[\"Model\",\"x\"]]",
+      "extra": "额外",
+      "expect": "\n\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\n- 当前工作目录：/w\n- 平台：linux\n- Prefer /tmp: 1\n额外\n"
+    },
+    {
+      "facts": "[[\"Model\",\"x\"]]",
+      "extra": "",
+      "expect": ""
+    }
+  ]
+}

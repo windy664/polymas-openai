@@ -2144,6 +2144,358 @@
    "new": "        blocks.len(),",
    "why": "消息块数把工具声明块也算进去",
    "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "hist-text-nonstring",
+   "file": "rs/src/prompt/history.rs",
+   "old": "        _ => Ok(String::new()),\n    }\n}",
+   "new": "        _ => Ok(\"x\".to_owned()),\n    }\n}",
+   "why": "非字符串 content 不再当空串",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-text-join",
+   "file": "rs/src/prompt/history.rs",
+   "old": "            Ok(py_strip(&parts.join(\"\\n\")).to_owned())",
+   "new": "            Ok(py_strip(&parts.concat()).to_owned())",
+   "why": "多模态文本段拼接丢了分隔符",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-text-partskip",
+   "file": "rs/src/prompt/history.rs",
+   "old": "                {\n                    parts.push(t);\n                }",
+   "new": "                {\n                    parts.push(\"\");\n                }",
+   "why": "多模态文本段内容被清空",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-text-nostrip",
+   "file": "rs/src/prompt/history.rs",
+   "old": "        Some(PyVal::Str(s)) => Ok(py_strip(s).to_owned()),",
+   "new": "        Some(PyVal::Str(s)) => Ok(s.clone()),",
+   "why": "正文不再 strip",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-summary-qname",
+   "file": "rs/src/prompt/history.rs",
+   "old": "            _ => \"?\".to_owned(),",
+   "new": "            _ => String::new(),",
+   "why": "缺工具名的占位不再输出",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-summary-cap",
+   "file": "rs/src/prompt/history.rs",
+   "old": "        let shown = if cap > 0 && py_len(&args) as i64 > cap {",
+   "new": "        let shown = if false && py_len(&args) as i64 > cap {",
+   "why": "参数截断开关失效",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-summary-trunc",
+   "file": "rs/src/prompt/history.rs",
+   "old": "                py_slice(&args, 0, Some(cap)),",
+   "new": "                args.clone(),",
+   "why": "截断只加标记不真截",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-summary-empty",
+   "file": "rs/src/prompt/history.rs",
+   "old": "    Ok(if parts.is_empty() {\n        None\n    } else {\n        Some(parts.join(\"；\"))\n    })",
+   "new": "    Ok(Some(parts.join(\"；\")))",
+   "why": "没有工具调用却返回了空串摘要",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-dsml-noname",
+   "file": "rs/src/prompt/history.rs",
+   "old": "        if name.is_empty() {\n            return None;\n        }",
+   "new": "        if false && name.is_empty() {\n            return None;\n        }",
+   "why": "缺工具名也硬渲染 DSML 块",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-dsml-strflag",
+   "file": "rs/src/prompt/history.rs",
+   "old": "                    if is_str { \"true\" } else { \"false\" }",
+   "new": "                    \"true\"",
+   "why": "非字符串参数也被标成 string=true",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-dsml-badargs",
+   "file": "rs/src/prompt/history.rs",
+   "old": "            match py_loads(py_strip(&args_raw)) {\n                Ok(PyVal::Dict(dd)) => Some(dd),\n                _ => return None,\n            }",
+   "new": "            match py_loads(py_strip(&args_raw)) {\n                Ok(PyVal::Dict(dd)) => Some(dd),\n                _ => None,\n            }",
+   "why": "非法参数不再退回散文 ⇒ 渲染空参调用块",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-clip-sep",
+   "file": "rs/src/prompt/history.rs",
+   "old": "    total += (parts.len() as i64 - 1).max(0);",
+   "new": "    total += 0;",
+   "why": "总长不再计入消息间分隔符",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-clip-headbudget",
+   "file": "rs/src/prompt/history.rs",
+   "old": "    let head_budget = (limit as f64 * ratio).trunc() as i64;",
+   "new": "    let head_budget = (limit as f64 * ratio).round() as i64;",
+   "why": "头段预算四舍五入（应为向零截断）",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-clip-tailorder",
+   "file": "rs/src/prompt/history.rs",
+   "old": "        tail.insert(0, parts[idx].clone());",
+   "new": "        tail.push(parts[idx].clone());",
+   "why": "尾段顺序反了",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-clip-omitted",
+   "file": "rs/src/prompt/history.rs",
+   "old": "    let omitted = (total - (used + used_t)).max(0) as usize;",
+   "new": "    let omitted = (total - used).max(0) as usize;",
+   "why": "省略字数漏算尾段",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-toolish-contains",
+   "file": "rs/src/prompt/history.rs",
+   "old": "    s.starts_with(\"<background-result\") || s.starts_with(\"<conversation-checkpoint\")",
+   "new": "    s.contains(\"<background-result\") || s.contains(\"<conversation-checkpoint\")",
+   "why": "工具型判定从「开头」放宽成「包含」",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-pick-always-real",
+   "file": "rs/src/prompt/history.rs",
+   "old": "    if quest_real_user_on(env) {",
+   "new": "    if true {",
+   "why": "不看开关就启用真用户挑选",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-pick-emptyuser",
+   "file": "rs/src/prompt/history.rs",
+   "old": "        if role == \"user\" && !text_of(m).unwrap_or_default().is_empty() {",
+   "new": "        if role == \"user\" {",
+   "why": "空 user 也进候选",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-render-label",
+   "file": "rs/src/prompt/history.rs",
+   "old": "        \"system\" | \"developer\" => \"系统设定\",",
+   "new": "        \"system\" | \"developer\" => \"用户\",",
+   "why": "system 标签错成用户",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-render-sysfilter",
+   "file": "rs/src/prompt/history.rs",
+   "old": "        if (role == \"system\" || role == \"developer\") && !forward_system {\n            continue;\n        }",
+   "new": "        if false && (role == \"system\" || role == \"developer\") && !forward_system {\n            continue;\n        }",
+   "why": "system 不转发时没跳过",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-render-toolcap",
+   "file": "rs/src/prompt/history.rs",
+   "old": "        let body = if cap > 0 && (role == \"tool\" || role == \"function\") && py_len(&t) as i64 > cap {",
+   "new": "        let body = if cap < 0 && (role == \"tool\" || role == \"function\") && py_len(&t) as i64 > cap {",
+   "why": "工具结果截断开关失效",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-render-dsml",
+   "file": "rs/src/prompt/history.rs",
+   "old": "    if fmt == HistCallFmt::Dsml\n        && let Some(block) = dsml_calls_block(m)",
+   "new": "    if false\n        && let Some(block) = dsml_calls_block(m)",
+   "why": "DSML 调用块永远不渲染",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-render-both",
+   "file": "rs/src/prompt/history.rs",
+   "old": "        parts.push(format!(\"[{label}] {body}\"));\n        // ⭐ 2026-12-06：assistant **同时**有正文和 tool_calls 时，两样都要给模型。\n        push_call(&mut parts, m, call_summary.as_deref(), call_fmt);",
+   "new": "        parts.push(format!(\"[{label}] {body}\"));",
+   "why": "正文+工具调用时丢掉调用",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-facts-git",
+   "file": "rs/src/prompt/history.rs",
+   "old": "    if get(\"Is directory a git repo\").is_some_and(|v| !v.is_empty()) {",
+   "new": "    if get(\"Is directory a git repo\").is_some() {",
+   "why": "空值的 git 事实也输出",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-facts-prefer",
+   "file": "rs/src/prompt/history.rs",
+   "old": "        if low.starts_with(\"prefer\") && low.contains(\"tmp\") {",
+   "new": "        if low.starts_with(\"prefer\") {",
+   "why": "非 tmp 的 prefer 也输出",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-facts-wd",
+   "file": "rs/src/prompt/history.rs",
+   "old": "    let wd = get(\"Working directory\")\n        .filter(|s| !s.is_empty())\n        .or_else(|| get(\"Primary working directory\").filter(|s| !s.is_empty()));",
+   "new": "    let wd = get(\"Working directory\").filter(|s| !s.is_empty());",
+   "why": "Primary working directory 回退失效",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "hist-facts-header",
+   "file": "rs/src/prompt/history.rs",
+   "old": "        \"\\n\\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\\n{}\\n\",",
+   "new": "        \"\\n\\n环境信息：\\n{}\\n\",",
+   "why": "环境信息标题被改短",
+   "test": "prompt_history_vectors"
+  },
+  {
+   "label": "bld-plain-quest",
+   "file": "rs/src/prompt/build.rs",
+   "old": "    out.push(format!(\"当前任务：{quest}\"));\n    Ok(out.concat())\n}",
+   "new": "    out.push(\"当前任务：\".to_owned());\n    Ok(out.concat())\n}",
+   "why": "plain 路径丢了任务正文",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-plain-nohist",
+   "file": "rs/src/prompt/build.rs",
+   "old": "    let parts = if no_history {\n        Vec::new()\n    } else {",
+   "new": "    let parts = if false {\n        Vec::new()\n    } else {",
+   "why": "plain 路径清历史开关失效",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-plain-omitted",
+   "file": "rs/src/prompt/build.rs",
+   "old": "        if clip.omitted > 0 {\n            kept.push(format!(\"[…中间省略 {} 字…]\", clip.omitted));\n        }\n        for t in clip.tail {\n            kept.push(t);\n        }\n        out.push(format!(\"<对话记录>\\n{}\\n</对话记录>\\n\", kept.join(\"\\n\")));\n    }\n    out.push(format!(\"当前任务：{quest}\"));\n    Ok(out.concat())",
+   "new": "        if false {\n            kept.push(format!(\"[…中间省略 {} 字…]\", clip.omitted));\n        }\n        for t in clip.tail {\n            kept.push(t);\n        }\n        out.push(format!(\"<对话记录>\\n{}\\n</对话记录>\\n\", kept.join(\"\\n\")));\n    }\n    out.push(format!(\"当前任务：{quest}\"));\n    Ok(out.concat())",
+   "why": "plain 路径省略提示丢失",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-plain-limit0",
+   "file": "rs/src/prompt/build.rs",
+   "old": "    let mut out: Vec<String> = Vec::new();\n    if !parts.is_empty() {\n        let clip = clip_history(env, &parts, max_context_chars(env)?, None)?;",
+   "new": "    let mut out: Vec<String> = Vec::new();\n    if !parts.is_empty() {\n        let clip = clip_history(env, &parts, 0, None)?;",
+   "why": "plain 路径永不裁剪",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-nonlist",
+   "file": "rs/src/prompt/build.rs",
+   "old": "        _ => Err(BuildError::MessagesNotList),",
+   "new": "        _ => Ok(&[]),",
+   "why": "非数组 messages 被当空历史",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-kimi-clear",
+   "file": "rs/src/prompt/build.rs",
+   "old": "    if opts.kimi_native_history && has_native_history(family) && !opts.no_history {",
+   "new": "    if opts.kimi_native_history && has_native_history(family) {",
+   "why": "清历史时仍渲染原生历史",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-histfmt",
+   "file": "rs/src/prompt/build.rs",
+   "old": "            hist_call_format(family),",
+   "new": "            HistCallFmt::Prose,",
+   "why": "deepseek 历史也走散文",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-tooltail-role",
+   "file": "rs/src/prompt/build.rs",
+   "old": "        tool_tail = role == \"tool\" || role == \"function\";",
+   "new": "        tool_tail = role == \"tool\";",
+   "why": "function 角色不再算工具返回",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-tooltail-block",
+   "file": "rs/src/prompt/build.rs",
+   "old": "    if tool_tail {\n        // ⭐ 2026-12-06 用户要求",
+   "new": "    if false {\n        // ⭐ 2026-12-06 用户要求",
+   "why": "工具返回整块不再输出",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-tailcap",
+   "file": "rs/src/prompt/build.rs",
+   "old": "            let shown_tail = if tail_cap > 0 && py_len(&raw_tail) as i64 > tail_cap {",
+   "new": "            let shown_tail = if false && py_len(&raw_tail) as i64 > tail_cap {",
+   "why": "上一轮工具返回截断开关失效",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-tailnative",
+   "file": "rs/src/prompt/build.rs",
+   "old": "        if native.is_none() {\n            let raw_tail = text_of(&msgs[msgs.len() - 1])?;",
+   "new": "        if true {\n            let raw_tail = text_of(&msgs[msgs.len() - 1])?;",
+   "why": "原生历史模式下重复输出工具正文",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-decl-split",
+   "file": "rs/src/prompt/build.rs",
+   "old": "                .filter(|b| b.contains(\"type=\\\"tool-declare\\\"\"))",
+   "new": "                .filter(|_| false)",
+   "why": "工具声明块被当成普通消息裁",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-decl-notclip",
+   "file": "rs/src/prompt/build.rs",
+   "old": "                .filter(|b| !b.contains(\"type=\\\"tool-declare\\\"\"))",
+   "new": "                .filter(|b| b.contains(\"type=\\\"tool-declare\\\"\"))",
+   "why": "参与裁剪的只剩声明块",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-native-limit0",
+   "file": "rs/src/prompt/build.rs",
+   "old": "            let clip = clip_history(env, &msgs2, max_context_chars(env)?, None)?;",
+   "new": "            let clip = clip_history(env, &msgs2, 0, None)?;",
+   "why": "原生路径永不裁剪",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-envextra",
+   "file": "rs/src/prompt/build.rs",
+   "old": "    if !env_extra.is_empty() {\n        out.push(env_extra.to_owned());\n    }",
+   "new": "    if false {\n        out.push(env_extra.to_owned());\n    }",
+   "why": "空环境信息也 push",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-head",
+   "file": "rs/src/prompt/build.rs",
+   "old": "        if tool_block_at_head(env) {",
+   "new": "        if false {",
+   "why": "工具块前置开关失效",
+   "test": "prompt_build_vectors"
+  },
+  {
+   "label": "bld-agent-headpush",
+   "file": "rs/src/prompt/build.rs",
+   "old": "            out.insert(0, format!(\"{ins}\\n\\n\"));",
+   "new": "            out.push(format!(\"{ins}\\n\\n\"));",
+   "why": "前置的工具块被放到末尾",
+   "test": "prompt_build_vectors"
   }
  ]
 }

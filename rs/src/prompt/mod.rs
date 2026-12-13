@@ -1,10 +1,12 @@
 //! prompt —— 提示词装配层（TS `src/prompt/` 的对应物）。
 //!
-//! 波次 4 第三刀**第二段**的第一小步：只搬 `switches.ts`（331 行 env 开关）。
-//! 它是 `gateway/presets.ts` 与 `gateway/select.ts` 的上游，那两个又挡着 `handler`。
+//! 已在 Rust 的：`switches` / `pystr`(protocol) / `retry` / `family` / `schema` / `desc` /
+//! `instructions` / `oldproto` / `kimixtml` / `history` / `build`。只剩 `index.ts` 门面（8 行）。
 
+pub mod build;
 pub mod desc;
 pub mod family;
+pub mod history;
 pub mod instructions;
 pub mod kimixtml;
 pub mod oldproto;
