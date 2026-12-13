@@ -891,9 +891,17 @@ pub fn strip_native_envelopes(text: &str) -> (String, usize) {
     if text.is_empty() {
         return (text.to_owned(), 0);
     }
-    let sc = scan_all(text);
+    // ⭐⭐ 2026-12-13 生产事故：退化输出 = 成片无名闭合标签，旧逻辑一个 span 都不产生。
+    //   ⇒ 先塌陷成片孤立闭合标签，再走原有扫描；塌陷个数并入 n。
+    let (cg_out, cg_n) = super::degeneration::collapse_stray_closers(text);
+    let src: &str = if cg_n > 0 { &cg_out } else { text };
+    let sc = scan_all(src);
     if sc.spans.is_empty() && sc.blocks.is_empty() {
-        return (text.to_owned(), 0);
+        return if cg_n > 0 {
+            (cg_out, cg_n)
+        } else {
+            (text.to_owned(), 0)
+        };
     }
     let mut spans: Vec<(usize, usize)> = sc.spans.clone();
     spans.extend(sc.blocks.iter().map(|b| b.span));
@@ -904,9 +912,9 @@ pub fn strip_native_envelopes(text: &str) -> (String, usize) {
         if *s < pos {
             continue;
         }
-        out.push_str(&text[pos..*s]);
+        out.push_str(&src[pos..*s]);
         pos = *e;
     }
-    out.push_str(&text[pos..]);
-    (out, spans.len())
+    out.push_str(&src[pos..]);
+    (out, spans.len() + cg_n)
 }

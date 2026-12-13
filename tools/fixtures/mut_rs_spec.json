@@ -1584,6 +1584,142 @@
    "new": "const OPEN_SRC: &str = r\"<[ \\t]*%J%DSML[^<>]*X>\";",
    "why": "空开标签正则失效 ⇒ 只有空开标签的标签汤漏网",
    "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "op-inner-fence",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "    if inner_fence_re().is_match(body) {\n        return false;\n    }\n    let s = py_strip(body);\n    if s.is_empty() {\n        return false;\n    }",
+   "new": "    if false && inner_fence_re().is_match(body) {\n        return false;\n    }\n    let s = py_strip(body);\n    if s.is_empty() {\n        return false;\n    }",
+   "why": "不再否掉内层围栏 ⇒ tool_json 后面的普通 json 围栏被一起吃掉",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-body-has",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "Ok(PyVal::Dict(d)) => d.has(\"action\") || d.has(\"tool\"),",
+   "new": "Ok(PyVal::Dict(d)) => d.has(\"action\"),",
+   "why": "只有 tool 字段的旧协议块不再认 ⇒ 漏吞",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-trunc",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "Err(_) => s.contains(ACTION_DQ) || s.contains(ACTION_SQ),",
+   "new": "Err(_) => false,",
+   "why": "截断的旧协议块（含 action）不再认 ⇒ 残片留在历史里",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-dict-empty",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "matches!(py_loads(s), Ok(PyVal::Dict(_)))",
+   "new": "matches!(py_loads(s), Ok(_))",
+   "why": "tool:<名字> 的 body 是数组也当成 dict ⇒ 误吞",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-delete-flip",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "        if del(body) {",
+   "new": "        if !del(body) {",
+   "why": "删除判定取反 ⇒ 该吞的留下、普通 JSON 被吞",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-xml-hit",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "    if xml_hits > 0 {",
+   "new": "    if xml_hits > 1 {",
+   "why": "单个 function 标签不处理 ⇒ 旧外壳残留",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-xml-tags",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "        out = xml_tool_call_tag_re().replace_all(&out, \"\").into_owned();",
+   "new": "        let _ = xml_tool_call_tag_re();",
+   "why": "空壳 <tool_call> 标签不清 ⇒ 残余标签进历史",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-unclosed-action",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "        if rest.contains(ACTION_DQ) || rest.contains(ACTION_SQ) {",
+   "new": "        if rest.contains(ACTION_DQ) {",
+   "why": "单引号 action 的未闭合块漏吞",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-unclosed-trunc",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "            out.truncate(m.start());",
+   "new": "            out.truncate(m.end());",
+   "why": "未闭合块只截掉开围栏、留下 info string 行",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-with-content",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "        if k == \"content\" {\n            d.set(k.clone(), content.clone());",
+   "new": "        if false && k == \"content\" {\n            d.set(k.clone(), content.clone());",
+   "why": "清洗后的 content 没写回 ⇒ 消息仍是原文",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-assistant-str",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "            if is_assistant {\n                let (o, nv) = strip_native_envelopes(&out);",
+   "new": "            if false && is_assistant {\n                let (o, nv) = strip_native_envelopes(&out);",
+   "why": "assistant 字符串不再剥原生信封 ⇒ 合法信封残片回流",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-nonassist-collapse",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "                let (o, cg) = collapse_stray_closers(&out);",
+   "new": "                let (o, cg) = (out.clone(), 0);",
+   "why": "非 assistant 入站不再塌陷退化连片 ⇒ 毒饵回流",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-native-count",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "                if nv > 0 {\n                    native = nv;\n                    out = o;\n                }",
+   "new": "                if nv > 0 {\n                    native = 0;\n                    out = o;\n                }",
+   "why": "原生剥除计数不记 ⇒ 日志看不到吞掉量",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-role",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "let is_assistant = matches!(d.get(\"role\"), Some(PyVal::Str(r)) if r == \"assistant\");",
+   "new": "let is_assistant = matches!(d.get(\"role\"), Some(PyVal::Str(r)) if r == \"user\");",
+   "why": "角色判反 ⇒ assistant 走非 assistant 分支、user 反被剥信封",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-not-hit",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "    if n == 0 && native == 0 {",
+   "new": "    if n == 0 {",
+   "why": "只有 native 命中也返回原消息 ⇒ 退化连片没写回",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-total-native",
+   "file": "rs/src/prompt/oldproto.rs",
+   "old": "        native_total += native;",
+   "new": "        native_total += n;",
+   "why": "汇总 native 时错加 oldproto 块数",
+   "test": "prompt_oldproto_vectors"
+  },
+  {
+   "label": "op-native-no-collapse",
+   "file": "rs/src/protocol/native.rs",
+   "old": "    let (cg_out, cg_n) = super::degeneration::collapse_stray_closers(text);",
+   "new": "    let (cg_out, cg_n) = (text.to_owned(), 0usize);",
+   "why": "native strip 不再先塌陷成片闭合标签 ⇒ 入站毒饵放行",
+   "test": "native_vectors"
   }
  ]
 }

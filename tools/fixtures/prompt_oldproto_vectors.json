@@ -1,0 +1,350 @@
+{
+  "text": [
+    {
+      "label": "空串",
+      "input": "",
+      "expect": {
+        "out": "",
+        "n": 0
+      }
+    },
+    {
+      "label": "普通文本",
+      "input": "hello world",
+      "expect": {
+        "out": "hello world",
+        "n": 0
+      }
+    },
+    {
+      "label": "裸 JSON（含 action）",
+      "input": "{\"action\":\"final\",\"content\":\"x\"}",
+      "expect": {
+        "out": "{\"action\":\"final\",\"content\":\"x\"}",
+        "n": 0
+      }
+    },
+    {
+      "label": "json 围栏（含 action）",
+      "input": "```json\n{\"action\":\"final\"}\n```",
+      "expect": {
+        "out": "```json\n{\"action\":\"final\"}\n```",
+        "n": 0
+      }
+    },
+    {
+      "label": "tool_json 协议块",
+      "input": "```tool_json\n{\"action\":\"tool_call\",\"tool\":\"write\",\"args\":{}}\n```",
+      "expect": {
+        "out": "",
+        "n": 1
+      }
+    },
+    {
+      "label": "tool_json 只有 tool",
+      "input": "```tool_json\n{\"tool\":\"write\"}\n```",
+      "expect": {
+        "out": "",
+        "n": 1
+      }
+    },
+    {
+      "label": "tool_json 普通文本",
+      "input": "```tool_json\njust some prose\n```",
+      "expect": {
+        "out": "```tool_json\njust some prose\n```",
+        "n": 0
+      }
+    },
+    {
+      "label": "tool_json 截断含 action",
+      "input": "```tool_json\n{\"action\":\n```",
+      "expect": {
+        "out": "",
+        "n": 1
+      }
+    },
+    {
+      "label": "tool_json 截断无 action",
+      "input": "```tool_json\n{\"foo\":\n```",
+      "expect": {
+        "out": "```tool_json\n{\"foo\":\n```",
+        "n": 0
+      }
+    },
+    {
+      "label": "tool_json 后接 json 围栏",
+      "input": "```tool_json\n{\"a\":1}\n```\n```json\n{\"b\":2}\n```",
+      "expect": {
+        "out": "```tool_json\n{\"a\":1}\n```\n```json\n{\"b\":2}\n```",
+        "n": 0
+      }
+    },
+    {
+      "label": "tool_json 内层夹 json 围栏（含 action）",
+      "input": "```tool_json\n{\"action\":\"x\"}\n```json\n{\"b\":2}\n```",
+      "expect": {
+        "out": "```tool_json\n{\"action\":\"x\"}\n```json\n{\"b\":2}\n```",
+        "n": 0
+      }
+    },
+    {
+      "label": "tool_json 大小写 info",
+      "input": "``` TOOL_JSON \n{\"action\":\"x\"}\n```",
+      "expect": {
+        "out": "",
+        "n": 1
+      }
+    },
+    {
+      "label": "tool_json CRLF",
+      "input": "```tool_json\r\n{\"action\":\"x\"}\r\n```\r\n",
+      "expect": {
+        "out": "\n",
+        "n": 1
+      }
+    },
+    {
+      "label": "未闭合 tool_json 含 action",
+      "input": "before\n```tool_json\n{\"action\":\"x\"",
+      "expect": {
+        "out": "before\n",
+        "n": 1
+      }
+    },
+    {
+      "label": "未闭合 tool_json 无 action",
+      "input": "before\n```tool_json\n{\"foo\":1}",
+      "expect": {
+        "out": "before\n```tool_json\n{\"foo\":1}",
+        "n": 0
+      }
+    },
+    {
+      "label": "未闭合 tool_json 单引号 action",
+      "input": "before\n```tool_json\n{'action':'x'",
+      "expect": {
+        "out": "before\n",
+        "n": 1
+      }
+    },
+    {
+      "label": "tool:名字 带 dict",
+      "input": "```tool:write\n{\"path\":\"x\"}\n```",
+      "expect": {
+        "out": "",
+        "n": 1
+      }
+    },
+    {
+      "label": "tool:名字 空 body",
+      "input": "```tool:write\n\n```",
+      "expect": {
+        "out": "",
+        "n": 1
+      }
+    },
+    {
+      "label": "tool:名字 非 JSON",
+      "input": "```tool:write\nnot json\n```",
+      "expect": {
+        "out": "```tool:write\nnot json\n```",
+        "n": 0
+      }
+    },
+    {
+      "label": "tool:名字 数组 body",
+      "input": "```tool:write\n[]\n```",
+      "expect": {
+        "out": "```tool:write\n[]\n```",
+        "n": 0
+      }
+    },
+    {
+      "label": "tool:名字 含内层围栏",
+      "input": "```tool:write\n```json\n{}\n```\n```",
+      "expect": {
+        "out": "```tool:write\n```json\n{}\n```\n```",
+        "n": 0
+      }
+    },
+    {
+      "label": "function 标签",
+      "input": "<function=write>{\"a\":1}</function>",
+      "expect": {
+        "out": "",
+        "n": 1
+      }
+    },
+    {
+      "label": "function 标签 + 空壳 tool_call",
+      "input": "<tool_call><function=read>zzz</function></tool_call>",
+      "expect": {
+        "out": "",
+        "n": 1
+      }
+    },
+    {
+      "label": "function 未闭合",
+      "input": "<function=write>{\"a\":1}",
+      "expect": {
+        "out": "<function=write>{\"a\":1}",
+        "n": 0
+      }
+    },
+    {
+      "label": "混合三种外壳",
+      "input": "```tool_json\n{\"action\":\"a\"}\n```\n```tool:write\n{}\n```\n<function=read>q</function>",
+      "expect": {
+        "out": "\n\n",
+        "n": 3
+      }
+    },
+    {
+      "label": "多个 tool_json",
+      "input": "```tool_json\n{\"action\":\"a\"}\n```\n中间\n```tool_json\n{\"action\":\"b\"}\n```",
+      "expect": {
+        "out": "\n中间\n",
+        "n": 2
+      }
+    }
+  ],
+  "messages": [
+    {
+      "label": "非 assistant 旧协议",
+      "input": "[{\"role\":\"user\",\"content\":\"```tool_json\\n{\\\"action\\\":\\\"x\\\"}\\n```\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"user\", \"content\": \"\"}"
+        ],
+        "n": 1,
+        "native": 0
+      }
+    },
+    {
+      "label": "assistant 旧协议",
+      "input": "[{\"role\":\"assistant\",\"content\":\"```tool_json\\n{\\\"action\\\":\\\"x\\\"}\\n```\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"content\": \"\"}"
+        ],
+        "n": 1,
+        "native": 0
+      }
+    },
+    {
+      "label": "非 assistant 退化连片",
+      "input": "[{\"role\":\"user\",\"content\":\"</DSML>\\n</DSML>\\n</DSML>\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"user\", \"content\": \"\"}"
+        ],
+        "n": 0,
+        "native": 3
+      }
+    },
+    {
+      "label": "assistant 退化连片（不塌陷）",
+      "input": "[{\"role\":\"assistant\",\"content\":\"</DSML>\\n</DSML>\\n</DSML>\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"content\": \"\"}"
+        ],
+        "n": 0,
+        "native": 3
+      }
+    },
+    {
+      "label": "assistant 合法原生信封",
+      "input": "[{\"role\":\"assistant\",\"content\":\"<｜DSML｜ calls>\\n<｜DSML｜ invoke name=\\\"read\\\">\\n<｜DSML｜ parameter name=\\\"path\\\" string=\\\"true\\\">a</｜DSML｜ parameter>\\n</｜DSML｜ invoke>\\n</｜DSML｜ calls>\\n尾\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"content\": \"\\n尾\"}"
+        ],
+        "n": 0,
+        "native": 2
+      }
+    },
+    {
+      "label": "tool 文本",
+      "input": "[{\"role\":\"tool\",\"content\":\"plain\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"tool\", \"content\": \"plain\"}"
+        ],
+        "n": 0,
+        "native": 0
+      }
+    },
+    {
+      "label": "非 dict 消息",
+      "input": "[\"x\",5,null]",
+      "expect": {
+        "msgs": [
+          "\"x\"",
+          "5",
+          "null"
+        ],
+        "n": 0,
+        "native": 0
+      }
+    },
+    {
+      "label": "未命中原样",
+      "input": "[{\"role\":\"user\",\"content\":\"hello\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"user\", \"content\": \"hello\"}"
+        ],
+        "n": 0,
+        "native": 0
+      }
+    },
+    {
+      "label": "多模态数组非 assistant",
+      "input": "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"</DSML>\\n</DSML>\\n</DSML>\"},{\"type\":\"image\",\"url\":\"u\"}]}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"\"}, {\"type\": \"image\", \"url\": \"u\"}]}"
+        ],
+        "n": 0,
+        "native": 3
+      }
+    },
+    {
+      "label": "多模态数组旧协议",
+      "input": "[{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"```tool_json\\n{\\\"action\\\":\\\"x\\\"}\\n```\"},{\"type\":\"text\",\"text\":\"keep\"}]}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"\"}, {\"type\": \"text\", \"text\": \"keep\"}]}"
+        ],
+        "n": 1,
+        "native": 0
+      }
+    },
+    {
+      "label": "tool_calls 不动",
+      "input": "[{\"role\":\"assistant\",\"content\":\"```tool_json\\n{\\\"action\\\":\\\"x\\\"}\\n```\",\"tool_calls\":[{\"id\":\"1\",\"type\":\"function\"}]}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"1\", \"type\": \"function\"}]}"
+        ],
+        "n": 1,
+        "native": 0
+      }
+    },
+    {
+      "label": "多条混合",
+      "input": "[{\"role\":\"assistant\",\"content\":\"```tool_json\\n{\\\"action\\\":\\\"x\\\"}\\n```\"},{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"tool\",\"content\":\"</DSML></DSML></DSML>\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"content\": \"\"}",
+          "{\"role\": \"user\", \"content\": \"hi\"}",
+          "{\"role\": \"tool\", \"content\": \"\"}"
+        ],
+        "n": 1,
+        "native": 3
+      }
+    }
+  ]
+}

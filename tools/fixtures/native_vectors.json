@@ -1,7 +1,7 @@
 {
  "meta": {
   "generated_by": "tools/gen_native_vectors.mjs",
-  "count": 27,
+  "count": 28,
   "corpus_count": 199,
   "note": "期望来自 TS 实现（在跑的那份）；span 已换算成码点下标",
   "prod_count": 23
@@ -2258,6 +2258,12 @@
    "text": "没有任何信封的正文",
    "out": "没有任何信封的正文",
    "n": 0
+  },
+  {
+   "id": "strip-stray-closers",
+   "text": "a\n</DSML>\n</DSML>\n</DSML>\nb",
+   "out": "a\nb",
+   "n": 3
   }
  ],
  "corpus": {

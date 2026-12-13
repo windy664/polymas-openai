@@ -289,6 +289,10 @@ const STRIP_CASES = [
     id: "strip-plain",
     text: "没有任何信封的正文",
   },
+  {
+    id: "strip-stray-closers",
+    text: L("a", "</DSML>", "</DSML>", "</DSML>", "b"),
+  },
 ];
 
 function runCase(c) {
