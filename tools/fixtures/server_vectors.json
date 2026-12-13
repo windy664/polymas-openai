@@ -1,0 +1,453 @@
+{
+ "meta": {
+  "generatedBy": "tools/gen_server_vectors.mjs",
+  "note": "期望值由 TS 实现（src/server/idle.ts，生产在跑的那份）+ node:crypto 产出；Rust 侧不引用本表以外的任何常量。",
+  "sha1Source": "node:crypto createHash('sha1')"
+ },
+ "sha1": [
+  {
+   "id": "empty",
+   "inputHex": "",
+   "expectHex": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+  },
+  {
+   "id": "abc",
+   "inputHex": "616263",
+   "expectHex": "a9993e364706816aba3e25717850c26c9cd0d89d"
+  },
+  {
+   "id": "quick-brown",
+   "inputHex": "54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67",
+   "expectHex": "2fd4e1c67a2d28fced849ee1bb76e7391b93eb12"
+  },
+  {
+   "id": "chinese",
+   "inputHex": "e699bae685a7e6a091e7bd9120c2b720e7bd91e7bb9ce7a9bae997b4e5ae89e585a8e5afbce8aeba",
+   "expectHex": "17cbeee72407e73430460194194037dc78d34e41"
+  },
+  {
+   "id": "nul-sep",
+   "inputHex": "6100620063",
+   "expectHex": "52aa71588488269464589bd81be624861498ca7b"
+  },
+  {
+   "id": "len-55",
+   "inputHex": "61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+   "expectHex": "c1c8bbdc22796e28c0e15163d20899b65621d65a"
+  },
+  {
+   "id": "len-56",
+   "inputHex": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+   "expectHex": "c2db330f6083854c99d4b5bfb6e8f29f201be699"
+  },
+  {
+   "id": "len-64",
+   "inputHex": "61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+   "expectHex": "0098ba824b5c16427bd7a1122a5a442a25ec644d"
+  },
+  {
+   "id": "len-1000",
+   "inputHex": "61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+   "expectHex": "291e9a6c66994949b57ba5e650361e98fc36b1ba"
+  }
+ ],
+ "sessions": [
+  {
+   "id": "all-empty",
+   "course": null,
+   "model": null,
+   "firstUser": null,
+   "expect": "1489f923c4dca729"
+  },
+  {
+   "id": "typical",
+   "course": "C1",
+   "model": "gpt-4o",
+   "firstUser": "你好",
+   "expect": "8732c7e0e73d3e6f"
+  },
+  {
+   "id": "collide-ab",
+   "course": "ab",
+   "model": "c",
+   "firstUser": "d",
+   "expect": "90613f979cecf5ee"
+  },
+  {
+   "id": "collide-abc",
+   "course": "a",
+   "model": "bc",
+   "firstUser": "d",
+   "expect": "82514346fd49fe38"
+  },
+  {
+   "id": "nul-in-text",
+   "course": "a\u0000b",
+   "model": "c",
+   "firstUser": "d",
+   "expect": "5f9d121374571868"
+  },
+  {
+   "id": "emoji",
+   "course": "课程🎓",
+   "model": "claude",
+   "firstUser": "第一个问题",
+   "expect": "a4e1295b93dde00b"
+  }
+ ],
+ "minutes": [
+  {
+   "id": "absent",
+   "envVars": {},
+   "expect": 0
+  },
+  {
+   "id": "empty",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": ""
+   },
+   "expect": 0
+  },
+  {
+   "id": "abc",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "abc"
+   },
+   "expect": 0
+  },
+  {
+   "id": "zero",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "0"
+   },
+   "expect": 0
+  },
+  {
+   "id": "plain",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "15"
+   },
+   "expect": 15
+  },
+  {
+   "id": "padded",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "  15\t"
+   },
+   "expect": 15
+  },
+  {
+   "id": "bom",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "﻿15"
+   },
+   "expect": 15
+  },
+  {
+   "id": "nel",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "15"
+   },
+   "expect": 0
+  },
+  {
+   "id": "nbsp",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": " 15"
+   },
+   "expect": 15
+  },
+  {
+   "id": "ideographic-space",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "　15"
+   },
+   "expect": 15
+  },
+  {
+   "id": "arabic-indic",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "١٥"
+   },
+   "expect": 0
+  },
+  {
+   "id": "negative",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "-5"
+   },
+   "expect": 0
+  },
+  {
+   "id": "float",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "15.9"
+   },
+   "expect": 0
+  },
+  {
+   "id": "exp",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "1e3"
+   },
+   "expect": 0
+  },
+  {
+   "id": "underscore",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "1_5"
+   },
+   "expect": 0
+  },
+  {
+   "id": "huge",
+   "envVars": {
+    "POLYMAS_IDLE_RESET_MINUTES": "999999999999999999999"
+   },
+   "expect": 1e+21
+  }
+ ],
+ "decisions": [
+  {
+   "id": "first-seen",
+   "steps": [
+    {
+     "key": "k",
+     "now": 1000,
+     "minutes": 15
+    }
+   ],
+   "expect": [
+    {
+     "reset": false,
+     "gapSec": null,
+     "firstSeen": true,
+     "storeSize": 1
+    }
+   ]
+  },
+  {
+   "id": "below-threshold",
+   "steps": [
+    {
+     "key": "k",
+     "now": 1000,
+     "minutes": 15
+    },
+    {
+     "key": "k",
+     "now": 1899,
+     "minutes": 15
+    }
+   ],
+   "expect": [
+    {
+     "reset": false,
+     "gapSec": null,
+     "firstSeen": true,
+     "storeSize": 1
+    },
+    {
+     "reset": false,
+     "gapSec": 899,
+     "firstSeen": false,
+     "storeSize": 1
+    }
+   ]
+  },
+  {
+   "id": "exact-threshold",
+   "steps": [
+    {
+     "key": "k",
+     "now": 1000,
+     "minutes": 15
+    },
+    {
+     "key": "k",
+     "now": 1900,
+     "minutes": 15
+    }
+   ],
+   "expect": [
+    {
+     "reset": false,
+     "gapSec": null,
+     "firstSeen": true,
+     "storeSize": 1
+    },
+    {
+     "reset": true,
+     "gapSec": 900,
+     "firstSeen": false,
+     "storeSize": 1
+    }
+   ]
+  },
+  {
+   "id": "above-threshold",
+   "steps": [
+    {
+     "key": "k",
+     "now": 1000,
+     "minutes": 15
+    },
+    {
+     "key": "k",
+     "now": 1900.5,
+     "minutes": 15
+    }
+   ],
+   "expect": [
+    {
+     "reset": false,
+     "gapSec": null,
+     "firstSeen": true,
+     "storeSize": 1
+    },
+    {
+     "reset": true,
+     "gapSec": 900.5,
+     "firstSeen": false,
+     "storeSize": 1
+    }
+   ]
+  },
+  {
+   "id": "minutes-zero-no-touch",
+   "steps": [
+    {
+     "key": "k",
+     "now": 1000,
+     "minutes": 0
+    },
+    {
+     "key": "k",
+     "now": 2000,
+     "minutes": 15
+    }
+   ],
+   "expect": [
+    {
+     "reset": false,
+     "gapSec": null,
+     "firstSeen": false,
+     "storeSize": 0
+    },
+    {
+     "reset": false,
+     "gapSec": null,
+     "firstSeen": true,
+     "storeSize": 1
+    }
+   ]
+  },
+  {
+   "id": "minutes-negative-no-touch",
+   "steps": [
+    {
+     "key": "k",
+     "now": 1000,
+     "minutes": -5
+    },
+    {
+     "key": "k",
+     "now": 5000,
+     "minutes": 15
+    }
+   ],
+   "expect": [
+    {
+     "reset": false,
+     "gapSec": null,
+     "firstSeen": false,
+     "storeSize": 0
+    },
+    {
+     "reset": false,
+     "gapSec": null,
+     "firstSeen": true,
+     "storeSize": 1
+    }
+   ]
+  },
+  {
+   "id": "two-keys-independent",
+   "steps": [
+    {
+     "key": "a",
+     "now": 0,
+     "minutes": 15
+    },
+    {
+     "key": "b",
+     "now": 10,
+     "minutes": 15
+    },
+    {
+     "key": "a",
+     "now": 901,
+     "minutes": 15
+    },
+    {
+     "key": "b",
+     "now": 901,
+     "minutes": 15
+    }
+   ],
+   "expect": [
+    {
+     "reset": false,
+     "gapSec": null,
+     "firstSeen": true,
+     "storeSize": 1
+    },
+    {
+     "reset": false,
+     "gapSec": null,
+     "firstSeen": true,
+     "storeSize": 2
+    },
+    {
+     "reset": true,
+     "gapSec": 901,
+     "firstSeen": false,
+     "storeSize": 2
+    },
+    {
+     "reset": false,
+     "gapSec": 891,
+     "firstSeen": false,
+     "storeSize": 2
+    }
+   ]
+  },
+  {
+   "id": "prune-expired",
+   "steps": [
+    {
+     "bulk": 513,
+     "prefix": "k",
+     "now": 1000,
+     "minutes": 15
+    },
+    {
+     "key": "k0",
+     "now": 87401,
+     "minutes": 15
+    }
+   ],
+   "expect": [
+    {
+     "storeSize": 513
+    },
+    {
+     "reset": true,
+     "gapSec": 86401,
+     "firstSeen": false,
+     "storeSize": 1
+    }
+   ]
+  }
+ ]
+}

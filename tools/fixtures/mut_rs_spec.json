@@ -480,6 +480,78 @@
    "new": "    s.chars().take(8).collect()",
    "why": "指纹长度少一半 ⇒ 与 Node crypto 期望值不符",
    "test": "log_io_vectors"
+  },
+  {
+   "label": "sha1-init-d1-plus-one",
+   "file": "rs/src/server/sha1.rs",
+   "old": "        0x6745_2301,",
+   "new": "        0x6745_2302,",
+   "why": "初始状态错 1 ⇒ 任何输入的摘要都变（node:crypto 向量当场抓）",
+   "test": "server_idle_vectors"
+  },
+  {
+   "label": "sha1-msg-schedule-rotl2",
+   "file": "rs/src/server/sha1.rs",
+   "old": "w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);",
+   "new": "w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(2);",
+   "why": "消息扩展的循环左移写成 2 ⇒ 长消息（>55 字节）全错",
+   "test": "server_idle_vectors"
+  },
+  {
+   "label": "sha1-hex16-take15",
+   "file": "rs/src/server/sha1.rs",
+   "old": "    s.truncate(16);",
+   "new": "    s.truncate(15);",
+   "why": "会话指纹少一位（TS 是 slice(0,16)）",
+   "test": "server_idle_vectors"
+  },
+  {
+   "label": "session-key-drop-separator",
+   "file": "rs/src/server/idle.rs",
+   "old": "    buf.push_str(course.unwrap_or(\"\"));\n    buf.push('\\u{0}');\n    buf.push_str(model.unwrap_or(\"\"));\n    buf.push('\\u{0}');",
+   "new": "    buf.push_str(course.unwrap_or(\"\"));\n    buf.push_str(model.unwrap_or(\"\"));\n    buf.push('\\u{0}');",
+   "why": "三段之间少一个 \\u0000 ⇒ (ab,c) 与 (a,bc) 撞键（collide-ab / collide-abc 这一对必须红）",
+   "test": "server_idle_vectors"
+  },
+  {
+   "label": "idle-threshold-gt",
+   "file": "rs/src/server/idle.rs",
+   "old": "        reset: gap >= minutes * 60.0,",
+   "new": "        reset: gap > minutes * 60.0,",
+   "why": "边界从 >= 变 > ⇒ 正好 15 分钟那一轮不清历史（exact-threshold）",
+   "test": "server_idle_vectors"
+  },
+  {
+   "label": "idle-zero-still-touches-table",
+   "file": "rs/src/server/idle.rs",
+   "old": "    if minutes <= 0.0 {",
+   "new": "    if minutes < 0.0 {",
+   "why": "开关关着时也写表 ⇒ 重新打开会立刻清一次历史（minutes-zero-no-touch）",
+   "test": "server_idle_vectors"
+  },
+  {
+   "label": "idle-prune-inverted",
+   "file": "rs/src/server/idle.rs",
+   "old": "                Some(std::cmp::Ordering::Greater)",
+   "new": "                Some(std::cmp::Ordering::Less)",
+   "why": "剪枝条件反了 ⇒ 删掉的是新会话、留下的是过期会话（prune-expired 的表大小对不上）",
+   "test": "server_idle_vectors"
+  },
+  {
+   "label": "js-trim-drop-bom",
+   "file": "rs/src/server/idle.rs",
+   "old": "                | '\\u{3000}'\n                | '\\u{FEFF}'",
+   "new": "                | '\\u{3000}'",
+   "why": "BOM 从 JS 空白集里漏掉 ⇒ \"\\uFEFF15\" 从 15 掉成 0（bom）",
+   "test": "server_idle_vectors"
+  },
+  {
+   "label": "js-trim-add-nel",
+   "file": "rs/src/server/idle.rs",
+   "old": "                | '\\u{3000}'\n                | '\\u{FEFF}'",
+   "new": "                | '\\u{3000}'\n                | '\\u{0085}'\n                | '\\u{FEFF}'",
+   "why": "把 NEL 当空白 ⇒ \"\\u008515\" 从 0 涨成 15（nel；Rust is_whitespace 的真实差异）",
+   "test": "server_idle_vectors"
   }
  ]
 }

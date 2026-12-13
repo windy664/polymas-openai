@@ -10,4 +10,5 @@ pub mod config;
 pub mod log;
 pub mod openai;
 pub mod protocol;
+pub mod server;
 pub mod upstream;
