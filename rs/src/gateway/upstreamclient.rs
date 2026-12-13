@@ -38,16 +38,19 @@ pub enum UpstreamError {
     Attribute(String),
     /// 传输层其它错误（pyName = Error）
     Transport(String),
+    /// 通用「带 Python 异常类名」的错误（网关层装配错误 / catalog 抛出的错）
+    Named(String, String),
 }
 
 impl UpstreamError {
-    pub fn py_name(&self) -> &'static str {
+    pub fn py_name(&self) -> &str {
         match self {
             Self::Timeout(_) => "TimeoutError",
             Self::AuthExpired(_) => "RuntimeError",
             Self::NotImplemented(_) => "NotImplementedError",
             Self::Attribute(_) => "AttributeError",
             Self::Transport(_) => "Error",
+            Self::Named(name, _) => name,
         }
     }
 
@@ -58,6 +61,7 @@ impl UpstreamError {
             | Self::NotImplemented(m)
             | Self::Attribute(m)
             | Self::Transport(m) => m,
+            Self::Named(_, m) => m,
         }
     }
 }

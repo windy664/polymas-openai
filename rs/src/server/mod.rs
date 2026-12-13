@@ -9,5 +9,53 @@
 //! ⚠️ 依赖方向：本层在最上面，可以依赖 `log` / `protocol` / `openai`；
 //!   反过来任何下层都不许 `use crate::server`。
 
+pub mod handler;
 pub mod idle;
 pub mod sha1;
+
+// ── 网关接口（TS `src/server/chat.ts` / `src/server/stream.ts` 的类型层）──────
+//
+// ⚠️ 这两个 trait 只描述 **handler/chat/stream 需要网关提供什么**；
+//    它们对应的两个 TS 文件本身（chat.ts 673 / stream.ts 488）**还没搬**。
+//    Rust 侧传输是同步的 ⇒ `ask` 直接返回元组、`askStream` 返回事件列表，
+//    与 TS 的 Promise / AsyncIterable 在**内容**上等价（时序差异登记在 gateway 文件头）。
+
+use crate::gateway::upstreamclient::UpstreamError;
+use crate::protocol::pyjson::{PyDict, PyVal};
+
+/// 一条流事件：`(kind, text)`。
+pub type StreamEvent = (String, PyVal);
+
+pub trait ChatGateway {
+    fn api_key(&self) -> String;
+    fn split_model(&mut self, model: &str) -> Result<(String, String), UpstreamError>;
+    fn is_auto(&self, model: &str) -> bool;
+    fn course_model_codes(&self, course: &str) -> Vec<String>;
+    fn split_course_only(&self, model: &str) -> String;
+    fn courses(&self) -> Vec<PyVal>;
+    fn resolve_auto(
+        &self,
+        model: &str,
+        agent_mode: bool,
+        prompt_chars: usize,
+        force_lane: bool,
+    ) -> Result<(String, String), UpstreamError>;
+    fn resolve(&mut self, course: &str) -> Result<PyVal, UpstreamError>;
+    fn ask(
+        &mut self,
+        course: &str,
+        question: &str,
+        model: &str,
+    ) -> Result<(String, String), UpstreamError>;
+    fn set_clean_time(&mut self, ct: &str);
+    fn trace(&self, kind: &str, text: &str, extra: Option<&PyDict>);
+}
+
+pub trait StreamGateway: ChatGateway {
+    fn ask_stream(
+        &mut self,
+        course: &str,
+        question: &str,
+        model: &str,
+    ) -> Result<Vec<StreamEvent>, UpstreamError>;
+}

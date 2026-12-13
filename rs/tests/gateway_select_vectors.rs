@@ -64,9 +64,9 @@ impl SelectIo for Io {
         self.calls.borrow_mut().agent += 1;
         self.agents.get(cid).cloned().unwrap_or(PyVal::None)
     }
-    fn map_info(&self, cid: &str) -> PyVal {
+    fn map_info(&self, cid: &str) -> Result<PyVal, polymas::catalog::CatalogPyError> {
         self.calls.borrow_mut().map += 1;
-        self.map_info.get(cid).cloned().unwrap_or(PyVal::None)
+        Ok(self.map_info.get(cid).cloned().unwrap_or(PyVal::None))
     }
     fn models(&self, app_code: &PyVal) -> PyVal {
         self.calls.borrow_mut().models += 1;

@@ -2812,8 +2812,8 @@
   {
    "label": "sl-resolve-mapkind",
    "file": "rs/src/gateway/select.rs",
-   "old": "    if let Some(hd) = hd\n        && py_eq(\n            get_or_none(hd, \"courseType\"),\n            &PyVal::Str(\"mapCourse\".to_owned()),\n        )\n    {\n        let m = io.map_info(&cid);",
-   "new": "    if let Some(hd) = hd\n        && py_eq(\n            get_or_none(hd, \"courseType\"),\n            &PyVal::Str(\"hikeAiCourse\".to_owned()),\n        )\n    {\n        let m = io.map_info(&cid);",
+   "old": "    if let Some(hd) = hd\n        && py_eq(\n            get_or_none(hd, \"courseType\"),\n            &PyVal::Str(\"mapCourse\".to_owned()),\n        )\n    {\n        let m = io.map_info(&cid)?;",
+   "new": "    if let Some(hd) = hd\n        && py_eq(\n            get_or_none(hd, \"courseType\"),\n            &PyVal::Str(\"hikeAiCourse\".to_owned()),\n        )\n    {\n        let m = io.map_info(&cid)?;",
    "why": "mapCourse 分支判定写错",
    "test": "gateway_select_vectors"
   },
@@ -3760,6 +3760,206 @@
    "new": "        Err(UpstreamError::Transport(\"图谱课 MapCourse 客户端\".into()))",
    "why": "mapInfo 的错误类名写错",
    "test": "gateway_upstreamclient_vectors"
+  },
+  {
+   "label": "gw-warmup-modelcache",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "            if !self.models_by_app.contains_key(&app_code) {",
+   "new": "            if true {",
+   "why": "模型清单每次都重新拉（多打上游）",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-warmup-codesorder",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        self.codes_order = r.out.clone();",
+   "new": "        self.codes_order = r.out.iter().rev().cloned().collect();",
+   "why": "probedAliases 的 codes 顺序反了",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-warmup-alias",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        self.alias_tbl = alias_table(&build_static_aliases(), Some(&self.cat_aliases));",
+   "new": "        self.alias_tbl = build_static_aliases();",
+   "why": "不合并探测别名 ⇒ 派生课程别名失效",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-warmup-cat",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        self.cat_aliases = cat\n            .get(\"aliases\")\n            .cloned()\n            .unwrap_or(PyVal::Dict(PyDict::new()));",
+   "new": "        self.cat_aliases = PyVal::Dict(PyDict::new());",
+   "why": "探测别名表被清空",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-splitcourse-truncate",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "                parts.truncate(parts.len() - 1);",
+   "new": "                parts.truncate(parts.len());",
+   "why": "splitCourseOnly 不去掉模型段",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-splitcourse-single",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "            if match_model_code(&only, self.codes.as_ref())\n                .map(|s| !s.is_empty())\n                .unwrap_or(false)\n            {\n                return String::new();\n            }",
+   "new": "            if false {\n                return String::new();\n            }",
+   "why": "裸模型码也当课程返回",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-resolve-warm",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        if !self.warmed {",
+   "new": "        if false {",
+   "why": "未预热也继续解析",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-guard-spoc",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        if kind == \"spocCourse\" {",
+   "new": "        if kind == \"x\" {",
+   "why": "翻转课不再拦截",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-breaker-guard",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        if breaker_open(&self.breaker, (self.now)()) {",
+   "new": "        if false {",
+   "why": "熔断闸门失效",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-note-failure-soft",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "            &PyVal::Bool(is_to && long_ctx(&self.gw_cfg, &PyVal::Str(question.to_owned()))),",
+   "new": "            &PyVal::Bool(is_to),",
+   "why": "短上下文超时也被记成软超时 ⇒ 熔断门槛变化",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-ask-retries",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        for _ in 0..2 {",
+   "new": "        for _ in 0..1 {",
+   "why": "坏答复不再重试",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-ask-bad",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "            if is_bad_answer(&r.answer, question) {",
+   "new": "            if false {",
+   "why": "坏答复直接当成功返回",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-ask-trace",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "            self.trace(\"answer\", &r.answer, Some(&ex));\n            return Ok((r.answer, r.reasoning));",
+   "new": "            return Ok((r.answer, r.reasoning));",
+   "why": "ask 不再写 trace",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-ask-trace-extra",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "            ex.set(\"reasoning\", PyVal::Str(r.reasoning.clone()));",
+   "new": "            ex.set(\"reasoning\", PyVal::Str(r.answer.clone()));",
+   "why": "trace 里的 reasoning 写成了 answer",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-ask-default-model",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "                model: if model.is_empty() {\n                    DEFAULT_MODEL.to_owned()\n                } else {\n                    model.to_owned()\n                },",
+   "new": "                model: model.to_owned(),",
+   "why": "空 model 不再落默认模型",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-ask-last",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        Ok((last, String::new()))",
+   "new": "        Ok((last.clone(), last))",
+   "why": "重试耗尽时把答案当 reasoning 返回",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-timeout-sec",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        let n = gateway_timeout_for(\n            &self.gw_cfg,\n            &PyVal::Num(PyNum::new(py_len(question).to_string())),\n        );",
+   "new": "        let n = PyVal::Num(PyNum::new(\"120\"));",
+   "why": "网关超时不再分档",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-chatbody-clean",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "                clean_time: Some(clean_time.to_owned()),",
+   "new": "                clean_time: None,",
+   "why": "上游不再收到 cleanTime",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-chatbody-appcode",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "                app_code: py_str(target.get(\"appCode\").unwrap_or(&PyVal::None)),",
+   "new": "                app_code: \"x\".to_owned(),",
+   "why": "chat body 的 appCode 写错",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-apikey",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        self.cfg.api_key.clone().unwrap_or_default()",
+   "new": "        String::new()",
+   "why": "apiKey 恒空",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-static-aliases",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        PyVal::Dict(build_static_aliases())\n    }\n\n    /// `/v1/models`：运行时探测出来的别名",
+   "new": "        PyVal::Dict(PyDict::new())\n    }\n\n    /// `/v1/models`：运行时探测出来的别名",
+   "why": "静态别名表为空",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-stream-outcomplete",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "                    if ans.is_empty() && !text.trim().is_empty() {",
+   "new": "                    if false {",
+   "why": "out_complete 不再兜底成答案",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-stream-note",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "                    note_stream_event(\n                        &mut self.tls,\n                        &PyVal::Str(other.to_owned()),\n                        &PyVal::Str(text),\n                    )\n                    .map_err(catalog_err)?;",
+   "new": "                    let _ = (other, text);",
+   "why": "非答复事件被静默丢弃",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-stream-sentinel",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        out.push((\"__events__\".into(), PyVal::List(sentinel)));",
+   "new": "        let _: Vec<PyVal> = sentinel;",
+   "why": "不发送 __events__ 哨兵帧",
+   "test": "gateway_tsgateway_vectors"
+  },
+  {
+   "label": "gw-stream-trace",
+   "file": "rs/src/gateway/gateway.rs",
+   "old": "        let joined = ans.join(\"\");\n        self.trace(\"answer\", &joined, Some(&ex));",
+   "new": "        let joined = ans.join(\"\");",
+   "why": "askStream 不再写 trace",
+   "test": "gateway_tsgateway_vectors"
   }
  ]
 }

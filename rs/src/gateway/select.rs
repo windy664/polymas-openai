@@ -398,8 +398,8 @@ pub fn resolve_match(course: &PyVal, cs: &PyVal) -> Result<MatchResult, CatalogP
 pub trait SelectIo {
     /// Python: `Upstream.agent_of_course(course_id)`
     fn agent_of_course(&self, cid: &str) -> PyVal;
-    /// Python: `MapCourse.map_info(course_id)`
-    fn map_info(&self, cid: &str) -> PyVal;
+    /// Python: `MapCourse.map_info(course_id)`（可能抛 NotImplemented / 上游错误）
+    fn map_info(&self, cid: &str) -> Result<PyVal, CatalogPyError>;
     /// Python: `Upstream.models(app_code)`
     fn models(&self, app_code: &PyVal) -> PyVal;
 }
@@ -428,7 +428,7 @@ pub fn resolve_target(
             &PyVal::Str("mapCourse".to_owned()),
         )
     {
-        let m = io.map_info(&cid);
+        let m = io.map_info(&cid)?;
         let md = dict_of(&m)?;
         let mut info = PyDict::new();
         info.set("kind", PyVal::Str("mapCourse".to_owned()));
