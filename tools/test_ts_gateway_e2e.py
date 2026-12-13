@@ -28,8 +28,8 @@ WANT_MODELS_STATUS = 200
 WANT_MODELS_CODES = ["glm-5.3"]
 # 模型能力（网关侧补的，上游 /polymas/models 一个上下文字段都没有）
 # ⚠️ 期望值**硬编码**在此，不从 src/gateway/presets.ts 的 STD 取（纪律①：判据不与被测对象共表）
-WANT_LIMIT_CONTEXT = 128000
-WANT_LIMIT_INPUT = 110000
+WANT_LIMIT_CONTEXT = 64000
+WANT_LIMIT_INPUT = 56000
 WANT_LIMIT_OUTPUT = 8192
 WANT_CAP_TOOLS = True
 WANT_CAP_MULTIMODAL = False
