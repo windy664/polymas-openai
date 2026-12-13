@@ -12,9 +12,18 @@
 //   ② MODEL_INFO：每个上游模型一条能力记录（窗口 / 输入 / 输出 / 工具 / 多模态），
 //      由 enrichModelDict() 补进 /v1/models 与 /polymas/models 的响应。
 //
-// ⚠️ 窗口值是**网关侧保守值**（按 128K 窗口留出输出余量），不是上游声明值——
-//    上游根本没有这个字段。等上游给出真实窗口后**只改这张表**，客户端不用动。
+// ⚠️ 窗口值是**网关侧保守值**，不是上游声明值——上游根本没有这个字段。
+//    等上游给出真实窗口后**只改这张表**，客户端不用动。
 //    保守方向是「宁可早压缩，不可超窗」：超窗会截断整轮，早压缩只是多一次摘要。
+//
+// ⭐⭐ 2026-12-13 生产实证（这是**唯一正确**的调窗口位置）：
+//    客户端会把这个 `input` 直接当成自己的上下文窗口用 —— mcode 的 config.yaml 里
+//    60 个 polymas 模型的 limit.context 全被回填成这里的 110000，于是历史一直胀到
+//    **347k 字符 / 86.7k token** 才考虑压缩（实测入站报文 430KB、89 条消息）。
+//    ⛔ 所以「把窗口调保守」必须调**这里**，改客户端配置只会被下一次拉模型清单覆盖回去。
+//    ⛔ DS 官方 1,048,576 token 是**模型上限**，不是该广告给客户端的值：
+//       给满客户端就一直不压缩 ⇒ 单轮报文无限膨胀。
+//    ⇒ 现在按 64K 广告：留出 output(8192) 余量后 input = 56000。
 import { PyDict, PyNum, type PyVal } from "../protocol/pyjson.ts";
 
 // ── ② 模型能力表 ────────────────────────────────────────────────────
@@ -34,8 +43,8 @@ export interface ModelInfo {
 
 /** 保守兜底：模型不在表里时用它（绝不给出「无上限」这种值） */
 export const DEFAULT_MODEL_INFO: ModelInfo = {
-  context: 128000,
-  input: 110000,
+  context: 64000,
+  input: 56000,
   output: 8192,
   tools: true,
   multimodal: false,
@@ -46,7 +55,7 @@ export const DEFAULT_MODEL_INFO: ModelInfo = {
  * ⚠️ 这 22 个模型当前共用同一组保守值，因为上游没给窗口字段；
  *    差异化的前提是拿到真实窗口，别按「感觉」填不同的数。
  */
-const STD: ModelInfo = { context: 128000, input: 110000, output: 8192, tools: true, multimodal: false };
+const STD: ModelInfo = { context: 64000, input: 56000, output: 8192, tools: true, multimodal: false };
 
 export const MODEL_INFO: Record<string, ModelInfo> = {
   "deepseek-v4.1-flash": STD,
@@ -65,13 +74,13 @@ export const MODEL_INFO: Record<string, ModelInfo> = {
   "doubao-seed-2.0-lite": STD,
   "kimi-k3.1-pro": STD,
   // 图谱课·AI 学伴路：模型由 Dify workflow 固定，工具清单不下发 ⇒ tools=false
-  "kg-kimi": { context: 128000, input: 110000, output: 8192, tools: false, multimodal: false },
-  "kg-doubao": { context: 128000, input: 110000, output: 8192, tools: false, multimodal: false },
-  "kg-tongyi": { context: 128000, input: 110000, output: 8192, tools: false, multimodal: false },
-  "kg-wenxin": { context: 128000, input: 110000, output: 8192, tools: false, multimodal: false },
-  "kg-deepseek": { context: 128000, input: 110000, output: 8192, tools: false, multimodal: false },
-  "kg-damingbai": { context: 128000, input: 110000, output: 8192, tools: false, multimodal: false },
-  "kg-bot": { context: 128000, input: 110000, output: 8192, tools: false, multimodal: false },
+  "kg-kimi": { context: 64000, input: 56000, output: 8192, tools: false, multimodal: false },
+  "kg-doubao": { context: 64000, input: 56000, output: 8192, tools: false, multimodal: false },
+  "kg-tongyi": { context: 64000, input: 56000, output: 8192, tools: false, multimodal: false },
+  "kg-wenxin": { context: 64000, input: 56000, output: 8192, tools: false, multimodal: false },
+  "kg-deepseek": { context: 64000, input: 56000, output: 8192, tools: false, multimodal: false },
+  "kg-damingbai": { context: 64000, input: 56000, output: 8192, tools: false, multimodal: false },
+  "kg-bot": { context: 64000, input: 56000, output: 8192, tools: false, multimodal: false },
 };
 
 /** 查表；未收录的模型走保守兜底 */
