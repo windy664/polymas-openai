@@ -210,6 +210,7 @@ jobs:
           node tools/gen_log_io_vectors.mjs --check
           node tools/gen_server_vectors.mjs --check
           node tools/gen_prompt_switches_vectors.mjs --check
+          node tools/gen_prompt_pystr_vectors.mjs --check
       # 格式守门：fmt 单独跑不会失败，必须 --check 才把「格式不一致」当错误退出
       - name: Format check
         working-directory: rs
@@ -229,10 +230,10 @@ jobs:
   #       套件都跑完、都进汇总），但末尾 "Summarize mutation results" 一步统一裁定：
   #       任一套件日志里没有「结果: PASS」⇒ ::error + exit 1 ⇒ workflow 红。
   #    ⚠️ **数字必须看汇总表**：红/抓住 = 总数、逃逸 0、崩溃 0、还原不一致 0 才算数。
-  #    📊 2026-12-13 实测：**8 个套件 / 149 个变异**
+  #    📊 2026-12-13 实测：**8 个套件 / 162 个变异**
   #       bareargs 5 · family_prompt 8 · hist_oldproto 8 · kimi_hist 8 ·
-  #       native_proto 15 · smoke_tier 8 · ts_gateway 11 · rust_all 86
-  #       rust_all 拆分：openai 24 · log 25 · log_io 11 · server_idle 9 · prompt_switches 17
+  #       native_proto 15 · smoke_tier 8 · ts_gateway 11 · rust_all 99
+  #       rust_all 拆分：openai 24 · log 25 · log_io 11 · server_idle 9 · prompt_switches 17 · prompt_pystr 13
   #       （数字来自 tools/fixtures/*_spec.json，改 spec 就同步改这里）
   #    ⭐ openai_rs 是唯一的 **Rust** 套件（cargo test --test openai_vectors）：
   #       它验的是「客户端看得见的字节」，改坏任何一处都必须红。

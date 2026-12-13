@@ -9,8 +9,9 @@
 
 use polymas::protocol::pyjson::{PyDict, PyNum, PyVal};
 use polymas::protocol::pystr::{
-    py_float_strict, py_int_strict, py_last_char, py_len, py_lstrip, py_repr, py_rfind, py_rstrip,
-    py_rstrip_chars, py_slice, py_split_ws, py_str, py_strip, py_truthy, PY_DOLLAR, PY_WORD_CLASS,
+    PY_DOLLAR, PY_WORD_CLASS, py_float_strict, py_int_strict, py_last_char, py_len, py_lstrip,
+    py_repr, py_rfind, py_rstrip, py_rstrip_chars, py_slice, py_split_ws, py_str, py_strip,
+    py_truthy,
 };
 use serde_json::Value;
 
@@ -218,8 +219,8 @@ fn int_strict_matches_ts() {
         match c["ok"].as_str() {
             Some(ok_raw) => {
                 let want = parse_ok(ok_raw);
-                let got = py_int_strict(input)
-                    .unwrap_or_else(|e| panic!("{input:?} 应能解析，却报 {e}"));
+                let got =
+                    py_int_strict(input).unwrap_or_else(|e| panic!("{input:?} 应能解析，却报 {e}"));
                 assert!(same_f64(got, want), "{input:?}: got {got}, want {want}");
             }
             None => {
