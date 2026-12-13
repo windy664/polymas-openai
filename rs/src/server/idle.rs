@@ -12,6 +12,7 @@
 //! ⚠️ 开关 `POLYMAS_IDLE_RESET_MINUTES`：缺省 0 = 关，单位分钟。
 //! ⚠️ 时间由调用方给（`now_sec`）：本层不读时钟，判据才能冻结时间逐值对拍。
 
+use crate::config::js_trim;
 use crate::log::paths::Env;
 use crate::server::sha1::sha1_hex16;
 use std::collections::HashMap;
@@ -23,39 +24,10 @@ pub const PRUNE_AT: usize = 512;
 /// 清理时删掉「超过这么久没见」的键（秒）
 pub const PRUNE_OLDER_THAN_SEC: f64 = 86400.0;
 
-/// 这个字符在 JS 的 `String.prototype.trim()` 眼里算不算空白？
-///
-/// ⚠️ **不能直接用 Rust 的 `char::is_whitespace()`**，两边的集合差两个字符：
-///   · `U+0085`（NEL）：Rust 算空白，**JS 不算** ⇒ 直接用会多删
-///   · `U+FEFF`（BOM/ZWNBSP）：JS 算空白，Rust **不算** ⇒ 直接用会少删
-///   两者都会让 `POLYMAS_IDLE_RESET_MINUTES` 的解析结果在两侧不同（15 vs 0）。
-///   下面照 ECMAScript 的 WhiteSpace + LineTerminator 逐字列出。
-fn is_js_whitespace(c: char) -> bool {
-    matches!(
-        c,
-        '\u{0009}'
-            | '\u{000A}'
-            | '\u{000B}'
-            | '\u{000C}'
-            | '\u{000D}'
-            | '\u{0020}'
-            | '\u{00A0}'
-            | '\u{1680}'
-            | '\u{2000}'
-            ..='\u{200A}'
-                | '\u{2028}'
-                | '\u{2029}'
-                | '\u{202F}'
-                | '\u{205F}'
-                | '\u{3000}'
-                | '\u{FEFF}'
-    )
-}
-
-/// JS `String.prototype.trim()`
-fn js_trim(s: &str) -> &str {
-    s.trim_matches(is_js_whitespace)
-}
+// ⚠️ 这里用 `config::js_trim`（不是 Rust 的 `char::is_whitespace()`）：
+// 两边空白集差两个字符 —— `U+0085`（NEL）Rust 算、JS 不算；`U+FEFF`（BOM）JS 算、Rust 不算。
+// **空白集只许有一份**（`config::is_js_ws`）：`POLYMAS_RETRY_MAX_FIRST_MS` 用的是同一份；
+// 复制第二份的话，一边改一边不改，没有任何判据会发现。
 
 /// TS `idleResetMinutesOf()`：缺省 0；非法值一律 0（不许因为写错就乱清历史）。
 ///

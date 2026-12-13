@@ -549,6 +549,42 @@ pub fn py_lower(s: &str) -> String {
     s.to_lowercase()
 }
 
+/// ECMAScript 的 `String.prototype.trim()` 认的空白（WhiteSpace + LineTerminator）。
+///
+/// ⚠️ 与 Python 的 `str.strip()` **差两个字符**，且方向相反：
+///   · `U+0085`（NEL）：Python 认空白，**JS 不认**
+///   · `U+FEFF`（BOM）：JS 认空白，**Python 不认**
+///
+/// ⇒ 凡是 TS 侧写的是 `.trim()`（而不是 `pyStrip`）的地方，必须用这个。
+/// 目前有两处：`server/idle.rs` 的 `POLYMAS_IDLE_RESET_MINUTES`、
+/// `prompt/switches.rs` 的 `POLYMAS_RETRY_MAX_FIRST_MS`。
+pub fn is_js_ws(c: char) -> bool {
+    matches!(
+        c,
+        '\u{0009}'
+            | '\u{000a}'
+            | '\u{000b}'
+            | '\u{000c}'
+            | '\u{000d}'
+            | '\u{0020}'
+            | '\u{00a0}'
+            | '\u{1680}'
+            | '\u{2000}'
+            ..='\u{200a}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202f}'
+                | '\u{205f}'
+                | '\u{3000}'
+                | '\u{feff}'
+    )
+}
+
+/// JS 的 `.trim()`：只削「JS 认的」空白。
+pub fn js_trim(s: &str) -> &str {
+    s.trim_matches(is_js_ws)
+}
+
 /// Python `int(s)`：允许首尾空白、正负号、数字间下划线；**只认 ASCII 数字**。
 /// ⚠️ 与 TS `pyIntStrict` 一致（TS 也不认全角/阿拉伯数字）。
 pub fn py_int(s: &str) -> Result<i64, ConfigError> {

@@ -539,19 +539,155 @@
   },
   {
    "label": "js-trim-drop-bom",
-   "file": "rs/src/server/idle.rs",
-   "old": "                | '\\u{3000}'\n                | '\\u{FEFF}'",
+   "file": "rs/src/config/mod.rs",
+   "old": "                | '\\u{3000}'\n                | '\\u{feff}'",
    "new": "                | '\\u{3000}'",
-   "why": "BOM 从 JS 空白集里漏掉 ⇒ \"\\uFEFF15\" 从 15 掉成 0（bom）",
+   "why": "BOM 从 JS 空白集里漏掉 ⇒ \"\\uFEFF15\" 从 15 掉成 0（bom）（空白集已去重到 config::is_js_ws，变异点随之搬家）",
    "test": "server_idle_vectors"
   },
   {
    "label": "js-trim-add-nel",
-   "file": "rs/src/server/idle.rs",
-   "old": "                | '\\u{3000}'\n                | '\\u{FEFF}'",
+   "file": "rs/src/config/mod.rs",
+   "old": "                | '\\u{3000}'\n                | '\\u{feff}'",
    "new": "                | '\\u{3000}'\n                | '\\u{0085}'\n                | '\\u{FEFF}'",
-   "why": "把 NEL 当空白 ⇒ \"\\u008515\" 从 0 涨成 15（nel；Rust is_whitespace 的真实差异）",
+   "why": "把 NEL 当空白 ⇒ \"\\u008515\" 从 0 涨成 15（nel；Rust is_whitespace 的真实差异）（空白集已去重到 config::is_js_ws，变异点随之搬家）",
    "test": "server_idle_vectors"
+  },
+  {
+   "label": "sw-max-tools-24-to-20",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "pub const MAX_TOOLS: usize = 24;",
+   "new": "pub const MAX_TOOLS: usize = 20;",
+   "why": "工具上限少 4 个 ⇒ 工具块被截断（consts）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-protocol-req-drop-noask",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "不要反问、不要教学引导、不要 emoji。\";",
+   "new": "不要教学引导、不要 emoji。\";",
+   "why": "协议要求里漏掉「不要反问」⇒ 模型会反问（consts 逐字比对）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-truthy-drop-yes",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "fn truthy_set(v: &str) -> bool {\n    matches!(v, \"1\" | \"on\" | \"true\" | \"yes\")\n}",
+   "new": "fn truthy_set(v: &str) -> bool {\n    matches!(v, \"1\" | \"on\" | \"true\")\n}",
+   "why": "「yes」不再算开 ⇒ POLYMAS_TOOL_FENCE=yes 等一排开关静默变关（bools）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-notfalsy-drop-no",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "        \"0\" | \"off\" | \"false\" | \"no\"\n    )",
+   "new": "        \"0\" | \"off\" | \"false\"\n    )",
+   "why": "反向判定漏掉「no」⇒ 缺省开的开关写 no 也关不掉（bools: toolNeedHint/toolScaffold）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-desc-compress-lower",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "    matches!(py_strip(&raw_v), \"1\" | \"true\" | \"yes\" | \"on\")",
+   "new": "    matches!(py_lower(py_strip(&raw_v)).as_str(), \"1\" | \"true\" | \"yes\" | \"on\")",
+   "why": "descCompress 多了 lower ⇒ \"ON\" 也收敛成真（生产口径是**不** lower）（bools）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-schema-raw-follow-inverted",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "    !desc_compress_on(env)",
+   "new": "    desc_compress_on(env)",
+   "why": "toolSchemaRaw 的缺省从「跟随 compress 的反面」变成正跟随（schemaRaw 交叉表）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-desc-budget-floor-100",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "    v.max(200)",
+   "new": "    v.max(100)",
+   "why": "描述预算下限从 200 掉到 100 ⇒ 小预算被压得更小（nums: descBudget(-5)）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-max-context-default",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "        Ok(200_000)",
+   "new": "        Ok(100_000)",
+   "why": "缺省上下文从 200k 掉到 100k ⇒ 不给 env 时窗口直接砍半（nums）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-tri-drop-ab",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "    if v == \"ab\" {",
+   "new": "    if v == \"ab \" {",
+   "why": "三态认不出 ab ⇒ A/B 实验整体静默关停（tris/armWalks）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-xtml-ab-counts-on",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "    tri_of(env, ENV_KIMI_XTML_TEACH) == Tri::On",
+   "new": "    tri_of(env, ENV_KIMI_XTML_TEACH) != Tri::Off",
+   "why": "kimiXtmlTeach 把 ab 也当开 ⇒ 一半请求多教一段（xtml）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-ab-arm-starts-b",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "        Tri::Ab if flip_a(counter) => Arm::A,",
+   "new": "        Tri::Ab if !flip_a(counter) => Arm::A,",
+   "why": "交替从 a 变成先 b ⇒ 实验组/对照组整体对调（armWalks 逐序列）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-extra-prompt-no-strip",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "    py_strip(&raw_v).to_owned()",
+   "new": "    raw_v",
+   "why": "额外提示词不再 strip ⇒ 首尾空白/全角空格原样进提示词（strings）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-tool-order-inverted",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "pub fn tool_order_head(env: &dyn Env) -> bool {\n    let raw_v = raw(env, ENV_TOOL_ORDER);\n    py_lower(py_strip(&raw_v)) == \"head\"\n}",
+   "new": "pub fn tool_order_head(env: &dyn Env) -> bool {\n    let raw_v = raw(env, ENV_TOOL_ORDER);\n    py_lower(py_strip(&raw_v)) != \"head\"\n}",
+   "why": "工具顺序判定取反 ⇒ 工具块位置反了（bools: toolOrderHead）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-env-truthy-no-lower",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "pub fn env_truthy(env: &dyn Env, name: &str) -> bool {\n    let raw_v = raw(env, name);\n    truthy_set(&py_lower(py_strip(&raw_v)))\n}",
+   "new": "pub fn env_truthy(env: &dyn Env, name: &str) -> bool {\n    let raw_v = raw(env, name);\n    truthy_set(&py_strip(&raw_v))\n}",
+   "why": "truthy 少一次 lower ⇒ \"ON\"/\"TRUE\" 全都不算开（bools 的 5 个 truthy 函数）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-retry-py-strip",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "    let s = js_trim(&raw_v);",
+   "new": "    let s = py_strip(&raw_v);",
+   "why": "retry 改用 Python strip ⇒ BOM 前缀从 5000 掉成缺省 300000（retry: U+FEFF5000）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-retry-default-60s",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "        return 300_000;",
+   "new": "        return 60_000;",
+   "why": "缺省重试窗口从 5 分钟掉到 1 分钟 ⇒ 长上下文单条直接被判「不重发」（retry 的 null/空行）",
+   "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "sw-soft-protocol-default-on",
+   "file": "rs/src/prompt/switches.rs",
+   "old": "        \"0\".to_owned()\n    } else {\n        raw_v\n    };",
+   "new": "        \"1\".to_owned()\n    } else {\n        raw_v\n    };",
+   "why": "softProtocol 缺省从关变开 ⇒ 不给 env 时协议从硬变软（bools: softProtocolOn）",
+   "test": "prompt_switches_vectors"
   }
  ]
 }

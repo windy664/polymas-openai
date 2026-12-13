@@ -9,6 +9,7 @@ pub mod cas;
 pub mod config;
 pub mod log;
 pub mod openai;
+pub mod prompt;
 pub mod protocol;
 pub mod server;
 pub mod upstream;

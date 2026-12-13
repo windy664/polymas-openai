@@ -1,0 +1,2762 @@
+{
+  "note": "prompt/switches 的期望表：由 node 直接 import src/prompt/switches.ts 产出",
+  "consts": {
+    "MAX_TOOLS": 24,
+    "UNWRAP_DEPTH": 3,
+    "MAX_ENUM_VALUES": 8,
+    "MAX_ENUM_VALUE_CHARS": 40,
+    "DEFAULT_DESC_BUDGET": 4600,
+    "PROTOCOL_REQUIREMENT": "要求：直接输出 JSON 本身，不要解释、不要加代码块、不要反问、不要教学引导、不要 emoji。",
+    "PROTOCOL_REQUIREMENT_PLAN": "要求：直接输出 JSON 本身，不要解释、不要加代码块、不要教学引导、不要 emoji。"
+  },
+  "nums": [
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": null,
+      "expect": 200000
+    },
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": "",
+      "expect": 200000
+    },
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": "0",
+      "expect": 0
+    },
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": "-5",
+      "expect": -5
+    },
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": "15.9",
+      "error": true
+    },
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": "1e3",
+      "error": true
+    },
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": "1_5",
+      "expect": 15
+    },
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": " 42 ",
+      "expect": 42
+    },
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": "+7",
+      "expect": 7
+    },
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": "999999999",
+      "expect": 999999999
+    },
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": "abc",
+      "error": true
+    },
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": "4.2",
+      "error": true
+    },
+    {
+      "fn": "maxContextChars",
+      "env": "POLYMAS_MAX_CONTEXT_CHARS",
+      "input": "0x10",
+      "error": true
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": null,
+      "expect": 0.4
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": "",
+      "expect": 0.4
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": "0",
+      "expect": 0
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": "0.4",
+      "expect": 0.4
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": "0.75",
+      "expect": 0.75
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": "1e3",
+      "expect": 1000
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": " 0.5 ",
+      "expect": 0.5
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": "-2.5",
+      "expect": -2.5
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": "1_5",
+      "expect": 15
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": "abc",
+      "error": true
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": "4.2.1",
+      "error": true
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": "inf",
+      "expect": "Infinity"
+    },
+    {
+      "fn": "contextHeadRatio",
+      "env": "POLYMAS_CONTEXT_HEAD_RATIO",
+      "input": "NaN",
+      "expect": "NaN"
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": null,
+      "expect": 80
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": "",
+      "expect": 80
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": "0",
+      "expect": 0
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": "-5",
+      "expect": -5
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": "15.9",
+      "error": true
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": "1e3",
+      "error": true
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": "1_5",
+      "expect": 15
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": " 42 ",
+      "expect": 42
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": "+7",
+      "expect": 7
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": "999999999",
+      "expect": 999999999
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": "abc",
+      "error": true
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": "4.2",
+      "error": true
+    },
+    {
+      "fn": "maxDescChars",
+      "env": "POLYMAS_MAX_DESC_CHARS",
+      "input": "0x10",
+      "error": true
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": null,
+      "expect": 400
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": "",
+      "expect": 400
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": "0",
+      "expect": 0
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": "-5",
+      "expect": -5
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": "15.9",
+      "error": true
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": "1e3",
+      "error": true
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": "1_5",
+      "expect": 15
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": " 42 ",
+      "expect": 42
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": "+7",
+      "expect": 7
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": "999999999",
+      "expect": 999999999
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": "abc",
+      "error": true
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": "4.2",
+      "error": true
+    },
+    {
+      "fn": "maxParamsChars",
+      "env": "POLYMAS_MAX_PARAMS_CHARS",
+      "input": "0x10",
+      "error": true
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": null,
+      "expect": 4600
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": "",
+      "expect": 4600
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": "0",
+      "expect": 200
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": "-5",
+      "expect": 200
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": "15.9",
+      "expect": 4600
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": "1e3",
+      "expect": 4600
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": "1_5",
+      "expect": 200
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": " 42 ",
+      "expect": 200
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": "+7",
+      "expect": 200
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": "999999999",
+      "expect": 999999999
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": "abc",
+      "expect": 4600
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": "4.2",
+      "expect": 4600
+    },
+    {
+      "fn": "descBudget",
+      "env": "POLYMAS_DESC_BUDGET",
+      "input": "0x10",
+      "expect": 4600
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": null,
+      "expect": 0
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": "",
+      "expect": 0
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": "0",
+      "expect": 0
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": "-5",
+      "expect": -5
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": "15.9",
+      "error": true
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": "1e3",
+      "error": true
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": "1_5",
+      "expect": 15
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": " 42 ",
+      "expect": 42
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": "+7",
+      "expect": 7
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": "999999999",
+      "expect": 999999999
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": "abc",
+      "error": true
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": "4.2",
+      "error": true
+    },
+    {
+      "fn": "histToolChars",
+      "env": "POLYMAS_HIST_TOOL_CHARS",
+      "input": "0x10",
+      "error": true
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": null,
+      "expect": 0
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": "",
+      "expect": 0
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": "0",
+      "expect": 0
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": "-5",
+      "expect": -5
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": "15.9",
+      "error": true
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": "1e3",
+      "error": true
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": "1_5",
+      "expect": 15
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": " 42 ",
+      "expect": 42
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": "+7",
+      "expect": 7
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": "999999999",
+      "expect": 999999999
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": "abc",
+      "error": true
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": "4.2",
+      "error": true
+    },
+    {
+      "fn": "histCallArgsChars",
+      "env": "POLYMAS_HIST_CALL_ARGS_CHARS",
+      "input": "0x10",
+      "error": true
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": null,
+      "expect": 0
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": "",
+      "expect": 0
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": "0",
+      "expect": 0
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": "-5",
+      "expect": -5
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": "15.9",
+      "error": true
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": "1e3",
+      "error": true
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": "1_5",
+      "expect": 15
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": " 42 ",
+      "expect": 42
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": "+7",
+      "expect": 7
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": "999999999",
+      "expect": 999999999
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": "abc",
+      "error": true
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": "4.2",
+      "error": true
+    },
+    {
+      "fn": "toolResultChars",
+      "env": "POLYMAS_TOOL_RESULT_CHARS",
+      "input": "0x10",
+      "error": true
+    }
+  ],
+  "bools": [
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": null,
+      "expect": false
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "",
+      "expect": false
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "1",
+      "expect": true
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "ON",
+      "expect": true
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "on",
+      "expect": true
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "On",
+      "expect": true
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "true",
+      "expect": true
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "TRUE",
+      "expect": true
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "yes",
+      "expect": true
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": " 1 ",
+      "expect": true
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": " head ",
+      "expect": false
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "plain",
+      "expect": false
+    },
+    {
+      "fn": "toolFenceOn",
+      "env": "POLYMAS_TOOL_FENCE",
+      "input": "junk",
+      "expect": false
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": null,
+      "expect": false
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "",
+      "expect": false
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "1",
+      "expect": true
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "ON",
+      "expect": true
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "on",
+      "expect": true
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "On",
+      "expect": true
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "true",
+      "expect": true
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "TRUE",
+      "expect": true
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "yes",
+      "expect": true
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": " 1 ",
+      "expect": true
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": " head ",
+      "expect": false
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "plain",
+      "expect": false
+    },
+    {
+      "fn": "plainFinalOn",
+      "env": "POLYMAS_PLAIN_FINAL",
+      "input": "junk",
+      "expect": false
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": null,
+      "expect": false
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "",
+      "expect": false
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "1",
+      "expect": true
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "ON",
+      "expect": true
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "on",
+      "expect": true
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "On",
+      "expect": true
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "true",
+      "expect": true
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "TRUE",
+      "expect": true
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "yes",
+      "expect": true
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": " 1 ",
+      "expect": true
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": " head ",
+      "expect": false
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "plain",
+      "expect": false
+    },
+    {
+      "fn": "planAskHintOn",
+      "env": "POLYMAS_PLAN_ASK_HINT",
+      "input": "junk",
+      "expect": false
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": null,
+      "expect": false
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "",
+      "expect": false
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "1",
+      "expect": true
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "ON",
+      "expect": true
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "on",
+      "expect": true
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "On",
+      "expect": true
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "true",
+      "expect": true
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "TRUE",
+      "expect": true
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "yes",
+      "expect": true
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": " 1 ",
+      "expect": true
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": " head ",
+      "expect": false
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "plain",
+      "expect": false
+    },
+    {
+      "fn": "questRealUserOn",
+      "env": "POLYMAS_QUEST_REAL_USER",
+      "input": "junk",
+      "expect": false
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": null,
+      "expect": false
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "",
+      "expect": false
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "1",
+      "expect": true
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "ON",
+      "expect": true
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "on",
+      "expect": true
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "On",
+      "expect": true
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "true",
+      "expect": true
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "TRUE",
+      "expect": true
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "yes",
+      "expect": true
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": " 1 ",
+      "expect": true
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": " head ",
+      "expect": false
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "plain",
+      "expect": false
+    },
+    {
+      "fn": "softProtocolOn",
+      "env": "POLYMAS_AGENT_SOFT_PROTOCOL",
+      "input": "junk",
+      "expect": false
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": null,
+      "expect": true
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "",
+      "expect": true
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "1",
+      "expect": true
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "ON",
+      "expect": true
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "on",
+      "expect": true
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "On",
+      "expect": true
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "true",
+      "expect": true
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "TRUE",
+      "expect": true
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "yes",
+      "expect": true
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": " 1 ",
+      "expect": true
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": " head ",
+      "expect": true
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "plain",
+      "expect": true
+    },
+    {
+      "fn": "toolNeedHintOn",
+      "env": "POLYMAS_AGENT_TOOL_HINT",
+      "input": "junk",
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": null,
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "",
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "1",
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "ON",
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "on",
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "On",
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "true",
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "TRUE",
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "yes",
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": " 1 ",
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": " head ",
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "plain",
+      "expect": true
+    },
+    {
+      "fn": "toolScaffoldOn",
+      "env": "POLYMAS_TOOL_SCAFFOLD",
+      "input": "junk",
+      "expect": true
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": null,
+      "expect": false
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "",
+      "expect": false
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "1",
+      "expect": true
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "ON",
+      "expect": false
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "on",
+      "expect": true
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "On",
+      "expect": false
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "true",
+      "expect": true
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "TRUE",
+      "expect": false
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "yes",
+      "expect": true
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": " 1 ",
+      "expect": true
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": " head ",
+      "expect": false
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "plain",
+      "expect": false
+    },
+    {
+      "fn": "descCompressOn",
+      "env": "POLYMAS_DESC_COMPRESS",
+      "input": "junk",
+      "expect": false
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": null,
+      "expect": false
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "",
+      "expect": false
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "1",
+      "expect": true
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "ON",
+      "expect": true
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "on",
+      "expect": true
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "On",
+      "expect": true
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "true",
+      "expect": true
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "TRUE",
+      "expect": true
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "yes",
+      "expect": true
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": " 1 ",
+      "expect": true
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": " head ",
+      "expect": false
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "plain",
+      "expect": false
+    },
+    {
+      "fn": "toolExampleFakeOn",
+      "env": "POLYMAS_TOOL_EXAMPLE_FAKE",
+      "input": "junk",
+      "expect": false
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": null,
+      "expect": false
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "",
+      "expect": false
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "1",
+      "expect": true
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "ON",
+      "expect": true
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "on",
+      "expect": true
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "On",
+      "expect": true
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "true",
+      "expect": true
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "TRUE",
+      "expect": true
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "yes",
+      "expect": true
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": " 1 ",
+      "expect": true
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": " head ",
+      "expect": false
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "plain",
+      "expect": false
+    },
+    {
+      "fn": "descKeepTriggerOn",
+      "env": "POLYMAS_DESC_KEEP_TRIGGER",
+      "input": "junk",
+      "expect": false
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": null,
+      "expect": false
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "",
+      "expect": false
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "1",
+      "expect": true
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "ON",
+      "expect": true
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "on",
+      "expect": true
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "On",
+      "expect": true
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "true",
+      "expect": true
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "TRUE",
+      "expect": true
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "yes",
+      "expect": true
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": " 1 ",
+      "expect": true
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": " head ",
+      "expect": false
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "plain",
+      "expect": false
+    },
+    {
+      "fn": "protoFenceOn",
+      "env": "POLYMAS_TOOL_PROTO_FENCE",
+      "input": "junk",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": null,
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "1",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "ON",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "on",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "On",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "true",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "TRUE",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "yes",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": " 1 ",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": " head ",
+      "expect": true
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "plain",
+      "expect": false
+    },
+    {
+      "fn": "toolOrderHead",
+      "env": "POLYMAS_TOOL_ORDER",
+      "input": "junk",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": null,
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "1",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "ON",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "on",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "On",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "true",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "TRUE",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "yes",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": " 1 ",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": " head ",
+      "expect": true
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "plain",
+      "expect": false
+    },
+    {
+      "fn": "toolBlockAtHead",
+      "env": "POLYMAS_TOOL_BLOCK_AT",
+      "input": "junk",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": null,
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "0",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "1",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "ON",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "on",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "On",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "true",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "TRUE",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "yes",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "no",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "off",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "OFF",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "false",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": " 1 ",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": " head ",
+      "expect": false
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "plain",
+      "expect": true
+    },
+    {
+      "fn": "toolWordingPlain",
+      "env": "POLYMAS_TOOL_WORDING",
+      "input": "junk",
+      "expect": false
+    }
+  ],
+  "schemaRaw": [
+    {
+      "raw": null,
+      "compress": null,
+      "expect": true
+    },
+    {
+      "raw": null,
+      "compress": "",
+      "expect": true
+    },
+    {
+      "raw": null,
+      "compress": "1",
+      "expect": false
+    },
+    {
+      "raw": null,
+      "compress": "on",
+      "expect": false
+    },
+    {
+      "raw": null,
+      "compress": "ON",
+      "expect": true
+    },
+    {
+      "raw": null,
+      "compress": "0",
+      "expect": true
+    },
+    {
+      "raw": "",
+      "compress": null,
+      "expect": true
+    },
+    {
+      "raw": "",
+      "compress": "",
+      "expect": true
+    },
+    {
+      "raw": "",
+      "compress": "1",
+      "expect": false
+    },
+    {
+      "raw": "",
+      "compress": "on",
+      "expect": false
+    },
+    {
+      "raw": "",
+      "compress": "ON",
+      "expect": true
+    },
+    {
+      "raw": "",
+      "compress": "0",
+      "expect": true
+    },
+    {
+      "raw": "0",
+      "compress": null,
+      "expect": false
+    },
+    {
+      "raw": "0",
+      "compress": "",
+      "expect": false
+    },
+    {
+      "raw": "0",
+      "compress": "1",
+      "expect": false
+    },
+    {
+      "raw": "0",
+      "compress": "on",
+      "expect": false
+    },
+    {
+      "raw": "0",
+      "compress": "ON",
+      "expect": false
+    },
+    {
+      "raw": "0",
+      "compress": "0",
+      "expect": false
+    },
+    {
+      "raw": "1",
+      "compress": null,
+      "expect": true
+    },
+    {
+      "raw": "1",
+      "compress": "",
+      "expect": true
+    },
+    {
+      "raw": "1",
+      "compress": "1",
+      "expect": true
+    },
+    {
+      "raw": "1",
+      "compress": "on",
+      "expect": true
+    },
+    {
+      "raw": "1",
+      "compress": "ON",
+      "expect": true
+    },
+    {
+      "raw": "1",
+      "compress": "0",
+      "expect": true
+    },
+    {
+      "raw": "ON",
+      "compress": null,
+      "expect": true
+    },
+    {
+      "raw": "ON",
+      "compress": "",
+      "expect": true
+    },
+    {
+      "raw": "ON",
+      "compress": "1",
+      "expect": true
+    },
+    {
+      "raw": "ON",
+      "compress": "on",
+      "expect": true
+    },
+    {
+      "raw": "ON",
+      "compress": "ON",
+      "expect": true
+    },
+    {
+      "raw": "ON",
+      "compress": "0",
+      "expect": true
+    },
+    {
+      "raw": "off",
+      "compress": null,
+      "expect": false
+    },
+    {
+      "raw": "off",
+      "compress": "",
+      "expect": false
+    },
+    {
+      "raw": "off",
+      "compress": "1",
+      "expect": false
+    },
+    {
+      "raw": "off",
+      "compress": "on",
+      "expect": false
+    },
+    {
+      "raw": "off",
+      "compress": "ON",
+      "expect": false
+    },
+    {
+      "raw": "off",
+      "compress": "0",
+      "expect": false
+    }
+  ],
+  "strings": [
+    {
+      "fn": "extraPrompt",
+      "env": "POLYMAS_AGENT_EXTRA_PROMPT",
+      "input": null,
+      "expect": ""
+    },
+    {
+      "fn": "extraPrompt",
+      "env": "POLYMAS_AGENT_EXTRA_PROMPT",
+      "input": "",
+      "expect": ""
+    },
+    {
+      "fn": "extraPrompt",
+      "env": "POLYMAS_AGENT_EXTRA_PROMPT",
+      "input": "  hi  ",
+      "expect": "hi"
+    },
+    {
+      "fn": "extraPrompt",
+      "env": "POLYMAS_AGENT_EXTRA_PROMPT",
+      "input": "　全角空格　",
+      "expect": "全角空格"
+    },
+    {
+      "fn": "extraPrompt",
+      "env": "POLYMAS_AGENT_EXTRA_PROMPT",
+      "input": " nbsp ",
+      "expect": "nbsp"
+    },
+    {
+      "fn": "extraPrompt",
+      "env": "POLYMAS_AGENT_EXTRA_PROMPT",
+      "input": "﻿bom",
+      "expect": "﻿bom"
+    },
+    {
+      "fn": "extraPrompt",
+      "env": "POLYMAS_AGENT_EXTRA_PROMPT",
+      "input": "nel",
+      "expect": "nel"
+    },
+    {
+      "fn": "extraPrompt",
+      "env": "POLYMAS_AGENT_EXTRA_PROMPT",
+      "input": "x",
+      "expect": "x"
+    }
+  ],
+  "tris": [
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": null,
+      "mode": "off"
+    },
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": "",
+      "mode": "off"
+    },
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": "on",
+      "mode": "on"
+    },
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": "ON",
+      "mode": "on"
+    },
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": "1",
+      "mode": "on"
+    },
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": "true",
+      "mode": "on"
+    },
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": "yes",
+      "mode": "on"
+    },
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": "ab",
+      "mode": "ab"
+    },
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": "AB",
+      "mode": "ab"
+    },
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": "  Ab  ",
+      "mode": "ab"
+    },
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": "off",
+      "mode": "off"
+    },
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": "0",
+      "mode": "off"
+    },
+    {
+      "fn": "kimiNativeHistoryModeOf",
+      "env": "POLYMAS_KIMI_NATIVE_HISTORY",
+      "input": "junk",
+      "mode": "off"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": null,
+      "mode": "off"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": "",
+      "mode": "off"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": "on",
+      "mode": "on"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": "ON",
+      "mode": "on"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": "1",
+      "mode": "on"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": "true",
+      "mode": "on"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": "yes",
+      "mode": "on"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": "ab",
+      "mode": "ab"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": "AB",
+      "mode": "ab"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": "  Ab  ",
+      "mode": "ab"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": "off",
+      "mode": "off"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": "0",
+      "mode": "off"
+    },
+    {
+      "fn": "brokenRetryModeOf",
+      "env": "POLYMAS_BROKEN_RETRY",
+      "input": "junk",
+      "mode": "off"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": null,
+      "mode": "off"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": "",
+      "mode": "off"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": "on",
+      "mode": "on"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": "ON",
+      "mode": "on"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": "1",
+      "mode": "on"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": "true",
+      "mode": "on"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": "yes",
+      "mode": "on"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": "ab",
+      "mode": "ab"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": "AB",
+      "mode": "ab"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": "  Ab  ",
+      "mode": "ab"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": "off",
+      "mode": "off"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": "0",
+      "mode": "off"
+    },
+    {
+      "fn": "protoRepairModeOf",
+      "env": "POLYMAS_PROTO_REPAIR",
+      "input": "junk",
+      "mode": "off"
+    }
+  ],
+  "xtml": [
+    {
+      "input": null,
+      "expect": false
+    },
+    {
+      "input": "",
+      "expect": false
+    },
+    {
+      "input": "on",
+      "expect": true
+    },
+    {
+      "input": "ON",
+      "expect": true
+    },
+    {
+      "input": "1",
+      "expect": true
+    },
+    {
+      "input": "true",
+      "expect": true
+    },
+    {
+      "input": "yes",
+      "expect": true
+    },
+    {
+      "input": "ab",
+      "expect": false
+    },
+    {
+      "input": "AB",
+      "expect": false
+    },
+    {
+      "input": "  Ab  ",
+      "expect": false
+    },
+    {
+      "input": "off",
+      "expect": false
+    },
+    {
+      "input": "0",
+      "expect": false
+    },
+    {
+      "input": "junk",
+      "expect": false
+    }
+  ],
+  "armWalks": {
+    "kimi": [
+      "a",
+      "b",
+      "a",
+      "b",
+      "a",
+      "b"
+    ],
+    "retry": [
+      "a",
+      "b",
+      "a",
+      "b",
+      "a",
+      "b"
+    ],
+    "repair": [
+      "a",
+      "b",
+      "a",
+      "b",
+      "a",
+      "b"
+    ]
+  },
+  "retry": [
+    {
+      "input": null,
+      "expect": 300000
+    },
+    {
+      "input": "",
+      "expect": 300000
+    },
+    {
+      "input": "   ",
+      "expect": 300000
+    },
+    {
+      "input": "5000",
+      "expect": 5000
+    },
+    {
+      "input": " 5000 ",
+      "expect": 5000
+    },
+    {
+      "input": "1_000",
+      "expect": 1000
+    },
+    {
+      "input": "0",
+      "expect": 0
+    },
+    {
+      "input": "-1",
+      "expect": -1
+    },
+    {
+      "input": "abc",
+      "expect": 300000
+    },
+    {
+      "input": "﻿5000",
+      "expect": 5000
+    },
+    {
+      "input": "5000",
+      "expect": 5000
+    },
+    {
+      "input": "﻿",
+      "expect": 300000
+    },
+    {
+      "input": "",
+      "expect": 300000
+    },
+    {
+      "input": "5000",
+      "expect": 5000
+    },
+    {
+      "input": "5000﻿",
+      "expect": 5000
+    }
+  ]
+}
