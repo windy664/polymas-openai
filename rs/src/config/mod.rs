@@ -587,6 +587,10 @@ pub fn js_trim(s: &str) -> &str {
 
 /// Python `int(s)`：允许首尾空白、正负号、数字间下划线；**只认 ASCII 数字**。
 /// ⚠️ 与 TS `pyIntStrict` 一致（TS 也不认全角/阿拉伯数字）。
+///
+/// 层序结论（§6.2）：`config` 与 `protocol` 的「允许依赖」都是「无」⇒ 谁也引用不了谁，
+/// 所以本函数与 `protocol::pystr::py_int_strict` 是**两份独立实现**，故意不合并。
+/// 语义差别只有返回类型：本函数给 `i64`；`py_int_strict` 给 `f64`，复现 JS `Number(t)`。
 pub fn py_int(s: &str) -> Result<i64, ConfigError> {
     let t = py_strip(s);
     let mut chars = t.chars().peekable();
@@ -753,6 +757,9 @@ fn raw_no_check(env: &dyn Env, name: &str) -> String {
 }
 
 /// Python `float(s)`（够用版）：允许首尾空白、下划线、`inf`/`nan` 族。
+///
+/// 层序结论（§6.2）：与 `protocol::pystr::py_float_strict` 是**两份独立实现**，
+/// 理由同 `py_int` —— `config` 与 `protocol` 互不依赖，合并必然改动层序。
 pub fn py_float(s: &str) -> Result<f64, ConfigError> {
     let t = py_strip(s).replace('_', "");
     let low = t.to_lowercase();

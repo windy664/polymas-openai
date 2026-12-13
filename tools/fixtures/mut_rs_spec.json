@@ -688,6 +688,110 @@
    "new": "        \"1\".to_owned()\n    } else {\n        raw_v\n    };",
    "why": "softProtocol 缺省从关变开 ⇒ 不给 env 时协议从硬变软（bools: softProtocolOn）",
    "test": "prompt_switches_vectors"
+  },
+  {
+   "label": "pr-last-char-first",
+   "file": "rs/src/protocol/pystr.rs",
+   "old": "s.chars().next_back()",
+   "new": "s.chars().next()",
+   "why": "取第一个码点而非最后一个 => pyLastChar 对多字符串返回首字符",
+   "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "pr-rfind-bytes",
+   "file": "rs/src/protocol/pystr.rs",
+   "old": "s[..byte_idx].chars().count() as i64",
+   "new": "byte_idx as i64",
+   "why": "返回字节下标而非码点下标 => 星平面字符之前的 rfind 位置全偏",
+   "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "pr-split-ws-keep-empty",
+   "file": "rs/src/protocol/pystr.rs",
+   "old": ".filter(|p| !p.is_empty())",
+   "new": ".filter(|_| true)",
+   "why": "Python str.split() 丢空串；不丢 => 纯空白串返回空段而非空数组",
+   "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "pr-rstrip-astral",
+   "file": "rs/src/protocol/pystr.rs",
+   "old": ".filter(|c| (*c as u32) <= 0xffff)",
+   "new": ".filter(|c| (*c as u32) <= 0x10ffff)",
+   "why": "TS 比 UTF-16 码元、削不掉星平面字符；放行 => 星平面项进了字符集",
+   "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "pr-int-no-underscore-strip",
+   "file": "rs/src/protocol/pystr.rs",
+   "old": "pub fn py_int_strict(s: &str) -> Result<f64, PyLiteralError> {\n    let t = py_strip(s).replace('_', \"\");",
+   "new": "pub fn py_int_strict(s: &str) -> Result<f64, PyLiteralError> {\n    let t = py_strip(s).to_string();",
+   "why": "TS 先删所有下划线再校验；不删 => 12_ / _12 / 1__2 全被拒",
+   "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "pr-float-neg-inf-flip",
+   "file": "rs/src/protocol/pystr.rs",
+   "old": "\"-inf\" | \"-infinity\" => return Ok(f64::NEG_INFINITY),",
+   "new": "\"-inf\" | \"-infinity\" => return Ok(f64::INFINITY),",
+   "why": "负无穷族判成正无穷 => -Infinity 的符号反了",
+   "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "pr-word-class-ascii",
+   "file": "rs/src/protocol/pystr.rs",
+   "old": "pub const PY_WORD_CLASS: &str = r\"[\\p{L}\\p{N}_]\";",
+   "new": "pub const PY_WORD_CLASS: &str = r\"[A-Za-z0-9_]\";",
+   "why": "退化成 JS 的 ASCII 词类 => 中文词边界消失",
+   "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "pr-dollar-plain",
+   "file": "rs/src/protocol/pystr.rs",
+   "old": "pub const PY_DOLLAR: &str = r\"(?=\\n?$)\";",
+   "new": "pub const PY_DOLLAR: &str = r\"$\";",
+   "why": "Python 的 $ 允许结尾单换行之前；丢掉 \\n? => 结尾带换行的锚点错位",
+   "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "pr-repr-quote-always-single",
+   "file": "rs/src/protocol/pystr.rs",
+   "old": "let q = if has_single && !has_double { '\"' } else { '\\'' };",
+   "new": "let q = '\\'';",
+   "why": "repr 的引号选择规则被抹平 => 含单引号的串该用双引号却用单引号",
+   "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "pr-int-regex-unanchored",
+   "file": "rs/src/protocol/pystr.rs",
+   "old": "Regex::new(r\"^[+-]?[0-9]+$\")",
+   "new": "Regex::new(r\"^[+-]?[0-9]+\")",
+   "why": "去掉尾部锚 => int() 吃进 1e3 前缀，parse 出 1000 而不是报错",
+   "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "pr-float-regex-no-leading-dot",
+   "file": "rs/src/protocol/pystr.rs",
+   "old": "Regex::new(r\"^[+-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$\")",
+   "new": "Regex::new(r\"^[+-]?(?:[0-9]+\\.?[0-9]*)(?:[eE][+-]?[0-9]+)?$\")",
+   "why": "丢掉前导小数点分支 => .5 / +.5 / -.5 全被拒",
+   "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "pr-truthy-infinity-false",
+   "file": "rs/src/protocol/pyjson.rs",
+   "old": "                \"Infinity\" | \"-Infinity\" => true,",
+   "new": "                \"Infinity\" | \"-Infinity\" => false,",
+   "why": "无穷在 Python 里是真；判成假 => 开关默认值全反",
+   "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "pr-len-bytes",
+   "file": "rs/src/protocol/pyjson.rs",
+   "old": "pub fn py_len(s: &str) -> usize {\n    s.chars().count()\n}",
+   "new": "pub fn py_len(s: &str) -> usize {\n    s.len()\n}",
+   "why": "Python len() 数码点；改成字节数 => 中文/emoji 长度翻倍",
+   "test": "prompt_pystr_vectors"
   }
  ]
 }
