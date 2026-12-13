@@ -18,7 +18,7 @@ import { buildAgentQuestion, buildPlainQuestion } from "../prompt/build.ts";
 import { stripOldProtocolMessages } from "../prompt/oldproto.ts";
 import { familyOf, type ProtoFamily } from "../prompt/family.ts";
 import { kimiNativeHistoryArm, brokenRetryArm, retryMaxFirstMs, protoRepairArm } from "../prompt/switches.ts";
-import { retryTriggerOf, retryAllowed, retryOkFor } from "../prompt/retry.ts";
+import { retryTriggerOf, retryAllowed, retryOkFor, maxRetriesFor } from "../prompt/retry.ts";
 import { declaredToolNames } from "../prompt/schema.ts";
 import { parseAgentReplySafe, stripProviderDecoration, toolSpecs, type ToolSpecs } from "../protocol/index.ts";
 import { sanitizeReasoning, toolCallsOf } from "../reasoning/gate.ts";
@@ -499,40 +499,43 @@ export async function handleChatNonStream(
     parseNow();
     recordNow();
     if (p.protoMode) {
-      const trig = retryTriggerOf(
-        diag,
-        kind === "calls" ? (val as [string, string][]) : [],
-        p.specs,
-        // ⭐ 上游这一轮正文为空且没派调用 = 空答复（2026-12-07 静默关流实证）
-        kind === "text" && pyStrip(String(val === null || val === undefined ? "" : val)) === "",
-      );
-      if (trig !== null) {
+      // 最多 3 次尝试 = 1 + 最多 2 次重发（原生调用被写断时给到 2 次，见 maxRetriesFor）
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const trig = retryTriggerOf(
+          diag,
+          kind === "calls" ? (val as [string, string][]) : [],
+          p.specs,
+          // ⭐ 上游这一轮正文为空且没派调用 = 空答复（2026-12-07 静默关流实证）
+          kind === "text" && pyStrip(String(val === null || val === undefined ? "" : val)) === "",
+        );
+        if (trig === null) break;
+        // ⭐ 2026-12-13：原生调用被上游写断是随机退化 ⇒ 多给一次；其余原因仍只 1 次
+        if (attempt >= maxRetriesFor(trig.reason)) break;
         // ⚠️ 只在真要重发时才读时钟（不重发的路径时钟消耗与原来逐字一致）
         const firstMs = Math.trunc((deps.now() - t0) * 1000);
         retryArm = brokenRetryArm(deps.env);
-        if (retryAllowed(retryArm, firstMs, retryMaxFirstMs(deps.env))) {
-          retried = 1;
-          retryReason = trig.reason;
-          retryFirstMs = firstMs;
-          try {
-            const ex = new PyDict();
-            ex.set("agent", true);
-            ex.set("reason", trig.reason);
-            gw.trace("retry", q, ex);
-          } catch { /* 留痕失败不许影响主流程 */ }
-          [answer, reasoning] = await gw.ask(p.course || "", q, p.up);
-          // ⭐ 第二轮的 diag 才是最终结果（第一轮的拒派形状不许留在日志里）
-          for (const k of Object.keys(diag)) delete diag[k];
-          parseNow();
-          recordNow();
-          retryOk = retryOkFor(
-            kind,
-            kind === "calls" ? (val as [string, string][]) : [],
-            p.specs,
-            kind === "text" && pyStrip(String(val === null || val === undefined ? "" : val)) !== "",
-            diag["proto_broken"] ? true : false,
-          );
-        }
+        if (!retryAllowed(retryArm, firstMs, retryMaxFirstMs(deps.env))) break;
+        retried = attempt + 1;
+        retryReason = trig.reason;
+        retryFirstMs = firstMs;
+        try {
+          const ex = new PyDict();
+          ex.set("agent", true);
+          ex.set("reason", trig.reason);
+          gw.trace("retry", q, ex);
+        } catch { /* 留痕失败不许影响主流程 */ }
+        [answer, reasoning] = await gw.ask(p.course || "", q, p.up);
+        // ⭐ 最后一轮的 diag 才是最终结果（前几轮的拒派形状不许留在日志里）
+        for (const k of Object.keys(diag)) delete diag[k];
+        parseNow();
+        recordNow();
+        retryOk = retryOkFor(
+          kind,
+          kind === "calls" ? (val as [string, string][]) : [],
+          p.specs,
+          kind === "text" && pyStrip(String(val === null || val === undefined ? "" : val)) !== "",
+          diag["proto_broken"] ? true : false,
+        );
       }
     }
   } catch (e) {

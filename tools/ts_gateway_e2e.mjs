@@ -870,6 +870,40 @@ async function main() {
     hasDone: (rLoop6.text || "").indexOf("data: [DONE]") >= 0,
   };
 
+  // ── [16] 合法三层嵌套调用（calls > invoke > parameter）结尾天然是 3 个连续闭合 ──
+  //    ⭐⭐ 2026-12-13 三次事故的**真凶**：按「连片 ≥3 就删」会把这三个合法收口吃掉
+  //    ⇒ 解析判 native_truncated ⇒ 502。现在按嵌套深度判孤儿，合法收口必须原样保留。
+  stLoop.sseChunks = [sse([
+    ["ANSWER",
+      "<" + LOOP_B + "DSML" + LOOP_B + " calls>\n" +
+      "<" + LOOP_B + "DSML" + LOOP_B + " invoke name=\"read\">\n" +
+      "<" + LOOP_B + "DSML" + LOOP_B + " parameter name=\"filePath\">a.txt" + LOOP_CL + "\n" +
+      LOOP_CL + "\n" + LOOP_CL],
+  ])];
+  stLoop.sseQueue = [];
+  const rLoop7 = await call(baseLoop, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", stream: true,
+      messages: [{ role: "user", content: "读 a.txt" }], tools: toolsRead },
+  });
+  let nestedFrames = [];
+  for (const line of (rLoop7.text || "").split("\n")) {
+    if (!line.startsWith("data: ")) continue;
+    const body = line.slice(6).trim();
+    if (body === "[DONE]") continue;
+    try {
+      const d = JSON.parse(body);
+      const delta = ((d.choices || [])[0] || {}).delta || {};
+      if (Array.isArray(delta.tool_calls)) for (const tc of delta.tool_calls) nestedFrames.push(tc);
+    } catch { /* 非 JSON 帧忽略 */ }
+  }
+  out.nested_call = {
+    status: rLoop7.status,
+    text: rLoop7.text,
+    frames: nestedFrames,
+    hasDone: (rLoop7.text || "").indexOf("data: [DONE]") >= 0,
+  };
+
   const logLoop = [];
   try {
     for (const line of readFileSync(envLoop.POLYMAS_LOG_FILE, "utf8").split("\n")) {

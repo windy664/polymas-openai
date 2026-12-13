@@ -61,6 +61,18 @@ export function retryTriggerOf(
  * @param firstMs 第一轮耗时（毫秒）
  * @param capMs  retryMaxFirstMs 的结果；<=0 = 不限
  */
+/**
+ * 该触发原因最多重发几次（2026-12-13 用户要求）。
+ *
+ * ⭐ 原生调用被上游**写断**（`refused:native_truncated` / `refused:native_no_name` …）是**随机**退化：
+ *   同样的输入下一轮常常就好，与内容无关 ⇒ 值得多给一次。
+ *   其余原因（缺必填参数 / 空答复）仍是 1 次 —— 那两类重发一次没救回来，多半重发第二次也没用。
+ */
+export function maxRetriesFor(reason: string | null): number {
+  if (reason && reason.indexOf("refused:native_") === 0) return 2;
+  return 1;
+}
+
 export function retryAllowed(arm: string, firstMs: number, capMs: number): boolean {
   if (arm !== "on" && arm !== "a") return false;
   if (capMs > 0 && firstMs > capMs) return false;
