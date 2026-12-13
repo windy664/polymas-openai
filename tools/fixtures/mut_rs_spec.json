@@ -792,6 +792,118 @@
    "new": "pub fn py_len(s: &str) -> usize {\n    s.len()\n}",
    "why": "Python len() 数码点；改成字节数 => 中文/emoji 长度翻倍",
    "test": "prompt_pystr_vectors"
+  },
+  {
+   "label": "rt-native-prefix",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "r.starts_with(\"refused:native_\")",
+   "new": "r.starts_with(\"refused:native\")",
+   "why": "前缀少一个下划线 ⇒ refused:native 也被判成原生写断，多给一次重发",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-allow-a-dropped",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "if arm != \"on\" && arm != \"a\" {",
+   "new": "if arm != \"on\" {",
+   "why": "a 臂被当成关 ⇒ A/B 实验的 a 臂永远不重发",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-cap-strict",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "if cap_ms > 0 && first_ms > cap_ms {",
+   "new": "if cap_ms > 0 && first_ms >= cap_ms {",
+   "why": "门槛从「超过」变成「达到」⇒ 恰好等于上限的第一轮不再重发",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-empty-off",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "if upstream_empty {",
+   "new": "if false && upstream_empty {",
+   "why": "上游零内容不再触发重发 ⇒ 静默 180 秒关流那类故障没人兜",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-broken-bool-only",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "&& d.get(\"proto_broken\").is_some_and(py_truthy)",
+   "new": "&& matches!(d.get(\"proto_broken\"), Some(PyVal::Bool(true)))",
+   "why": "按 JS truthiness 判退化成只认 true ⇒ 非布尔真值（如 \"yes\"）不再算拒派",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-shape-empty",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "None | Some(PyVal::None) => \"unknown\".to_owned(),",
+   "new": "None | Some(PyVal::None) => String::new(),",
+   "why": "缺形状时退回空串而不是 unknown ⇒ 日志 reason 变成 refused:",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-tail-invert",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "let tail = if b.missing.is_empty() {",
+   "new": "let tail = if !b.missing.is_empty() {",
+   "why": "「缺失」与「为空」说明反了 ⇒ 日志误导排查方向",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-no-unusable",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "    let bad = unusable_calls(calls, specs);\n    if bad.is_empty() {",
+   "new": "    let bad = unusable_calls(&[], specs);\n    if bad.is_empty() {",
+   "why": "缺必填参数的调用不再触发重发（传入空调用表）⇒ 派出去只能换一次工具报错",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-text-broken-off",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "if proto_broken {\n        return 0;",
+   "new": "if false && proto_broken {\n        return 0;",
+   "why": "协议坏时拿到正文仍算救回 ⇒ retry_ok 被记成 1",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-text-empty-true",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "if text_non_empty { 1 } else { 0 }",
+   "new": "if text_non_empty { 1 } else { 1 }",
+   "why": "空正文也记成救回 ⇒ retry_ok 恒为 1",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-kind-typo",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "if kind == \"calls\" {",
+   "new": "if kind == \"call\" {",
+   "why": "kind 名认错 ⇒ calls 走 text 分支，可用调用被误判成失败",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-bool-shape-python",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "PyVal::Bool(b) => b.to_string(),",
+   "new": "PyVal::Bool(b) => if *b { \"True\".to_owned() } else { \"False\".to_owned() },",
+   "why": "JS String(true) 是 \"true\"，写成 Python 的 \"True\" ⇒ 形状串多带大小写差异",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-name-order",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "            let names: Vec<&str> = b\n                .missing\n                .iter()\n                .chain(b.empty.iter())",
+   "new": "            let names: Vec<&str> = b\n                .empty\n                .iter()\n                .chain(b.missing.iter())",
+   "why": "参数名顺序从「缺失后为空」反成「为空后缺失」⇒ detail 与日志契约漂移",
+   "test": "prompt_retry_vectors"
+  },
+  {
+   "label": "rt-reason-sep",
+   "file": "rs/src/prompt/retry.rs",
+   "old": "                .collect::<Vec<_>>()\n                .join(\",\")",
+   "new": "                .collect::<Vec<_>>()\n                .join(\";\")",
+   "why": "reason 里多工具分隔符从逗号变分号 ⇒ 机读字段漂移",
+   "test": "prompt_retry_vectors"
   }
  ]
 }

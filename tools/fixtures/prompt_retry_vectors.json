@@ -1,0 +1,880 @@
+{
+  "trigger": [
+    {
+      "label": "空调用 + 无 diag ⇒ 不重发",
+      "diag": null,
+      "calls": [],
+      "upstreamEmpty": false,
+      "expect": null
+    },
+    {
+      "label": "空调用 + 上游零内容 ⇒ 重发",
+      "diag": null,
+      "calls": [],
+      "upstreamEmpty": true,
+      "expect": {
+        "reason": "upstream_empty",
+        "detail": "上游这一轮没给任何内容"
+      }
+    },
+    {
+      "label": "协议拒派 + 有名形状",
+      "diag": {
+        "proto_broken": true,
+        "proto_shape": "no_call"
+      },
+      "calls": [],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "refused:no_call",
+        "detail": "工具调用块没写完整（no_call）"
+      }
+    },
+    {
+      "label": "协议拒派 + 缺形状 ⇒ unknown",
+      "diag": {
+        "proto_broken": true
+      },
+      "calls": [],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "refused:unknown",
+        "detail": "工具调用块没写完整（unknown）"
+      }
+    },
+    {
+      "label": "空串形状原样保留（不是 unknown）",
+      "diag": {
+        "proto_broken": true,
+        "proto_shape": ""
+      },
+      "calls": [],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "refused:",
+        "detail": "工具调用块没写完整（）"
+      }
+    },
+    {
+      "label": "数字形状走 String()",
+      "diag": {
+        "proto_broken": true,
+        "proto_shape": 0
+      },
+      "calls": [],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "refused:0",
+        "detail": "工具调用块没写完整（0）"
+      }
+    },
+    {
+      "label": "布尔形状走 String()",
+      "diag": {
+        "proto_broken": true,
+        "proto_shape": false
+      },
+      "calls": [],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "refused:false",
+        "detail": "工具调用块没写完整（false）"
+      }
+    },
+    {
+      "label": "拒派优先于空内容",
+      "diag": {
+        "proto_broken": true,
+        "proto_shape": "truncated_json"
+      },
+      "calls": [],
+      "upstreamEmpty": true,
+      "expect": {
+        "reason": "refused:truncated_json",
+        "detail": "工具调用块没写完整（truncated_json）"
+      }
+    },
+    {
+      "label": "拒派为假 ⇒ 看空内容",
+      "diag": {
+        "proto_broken": false,
+        "proto_shape": "no_call"
+      },
+      "calls": [],
+      "upstreamEmpty": true,
+      "expect": {
+        "reason": "upstream_empty",
+        "detail": "上游这一轮没给任何内容"
+      }
+    },
+    {
+      "label": "非布尔真值也算拒派（JS truthiness）",
+      "diag": {
+        "proto_broken": "yes"
+      },
+      "calls": [],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "refused:unknown",
+        "detail": "工具调用块没写完整（unknown）"
+      }
+    },
+    {
+      "label": "0 是假 ⇒ 不重发",
+      "diag": {
+        "proto_broken": 0
+      },
+      "calls": [],
+      "upstreamEmpty": false,
+      "expect": null
+    },
+    {
+      "label": "有调用时忽略 diag",
+      "diag": {
+        "proto_broken": true
+      },
+      "calls": [
+        [
+          "write",
+          "{\"path\":\"x\",\"content\":\"y\"}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": null
+    },
+    {
+      "label": "空串参数 ⇒ 缺省值",
+      "diag": {},
+      "calls": [
+        [
+          "write",
+          "{\"path\":\"\"}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "missing_required:write",
+        "detail": "write 的必填参数 content/path 缺失"
+      }
+    },
+    {
+      "label": "缺键",
+      "diag": {},
+      "calls": [
+        [
+          "write",
+          "{}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "missing_required:write",
+        "detail": "write 的必填参数 path/content 缺失"
+      }
+    },
+    {
+      "label": "content 缺键",
+      "diag": {},
+      "calls": [
+        [
+          "write",
+          "{\"path\":\"x\"}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "missing_required:write",
+        "detail": "write 的必填参数 content 缺失"
+      }
+    },
+    {
+      "label": "全部齐 ⇒ 不重发",
+      "diag": {},
+      "calls": [
+        [
+          "write",
+          "{\"path\":\"x\",\"content\":\"y\"}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": null
+    },
+    {
+      "label": "null 值 ⇒ 为空",
+      "diag": {},
+      "calls": [
+        [
+          "write",
+          "{\"path\":null,\"content\":\"y\"}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "missing_required:write",
+        "detail": "write 的必填参数 path 为空"
+      }
+    },
+    {
+      "label": "纯空白 ⇒ 为空",
+      "diag": {},
+      "calls": [
+        [
+          "write",
+          "{\"path\":\"   \",\"content\":\"y\"}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "missing_required:write",
+        "detail": "write 的必填参数 path 为空"
+      }
+    },
+    {
+      "label": "非字符串非 null ⇒ 可用",
+      "diag": {},
+      "calls": [
+        [
+          "write",
+          "{\"path\":5,\"content\":false}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": null
+    },
+    {
+      "label": "参数不是 JSON ⇒ 不判",
+      "diag": {},
+      "calls": [
+        [
+          "write",
+          "not json"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": null
+    },
+    {
+      "label": "参数是数组 ⇒ 不判",
+      "diag": {},
+      "calls": [
+        [
+          "write",
+          "[]"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": null
+    },
+    {
+      "label": "无 required ⇒ 可用（spec 缺省）",
+      "diag": {},
+      "calls": [
+        [
+          "read",
+          "{}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "missing_required:read",
+        "detail": "read 的必填参数 path 缺失"
+      }
+    },
+    {
+      "label": "read 有 required 时空串 ⇒ 为空",
+      "diag": {},
+      "calls": [
+        [
+          "read",
+          "{\"path\":\"\"}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "missing_required:read",
+        "detail": "read 的必填参数 path 为空"
+      }
+    },
+    {
+      "label": "required 为空 ⇒ 可用",
+      "diag": {},
+      "calls": [
+        [
+          "nocontent",
+          "{}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": null
+    },
+    {
+      "label": "未声明工具 ⇒ 跳过",
+      "diag": {},
+      "calls": [
+        [
+          "unknown",
+          "{}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": null
+    },
+    {
+      "label": "多条坏调用 ⇒ reason 用逗号连",
+      "diag": {},
+      "calls": [
+        [
+          "write",
+          "{\"path\":\"\"}"
+        ],
+        [
+          "edit",
+          "{\"old\":\"a\"}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "missing_required:write,edit",
+        "detail": "write 的必填参数 content/path 缺失；edit 的必填参数 new 缺失"
+      }
+    },
+    {
+      "label": "同一条同时缺键与为空",
+      "diag": {},
+      "calls": [
+        [
+          "multi",
+          "{\"a\":\"\",\"b\":null}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": {
+        "reason": "missing_required:multi",
+        "detail": "multi 的必填参数 c/a/b 缺失"
+      }
+    },
+    {
+      "label": "单 required 满足",
+      "diag": {},
+      "calls": [
+        [
+          "read",
+          "{\"path\":\"ok\"}"
+        ]
+      ],
+      "upstreamEmpty": false,
+      "expect": null
+    }
+  ],
+  "maxRetries": [
+    {
+      "reason": null,
+      "expect": 1
+    },
+    {
+      "reason": "",
+      "expect": 1
+    },
+    {
+      "reason": "refused:native_truncated",
+      "expect": 2
+    },
+    {
+      "reason": "refused:native_no_name",
+      "expect": 2
+    },
+    {
+      "reason": "refused:native_",
+      "expect": 2
+    },
+    {
+      "reason": "refused:",
+      "expect": 1
+    },
+    {
+      "reason": "refused:native",
+      "expect": 1
+    },
+    {
+      "reason": "xrefused:native_x",
+      "expect": 1
+    },
+    {
+      "reason": "missing_required:write",
+      "expect": 1
+    },
+    {
+      "reason": "upstream_empty",
+      "expect": 1
+    }
+  ],
+  "allowed": [
+    {
+      "arm": "off",
+      "firstMs": 0,
+      "capMs": 0,
+      "expect": false
+    },
+    {
+      "arm": "off",
+      "firstMs": 1,
+      "capMs": 0,
+      "expect": false
+    },
+    {
+      "arm": "off",
+      "firstMs": 5000,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "off",
+      "firstMs": 5001,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "off",
+      "firstMs": 4999,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "off",
+      "firstMs": 0,
+      "capMs": -1,
+      "expect": false
+    },
+    {
+      "arm": "off",
+      "firstMs": 999999,
+      "capMs": -1,
+      "expect": false
+    },
+    {
+      "arm": "on",
+      "firstMs": 0,
+      "capMs": 0,
+      "expect": true
+    },
+    {
+      "arm": "on",
+      "firstMs": 1,
+      "capMs": 0,
+      "expect": true
+    },
+    {
+      "arm": "on",
+      "firstMs": 5000,
+      "capMs": 5000,
+      "expect": true
+    },
+    {
+      "arm": "on",
+      "firstMs": 5001,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "on",
+      "firstMs": 4999,
+      "capMs": 5000,
+      "expect": true
+    },
+    {
+      "arm": "on",
+      "firstMs": 0,
+      "capMs": -1,
+      "expect": true
+    },
+    {
+      "arm": "on",
+      "firstMs": 999999,
+      "capMs": -1,
+      "expect": true
+    },
+    {
+      "arm": "a",
+      "firstMs": 0,
+      "capMs": 0,
+      "expect": true
+    },
+    {
+      "arm": "a",
+      "firstMs": 1,
+      "capMs": 0,
+      "expect": true
+    },
+    {
+      "arm": "a",
+      "firstMs": 5000,
+      "capMs": 5000,
+      "expect": true
+    },
+    {
+      "arm": "a",
+      "firstMs": 5001,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "a",
+      "firstMs": 4999,
+      "capMs": 5000,
+      "expect": true
+    },
+    {
+      "arm": "a",
+      "firstMs": 0,
+      "capMs": -1,
+      "expect": true
+    },
+    {
+      "arm": "a",
+      "firstMs": 999999,
+      "capMs": -1,
+      "expect": true
+    },
+    {
+      "arm": "b",
+      "firstMs": 0,
+      "capMs": 0,
+      "expect": false
+    },
+    {
+      "arm": "b",
+      "firstMs": 1,
+      "capMs": 0,
+      "expect": false
+    },
+    {
+      "arm": "b",
+      "firstMs": 5000,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "b",
+      "firstMs": 5001,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "b",
+      "firstMs": 4999,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "b",
+      "firstMs": 0,
+      "capMs": -1,
+      "expect": false
+    },
+    {
+      "arm": "b",
+      "firstMs": 999999,
+      "capMs": -1,
+      "expect": false
+    },
+    {
+      "arm": "",
+      "firstMs": 0,
+      "capMs": 0,
+      "expect": false
+    },
+    {
+      "arm": "",
+      "firstMs": 1,
+      "capMs": 0,
+      "expect": false
+    },
+    {
+      "arm": "",
+      "firstMs": 5000,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "",
+      "firstMs": 5001,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "",
+      "firstMs": 4999,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "",
+      "firstMs": 0,
+      "capMs": -1,
+      "expect": false
+    },
+    {
+      "arm": "",
+      "firstMs": 999999,
+      "capMs": -1,
+      "expect": false
+    },
+    {
+      "arm": "ON",
+      "firstMs": 0,
+      "capMs": 0,
+      "expect": false
+    },
+    {
+      "arm": "ON",
+      "firstMs": 1,
+      "capMs": 0,
+      "expect": false
+    },
+    {
+      "arm": "ON",
+      "firstMs": 5000,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "ON",
+      "firstMs": 5001,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "ON",
+      "firstMs": 4999,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "ON",
+      "firstMs": 0,
+      "capMs": -1,
+      "expect": false
+    },
+    {
+      "arm": "ON",
+      "firstMs": 999999,
+      "capMs": -1,
+      "expect": false
+    },
+    {
+      "arm": "A",
+      "firstMs": 0,
+      "capMs": 0,
+      "expect": false
+    },
+    {
+      "arm": "A",
+      "firstMs": 1,
+      "capMs": 0,
+      "expect": false
+    },
+    {
+      "arm": "A",
+      "firstMs": 5000,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "A",
+      "firstMs": 5001,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "A",
+      "firstMs": 4999,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "A",
+      "firstMs": 0,
+      "capMs": -1,
+      "expect": false
+    },
+    {
+      "arm": "A",
+      "firstMs": 999999,
+      "capMs": -1,
+      "expect": false
+    },
+    {
+      "arm": "ab",
+      "firstMs": 0,
+      "capMs": 0,
+      "expect": false
+    },
+    {
+      "arm": "ab",
+      "firstMs": 1,
+      "capMs": 0,
+      "expect": false
+    },
+    {
+      "arm": "ab",
+      "firstMs": 5000,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "ab",
+      "firstMs": 5001,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "ab",
+      "firstMs": 4999,
+      "capMs": 5000,
+      "expect": false
+    },
+    {
+      "arm": "ab",
+      "firstMs": 0,
+      "capMs": -1,
+      "expect": false
+    },
+    {
+      "arm": "ab",
+      "firstMs": 999999,
+      "capMs": -1,
+      "expect": false
+    }
+  ],
+  "retryOk": [
+    {
+      "label": "calls 全可用 ⇒ 1",
+      "kind": "calls",
+      "calls": [
+        [
+          "write",
+          "{\"path\":\"x\",\"content\":\"y\"}"
+        ]
+      ],
+      "textNonEmpty": false,
+      "protoBroken": false,
+      "expect": 1
+    },
+    {
+      "label": "calls 缺参 ⇒ 0",
+      "kind": "calls",
+      "calls": [
+        [
+          "write",
+          "{\"path\":\"x\"}"
+        ]
+      ],
+      "textNonEmpty": false,
+      "protoBroken": false,
+      "expect": 0
+    },
+    {
+      "label": "calls 空数组 ⇒ 1（没有不可用的）",
+      "kind": "calls",
+      "calls": [],
+      "textNonEmpty": false,
+      "protoBroken": false,
+      "expect": 1
+    },
+    {
+      "label": "calls 参数坏 ⇒ 0",
+      "kind": "calls",
+      "calls": [
+        [
+          "write",
+          "not json"
+        ]
+      ],
+      "textNonEmpty": false,
+      "protoBroken": true,
+      "expect": 1
+    },
+    {
+      "label": "text 非空 ⇒ 1",
+      "kind": "text",
+      "calls": [],
+      "textNonEmpty": true,
+      "protoBroken": false,
+      "expect": 1
+    },
+    {
+      "label": "text 空 ⇒ 0",
+      "kind": "text",
+      "calls": [],
+      "textNonEmpty": false,
+      "protoBroken": false,
+      "expect": 0
+    },
+    {
+      "label": "text 非空但协议坏 ⇒ 0",
+      "kind": "text",
+      "calls": [],
+      "textNonEmpty": true,
+      "protoBroken": true,
+      "expect": 0
+    },
+    {
+      "label": "text 空且协议坏 ⇒ 0",
+      "kind": "text",
+      "calls": [],
+      "textNonEmpty": false,
+      "protoBroken": true,
+      "expect": 0
+    },
+    {
+      "label": "非 calls 一律按 text 判",
+      "kind": "other",
+      "calls": [],
+      "textNonEmpty": true,
+      "protoBroken": false,
+      "expect": 1
+    }
+  ],
+  "specs": {
+    "write": {
+      "props": {
+        "path": "string",
+        "content": "string"
+      },
+      "required": [
+        "path",
+        "content"
+      ]
+    },
+    "edit": {
+      "props": {
+        "old": "string",
+        "new": "string"
+      },
+      "required": [
+        "old",
+        "new"
+      ]
+    },
+    "read": {
+      "props": {},
+      "required": [
+        "path"
+      ]
+    },
+    "nocontent": {
+      "props": {
+        "q": "string"
+      },
+      "required": []
+    },
+    "multi": {
+      "props": {},
+      "required": [
+        "a",
+        "b",
+        "c"
+      ]
+    }
+  }
+}
