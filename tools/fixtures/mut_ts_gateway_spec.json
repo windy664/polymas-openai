@@ -46,5 +46,23 @@
   "file": "src/gateway/upstreamclient.ts",
   "old": "return Array.isArray(list) ? (list as PyVal[]) : [];",
   "new": "return [];"
+ },
+ {
+  "label": "s_reason_no_collapse",
+  "file": "src/server/stream.ts",
+  "old": "    const rg = collapseStrayClosers(rPending);\n    if (rg.n > 0) { loopClosers += rg.n; rPending = rg.out; }",
+  "new": "    const rg = { out: rPending, n: 0 };\n    if (rg.n > 0) { loopClosers += rg.n; rPending = rg.out; }"
+ },
+ {
+  "label": "s_reason_no_guard",
+  "file": "src/server/stream.ts",
+  "old": "    loopGuard.scan(chunk); // 只负责计数与 tripped；break 由调用方判 loopGuard.tripped",
+  "new": "    // 变异：不再把思考里的闭合标签计入熔断器"
+ },
+ {
+  "label": "c_reason_no_collapse",
+  "file": "src/server/chat.ts",
+  "old": "    const rg = collapseStrayClosers(reasoning);\n    if (rg.n > 0) { loopClosers += rg.n; reasoning = rg.out; }",
+  "new": "    const rg = { out: reasoning, n: 0 };\n    if (rg.n > 0) { loopClosers += rg.n; reasoning = rg.out; }"
  }
 ]

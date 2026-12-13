@@ -70,7 +70,8 @@ WANT_STREAM_LOG_STATUS = 200
 WANT_STREAM_LOG_OK = 1
 # ⚠️ 整个进程里 stream=1 的摘要行 = 6 条流式请求各一行（加场景必须同步改这里）：
 #    基础流式 [4] / 流式重试 [11] / 空流流式 [11e] / 坏消息不下发 [11f] / 长思考 [12] / 正文保留 [13]
-WANT_STREAM_HUMAN_LINES = 7
+# 7 → 9：2026-12-13 新增「思考通道退化」「思考超阈值熔断」两条流式请求
+WANT_STREAM_HUMAN_LINES = 9
 # ⭐⭐ 上游退化输出：成片的无名闭合标签 `</｜DSML｜>`（2026-12-13 生产事故）
 #   修前实测（2000 个连写）：解析层判 text 且**整坨当正文**下发（18000 字）⇒ 客户端存历史
 #   ⇒ 下一轮再喂回上游 ⇒ 自我强化。修后：塌陷成 0 字 + 熔断 + 日志留痕。
@@ -78,7 +79,12 @@ WANT_LOOP_CONTENT = "结论：文件读完了。"
 WANT_LOOP_N = 2000
 WANT_LOOP_CLOSER = "</" + chr(0xFF5C) + "DSML" + chr(0xFF5C) + ">"
 WANT_LOOP_STATUS = 200
-WANT_LOOP_LOGS = 2
+# 非流式/流式/思考流式/思考非流式/思考超阈值 = 5 条
+WANT_LOOP_LOGS = 5
+# 思考通道：100 个（< 熔断阈值 512 ⇒ 只塌陷不熔断）；600 个（≥512 ⇒ 必须熔断）
+WANT_LOOP_REASON_TEXT = "思考开头。"
+WANT_LOOP_REASON_N = 100
+WANT_LOOP_REASON_BIG = 600
 WANT_AGENT_STATUS = 200
 WANT_AGENT_FINISH = "tool_calls"
 WANT_AGENT_TOOL = "read"
@@ -813,18 +819,57 @@ def main() -> int:
     check(scls.get("hasDone") is True,
           "流式：跑完并收到 data: [DONE]（没有被「无限的」标签挂死）")
     sclog = scl.get("log") or []
-    check(len(sclog) == WANT_LOOP_LOGS, "两条请求都留了日志", "实际 %d 条" % len(sclog))
+    check(len(sclog) == WANT_LOOP_LOGS, "三条请求都留了日志", "实际 %d 条" % len(sclog))
     if len(sclog) == WANT_LOOP_LOGS:
-        check(all(l.get("native_loop_closers") == WANT_LOOP_N for l in sclog),
-              "⭐ 日志 native_loop_closers == %d（纪律③：塌陷必须能看见）" % WANT_LOOP_N,
+        # ⭐ 硬编码三条各自的期望（纪律①：不从被测对象里取）
+        check([l.get("native_loop_closers") for l in sclog]
+              == [WANT_LOOP_N, WANT_LOOP_N, WANT_LOOP_REASON_N, WANT_LOOP_REASON_N,
+                  WANT_LOOP_REASON_BIG],
+              "⭐ 日志 native_loop_closers == [%d, %d, %d, %d, %d]（正文两条 + 思考三条；纪律③）"
+              % (WANT_LOOP_N, WANT_LOOP_N, WANT_LOOP_REASON_N, WANT_LOOP_REASON_N,
+                 WANT_LOOP_REASON_BIG),
               "实际 %r" % ([l.get("native_loop_closers") for l in sclog],))
         srec14 = [l for l in sclog if l.get("stream") == 1]
-        check(len(srec14) == 1 and srec14[0].get("native_loop_cut") == 1,
-              "⭐ 流式：日志 native_loop_cut == 1（熔断生效）",
+        check(len(srec14) == 3 and srec14[0].get("native_loop_cut") == 1,
+              "⭐ 流式（正文通道 2000 个）：native_loop_cut == 1（熔断生效）",
               "实际 %r" % ([(l.get("stream"), l.get("native_loop_cut")) for l in sclog],))
-        check(all(l.get("ok") == 1 and l.get("status") == WANT_LOOP_STATUS for l in sclog),
-              "两条请求都算成功（正文可用 ⇒ 不许记 502）",
+        check(len(srec14) == 3 and srec14[1].get("native_loop_cut") is None,
+              "流式（思考通道 100 个）：< 熔断阈值 512 ⇒ 只塌陷、不熔断",
+              "实际 %r" % ([(l.get("stream"), l.get("native_loop_cut")) for l in sclog],))
+        check([l.get("status") for l in sclog] == [200, 200, 200, 200, 502],
+              "前四条算成功；第五条（思考超阈值）如实 502 —— 熔断不许装成功",
               "实际 %r" % ([(l.get("status"), l.get("ok")) for l in sclog],))
+        check(len(srec14) == 3 and srec14[2].get("native_loop_cut") == 1,
+              "⭐ 思考通道 600 个（≥512）：native_loop_cut == 1（熔断器连思考一起数）",
+              "实际 %r" % ([(l.get("stream"), l.get("native_loop_cut")) for l in sclog],))
+
+    # ⭐⭐ 思考通道（2026-12-13 二次事故）：客户端拿到的 reasoning 里不许有闭合标签
+    rcl = r.get("stray_closers_reasoning") or {}
+    check(rcl.get("status") == WANT_LOOP_STATUS,
+          "思考通道 → %d" % WANT_LOOP_STATUS, "实际 %r" % (rcl.get("status"),))
+    check(WANT_LOOP_CLOSER not in (rcl.get("text") or ""),
+          "⭐ 思考通道：整条 SSE 里一个闭合标签都没有",
+          "实际 %r" % ((rcl.get("text") or "")[:200],))
+    check((rcl.get("reasoning") or "") == WANT_LOOP_REASON_TEXT,
+          "⭐ 思考通道：客户端拼出来的 reasoning == %r" % WANT_LOOP_REASON_TEXT,
+          "实际 %r" % ((rcl.get("reasoning") or "")[:160],))
+    check((rcl.get("content") or "") == WANT_LOOP_CONTENT,
+          "思考塌陷不影响正文（正文仍是 %r）" % WANT_LOOP_CONTENT,
+          "实际 %r" % ((rcl.get("content") or "")[:160],))
+    check(rcl.get("hasDone") is True,
+          "思考通道：跑完并收到 data: [DONE]")
+
+    # ⭐⭐ 非流式：reasoning_content 走的是 chat.ts 的组装，不是流式缓冲 ⇒ 单独钉
+    rcn = r.get("stray_closers_reasoning_nonstream") or {}
+    check(rcn.get("status") == WANT_LOOP_STATUS,
+          "非流式（思考通道）→ %d" % WANT_LOOP_STATUS, "实际 %r" % (rcn.get("status"),))
+    nmsg4 = (((rcn.get("json") or {}).get("choices") or [{}])[0]).get("message") or {}
+    check((nmsg4.get("reasoning_content") or "") == WANT_LOOP_REASON_TEXT,
+          "⭐ 非流式：reasoning_content == %r" % WANT_LOOP_REASON_TEXT,
+          "实际 %r" % ((nmsg4.get("reasoning_content") or "")[:160],))
+    check(WANT_LOOP_CLOSER not in (rcn.get("text") or ""),
+          "非流式：整条响应里一个闭合标签都没有",
+          "实际 %r" % ((rcn.get("text") or "")[:200],))
 
     print()
     if fails:
