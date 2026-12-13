@@ -5,6 +5,7 @@
 
 pub mod desc;
 pub mod family;
+pub mod instructions;
 pub mod retry;
 pub mod schema;
 pub mod switches;

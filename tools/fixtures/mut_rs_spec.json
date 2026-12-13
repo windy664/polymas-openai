@@ -1320,6 +1320,150 @@
    "new": "if !\".:\".contains(&py_last_char(&t))",
    "why": "感叹号/问号/分号被当成缺句号 ⇒ 句子被多补一个点",
    "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "in-render-limit",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "PyVal::List(v) => &v[..v.len().min(MAX_TOOLS)],",
+   "new": "PyVal::List(v) => &v[..],",
+   "why": "工具数不截 24 ⇒ 清单长度失控",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-empty-name",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "        if name.is_empty() {\n            continue;\n        }",
+   "new": "        if name.len() > 1000 {\n            continue;\n        }",
+   "why": "空工具名不再跳过 ⇒ 清单出现无名项",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-desc-default",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "        let desc = match f.get(\"description\") {\n            Some(PyVal::Str(d)) => d.clone(),\n            _ => String::new(),\n        };",
+   "new": "        let desc = match f.get(\"description\") {\n            Some(PyVal::Str(d)) => d.clone(),\n            _ => \"undefined\".to_owned(),\n        };",
+   "why": "缺 description 时写出 undefined 字样",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-keep-trigger",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "if desc_keep_trigger_on(env) {",
+   "new": "if false && desc_keep_trigger_on(env) {",
+   "why": "触发条件保底不再执行 ⇒ 压缩后描述过短",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-desc-cap",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "let cap = max_desc_chars(env)?;",
+   "new": "let cap = max_desc_chars(env)? + 1;",
+   "why": "描述截断上限多 1 字 ⇒ 自定义截断用例漂移",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-param-cap",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "py_slice(&params_s, 0, Some(max_params_chars(env)?))",
+   "new": "py_slice(&params_s, 0, Some(10))",
+   "why": "参数摘要被硬截到 10 字 ⇒ 必填/类型信息丢失",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-raw-dict",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "if tool_schema_raw_on(env) && matches!(item.params, PyVal::Dict(_)) {",
+   "new": "if tool_schema_raw_on(env) && matches!(item.params, PyVal::List(_)) {",
+   "why": "raw schema 开关失效 ⇒ 仍走压缩摘要",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-head-off",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "let head_mode = tool_order_head(env);",
+   "new": "let head_mode = false;",
+   "why": "工具块永远放尾部 ⇒ head 模式失效",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-above-swap",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "let above = if head_mode {\n        \"下面清单里的\"\n    } else {\n        \"上面的\"\n    };",
+   "new": "let above = if head_mode {\n        \"上面的\"\n    } else {\n        \"下面清单里的\"\n    };",
+   "why": "清单方向词反了 ⇒ 模型被指去错误方向",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-scaffold-invert",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "if !tool_scaffold_on(env) {",
+   "new": "if tool_scaffold_on(env) {",
+   "why": "脚手架开关取反 ⇒ 默认 path 反而清空 no_tools",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-exname-always",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "    let ex_name = if tool_example_fake_on(env) {\n        \"plus_one\".to_owned()\n    } else {\n        names[0].clone()\n    };",
+   "new": "    let ex_name = names[0].clone();",
+   "why": "假示例开关失效 ⇒ 示例直接用真实工具名",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-fam-empty",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "        Some(s) => s,",
+   "new": "        Some(_) => String::new(),",
+   "why": "家族骨架被清空 ⇒ 有官方信封的模型退化成空输出格式",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-hint-scaffold",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "if tool_need_hint_on(env) && tool_scaffold_on(env) {",
+   "new": "if tool_need_hint_on(env) {",
+   "why": "scaffold 关掉时仍塞触发条件提示 ⇒ 与开关语义矛盾",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-soft-swap",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "        hint = if soft_protocol_on(env) {\n            hint_soft.to_owned()\n        } else {\n            hint_strict.to_owned()\n        };",
+   "new": "        hint = if soft_protocol_on(env) {\n            hint_strict.to_owned()\n        } else {\n            hint_soft.to_owned()\n        };",
+   "why": "软/硬协议提示反了（soft 开时又回到禁止句）",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-plan-todo",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "let has_todo = low.iter().any(|n| n == \"todowrite\");",
+   "new": "let has_todo = false;",
+   "why": "todowrite 指引不再出现 ⇒ 多步任务不规划",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-extra-join",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "format!(\"{hint}\\n{extra}\\n\")",
+   "new": "format!(\"{hint}{extra}\")",
+   "why": "extra prompt 与上文黏在一起 ⇒ 少两个换行",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-tail-order",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "\"可用工具：\\n{listing}\\n{no_tools}\\n{hint}\\n{skeleton}\"",
+   "new": "\"{skeleton}\\n{no_tools}\\n{hint}\\n可用工具：\\n{listing}\"",
+   "why": "tail 模式的段落顺序反了（协议跑到清单前）",
+   "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "in-head-order",
+   "file": "rs/src/prompt/instructions.rs",
+   "old": "\"{skeleton}\\n{no_tools}\\n{hint}\\n可用工具：\\n{listing}\"",
+   "new": "\"可用工具：\\n{listing}\\n{no_tools}\\n{hint}\\n{skeleton}\"",
+   "why": "head 模式的段落顺序反了（清单跑到协议前）",
+   "test": "prompt_instructions_vectors"
   }
  ]
 }
