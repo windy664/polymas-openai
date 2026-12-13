@@ -2,11 +2,12 @@ name: Tests
 run-name: Tests
 
 # ═══════════════════════════════════════════════════════════════════════
-# 五个 job，一个 job 一件事。
+# 六个 job，一个 job 一件事。
 # ⭐ job / step 标题一律用英文：GitHub 侧栏按标题宽度排版，中文更宽容易错行、看起来乱。
 #
 #   changes      Detect changes      判断这次改动要不要跑真上游冒烟（省账号会话）
 #   offline      Offline checks      离线判据（不联网）               每次 push / PR 都跑
+#   rust         Rust checks         cargo fmt / clippy / test         每次 push / PR 都跑（影子期）
 #   mutation     Mutation tests      变异测试（把实现改坏，看判据会不会红）
 #   smoke        Live smoke + score  真上游冒烟 + agent 能力评分       改了代码才跑
 #   proto_matrix Protocol matrix     各模型协议转换冒烟（真上游）
@@ -26,7 +27,7 @@ run-name: Tests
 
 on:
   push:
-    branches: [master, refactor/ts]
+    branches: [master, refactor/ts, refactor2/rs]
   pull_request:
   schedule:
     - cron: "30 19 * * *"   # 每晚 03:30（北京时间）跑一次 full
@@ -165,12 +166,77 @@ jobs:
           fi
 
   # ─────────────────────────────────────────────────────────────────────
+  # ⑥ Rust 判据（L1 单元 / L2 对拍 / L3 端到端，一次 cargo test 全跑）
+  #    工具链版本由 rs/rust-toolchain.toml 决定（rustup 会自动装），不需要第三方 action。
+  #    ⚠️ 与 offline job 是**并行**关系、不是替代：offline 验 TS（生产还在跑），
+  #        rust 验 Rust（影子期）。两条都绿才叫「等价」。
+  #    ⚠️ 不给它加 paths 过滤：被路径过滤跳过的 workflow 会让关联检查一直挂起。
+  # ─────────────────────────────────────────────────────────────────────
+  rust:
+    name: Rust checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rs/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rs/Cargo.lock') }}
+      # 期望表守门：表必须**由生成器产出**（人不许手改期望值）。
+      # 手改表会让「期望」与「独立实现」脱钩 ⇒ 这里 --check 直接判漂移。
+      # ⭐ tags 的期望表由 **TS 实现**产出（搬迁契约就是「在跑的那份」）⇒ 需要 node。
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: Vectors tables up to date
+        run: |
+          python3 tools/gen_cas_vectors.py --check
+          python3 tools/gen_pyjson_vectors.py --check
+          node tools/gen_tag_vectors.mjs --check
+          node tools/gen_native_vectors.mjs --check
+          node tools/gen_bare_vectors.mjs --check
+          node tools/gen_index_vectors.mjs --check
+          node tools/gen_upstream_vectors.mjs --check
+          node tools/gen_pytext_vectors.mjs --check
+          node tools/gen_kgcrypto_vectors.mjs --check
+          node tools/gen_upstream2_vectors.mjs --check
+          node tools/gen_refresh_vectors.mjs --check
+          node tools/gen_openai_vectors.mjs --check
+          node tools/gen_log_vectors.mjs --check
+          node tools/gen_log_io_vectors.mjs --check
+          node tools/gen_server_vectors.mjs --check
+          node tools/gen_prompt_switches_vectors.mjs --check
+      # 格式守门：fmt 单独跑不会失败，必须 --check 才把「格式不一致」当错误退出
+      - name: Format check
+        working-directory: rs
+        run: cargo fmt --all -- --check
+      # 警告即失败：任何 clippy warning 都拦住，别让坏味道混进主干
+      - name: Clippy
+        working-directory: rs
+        run: cargo clippy --all-targets -- -D warnings
+      # L1 + L2 + L3 一次跑完（测试不在 release 模式编译）
+      - name: Unit + parity + e2e
+        working-directory: rs
+        run: cargo test --all-targets
+
+  # ─────────────────────────────────────────────────────────────────────
   # ③ 变异测试（纪律⑧：每写一条判据，先确认它能红）
-  #    ⚠️ 不阻塞合并（每个套件 continue-on-error）⇒ **绿勾 ≠ 通过，必须看汇总数字**
-  #    ⚠️ 2026-12-06 起只有三个套件（24 个变异）：Python 网关删除后，
-  #       靠「TS↔Python 对拍判据」的 12 个套件一并退役了；
-  #       2026-12-06 晚新增 hist_oldproto（入站旧协议清洗，8 个变异）——
-  #       ⭐ 用户要求「所有测试都在 workflow 里跑，不在本机跑」⇒ 原先手工验的变异全部搬进来。
+  #    ✅ **绿勾 == 通过**（2026-12-12 起）：每个套件 step 仍 continue-on-error（只为把 7 个
+  #       套件都跑完、都进汇总），但末尾 "Summarize mutation results" 一步统一裁定：
+  #       任一套件日志里没有「结果: PASS」⇒ ::error + exit 1 ⇒ workflow 红。
+  #    ⚠️ **数字必须看汇总表**：红/抓住 = 总数、逃逸 0、崩溃 0、还原不一致 0 才算数。
+  #    📊 2026-12-13 实测：**8 个套件 / 149 个变异**
+  #       bareargs 5 · family_prompt 8 · hist_oldproto 8 · kimi_hist 8 ·
+  #       native_proto 15 · smoke_tier 8 · ts_gateway 11 · rust_all 86
+  #       rust_all 拆分：openai 24 · log 25 · log_io 11 · server_idle 9 · prompt_switches 17
+  #       （数字来自 tools/fixtures/*_spec.json，改 spec 就同步改这里）
+  #    ⭐ openai_rs 是唯一的 **Rust** 套件（cargo test --test openai_vectors）：
+  #       它验的是「客户端看得见的字节」，改坏任何一处都必须红。
+  #    ⭐ 用户要求「所有测试都在 workflow 里跑，不在本机跑」⇒ 原先手工验的变异全部搬进来。
   # ─────────────────────────────────────────────────────────────────────
   mutation:
     name: Mutation tests
@@ -215,6 +281,22 @@ jobs:
         run: |
           set -o pipefail
           python3 -u tools/mut_bareargs.py 2>&1 | tee mut_bareargs.log
+      # ⭐ 唯一的 Rust 套件：需要 cargo（rustup 已随 runner 自带，版本由 rs/rust-toolchain.toml 钉住）。
+      #    缓存与 rust job 共用同一个 key，避免这条 step 每次都从零编 reqwest/rustls。
+      - name: Cache cargo for rust mutation
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rs/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rs/Cargo.lock') }}
+      - name: "Mutation: rust_all"
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          # 一个命令跑**全部** Rust 套件（openai_vectors + log_vectors …），规格见 tools/fixtures/mut_rs_spec.json
+          python3 -u tools/mut_rs.py 2>&1 | tee mut_rust_all.log
       - name: Summarize mutation results
         if: always()
         run: |
@@ -226,7 +308,7 @@ jobs:
             echo ""
             echo "| 套件 | 结论 | 数字 |"
             echo "|---|---|---|"
-            for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist family_prompt bareargs; do
+            for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist family_prompt bareargs rust_all; do
               f="mut_$s.log"
               if [ ! -e "$f" ]; then
                 echo "| $s | **没跑** | 日志不存在（step 没启动 / 被取消） |"
@@ -244,7 +326,7 @@ jobs:
           #    上面三个变异 step 仍是 continue-on-error（要跑完所有套件、都要汇总），
           #    由这里统一裁定 —— 以前没有这一步 ⇒ workflow 永远绿，"是否通过"只能靠人肉看数字。
           rc=0
-          for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist family_prompt bareargs; do
+          for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist family_prompt bareargs rust_all; do
             f="mut_$s.log"
             if [ ! -e "$f" ]; then
               echo "::error title=变异测试没跑::$s 的日志不存在（step 没启动 / 被取消）"

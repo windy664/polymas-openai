@@ -567,7 +567,11 @@ export async function handleChatNonStream(
     }
   }
 
+  // ⭐⭐ 2026-12-13 二次事故：思考通道同样会被上游灌成片闭合标签（客户端存历史 ⇒ 毒饵回流）
+  //   ⇒ 与正文同一套塌陷；纪律⑦：不留任何标记，只把数字记进请求日志
   if (reasoning) {
+    const rg = collapseStrayClosers(reasoning);
+    if (rg.n > 0) { loopClosers += rg.n; reasoning = rg.out; }
     msg.set("reasoning_content", sanitizeReasoning(stripProviderDecoration(reasoning)));
   }
   if (reasoning) {

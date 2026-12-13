@@ -150,6 +150,32 @@ export async function handleChatStream(
   const loopGuard = new NativeLoopGuard();
   let loopClosers = 0;
   let loopCut = 0;
+  // ⭐⭐ 2026-12-13 二次事故（用户报「还在无限吐 DSML」）：**思考通道**同样会成片吐闭合标签。
+  //   旧行为：思考只做 stripProviderDecoration 就原样推给客户端 ⇒
+  //     ① 客户端把思考存进历史 ⇒ 下一轮当历史喂回上游（毒饵回流）；
+  //     ② 熔断也没扫思考 ⇒ 真正的无限流照样把请求挂到 400 秒以上。
+  //   ⇒ 思考与正文用**同一套规则**：同一个成片阈值、同一个熔断阈值，不另设。
+  let rPending = "";
+  // 比一个标签的最大长度（9 码点）大 ⇒ 跨 chunk 的连片也能在缓冲里凑齐
+  const REASON_HOLD = 64;
+  /** 吃一个思考 chunk，返回可立刻下发的安全前缀（已塌陷；可能为空串） */
+  const drainReasoning = (chunk: string): string => {
+    rPending += chunk;
+    loopGuard.scan(chunk); // 只负责计数与 tripped；break 由调用方判 loopGuard.tripped
+    const rg = collapseStrayClosers(rPending);
+    if (rg.n > 0) { loopClosers += rg.n; rPending = rg.out; }
+    const n = pyLen(rPending);
+    if (n <= REASON_HOLD) return "";
+    const head = pySlice(rPending, 0, n - REASON_HOLD);
+    rPending = pySlice(rPending, n - REASON_HOLD);
+    return head;
+  };
+  /** 收尾：把思考缓冲里剩下的吐干净（此时已塌陷过） */
+  const takeReasoningTail = (): string => {
+    const t = rPending;
+    rPending = "";
+    return t;
+  };
 
   /** 单轮取答复：思考实时推给客户端，正文缓冲（agent 协议必须等末尾才完整） */
   const runOnce = async (
@@ -170,8 +196,11 @@ export async function handleChatStream(
       if (!pyTruthy(text as PyVal)) continue;
       if (kind === "reasoning") {
         rawReasoning.push(text as string);
+        // ⭐ 思考也要塌陷 + 熔断（否则毒标签从思考通道直接进客户端历史）
+        const safe = drainReasoning(text as string);
+        if (loopGuard.tripped) { loopCut = 1; break; }
         // ⚠️ 平台装饰（思考开头就挂着「（AI生成）」）先去掉
-        const keep = gate.feed(stripProviderDecoration(text as string));
+        const keep = safe ? gate.feed(stripProviderDecoration(safe)) : "";
         if (keep) {
           sink.write(openaiChunk(keep, true, deps.now));
           sink.flush();
@@ -183,6 +212,17 @@ export async function handleChatStream(
         buf.push(text as string);
         // ⭐ 熔断：连片到阈值就停止读上游（否则"无限的"闭合标签会把请求永远挂住）
         if (loopGuard.scan(text as string)) { loopCut = 1; break; }
+      }
+    }
+    const rTail = takeReasoningTail();
+    if (rTail) {
+      const k = gate.feed(stripProviderDecoration(rTail));
+      if (k) {
+        sink.write(openaiChunk(k, true, deps.now));
+        sink.flush();
+        const now = deps.now();
+        tFirstR = tFirstR !== null ? tFirstR : now;
+        tLastR = now;
       }
     }
     const tail = gate.flush();
@@ -312,7 +352,10 @@ export async function handleChatStream(
         if (!pyTruthy(text as PyVal)) continue;
         if (kind === "reasoning") {
           rawReasoning.push(text as string);
-          const out = stripProviderDecoration(text as string);
+          // ⭐ 与协议路径同一套：思考也塌陷 + 熔断（这条路径是「上游吐一段就转一段」）
+          const safe = drainReasoning(text as string);
+          if (loopGuard.tripped) { loopCut = 1; break; }
+          const out = safe ? stripProviderDecoration(safe) : "";
           if (out) {
             sink.write(openaiChunk(out, true, deps.now));
             sink.flush();
@@ -337,6 +380,17 @@ export async function handleChatStream(
             sink.write(openaiChunk(h2, false, deps.now));
             sink.flush();
           }
+        }
+      }
+      const rTail2 = takeReasoningTail();
+      if (rTail2) {
+        const out = stripProviderDecoration(rTail2);
+        if (out) {
+          sink.write(openaiChunk(out, true, deps.now));
+          sink.flush();
+          const now = deps.now();
+          tFirstR = tFirstR !== null ? tFirstR : now;
+          tLastR = now;
         }
       }
       const tail2 = stripProviderDecoration(pending);

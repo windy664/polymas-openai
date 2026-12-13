@@ -731,6 +731,9 @@ async function main() {
     POLYMAS_TRACE_DIR: join(dirLoop, "trace"),
   });
   const LOOP_REAL = "结论：文件读完了。";
+  // 思考通道那条用例的前缀（正文与思考必须分得开，否则判据分不清塌陷打在哪条通道）
+  const LOOP_REASON_PREFIX = "思考开头。";
+  const LOOP_REASON_N = 100;
   const LOOP_B = String.fromCharCode(0xFF5C);
   const LOOP_CL = "</" + LOOP_B + "DSML" + LOOP_B + ">";
   const loopChunk = sse([["ANSWER", LOOP_REAL + "\n" + LOOP_CL.repeat(2000)]]);
@@ -765,6 +768,72 @@ async function main() {
       if (typeof delta.content === "string") loopContent += delta.content;
     } catch { /* 非 JSON 帧忽略 */ }
   }
+  // ── [14b] 同一条事故的**思考通道**（2026-12-13 二次事故：用户报「还在无限吐 DSML」）──
+  //   旧行为：思考只做 stripProviderDecoration 就推给客户端 ⇒ 客户端存历史 ⇒ 毒饵回流；
+  //   熔断也只看正文 ⇒ 真·无限流照样挂 400 秒以上。这一格验「思考也塌陷」。
+  //   ⚠️ 用 100 个（< 熔断阈值 512）⇒ 只塌陷不熔断，正文照常到，两条通道的判据互不混。
+  const loopReasonChunk = sse([
+    ["REASONING", LOOP_REASON_PREFIX + LOOP_CL.repeat(LOOP_REASON_N)],
+    ["ANSWER", LOOP_REAL],
+  ]);
+  stLoop.sseChunks = [loopReasonChunk];
+  const rLoop3 = await call(baseLoop, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", stream: true,
+      messages: [{ role: "user", content: "读 a.txt" }], tools: toolsRead },
+  });
+  let loopReason = "";
+  let loopReasonBody = "";
+  for (const line of (rLoop3.text || "").split("\n")) {
+    if (!line.startsWith("data: ")) continue;
+    const body = line.slice(6).trim();
+    if (body === "[DONE]") continue;
+    try {
+      const d = JSON.parse(body);
+      const delta = ((d.choices || [])[0] || {}).delta || {};
+      if (typeof delta.reasoning_content === "string") loopReason += delta.reasoning_content;
+      if (typeof delta.content === "string") loopReasonBody += delta.content;
+    } catch { /* 非 JSON 帧忽略 */ }
+  }
+  out.stray_closers_reasoning = {
+    status: rLoop3.status,
+    text: rLoop3.text,
+    reasoning: loopReason,
+    content: loopReasonBody,
+    hasDone: (rLoop3.text || "").indexOf("data: [DONE]") >= 0,
+  };
+
+  // ── [14c] 同一事故的**非流式**路径（chat.ts 的 reasoning 组装）──
+  //   ⚠️ 非流式没有「流式缓冲」可借，塌陷是在组装 reasoning_content 那一步做的 ⇒ 必须单独钉。
+  const rLoop4 = await call(baseLoop, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3",
+      messages: [{ role: "user", content: "读 a.txt" }], tools: toolsRead },
+  });
+  out.stray_closers_reasoning_nonstream = {
+    status: rLoop4.status,
+    json: safeJson(rLoop4.text),
+    text: rLoop4.text,
+  };
+
+  // ── [14d] 思考通道**超熔断阈值**（600 ≥ 512）：熔断器必须连思考一起数 ──
+  //   期望：停止读上游 ⇒ 正文为空 ⇒ 如实 502（而不是让客户端挂在那儿看「无限的」标签）
+  const LOOP_REASON_BIG = 600;
+  stLoop.sseChunks = [sse([
+    ["REASONING", LOOP_REASON_PREFIX + LOOP_CL.repeat(LOOP_REASON_BIG)],
+    ["ANSWER", LOOP_REAL],
+  ])];
+  const rLoop5 = await call(baseLoop, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", stream: true,
+      messages: [{ role: "user", content: "读 a.txt" }], tools: toolsRead },
+  });
+  out.stray_closers_reasoning_cut = {
+    status: rLoop5.status,
+    text: rLoop5.text,
+    hasDone: (rLoop5.text || "").indexOf("data: [DONE]") >= 0,
+  };
+
   const logLoop = [];
   try {
     for (const line of readFileSync(envLoop.POLYMAS_LOG_FILE, "utf8").split("\n")) {
