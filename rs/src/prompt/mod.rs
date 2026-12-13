@@ -5,4 +5,5 @@
 
 pub mod family;
 pub mod retry;
+pub mod schema;
 pub mod switches;

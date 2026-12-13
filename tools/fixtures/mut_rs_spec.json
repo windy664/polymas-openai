@@ -1024,6 +1024,142 @@
    "new": "Self::Dsml => \"DSML\",",
    "why": "历史呈现标签大小写漂移 ⇒ 调用方按 \"dsml\" 比较时失效",
    "test": "prompt_family_vectors"
+  },
+  {
+   "label": "sc-toolfn-flat",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "        _ => d.clone(),",
+   "new": "        _ => PyDict::new(),",
+   "why": "扁平形状（没有 function 键）退化成空字典 ⇒ 扁平工具全部匿名",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-declared-limit",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "for t in items.iter().take(64) {",
+   "new": "for t in items.iter() {",
+   "why": "白名单不截 64 ⇒ 客户端塞多少工具都进清单",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-declared-dedup",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "            && !n.is_empty()\n            && !out.iter().any(|x| x == n)",
+   "new": "            && !n.is_empty()",
+   "why": "不再去重 ⇒ 同名工具重复进白名单",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-enum-bool-true",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "PyVal::Bool(true) => \"true\".to_owned(),",
+   "new": "PyVal::Bool(true) => \"True\".to_owned(),",
+   "why": "枚举里的布尔值按 Python 写 ⇒ <True|…> 与 JSON 取值不一致",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-enum-len-ge",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "if s.is_empty() || py_len(&s) > MAX_ENUM_VALUE_CHARS {",
+   "new": "if s.is_empty() || py_len(&s) >= MAX_ENUM_VALUE_CHARS {",
+   "why": "字符上限从「超过」变「达到」⇒ 恰好 40 字的合法取值被丢",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-enum-unsafe-all",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "if s.chars().any(|c| ENUM_UNSAFE.contains(&c)) {",
+   "new": "if s.chars().all(|c| ENUM_UNSAFE.contains(&c)) {",
+   "why": "脏值判定从「任一个」变「全部」⇒ 含一个竖线/尖括号也能漏过",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-enum-extra-ge",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "    if extra > 0 {",
+   "new": "    if extra >= 0 {",
+   "why": "没超出也追加 …+0 ⇒ 所有枚举后缀都被污染",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-prop-nondict",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "    let PyVal::Dict(d) = prop else {\n        return \"any\".to_owned();\n    };",
+   "new": "    let PyVal::Dict(d) = prop else {\n        return \"object\".to_owned();\n    };",
+   "why": "非 dict 的 prop 从 any 变 object ⇒ 类型摘要凭空多出 object",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-prop-array-space",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "                format!(\"array<{it}>\")",
+   "new": "                format!(\"array<{it} >\")",
+   "why": "array<…> 里多一个空格 ⇒ 客户端照抄成非法类型",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-paramdesc-ge",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "    if py_len(&s) > limit {",
+   "new": "    if py_len(&s) >= limit {",
+   "why": "截断阈值从「超过」变「达到」⇒ 恰好 40 字的描述被截",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-paramdesc-nomark",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "        return format!(\"{}…\", py_rstrip(&py_slice(&s, 0, Some(limit as i64))));",
+   "new": "        return format!(\"{}\", py_rstrip(&py_slice(&s, 0, Some(limit as i64))));",
+   "why": "截断后不带省略号 ⇒ 看不出描述被砍过",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-deep-depth",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "            && depth < 2",
+   "new": "                && depth < 1",
+   "why": "嵌套展开只做一层 ⇒ array<{b:array<object>}> 退化成 object",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-deep-req-sep",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "                    inner.push('|');",
+   "new": "                        inner.push(';');",
+   "why": "子字段必填列表的分隔符从竖线变分号 ⇒ 类型摘要契约漂移",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-compact-req-filter",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "                PyVal::Str(s) if items.has(s) => Some(s.clone()),",
+   "new": "                PyVal::Str(s) => Some(s.clone()),",
+   "why": "不存在的 required 名也塞进 required ⇒ 客户端校验必然失败",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-compact-sem-sep",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "out.set(r.clone(), PyVal::Str(format!(\"{base} | {d}\")));",
+   "new": "out.set(r.clone(), PyVal::Str(format!(\"{base}|{d}\")));",
+   "why": "语义锚点分隔符少空格 ⇒ 与 TS 输出不逐字一致",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-compact-required-key",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "        let rk = if items.has(\"required\") {",
+   "new": "        let rk = if false && items.has(\"required\") {",
+   "why": "参数名撞 required 时不改挂 *required ⇒ 属性被数组覆盖",
+   "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "sc-fallback-truthy",
+   "file": "rs/src/prompt/schema.rs",
+   "old": "    if !py_truthy(params) {",
+   "new": "    if params.is_none() {",
+   "why": "空串/0/false/空容器不再直接返回空 ⇒ 兜底 dump 出无意义值",
+   "test": "prompt_schema_vectors"
   }
  ]
 }
