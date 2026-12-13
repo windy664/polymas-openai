@@ -1160,6 +1160,166 @@
    "new": "    if params.is_none() {",
    "why": "空串/0/false/空容器不再直接返回空 ⇒ 兜底 dump 出无意义值",
    "test": "prompt_schema_vectors"
+  },
+  {
+   "label": "de-lead-cap",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "pub const LEAD_CAP: i64 = 120;",
+   "new": "pub const LEAD_CAP: i64 = 100;",
+   "why": "lead 截断上限写错 ⇒ 首段摘要长度与 TS 不一致",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-desc-min",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "pub const DESC_MIN_CHARS: i64 = 220;",
+   "new": "pub const DESC_MIN_CHARS: i64 = 200;",
+   "why": "保底字数写错 ⇒ 补触发词的阈值漂移",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-trunc-sep",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "if p as f64 > limit as f64 * 0.5 {",
+   "new": "if p as f64 > limit as f64 * 2.0 {",
+   "why": "逗号/冒号优先切点不再触发 ⇒ 截断切在半个单词里",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-trunc-sp",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "if sp as f64 > limit as f64 * 0.6 {",
+   "new": "if sp as f64 > limit as f64 * 100.0 {",
+   "why": "空格回退不再触发 ⇒ 无标点时切在半个单词里",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-clean-ws",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "clean_ws_re().replace_all(&out, \" \")",
+   "new": "clean_ws_re().replace_all(&out, \"\")",
+   "why": "多空白塌陷成空串而不是一个空格 ⇒ 单词黏在一起",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-clean-punct",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "clean_punct_re().replace_all(&out, \"${1}\")",
+   "new": "clean_punct_re().replace_all(&out, \"${1}${1}\")",
+   "why": "标点被复制一份 ⇒ \"notation.\" 变 \"notation..\"",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-clause-filter",
+   "file": "rs/src/prompt/desc.rs",
+   "old": ".filter(|p| has_strong(p) || has_weak(p) || has_literal(p))",
+   "new": ".filter(|p| has_strong(p))",
+   "why": "子句只保留强约束 ⇒ 弱约束/字面量子句被丢掉",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-bound-before",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "        let before_ok = text[..m.start()]\n            .chars()\n            .next_back()\n            .is_none_or(|c| !is_word(c));",
+   "new": "        let before_ok = true;",
+   "why": "词边界只看右侧 ⇒ \"必须must\" 这类中文前缀被误判成强约束",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-literal-paren",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "ci(&format!(r\"\\({S_CLASS}*Recommended{S_CLASS}*\\)\"))",
+   "new": "ci(&format!(r\"\\({S_CLASS}*NotRecommended{S_CLASS}*\\)\"))",
+   "why": "(Recommended) 不再算字面量证据 ⇒ 该句优先级从 70 掉到 0",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-name-anchor",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "Regex::new(r\"^[A-Za-z][A-Za-z0-9_.-]{0,30}\\z\")",
+   "new": "Regex::new(r\"^[A-Za-z][A-Za-z0-9_.-]{0,30}\")",
+   "why": "名字正则丢了结尾锚 ⇒ \"has space: desc\" 被当成具名项",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-listy-threshold",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "let listy = lines.len() >= 2 && list_hits >= 2.max(lines.len() - 1);",
+   "new": "let listy = lines.len() >= 2 && list_hits >= 1.max(lines.len() - 1);",
+   "why": "列表判定放宽 ⇒ 两条线里只有一条是列表项也被当成列表块",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-catalog-half",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "let catalog = !bodies.is_empty() && named >= 1.max(bodies.len() / 2);",
+   "new": "let catalog = !bodies.is_empty() && named >= bodies.len();",
+   "why": "枚举清单要求全部具名 ⇒ 2/3 具名的列表退回普通列表",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-listbody-space",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "                    kind: \"list_body\".to_owned(),\n                    text: body.clone(),",
+   "new": "                    kind: \"list_body\".to_owned(),\n                    text: format!(\"{body} \"),",
+   "why": "list_body 文本多一个尾空格 ⇒ 单元文本不再逐字一致",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-fact-prio",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "                    prio: P_FACT,",
+   "new": "                    prio: P_WEAK,",
+   "why": "事实句被当成弱约束 ⇒ 分层预算顺序与保留结果全变",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-compress-cap",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "let cap = used + share[i];",
+   "new": "let cap = used + share[i] + 1;",
+   "why": "每层额度多给 1 字 ⇒ 紧预算下多塞一个单元",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-compress-fact-sort",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "idxs.sort_by_key(|&j| py_len(&units_per[i][j].text));",
+   "new": "idxs.sort_by_key(|&j| std::cmp::Reverse(py_len(&units_per[i][j].text)));",
+   "why": "事实层从短到长变成长到短 ⇒ 紧预算保留的事实句不同",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-compress-outorder",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "        order.sort_unstable();",
+   "new": "        order.sort_unstable_by(|a, b| b.cmp(a));",
+   "why": "输出不再按文档顺序 ⇒ 同工具内单元倒序",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-keep-dup",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "!head.is_empty() && !compressed.contains(&head)",
+   "new": "!head.is_empty()",
+   "why": "已出现在压缩结果里的句子又被补一遍 ⇒ 描述重复",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-keep-order",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "for s in first.into_iter().chain(rest) {",
+   "new": "for s in rest.into_iter().chain(first) {",
+   "why": "先补普通句再补触发句 ⇒ 触发条件可能挤不进去",
+   "test": "prompt_desc_vectors"
+  },
+  {
+   "label": "de-sent-punct",
+   "file": "rs/src/prompt/desc.rs",
+   "old": "if !\".!?:;\".contains(&py_last_char(&t))",
+   "new": "if !\".:\".contains(&py_last_char(&t))",
+   "why": "感叹号/问号/分号被当成缺句号 ⇒ 句子被多补一个点",
+   "test": "prompt_desc_vectors"
   }
  ]
 }
