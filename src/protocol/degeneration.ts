@@ -56,6 +56,9 @@ const STRAY_CLOSER_RE = new RegExp(CLOSER_SRC, "g");
 const TOKEN_SRC = "(?:" + CLOSER_SRC + "|" + OPEN_SRC + "|" + FRAG_SRC + ")";
 const STRAY_TOKEN_RE = new RegExp(TOKEN_SRC, "g");
 
+/** 空开标签：`<｜DSML｜>` / `<｜DSML｜ >` / `<爪DSML>` —— 没有名字也没有属性 */
+const BARE_OPEN_RE = new RegExp("^<[ \\t]*" + JUNK + "DSML" + JUNK + "[ \\t]*>$");
+
 /** STRAY_CLOSER_MIN_RUN 个以上连写（记号之间允许空白/换行） */
 const STRAY_RUN_RE = new RegExp("(?:[ \\t\\r\\n]*" + TOKEN_SRC + "){"
   + String(STRAY_CLOSER_MIN_RUN) + ",}", "g");
@@ -116,8 +119,19 @@ export function collapseStrayClosers(text: string): { out: string; n: number } {
       while (j + 1 < tokKind.length && /^[ \t\r\n]*$/.test(text.slice(tokEnd[j], tokStart[j + 1]))) j += 1;
       const size = j - i + 1;
       let frags = 0;
-      for (let k = i; k <= j; k++) if (tokKind[k] === 2) frags += 1;
-      if (size >= STRAY_CLOSER_MIN_RUN && frags > 0) {
+      let opens = 0;
+      let bare = 0;
+      for (let k = i; k <= j; k++) {
+        if (tokKind[k] === 2) frags += 1;
+        if (tokKind[k] === 0) {
+          opens += 1;
+          if (BARE_OPEN_RE.test(text.slice(tokStart[k], tokEnd[k]))) bare += 1;
+        }
+      }
+      // ⭐⭐ 2026-12-13 15:30 用户实测的新形状：成片的**空开标签**（<｜DSML｜> / <｜DSML｜ calls> 交替，
+      //   一个闭合都没有、也没有残片）—— 旧两条规则都抓不到。合法嵌套里的开标签都带名字或属性。
+      const openSoup = size >= STRAY_CLOSER_MIN_RUN && opens === size && bare > 0;
+      if ((size >= STRAY_CLOSER_MIN_RUN && frags > 0) || openSoup) {
         for (let k = i; k <= j; k++) deleted[k] = 1;
       }
       i = j + 1;

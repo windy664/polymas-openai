@@ -66,18 +66,6 @@
   "new": "    const rg = { out: reasoning, n: 0 };\n    if (rg.n > 0) { loopClosers += rg.n; reasoning = rg.out; }"
  },
  {
-  "label": "s_soup_open_frag_off",
-  "file": "src/protocol/degeneration.ts",
-  "old": "const TOKEN_SRC = \"(?:\" + CLOSER_SRC + \"|\" + OPEN_FRAG_SRC + \"|\" + FRAG_SRC + \")\";",
-  "new": "const TOKEN_SRC = \"(?:\" + CLOSER_SRC + \"|\" + FRAG_SRC + \")\";"
- },
- {
-  "label": "s_soup_bare_frag_off",
-  "file": "src/protocol/degeneration.ts",
-  "old": "const TOKEN_SRC = \"(?:\" + CLOSER_SRC + \"|\" + OPEN_FRAG_SRC + \"|\" + FRAG_SRC + \")\";",
-  "new": "const TOKEN_SRC = \"(?:\" + CLOSER_SRC + \"|\" + OPEN_FRAG_SRC + \")\";"
- },
- {
   "label": "s_junk_char_closer_off",
   "file": "src/protocol/degeneration.ts",
   "old": "const JUNK = \"[^<>\\\\s]{0,4}\";",
@@ -88,5 +76,17 @@
   "file": "src/protocol/degeneration.ts",
   "old": "    if (k === 1 && depth > 0) { depth -= 1; continue; }",
   "new": "    if (k === 1 && depth > 99999) { depth -= 1; continue; }"
+ },
+ {
+  "label": "s_frag_never_matches",
+  "file": "src/protocol/degeneration.ts",
+  "old": "const FRAG_SRC = JUNK + \"DSML\" + JUNK + \"[ \\\\t]*>\";",
+  "new": "const FRAG_SRC = \"(?!)\";"
+ },
+ {
+  "label": "s_open_soup_off",
+  "file": "src/protocol/degeneration.ts",
+  "old": "      const openSoup = size >= STRAY_CLOSER_MIN_RUN && opens === size && bare > 0;",
+  "new": "      const openSoup = false; // 变异：不认空开标签汤"
  }
 ]
