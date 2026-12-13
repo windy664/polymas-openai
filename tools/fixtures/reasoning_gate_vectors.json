@@ -1,0 +1,537 @@
+{
+  "maxReasoning": [
+    {
+      "input": null,
+      "expect": 0
+    },
+    {
+      "input": "",
+      "expect": 0
+    },
+    {
+      "input": "0",
+      "expect": 0
+    },
+    {
+      "input": "5",
+      "expect": 5
+    },
+    {
+      "input": " 7 ",
+      "expect": 7
+    },
+    {
+      "input": "x",
+      "expect": 0
+    },
+    {
+      "input": "-3",
+      "expect": -3
+    },
+    {
+      "input": "1_0",
+      "expect": 10
+    },
+    {
+      "input": "﻿7",
+      "expect": 7
+    }
+  ],
+  "strip": [
+    {
+      "input": "",
+      "out": "",
+      "n": 0
+    },
+    {
+      "input": "hello",
+      "out": "hello",
+      "n": 0
+    },
+    {
+      "input": "<tool name=\"read\">x</tool>",
+      "out": "\n…（此处是上游的 JSON 草稿，已隐藏）\n",
+      "n": 1
+    },
+    {
+      "input": "a<tool name=\"read\">x</tool>b",
+      "out": "a\n…（此处是上游的 JSON 草稿，已隐藏）\nb",
+      "n": 1
+    },
+    {
+      "input": "a<tool name=\"read\">x</tool>b<tool name=\"w\">y</tool>c",
+      "out": "a\n…（此处是上游的 JSON 草稿，已隐藏）\nb\n…（此处是上游的 JSON 草稿，已隐藏）\nc",
+      "n": 2
+    },
+    {
+      "input": "<TOOL name=\"r\">x</TOOL>",
+      "out": "\n…（此处是上游的 JSON 草稿，已隐藏）\n",
+      "n": 1
+    },
+    {
+      "input": "<tool name=\"read\">unclosed",
+      "out": "\n…（此处是上游的 JSON 草稿，已隐藏）\n",
+      "n": 1
+    },
+    {
+      "input": "a<tool name=\"r\">unclosed",
+      "out": "a\n…（此处是上游的 JSON 草稿，已隐藏）\n",
+      "n": 1
+    },
+    {
+      "input": "<tool name=\"r\">x</tool >y",
+      "out": "\n…（此处是上游的 JSON 草稿，已隐藏）\ny",
+      "n": 1
+    },
+    {
+      "input": "a<tools>x</tools>b",
+      "out": "a<tools>x</tools>b",
+      "n": 0
+    },
+    {
+      "input": "<toy>x</toy>",
+      "out": "<toy>x</toy>",
+      "n": 0
+    },
+    {
+      "input": "中文<tool>x</tool>尾巴",
+      "out": "中文\n…（此处是上游的 JSON 草稿，已隐藏）\n尾巴",
+      "n": 1
+    }
+  ],
+  "sanitize": [
+    {
+      "input": "",
+      "cap": null,
+      "out": "",
+      "info": "{}"
+    },
+    {
+      "input": "  hi  ",
+      "cap": null,
+      "out": "  hi",
+      "info": "{\"cut\": false, \"shown\": 4, \"total\": 6, \"cap\": 0}"
+    },
+    {
+      "input": "  hi  ",
+      "cap": 0,
+      "out": "  hi",
+      "info": "{\"cut\": false, \"shown\": 4, \"total\": 6, \"cap\": 0}"
+    },
+    {
+      "input": "abcdef",
+      "cap": 3,
+      "out": "abc",
+      "info": "{\"cut\": true, \"shown\": 3, \"total\": 6, \"cap\": 3}"
+    },
+    {
+      "input": "abc",
+      "cap": 3,
+      "out": "abc",
+      "info": "{\"cut\": false, \"shown\": 3, \"total\": 3, \"cap\": 3}"
+    },
+    {
+      "input": "abcdef",
+      "cap": 100,
+      "out": "abcdef",
+      "info": "{\"cut\": false, \"shown\": 6, \"total\": 6, \"cap\": 100}"
+    },
+    {
+      "input": "a<tool>x</tool>b",
+      "cap": null,
+      "out": "a\n…（此处是上游的 JSON 草稿，已隐藏）\nb",
+      "info": "{\"cut\": false, \"shown\": 25, \"total\": 16, \"cap\": 0}"
+    },
+    {
+      "input": "  中文  ",
+      "cap": 1,
+      "out": "",
+      "info": "{\"cut\": true, \"shown\": 0, \"total\": 6, \"cap\": 1}"
+    },
+    {
+      "input": "xxxxxxxxxx",
+      "cap": 5,
+      "out": "xxxxx",
+      "info": "{\"cut\": true, \"shown\": 5, \"total\": 10, \"cap\": 5}"
+    }
+  ],
+  "gate": [
+    {
+      "cap": null,
+      "ops": [],
+      "state": {
+        "buf": "",
+        "sent": 0,
+        "cut": false,
+        "drafts": 0,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": false,
+        "shown": 0,
+        "total": 0
+      }
+    },
+    {
+      "cap": null,
+      "ops": [
+        {
+          "op": "feed",
+          "arg": "hi",
+          "out": ""
+        }
+      ],
+      "state": {
+        "buf": "hi",
+        "sent": 0,
+        "cut": false,
+        "drafts": 0,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": false,
+        "shown": 0,
+        "total": 99
+      }
+    },
+    {
+      "cap": null,
+      "ops": [
+        {
+          "op": "flush",
+          "out": ""
+        }
+      ],
+      "state": {
+        "buf": "",
+        "sent": 0,
+        "cut": false,
+        "drafts": 0,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": false,
+        "shown": 0,
+        "total": 99
+      }
+    },
+    {
+      "cap": null,
+      "ops": [
+        {
+          "op": "feed",
+          "arg": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "out": "xxxxxxxx"
+        },
+        {
+          "op": "flush",
+          "out": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "state": {
+        "buf": "",
+        "sent": 40,
+        "cut": false,
+        "drafts": 0,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": false,
+        "shown": 40,
+        "total": 99
+      }
+    },
+    {
+      "cap": null,
+      "ops": [
+        {
+          "op": "feed",
+          "arg": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "out": ""
+        },
+        {
+          "op": "flush",
+          "out": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "state": {
+        "buf": "",
+        "sent": 32,
+        "cut": false,
+        "drafts": 0,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": false,
+        "shown": 32,
+        "total": 99
+      }
+    },
+    {
+      "cap": null,
+      "ops": [
+        {
+          "op": "feed",
+          "arg": "a<tool name=\"r\">",
+          "out": "a"
+        },
+        {
+          "op": "feed",
+          "arg": "x</tool>b",
+          "out": "\n…（此处是上游的 JSON 草稿，已隐藏）\n"
+        },
+        {
+          "op": "flush",
+          "out": "b"
+        }
+      ],
+      "state": {
+        "buf": "",
+        "sent": 2,
+        "cut": false,
+        "drafts": 1,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": false,
+        "shown": 2,
+        "total": 99
+      }
+    },
+    {
+      "cap": null,
+      "ops": [
+        {
+          "op": "feed",
+          "arg": "a<tool name=\"r\">x",
+          "out": "a"
+        },
+        {
+          "op": "flush",
+          "out": "\n…（此处是上游的 JSON 草稿，已隐藏）\n"
+        }
+      ],
+      "state": {
+        "buf": "",
+        "sent": 1,
+        "cut": false,
+        "drafts": 1,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": false,
+        "shown": 1,
+        "total": 99
+      }
+    },
+    {
+      "cap": null,
+      "ops": [
+        {
+          "op": "feed",
+          "arg": "éééééééééééééééééééééééééééééééééééééééé",
+          "out": "éééééééé"
+        },
+        {
+          "op": "flush",
+          "out": "éééééééééééééééééééééééééééééééé"
+        }
+      ],
+      "state": {
+        "buf": "",
+        "sent": 40,
+        "cut": false,
+        "drafts": 0,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": false,
+        "shown": 40,
+        "total": 99
+      }
+    },
+    {
+      "cap": 5,
+      "ops": [
+        {
+          "op": "feed",
+          "arg": "abcdefghij",
+          "out": "abcde"
+        },
+        {
+          "op": "flush",
+          "out": ""
+        }
+      ],
+      "state": {
+        "buf": "",
+        "sent": 5,
+        "cut": true,
+        "drafts": 0,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": true,
+        "shown": 5,
+        "total": 99
+      }
+    },
+    {
+      "cap": 0,
+      "ops": [
+        {
+          "op": "feed",
+          "arg": "abcdefghij",
+          "out": ""
+        },
+        {
+          "op": "flush",
+          "out": "abcdefghij"
+        }
+      ],
+      "state": {
+        "buf": "",
+        "sent": 10,
+        "cut": false,
+        "drafts": 0,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": false,
+        "shown": 10,
+        "total": 99
+      }
+    },
+    {
+      "cap": 100,
+      "ops": [
+        {
+          "op": "feed",
+          "arg": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "out": "xxxxxxxx"
+        },
+        {
+          "op": "flush",
+          "out": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "state": {
+        "buf": "",
+        "sent": 40,
+        "cut": false,
+        "drafts": 0,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": false,
+        "shown": 40,
+        "total": 99
+      }
+    },
+    {
+      "cap": null,
+      "ops": [
+        {
+          "op": "feed",
+          "arg": "a<tool name=\"r\">x</tool>b",
+          "out": "a\n…（此处是上游的 JSON 草稿，已隐藏）\n"
+        },
+        {
+          "op": "feed",
+          "arg": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+          "out": "byyyyyyyy"
+        },
+        {
+          "op": "flush",
+          "out": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+        }
+      ],
+      "state": {
+        "buf": "",
+        "sent": 41,
+        "cut": false,
+        "drafts": 1,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": false,
+        "shown": 41,
+        "total": 99
+      }
+    },
+    {
+      "cap": null,
+      "ops": [
+        {
+          "op": "feed",
+          "arg": "",
+          "out": ""
+        },
+        {
+          "op": "flush",
+          "out": ""
+        }
+      ],
+      "state": {
+        "buf": "",
+        "sent": 0,
+        "cut": false,
+        "drafts": 0,
+        "pending": false
+      },
+      "cutInfo": {
+        "cut": false,
+        "shown": 0,
+        "total": 99
+      }
+    }
+  ],
+  "toolCalls": [
+    {
+      "calls": [],
+      "stamp": "",
+      "expect": []
+    },
+    {
+      "calls": [
+        [
+          "read",
+          "{\"p\":\"x\"}"
+        ]
+      ],
+      "stamp": "",
+      "expect": [
+        "{\"id\": \"call_0\", \"type\": \"function\", \"function\": {\"name\": \"read\", \"arguments\": \"{\\\"p\\\":\\\"x\\\"}\"}}"
+      ]
+    },
+    {
+      "calls": [
+        [
+          "a",
+          "1"
+        ],
+        [
+          "b",
+          "2"
+        ]
+      ],
+      "stamp": "S",
+      "expect": [
+        "{\"id\": \"call_0_S\", \"type\": \"function\", \"function\": {\"name\": \"a\", \"arguments\": \"1\"}}",
+        "{\"id\": \"call_1_S\", \"type\": \"function\", \"function\": {\"name\": \"b\", \"arguments\": \"2\"}}"
+      ]
+    },
+    {
+      "calls": [
+        [
+          "name with space",
+          "{}"
+        ]
+      ],
+      "stamp": "",
+      "expect": [
+        "{\"id\": \"call_0\", \"type\": \"function\", \"function\": {\"name\": \"name with space\", \"arguments\": \"{}\"}}"
+      ]
+    }
+  ]
+}

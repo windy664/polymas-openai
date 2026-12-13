@@ -4232,6 +4232,166 @@
    "new": "                \"0\",",
    "why": "日志里的 stream 恒 0",
    "test": "server_handler_vectors"
+  },
+  {
+   "label": "rg-max-trim",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "    let s = js_trim(raw.unwrap_or(\"\"));",
+   "new": "    let s = raw.unwrap_or(\"\");",
+   "why": "封顶参数不再 trim",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-max-invalid",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "    match py_int_strict(s) {\n        Ok(v) => v as i64,\n        Err(_) => DEFAULT_MAX_REASONING_CHARS,\n    }",
+   "new": "    match py_int_strict(s) {\n        Ok(v) => v as i64,\n        Err(_) => 99,\n    }",
+   "why": "非法封顶值不再退回缺省",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-strip-close",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "R.get_or_init(|| Regex::new(\"(?i)</tool\\\\s*>\").expect(\"内置正则\"))",
+   "new": "R.get_or_init(|| Regex::new(\"(?i)</tool>\").expect(\"内置正则\"))",
+   "why": "闭合标签不再容忍空白",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-strip-case",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "R.get_or_init(|| Regex::new(\"(?i)<tool\\\\b[^>]*>\").expect(\"内置正则\"))",
+   "new": "R.get_or_init(|| Regex::new(\"<tool\\\\b[^>]*>\").expect(\"内置正则\"))",
+   "why": "开标签大小写敏感",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-strip-unclosed",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "        let Some(cm) = close_re().find(after) else {\n            // ⚠️ 标签没闭合/被截断 ⇒ 保守：从起点切到文末\n            parts.push(rest[..m.start()].to_owned());",
+   "new": "        let Some(cm) = close_re().find(after) else {\n            // ⚠️ 标签没闭合/被截断 ⇒ 保守：从起点切到文末\n            parts.push(String::new());",
+   "why": "未闭合草稿把前半段正文丢了",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-strip-marker",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "pub const REASONING_DRAFT_MARKER: &str = \"\\n…（此处是上游的 JSON 草稿，已隐藏）\\n\";",
+   "new": "pub const REASONING_DRAFT_MARKER: &str = \"…\";",
+   "why": "草稿占位文案变了",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-strip-rest",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "        rest = after[cm.end()..].to_owned();",
+   "new": "        rest = after[cm.start()..].to_owned();",
+   "why": "闭合标签后的残留没被切掉",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-san-cap",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "    let cut_at_cap = limit > 0 && py_len(&s) as i64 > limit;",
+   "new": "    let cut_at_cap = limit >= 0 && py_len(&s) as i64 > limit;",
+   "why": "cap=0 也被当成截断",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-san-slice",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "        s = py_slice(&s, 0, Some(limit));",
+   "new": "        s = py_slice(&s, 0, Some(limit + 1));",
+   "why": "截断多留一个码点",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-san-rstrip",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "    s = py_rstrip(&s).to_owned();",
+   "new": "    let _ = py_rstrip(&s);",
+   "why": "清洗后不再 rstrip",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-san-info",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "        info.set(\"cut\", PyVal::Bool(cut_at_cap));",
+   "new": "        info.set(\"cut\", PyVal::Bool(false));",
+   "why": "info 的 cut 恒 false",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-gate-hold",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "pub const GATE_HOLD: i64 = 32;",
+   "new": "pub const GATE_HOLD: i64 = 31;",
+   "why": "跨块余量少一个码点",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-gate-pending",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "                if m.start() > 0 {\n                    let head = self.buf[..m.start()].to_owned();\n                    self.sent += py_len(&head) as i64;\n                    out.push(head);\n                    self.buf = self.buf[m.start()..].to_owned();\n                }",
+   "new": "                if m.start() > 0 {\n                    let head = self.buf[..m.start()].to_owned();\n                    self.sent += py_len(&head) as i64;\n                    let _ = head;\n                    self.buf = self.buf[m.start()..].to_owned();\n                }",
+   "why": "跨块时前半段正文没下发",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-gate-cap",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "        if self.cap > 0 && self.sent + py_len(&self.buf) as i64 > self.cap {",
+   "new": "        if self.cap >= 0 && self.sent + py_len(&self.buf) as i64 > self.cap {",
+   "why": "cap=0 也触发封顶",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-gate-flush-pending",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "            self.pending = false;\n            self.drafts += 1;\n            return REASONING_DRAFT_MARKER.to_owned();",
+   "new": "            self.pending = false;\n            return REASONING_DRAFT_MARKER.to_owned();",
+   "why": "flush 时草稿计数没加",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-gate-flush-cut",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "        if self.cut {\n            self.buf = String::new();\n            return String::new();\n        }",
+   "new": "        if self.cut {\n            self.buf = String::new();\n            return REASONING_DRAFT_MARKER.to_owned();\n        }",
+   "why": "已切断时 flush 又吐了占位",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-gate-sent",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "            out.push(py_slice(&self.buf, 0, Some(n - self.hold)));\n            self.sent += n - self.hold;",
+   "new": "            out.push(py_slice(&self.buf, 0, Some(n - self.hold)));",
+   "why": "放行时 sent 计数没加",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-tool-id",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "                format!(\"call_{i}\")",
+   "new": "                format!(\"call_{}\", i + 1)",
+   "why": "无 stamp 时 id 序号从 1 开始",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-tool-type",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "        d.set(\"type\", PyVal::Str(\"function\".to_owned()));",
+   "new": "        d.set(\"type\", PyVal::Str(\"fn\".to_owned()));",
+   "why": "tool_call 类型写错",
+   "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "rg-gate-drafts",
+   "file": "rs/src/reasoning/gate.rs",
+   "old": "            out.push(REASONING_DRAFT_MARKER.to_owned());\n            self.drafts += 1;\n            let cut_at = m.end() + cm.end();",
+   "new": "            out.push(REASONING_DRAFT_MARKER.to_owned());\n            let cut_at = m.end() + cm.end();",
+   "why": "闭合草稿时计数没加",
+   "test": "reasoning_gate_vectors"
   }
  ]
 }
