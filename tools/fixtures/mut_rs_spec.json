@@ -2648,6 +2648,286 @@
    "new": "    let ua = get(\"user-agent\");",
    "why": "UA 不再小写归一 ⇒ 大写指纹漏判",
    "test": "gateway_presets_vectors"
+  },
+  {
+   "label": "sl-static-combo",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    for (course, prefix) in SWITCHABLE_COURSE_ALIASES {\n        for (suffix, model) in COMBO_MODEL_ALIASES {\n            a.set(\n                format!(\"{prefix}-{suffix}\"),",
+   "new": "    for (course, prefix) in SWITCHABLE_COURSE_ALIASES {\n        for (suffix, model) in COMBO_MODEL_ALIASES {\n            a.set(\n                format!(\"{suffix}-{prefix}\"),",
+   "why": "组合别名写反（模型-课）",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-static-kg",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    for (course, prefix) in KG_COURSE_ALIASES {\n        for (suffix, model) in KG_COMBO_MODEL_ALIASES {\n            a.set(\n                format!(\"{prefix}-{suffix}\"),\n                PyVal::Str(format!(\"{course}/{model}\")),",
+   "new": "    for (course, prefix) in KG_COURSE_ALIASES {\n        for (suffix, model) in KG_COMBO_MODEL_ALIASES {\n            a.set(\n                format!(\"{prefix}-{suffix}\"),\n                PyVal::Str(format!(\"{model}\")),",
+   "why": "图谱课组合别名丢了课程前缀",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-kg-model-name",
+   "file": "rs/src/gateway/select.rs",
+   "old": "            PyVal::Str(format!(\"{val}（图谱课·AI 学伴路）\")),",
+   "new": "            PyVal::Str((*val).to_owned()),",
+   "why": "图谱课模型展示名丢了后缀",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-kg-model-kind",
+   "file": "rs/src/gateway/select.rs",
+   "old": "        d.set(\"kind\", PyVal::Str(\"kg\".to_owned()));",
+   "new": "        d.set(\"kind\", PyVal::Str(\"x\".to_owned()));",
+   "why": "kg 模型 kind 写错",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-alias-setdefault",
+   "file": "rs/src/gateway/select.rs",
+   "old": "        if !tbl.has(k) {\n            tbl.set(k.clone(), v.clone());\n        }",
+   "new": "        if true {\n            tbl.set(k.clone(), v.clone());\n        }",
+   "why": "探测别名覆盖了静态基线",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-alias-nondict",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    let Some(PyVal::Dict(cat)) = cat_aliases else {\n        return tbl;\n    };",
+   "new": "    let Some(PyVal::Dict(cat)) = cat_aliases else {\n        return PyDict::new();\n    };",
+   "why": "探测表不是 dict 时把静态基线也丢了",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-match-lower",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    for c in codes {\n        if c.to_lowercase() == low {",
+   "new": "    for c in codes {\n        if c == sv {",
+   "why": "补匹配不再忽略大小写",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-match-nullcodes",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    let Some(codes) = codes else {\n        return Ok(String::new());\n    };",
+   "new": "    let Some(codes) = codes else {\n        return Ok(\"x\".to_owned());\n    };",
+   "why": "拿不到模型码集合时返回假码",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-match-unhashable",
+   "file": "rs/src/gateway/select.rs",
+   "old": "                format!(\"unhashable type: '{}'\", py_type_name(s)),",
+   "new": "                format!(\"'{}' object has no attribute 'lower'\", py_type_name(s)),",
+   "why": "list/dict 的错误类名写错（应 TypeError）",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-split-filter",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    let mut parts: Vec<&str> = raw.split('/').filter(|p| !p.is_empty()).collect();",
+   "new": "    let mut parts: Vec<&str> = raw.split('/').collect();",
+   "why": "split_model 不再丢掉空段",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-split-prefix",
+   "file": "rs/src/gateway/select.rs",
+   "old": "        if h == \"polymas\" || h == \"polymas-openai\" {",
+   "new": "        if h == \"polymas\" {",
+   "why": "polymas-openai 前缀不再剥",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-split-alias",
+   "file": "rs/src/gateway/select.rs",
+   "old": "            parts = target_s.split('/').filter(|p| !p.is_empty()).collect();",
+   "new": "            parts = vec![target_s.as_str()];",
+   "why": "扁平别名不再拆成课程/模型",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-split-truncate",
+   "file": "rs/src/gateway/select.rs",
+   "old": "            parts.truncate(parts.len() - 1);",
+   "new": "            parts.truncate(parts.len());",
+   "why": "命中模型码后课程段没被去掉",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-split-single",
+   "file": "rs/src/gateway/select.rs",
+   "old": "        if !hit.is_empty() {\n            up_model = hit;\n            parts = Vec::new();\n        }",
+   "new": "        if !hit.is_empty() {\n            up_model = hit;\n        }",
+   "why": "裸模型码仍被当课程",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-empty",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    if list.is_empty() {\n        return Err(CatalogPyError::new(\n            \"RuntimeError\",",
+   "new": "    if false {\n        return Err(CatalogPyError::new(\n            \"RuntimeError\",",
+   "why": "空课程列表不再抛 RuntimeError",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-hike",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    if !truthy(course) {\n        for c in &list {",
+   "new": "    if false {\n        for c in &list {",
+   "why": "空课程不再优先取 hikeAiCourse",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-exact",
+   "file": "rs/src/gateway/select.rs",
+   "old": "            if str_of(get_or_none(d, \"courseId\")) == course_str\n                || py_eq(get_or_none(d, \"courseName\"), course)",
+   "new": "            if py_eq(get_or_none(d, \"courseName\"), course)",
+   "why": "不再按 courseId 精确匹配",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-substr",
+   "file": "rs/src/gateway/select.rs",
+   "old": "            if name.contains(course_s) || course_s.contains(&name) {",
+   "new": "            if name.contains(course_s) {",
+   "why": "子串匹配少了一半（课程名包含输入）",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-threshold",
+   "file": "rs/src/gateway/select.rs",
+   "old": "        if best_score >= 0.6 {",
+   "new": "        if best_score >= 0.9 {",
+   "why": "覆盖率门槛从 0.6 提到 0.9",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-cid",
+   "file": "rs/src/gateway/select.rs",
+   "old": "        None => str_of(course),",
+   "new": "        None => String::new(),",
+   "why": "没命中时 cid 丢了课程串",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-mapkind",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    if let Some(hd) = hd\n        && py_eq(\n            get_or_none(hd, \"courseType\"),\n            &PyVal::Str(\"mapCourse\".to_owned()),\n        )\n    {\n        let m = io.map_info(&cid);",
+   "new": "    if let Some(hd) = hd\n        && py_eq(\n            get_or_none(hd, \"courseType\"),\n            &PyVal::Str(\"hikeAiCourse\".to_owned()),\n        )\n    {\n        let m = io.map_info(&cid);",
+   "why": "mapCourse 分支判定写错",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-spoc",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    if let Some(hd) = hd\n        && py_eq(\n            get_or_none(hd, \"courseType\"),\n            &PyVal::Str(\"spocCourse\".to_owned()),\n        )",
+   "new": "    if let Some(hd) = hd\n        && py_eq(\n            get_or_none(hd, \"courseType\"),\n            &PyVal::Str(\"nope\".to_owned()),\n        )",
+   "why": "spocCourse 分支永不命中",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-mapinsert",
+   "file": "rs/src/gateway/select.rs",
+   "old": "        agents.insert(cid, info.clone());\n        return Ok(info);\n    }\n\n    if let Some(hd) = hd",
+   "new": "        return Ok(info);\n    }\n\n    if let Some(hd) = hd",
+   "why": "mapCourse target 不进缓存",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-agentkind",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    ad.set(\"kind\", PyVal::Str(\"hikeAiCourse\".to_owned()));",
+   "new": "    ad.set(\"kind\", PyVal::Str(\"x\".to_owned()));",
+   "why": "hikeAiCourse target 的 kind 写错",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-coursename",
+   "file": "rs/src/gateway/select.rs",
+   "old": "        match hd {\n            None => PyVal::None,\n            Some(hd) => get_or_none(hd, \"courseName\").clone(),\n        },",
+   "new": "        PyVal::None,",
+   "why": "hikeAiCourse target 丢了课程名",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-noagent",
+   "file": "rs/src/gateway/select.rs",
+   "old": "            \"KeyError\",\n            format!(\"这门课没有 AI 学伴：{}\", str_of(course)),",
+   "new": "            \"RuntimeError\",\n            format!(\"这门课没有 AI 学伴：{}\", str_of(course)),",
+   "why": "没有 AI 学伴的错误类名写错",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-resolve-nondict",
+   "file": "rs/src/gateway/select.rs",
+   "old": "                \"'{}' object does not support item assignment\",",
+   "new": "                \"'{}' object has no attribute 'get'\",",
+   "why": "非 dict agent 的错误类名写错",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-umc-mapskip",
+   "file": "rs/src/gateway/select.rs",
+   "old": "        if py_eq(\n            get_or_none(d, \"courseType\"),\n            &PyVal::Str(\"mapCourse\".to_owned()),\n        ) {\n            continue;\n        }\n        let name = str_or(get_or_none(d, \"courseName\"));",
+   "new": "        if false {\n            continue;\n        }\n        let name = str_or(get_or_none(d, \"courseName\"));",
+   "why": "upstream_model_codes 不再跳过 mapCourse",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-umc-appcode",
+   "file": "rs/src/gateway/select.rs",
+   "old": "        let app_code = py_index_key(dict_of(&agent)?, \"appCode\")?;\n        for m in py_iter(&io.models(app_code))? {\n            let md = dict_of(&m)?;\n            let code = get_or_none(md, \"modelCode\");\n            if !truthy(code) {\n                continue;\n            }\n            let s = str_of(code);",
+   "new": "        let app_code = PyVal::Str(\"appCode\".to_owned());\n        for m in py_iter(&io.models(&app_code))? {\n            let md = dict_of(&m)?;\n            let code = get_or_none(md, \"modelCode\");\n            if !truthy(code) {\n                continue;\n            }\n            let s = str_of(code);",
+   "why": "upstream_model_codes 用错 appCode 键",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-umc-kg",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    for (code, _) in KG_ASSISTANT_MODELS {\n        if seen.insert((*code).to_owned()) {\n            out.push((*code).to_owned());\n        }\n    }",
+   "new": "    for (code, _) in KG_ASSISTANT_MODELS {\n        let _ = code;\n    }",
+   "why": "upstream_model_codes 不再并入 kg 模型",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-umc-per",
+   "file": "rs/src/gateway/select.rs",
+   "old": "            if !name.is_empty() {\n                per.entry(name.clone()).or_default().push(s);\n            }",
+   "new": "            if name == \"x\" {\n                per.entry(name.clone()).or_default().push(s);\n            }",
+   "why": "每课模型映射不再记录",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-um-models",
+   "file": "rs/src/gateway/select.rs",
+   "old": "        return py_iter(&io.models(py_index_key(&target, \"appCode\")?));",
+   "new": "        return Ok(Vec::new());",
+   "why": "upstream_models 显式课程路径不再打上游",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-um-dedupe",
+   "file": "rs/src/gateway/select.rs",
+   "old": "            let already = match code {\n                PyVal::Str(s) => {\n                    if seen.contains(s) {\n                        true\n                    } else {\n                        seen.insert(s.clone());\n                        false\n                    }\n                }\n                _ => false,\n            };\n            if !already {\n                out.push(m);\n            }",
+   "new": "            let _ = code;\n            out.push(m);",
+   "why": "upstream_models 不再按模型码去重",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "cat-truthy-empty-str",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        PyVal::Str(s) => !s.is_empty(),",
+   "new": "        PyVal::Str(_) => true,",
+   "why": "空串被当 truthy（空课程分支走错）",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "cat-stror",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    if truthy(v) { str_of(v) } else { String::new() }",
+   "new": "    str_of(v)",
+   "why": "str_or 不再把假值折成空串",
+   "test": "gateway_select_vectors"
   }
  ]
 }

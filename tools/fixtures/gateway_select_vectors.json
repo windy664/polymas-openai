@@ -1,0 +1,1765 @@
+{
+  "staticAliases": "{\"netsec\": \"网络空间安全导论\", \"ideology\": \"思想道德与法治\", \"security\": \"国家安全教育\", \"career\": \"职业生涯规划\", \"cs\": \"程序设计基础\", \"math\": \"高等数学I\", \"netsec-glm\": \"网络空间安全导论/glm-5.3\", \"netsec-qwen\": \"网络空间安全导论/qwen3.8-max\", \"netsec-qwen37\": \"网络空间安全导论/qwen3.7-max\", \"netsec-doubao\": \"网络空间安全导论/Doubao-Seed-2.1-pro\", \"ideology-glm\": \"思想道德与法治/glm-5.3\", \"ideology-qwen\": \"思想道德与法治/qwen3.8-max\", \"ideology-qwen37\": \"思想道德与法治/qwen3.7-max\", \"ideology-doubao\": \"思想道德与法治/Doubao-Seed-2.1-pro\", \"security-glm\": \"国家安全教育/glm-5.3\", \"security-qwen\": \"国家安全教育/qwen3.8-max\", \"security-qwen37\": \"国家安全教育/qwen3.7-max\", \"security-doubao\": \"国家安全教育/Doubao-Seed-2.1-pro\", \"career-glm\": \"职业生涯规划/glm-5.3\", \"career-qwen\": \"职业生涯规划/qwen3.8-max\", \"career-qwen37\": \"职业生涯规划/qwen3.7-max\", \"career-doubao\": \"职业生涯规划/Doubao-Seed-2.1-pro\", \"cs-kimi\": \"程序设计基础/kg-kimi\", \"cs-doubao\": \"程序设计基础/kg-doubao\", \"cs-tongyi\": \"程序设计基础/kg-tongyi\", \"cs-wenxin\": \"程序设计基础/kg-wenxin\", \"cs-deepseek\": \"程序设计基础/kg-deepseek\", \"math-kimi\": \"高等数学I/kg-kimi\", \"math-doubao\": \"高等数学I/kg-doubao\", \"math-tongyi\": \"高等数学I/kg-tongyi\", \"math-wenxin\": \"高等数学I/kg-wenxin\", \"math-deepseek\": \"高等数学I/kg-deepseek\"}",
+  "kgModels": "[{\"modelCode\": \"kg-kimi\", \"modelName\": \"KIMI（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-doubao\", \"modelName\": \"豆包（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-tongyi\", \"modelName\": \"通义千问（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-wenxin\", \"modelName\": \"文心一言（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-deepseek\", \"modelName\": \"DeepSeek（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-damingbai\", \"modelName\": \"damingbai（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-bot\", \"modelName\": \"bot（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}]",
+  "aliasTable": [
+    {
+      "base": "{}",
+      "cat": null,
+      "expect": "{}"
+    },
+    {
+      "base": "{\"a\":\"1\"}",
+      "cat": null,
+      "expect": "{\"a\": \"1\"}"
+    },
+    {
+      "base": "{\"a\":\"1\"}",
+      "cat": "{\"b\":\"2\"}",
+      "expect": "{\"a\": \"1\", \"b\": \"2\"}"
+    },
+    {
+      "base": "{\"a\":\"1\"}",
+      "cat": "{\"a\":\"9\",\"b\":\"2\"}",
+      "expect": "{\"a\": \"1\", \"b\": \"2\"}"
+    },
+    {
+      "base": "{}",
+      "cat": "\"not dict\"",
+      "expect": "{}"
+    },
+    {
+      "base": "{}",
+      "cat": "[1]",
+      "expect": "{}"
+    }
+  ],
+  "matchCode": [
+    {
+      "codes": null,
+      "input": "\"\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": null,
+      "input": "\"glm-5.3\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": null,
+      "input": "\"GLM-5.3\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": null,
+      "input": "\"Glm-5.3\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": null,
+      "input": "\"nope\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": null,
+      "input": "5",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": null,
+      "input": "1.5",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": null,
+      "input": "true",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": null,
+      "input": "null",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": null,
+      "input": "[\"x\"]",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": null,
+      "input": "{\"a\":1}",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [],
+      "input": "\"\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [],
+      "input": "\"glm-5.3\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [],
+      "input": "\"GLM-5.3\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [],
+      "input": "\"Glm-5.3\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [],
+      "input": "\"nope\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [],
+      "input": "5",
+      "ok": false,
+      "expect": null,
+      "pyName": "AttributeError",
+      "message": "'int' object has no attribute 'lower'"
+    },
+    {
+      "codes": [],
+      "input": "1.5",
+      "ok": false,
+      "expect": null,
+      "pyName": "AttributeError",
+      "message": "'float' object has no attribute 'lower'"
+    },
+    {
+      "codes": [],
+      "input": "true",
+      "ok": false,
+      "expect": null,
+      "pyName": "AttributeError",
+      "message": "'bool' object has no attribute 'lower'"
+    },
+    {
+      "codes": [],
+      "input": "null",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [],
+      "input": "[\"x\"]",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "unhashable type: 'list'"
+    },
+    {
+      "codes": [],
+      "input": "{\"a\":1}",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "unhashable type: 'dict'"
+    },
+    {
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"glm-5.3\"",
+      "ok": true,
+      "expect": "glm-5.3"
+    },
+    {
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"GLM-5.3\"",
+      "ok": true,
+      "expect": "glm-5.3"
+    },
+    {
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"Glm-5.3\"",
+      "ok": true,
+      "expect": "glm-5.3"
+    },
+    {
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"nope\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "5",
+      "ok": false,
+      "expect": null,
+      "pyName": "AttributeError",
+      "message": "'int' object has no attribute 'lower'"
+    },
+    {
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "1.5",
+      "ok": false,
+      "expect": null,
+      "pyName": "AttributeError",
+      "message": "'float' object has no attribute 'lower'"
+    },
+    {
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "true",
+      "ok": false,
+      "expect": null,
+      "pyName": "AttributeError",
+      "message": "'bool' object has no attribute 'lower'"
+    },
+    {
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "null",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "[\"x\"]",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "unhashable type: 'list'"
+    },
+    {
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "{\"a\":1}",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "unhashable type: 'dict'"
+    },
+    {
+      "codes": [
+        "GLM-5.3"
+      ],
+      "input": "\"\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [
+        "GLM-5.3"
+      ],
+      "input": "\"glm-5.3\"",
+      "ok": true,
+      "expect": "GLM-5.3"
+    },
+    {
+      "codes": [
+        "GLM-5.3"
+      ],
+      "input": "\"GLM-5.3\"",
+      "ok": true,
+      "expect": "GLM-5.3"
+    },
+    {
+      "codes": [
+        "GLM-5.3"
+      ],
+      "input": "\"Glm-5.3\"",
+      "ok": true,
+      "expect": "GLM-5.3"
+    },
+    {
+      "codes": [
+        "GLM-5.3"
+      ],
+      "input": "\"nope\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [
+        "GLM-5.3"
+      ],
+      "input": "5",
+      "ok": false,
+      "expect": null,
+      "pyName": "AttributeError",
+      "message": "'int' object has no attribute 'lower'"
+    },
+    {
+      "codes": [
+        "GLM-5.3"
+      ],
+      "input": "1.5",
+      "ok": false,
+      "expect": null,
+      "pyName": "AttributeError",
+      "message": "'float' object has no attribute 'lower'"
+    },
+    {
+      "codes": [
+        "GLM-5.3"
+      ],
+      "input": "true",
+      "ok": false,
+      "expect": null,
+      "pyName": "AttributeError",
+      "message": "'bool' object has no attribute 'lower'"
+    },
+    {
+      "codes": [
+        "GLM-5.3"
+      ],
+      "input": "null",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [
+        "GLM-5.3"
+      ],
+      "input": "[\"x\"]",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "unhashable type: 'list'"
+    },
+    {
+      "codes": [
+        "GLM-5.3"
+      ],
+      "input": "{\"a\":1}",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "unhashable type: 'dict'"
+    },
+    {
+      "codes": [
+        "a",
+        "b"
+      ],
+      "input": "\"\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [
+        "a",
+        "b"
+      ],
+      "input": "\"glm-5.3\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [
+        "a",
+        "b"
+      ],
+      "input": "\"GLM-5.3\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [
+        "a",
+        "b"
+      ],
+      "input": "\"Glm-5.3\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [
+        "a",
+        "b"
+      ],
+      "input": "\"nope\"",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [
+        "a",
+        "b"
+      ],
+      "input": "5",
+      "ok": false,
+      "expect": null,
+      "pyName": "AttributeError",
+      "message": "'int' object has no attribute 'lower'"
+    },
+    {
+      "codes": [
+        "a",
+        "b"
+      ],
+      "input": "1.5",
+      "ok": false,
+      "expect": null,
+      "pyName": "AttributeError",
+      "message": "'float' object has no attribute 'lower'"
+    },
+    {
+      "codes": [
+        "a",
+        "b"
+      ],
+      "input": "true",
+      "ok": false,
+      "expect": null,
+      "pyName": "AttributeError",
+      "message": "'bool' object has no attribute 'lower'"
+    },
+    {
+      "codes": [
+        "a",
+        "b"
+      ],
+      "input": "null",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "codes": [
+        "a",
+        "b"
+      ],
+      "input": "[\"x\"]",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "unhashable type: 'list'"
+    },
+    {
+      "codes": [
+        "a",
+        "b"
+      ],
+      "input": "{\"a\":1}",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "unhashable type: 'dict'"
+    }
+  ],
+  "splitModel": [
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "\"\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "\"polymas\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "\"polymas/\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "\"/\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "\"polymas/国家安全教育/glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育/glm-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "\"polymas-openai/国家安全教育/glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育/glm-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "\"国家安全教育/glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育/glm-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "\"glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "glm-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "\"GLM-5.3\"",
+      "ok": true,
+      "expect": [
+        "GLM-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "\"netsec-glm\"",
+      "ok": true,
+      "expect": [
+        "网络空间安全导论/glm-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "\"a/b/c\"",
+      "ok": true,
+      "expect": [
+        "a/b/c",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "\"polymas/netsec-glm\"",
+      "ok": true,
+      "expect": [
+        "网络空间安全导论/glm-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "5",
+      "ok": true,
+      "expect": [
+        "5",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": null,
+      "input": "null",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"polymas\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"polymas/\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"/\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"polymas/国家安全教育/glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"polymas-openai/国家安全教育/glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"国家安全教育/glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"GLM-5.3\"",
+      "ok": true,
+      "expect": [
+        "",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"netsec-glm\"",
+      "ok": true,
+      "expect": [
+        "网络空间安全导论",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"a/b/c\"",
+      "ok": true,
+      "expect": [
+        "a/b/c",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"polymas/netsec-glm\"",
+      "ok": true,
+      "expect": [
+        "网络空间安全导论",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "5",
+      "ok": true,
+      "expect": [
+        "5",
+        ""
+      ]
+    },
+    {
+      "tbl": "static",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "null",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "\"\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "\"polymas\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "\"polymas/\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "\"/\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "\"polymas/国家安全教育/glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育/glm-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "\"polymas-openai/国家安全教育/glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育/glm-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "\"国家安全教育/glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育/glm-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "\"glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "glm-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "\"GLM-5.3\"",
+      "ok": true,
+      "expect": [
+        "GLM-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "\"netsec-glm\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育/glm-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "\"a/b/c\"",
+      "ok": true,
+      "expect": [
+        "a/b/c",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "\"polymas/netsec-glm\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育/glm-5.3",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "5",
+      "ok": true,
+      "expect": [
+        "5",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": null,
+      "input": "null",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"polymas\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"polymas/\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"/\"",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"polymas/国家安全教育/glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"polymas-openai/国家安全教育/glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"国家安全教育/glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"glm-5.3\"",
+      "ok": true,
+      "expect": [
+        "",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"GLM-5.3\"",
+      "ok": true,
+      "expect": [
+        "",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"netsec-glm\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"a/b/c\"",
+      "ok": true,
+      "expect": [
+        "a/b/c",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "\"polymas/netsec-glm\"",
+      "ok": true,
+      "expect": [
+        "国家安全教育",
+        "glm-5.3"
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "5",
+      "ok": true,
+      "expect": [
+        "5",
+        ""
+      ]
+    },
+    {
+      "tbl": "custom",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "input": "null",
+      "ok": true,
+      "expect": [
+        "",
+        ""
+      ]
+    }
+  ],
+  "resolveMatch": [
+    {
+      "course": "\"\"",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "hit": "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\"}",
+        "cid": "c1"
+      }
+    },
+    {
+      "course": "\"\"",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "\"c2\"",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "hit": "{\"courseId\": \"c2\", \"courseName\": \"高等数学I(理)\", \"courseType\": \"mapCourse\"}",
+        "cid": "c2"
+      }
+    },
+    {
+      "course": "\"c2\"",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "\"网络空间安全导论\"",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "hit": "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\"}",
+        "cid": "c1"
+      }
+    },
+    {
+      "course": "\"网络空间安全导论\"",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "\"安全\"",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "hit": "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\"}",
+        "cid": "c1"
+      }
+    },
+    {
+      "course": "\"安全\"",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "\"网络导论\"",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "hit": "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\"}",
+        "cid": "c1"
+      }
+    },
+    {
+      "course": "\"网络导论\"",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "\"思想道德\"",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "hit": "{\"courseId\": \"c4\", \"courseName\": \"思想道德与法治\", \"courseType\": \"hikeAiCourse\"}",
+        "cid": "c4"
+      }
+    },
+    {
+      "course": "\"思想道德\"",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "\"完全不同的\"",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "hit": "{\"courseId\": \"c5\", \"courseName\": \"完全不同的课\"}",
+        "cid": "c5"
+      }
+    },
+    {
+      "course": "\"完全不同的\"",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "\"zzz\"",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "hit": null,
+        "cid": "zzz"
+      }
+    },
+    {
+      "course": "\"zzz\"",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "\"网络安全xy\"",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "hit": "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\"}",
+        "cid": "c1"
+      }
+    },
+    {
+      "course": "\"网络安全xy\"",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "\"网络xy\"",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "hit": null,
+        "cid": "网络xy"
+      }
+    },
+    {
+      "course": "\"网络xy\"",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "\"我想学网络空间安全导论呀\"",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "hit": "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\"}",
+        "cid": "c1"
+      }
+    },
+    {
+      "course": "\"我想学网络空间安全导论呀\"",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "\"完全不同的课0123456789abcdef\"",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "hit": "{\"courseId\": \"c5\", \"courseName\": \"完全不同的课\"}",
+        "cid": "c5"
+      }
+    },
+    {
+      "course": "\"完全不同的课0123456789abcdef\"",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "5",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'in <string>' requires string as left operand, not int"
+    },
+    {
+      "course": "5",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    },
+    {
+      "course": "[\"x\"]",
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'in <string>' requires string as left operand, not list"
+    },
+    {
+      "course": "[\"x\"]",
+      "cs": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "RuntimeError",
+      "message": "拿不到课程列表（凭证可能已过期）。"
+    }
+  ],
+  "resolveTarget": [
+    {
+      "course": "\"\"",
+      "ok": true,
+      "expect": "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"appCode\": \"app1\", \"kind\": \"hikeAiCourse\"}",
+      "calls": {
+        "agent": 1,
+        "map": 0,
+        "models": 0
+      },
+      "cache": [
+        [
+          "c1",
+          "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"appCode\": \"app1\", \"kind\": \"hikeAiCourse\"}"
+        ]
+      ]
+    },
+    {
+      "course": "\"c1\"",
+      "ok": true,
+      "expect": "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"appCode\": \"app1\", \"kind\": \"hikeAiCourse\"}",
+      "calls": {
+        "agent": 1,
+        "map": 0,
+        "models": 0
+      },
+      "cache": [
+        [
+          "c1",
+          "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"appCode\": \"app1\", \"kind\": \"hikeAiCourse\"}"
+        ]
+      ]
+    },
+    {
+      "course": "\"c2\"",
+      "ok": true,
+      "expect": "{\"kind\": \"mapCourse\", \"courseId\": \"c2\", \"courseName\": \"高等数学I(理)\", \"classId\": null, \"mapUid\": \"u2\", \"scMapUid\": \"s2\", \"mapName\": \"高数\", \"mapCredit\": 4, \"mapClassHour\": 72, \"mapDesc\": \"描述\"}",
+      "calls": {
+        "agent": 0,
+        "map": 1,
+        "models": 0
+      },
+      "cache": [
+        [
+          "c2",
+          "{\"kind\": \"mapCourse\", \"courseId\": \"c2\", \"courseName\": \"高等数学I(理)\", \"classId\": null, \"mapUid\": \"u2\", \"scMapUid\": \"s2\", \"mapName\": \"高数\", \"mapCredit\": 4, \"mapClassHour\": 72, \"mapDesc\": \"描述\"}"
+        ]
+      ]
+    },
+    {
+      "course": "\"c3\"",
+      "ok": true,
+      "expect": "{\"kind\": \"spocCourse\", \"courseId\": \"c3\", \"courseName\": \"程序设计基础\", \"linkUrl\": null, \"note\": \"翻转课的 AI 在上游平台主站（wenda.upstream.example.com）那侧，polymas 云端没有它的 AI 学伴；本账号实测该课也没有配置 AI 助教（findRepresentative 返回空）⇒ 暂不可用\"}",
+      "calls": {
+        "agent": 0,
+        "map": 0,
+        "models": 0
+      },
+      "cache": [
+        [
+          "c3",
+          "{\"kind\": \"spocCourse\", \"courseId\": \"c3\", \"courseName\": \"程序设计基础\", \"linkUrl\": null, \"note\": \"翻转课的 AI 在上游平台主站（wenda.upstream.example.com）那侧，polymas 云端没有它的 AI 学伴；本账号实测该课也没有配置 AI 助教（findRepresentative 返回空）⇒ 暂不可用\"}"
+        ]
+      ]
+    },
+    {
+      "course": "\"c6\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'str' object does not support item assignment",
+      "calls": {
+        "agent": 1,
+        "map": 0,
+        "models": 0
+      },
+      "cache": []
+    },
+    {
+      "course": "\"网络空间安全导论\"",
+      "ok": true,
+      "expect": "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"appCode\": \"app1\", \"kind\": \"hikeAiCourse\"}",
+      "calls": {
+        "agent": 1,
+        "map": 0,
+        "models": 0
+      },
+      "cache": [
+        [
+          "c1",
+          "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"appCode\": \"app1\", \"kind\": \"hikeAiCourse\"}"
+        ]
+      ]
+    },
+    {
+      "course": "\"nope\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "KeyError",
+      "message": "这门课没有 AI 学伴：nope",
+      "calls": {
+        "agent": 1,
+        "map": 0,
+        "models": 0
+      },
+      "cache": []
+    }
+  ],
+  "upstreamModelCodes": [
+    {
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "ok": true,
+      "expect": {
+        "out": [
+          "glm-5.3",
+          "qwen3.8-max",
+          "kg-kimi",
+          "kg-doubao",
+          "kg-tongyi",
+          "kg-wenxin",
+          "kg-deepseek",
+          "kg-damingbai",
+          "kg-bot"
+        ],
+        "per": [
+          [
+            "网络空间安全导论",
+            [
+              "glm-5.3",
+              "qwen3.8-max"
+            ]
+          ],
+          [
+            "思想道德与法治",
+            [
+              "glm-5.3",
+              "kg-kimi"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "cs": "[{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"}]",
+      "ok": true,
+      "expect": {
+        "out": [
+          "kg-kimi",
+          "kg-doubao",
+          "kg-tongyi",
+          "kg-wenxin",
+          "kg-deepseek",
+          "kg-damingbai",
+          "kg-bot"
+        ],
+        "per": []
+      }
+    },
+    {
+      "cs": "[{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"}]",
+      "ok": true,
+      "expect": {
+        "out": [
+          "kg-kimi",
+          "kg-doubao",
+          "kg-tongyi",
+          "kg-wenxin",
+          "kg-deepseek",
+          "kg-damingbai",
+          "kg-bot"
+        ],
+        "per": []
+      }
+    },
+    {
+      "cs": "[]",
+      "ok": true,
+      "expect": {
+        "out": [
+          "kg-kimi",
+          "kg-doubao",
+          "kg-tongyi",
+          "kg-wenxin",
+          "kg-deepseek",
+          "kg-damingbai",
+          "kg-bot"
+        ],
+        "per": []
+      }
+    },
+    {
+      "cs": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"}]",
+      "ok": true,
+      "expect": {
+        "out": [
+          "glm-5.3",
+          "qwen3.8-max",
+          "kg-kimi",
+          "kg-doubao",
+          "kg-tongyi",
+          "kg-wenxin",
+          "kg-deepseek",
+          "kg-damingbai",
+          "kg-bot"
+        ],
+        "per": [
+          [
+            "网络空间安全导论",
+            [
+              "glm-5.3",
+              "qwen3.8-max"
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "upstreamModels": [
+    {
+      "course": "\"\"",
+      "ok": true,
+      "expect": "[{\"modelCode\": \"glm-5.3\"}, {\"modelCode\": \"qwen3.8-max\"}, {\"modelCode\": \"kg-kimi\"}, {\"modelCode\": \"kg-doubao\", \"modelName\": \"豆包（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-tongyi\", \"modelName\": \"通义千问（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-wenxin\", \"modelName\": \"文心一言（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-deepseek\", \"modelName\": \"DeepSeek（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-damingbai\", \"modelName\": \"damingbai（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-bot\", \"modelName\": \"bot（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}]",
+      "calls": {
+        "agent": 5,
+        "map": 0,
+        "models": 2
+      },
+      "cache": []
+    },
+    {
+      "course": "\"c1\"",
+      "ok": true,
+      "expect": "[{\"modelCode\": \"glm-5.3\"}, {\"modelCode\": \"qwen3.8-max\"}]",
+      "calls": {
+        "agent": 1,
+        "map": 0,
+        "models": 1
+      },
+      "cache": [
+        [
+          "c1",
+          "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"appCode\": \"app1\", \"kind\": \"hikeAiCourse\"}"
+        ]
+      ]
+    },
+    {
+      "course": "\"c2\"",
+      "ok": true,
+      "expect": "[{\"modelCode\": \"kg-kimi\", \"modelName\": \"KIMI（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-doubao\", \"modelName\": \"豆包（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-tongyi\", \"modelName\": \"通义千问（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-wenxin\", \"modelName\": \"文心一言（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-deepseek\", \"modelName\": \"DeepSeek（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-damingbai\", \"modelName\": \"damingbai（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}, {\"modelCode\": \"kg-bot\", \"modelName\": \"bot（图谱课·AI 学伴路）\", \"reasoningEffort\": \"\", \"kind\": \"kg\"}]",
+      "calls": {
+        "agent": 0,
+        "map": 1,
+        "models": 0
+      },
+      "cache": [
+        [
+          "c2",
+          "{\"kind\": \"mapCourse\", \"courseId\": \"c2\", \"courseName\": \"高等数学I(理)\", \"classId\": null, \"mapUid\": \"u2\", \"scMapUid\": \"s2\", \"mapName\": \"高数\", \"mapCredit\": 4, \"mapClassHour\": 72, \"mapDesc\": \"描述\"}"
+        ]
+      ]
+    },
+    {
+      "course": "\"c3\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "KeyError",
+      "message": "appCode",
+      "calls": {
+        "agent": 0,
+        "map": 0,
+        "models": 0
+      },
+      "cache": [
+        [
+          "c3",
+          "{\"kind\": \"spocCourse\", \"courseId\": \"c3\", \"courseName\": \"程序设计基础\", \"linkUrl\": null, \"note\": \"翻转课的 AI 在上游平台主站（wenda.upstream.example.com）那侧，polymas 云端没有它的 AI 学伴；本账号实测该课也没有配置 AI 助教（findRepresentative 返回空）⇒ 暂不可用\"}"
+        ]
+      ]
+    },
+    {
+      "course": "\"c6\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "KeyError",
+      "message": "这门课没有 AI 学伴：c6",
+      "calls": {
+        "agent": 1,
+        "map": 0,
+        "models": 0
+      },
+      "cache": []
+    },
+    {
+      "course": "\"网络空间安全导论\"",
+      "ok": true,
+      "expect": "[{\"modelCode\": \"glm-5.3\"}, {\"modelCode\": \"qwen3.8-max\"}]",
+      "calls": {
+        "agent": 1,
+        "map": 0,
+        "models": 1
+      },
+      "cache": [
+        [
+          "c1",
+          "{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"appCode\": \"app1\", \"kind\": \"hikeAiCourse\"}"
+        ]
+      ]
+    },
+    {
+      "course": "\"nope\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "KeyError",
+      "message": "这门课没有 AI 学伴：nope",
+      "calls": {
+        "agent": 1,
+        "map": 0,
+        "models": 0
+      },
+      "cache": []
+    }
+  ],
+  "io": {
+    "agents": {
+      "c1": "{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"appCode\":\"app1\",\"kind\":\"old\"}",
+      "c2": "{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"appCode\":\"app2\"}",
+      "c4": "{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"appCode\":\"app4\"}",
+      "c6": "\"x\""
+    },
+    "mapInfo": {
+      "c2": "{\"mapUid\":\"u2\",\"scMapUid\":\"s2\",\"mapName\":\"高数\",\"mapCredit\":4,\"mapClassHour\":72,\"mapDesc\":\"描述\"}"
+    },
+    "models": {
+      "app1": "[{\"modelCode\":\"glm-5.3\"},{\"modelCode\":\"qwen3.8-max\"}]",
+      "app2": "[{\"modelCode\":\"doubao-seed-2.1-pro\"}]",
+      "app4": "[{\"modelCode\":\"glm-5.3\"},{\"modelCode\":\"\"},{\"modelCode\":\"kg-kimi\"}]"
+    }
+  },
+  "ioSafe": {
+    "agents": {
+      "c1": "{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"appCode\":\"app1\",\"kind\":\"old\"}",
+      "c2": "{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"appCode\":\"app2\"}",
+      "c4": "{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"appCode\":\"app4\"}",
+      "c6": "null"
+    },
+    "mapInfo": {
+      "c2": "{\"mapUid\":\"u2\",\"scMapUid\":\"s2\",\"mapName\":\"高数\",\"mapCredit\":4,\"mapClassHour\":72,\"mapDesc\":\"描述\"}"
+    },
+    "models": {
+      "app1": "[{\"modelCode\":\"glm-5.3\"},{\"modelCode\":\"qwen3.8-max\"}]",
+      "app2": "[{\"modelCode\":\"doubao-seed-2.1-pro\"}]",
+      "app4": "[{\"modelCode\":\"glm-5.3\"},{\"modelCode\":\"\"},{\"modelCode\":\"kg-kimi\"}]"
+    }
+  },
+  "courses": [
+    {
+      "courseId": "c1",
+      "courseName": "网络空间安全导论",
+      "courseType": "hikeAiCourse"
+    },
+    {
+      "courseId": "c2",
+      "courseName": "高等数学I(理)",
+      "courseType": "mapCourse"
+    },
+    {
+      "courseId": "c3",
+      "courseName": "程序设计基础",
+      "courseType": "spocCourse"
+    },
+    {
+      "courseId": "c4",
+      "courseName": "思想道德与法治",
+      "courseType": "hikeAiCourse"
+    },
+    {
+      "courseId": "c5",
+      "courseName": "完全不同的课"
+    },
+    {
+      "courseId": "c6",
+      "courseName": "非 dict 课程",
+      "courseType": "hikeAiCourse"
+    }
+  ]
+}

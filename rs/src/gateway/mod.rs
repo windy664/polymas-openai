@@ -3,3 +3,4 @@
 //! 本段第一刀只搬 `presets.ts`（223 行）：查表，不在请求路径上现场算。
 
 pub mod presets;
+pub mod select;
