@@ -1,0 +1,466 @@
+{
+  "consts": {
+    "XTML_OPEN": "<|open|>",
+    "XTML_CLOSE": "<|close|>",
+    "XTML_SEP": "<|sep|>",
+    "XTML_EOM": "<|end_of_msg|>"
+  },
+  "jsonCompact": [
+    {
+      "input": "null",
+      "expect": "null"
+    },
+    {
+      "input": "true",
+      "expect": "true"
+    },
+    {
+      "input": "false",
+      "expect": "false"
+    },
+    {
+      "input": "0",
+      "expect": "0"
+    },
+    {
+      "input": "1",
+      "expect": "1"
+    },
+    {
+      "input": "-3",
+      "expect": "-3"
+    },
+    {
+      "input": "1.5",
+      "expect": "1.5"
+    },
+    {
+      "input": "\"\"",
+      "expect": "\"\""
+    },
+    {
+      "input": "\"hi\"",
+      "expect": "\"hi\""
+    },
+    {
+      "input": "\"必 须\"",
+      "expect": "\"必 须\""
+    },
+    {
+      "input": "\"a&b\\\"c\"",
+      "expect": "\"a&b\\\"c\""
+    },
+    {
+      "input": "[]",
+      "expect": "[]"
+    },
+    {
+      "input": "[3,1,2]",
+      "expect": "[3,1,2]"
+    },
+    {
+      "input": "{\"b\":1,\"a\":2}",
+      "expect": "{\"b\":1,\"a\":2}"
+    },
+    {
+      "input": "{\"z\":{\"y\":2,\"x\":1},\"a\":[{\"d\":4,\"c\":3}]}",
+      "expect": "{\"z\":{\"y\":2,\"x\":1},\"a\":[{\"d\":4,\"c\":3}]}"
+    },
+    {
+      "input": "{\"1\":3,\"2\":2,\"10\":1}",
+      "expect": "{\"1\":3,\"2\":2,\"10\":1}"
+    },
+    {
+      "input": "[\"🙂\",{\"😀\":1,\"a\":2}]",
+      "expect": "[\"🙂\",{\"😀\":1,\"a\":2}]"
+    }
+  ],
+  "deepSort": [
+    {
+      "input": "null",
+      "expect": "null"
+    },
+    {
+      "input": "true",
+      "expect": "true"
+    },
+    {
+      "input": "false",
+      "expect": "false"
+    },
+    {
+      "input": "0",
+      "expect": "0"
+    },
+    {
+      "input": "1",
+      "expect": "1"
+    },
+    {
+      "input": "-3",
+      "expect": "-3"
+    },
+    {
+      "input": "1.5",
+      "expect": "1.5"
+    },
+    {
+      "input": "\"\"",
+      "expect": "\"\""
+    },
+    {
+      "input": "\"hi\"",
+      "expect": "\"hi\""
+    },
+    {
+      "input": "\"必 须\"",
+      "expect": "\"必 须\""
+    },
+    {
+      "input": "\"a&b\\\"c\"",
+      "expect": "\"a&b\\\"c\""
+    },
+    {
+      "input": "[]",
+      "expect": "[]"
+    },
+    {
+      "input": "[3,1,2]",
+      "expect": "[3,1,2]"
+    },
+    {
+      "input": "{\"b\":1,\"a\":2}",
+      "expect": "{\"a\":2,\"b\":1}"
+    },
+    {
+      "input": "{\"z\":{\"y\":2,\"x\":1},\"a\":[{\"d\":4,\"c\":3}]}",
+      "expect": "{\"a\":[{\"c\":3,\"d\":4}],\"z\":{\"x\":1,\"y\":2}}"
+    },
+    {
+      "input": "{\"1\":3,\"2\":2,\"10\":1}",
+      "expect": "{\"1\":3,\"10\":1,\"2\":2}"
+    },
+    {
+      "input": "[\"🙂\",{\"😀\":1,\"a\":2}]",
+      "expect": "[\"🙂\",{\"a\":2,\"😀\":1}]"
+    }
+  ],
+  "toolDeclare": [
+    {
+      "input": "[]",
+      "expect": null
+    },
+    {
+      "input": "null",
+      "expect": null
+    },
+    {
+      "input": "\"x\"",
+      "expect": null
+    },
+    {
+      "input": "[{\"type\":\"function\",\"function\":{\"name\":\"read\",\"parameters\":{\"b\":{\"type\":\"string\"},\"a\":{\"type\":\"integer\"}}}}]",
+      "expect": "<|open|>message role=\"system\" type=\"tool-declare\"<|sep|># Tools\nHere are the available tools, described in JSONSchema.\n\n```json\n[{\"function\":{\"name\":\"read\",\"parameters\":{\"a\":{\"type\":\"integer\"},\"b\":{\"type\":\"string\"}}},\"type\":\"function\"}]\n```<|close|>message<|sep|><|end_of_msg|>"
+    },
+    {
+      "input": "[{\"type\":\"function\",\"function\":{\"name\":\"z\",\"parameters\":{}}},{\"type\":\"function\",\"function\":{\"name\":\"a\",\"parameters\":{\"required\":[],\"properties\":{}}}}]",
+      "expect": "<|open|>message role=\"system\" type=\"tool-declare\"<|sep|># Tools\nHere are the available tools, described in JSONSchema.\n\n```json\n[{\"function\":{\"name\":\"z\",\"parameters\":{}},\"type\":\"function\"},{\"function\":{\"name\":\"a\",\"parameters\":{\"properties\":{},\"required\":[]}},\"type\":\"function\"}]\n```<|close|>message<|sep|><|end_of_msg|>"
+    },
+    {
+      "input": "[{\"必 须\":\"🙂\",\"a\":[3,1]}]",
+      "expect": "<|open|>message role=\"system\" type=\"tool-declare\"<|sep|># Tools\nHere are the available tools, described in JSONSchema.\n\n```json\n[{\"a\":[3,1],\"必 须\":\"🙂\"}]\n```<|close|>message<|sep|><|end_of_msg|>"
+    }
+  ],
+  "escape": [
+    {
+      "input": "",
+      "expect": ""
+    },
+    {
+      "input": "abc",
+      "expect": "abc"
+    },
+    {
+      "input": "a&b",
+      "expect": "a&amp;b"
+    },
+    {
+      "input": "a\"b",
+      "expect": "a&quot;b"
+    },
+    {
+      "input": "a&b\"c",
+      "expect": "a&amp;b&quot;c"
+    },
+    {
+      "input": "<>&\"'",
+      "expect": "<>&amp;&quot;'"
+    },
+    {
+      "input": "必须",
+      "expect": "必须"
+    }
+  ],
+  "openTags": [
+    {
+      "tag": "message",
+      "attrs": [],
+      "expect": "<|open|>message<|sep|>"
+    },
+    {
+      "tag": "message",
+      "attrs": [
+        [
+          "role",
+          "user"
+        ]
+      ],
+      "expect": "<|open|>message role=\"user\"<|sep|>"
+    },
+    {
+      "tag": "message",
+      "attrs": [
+        [
+          "role",
+          "assistant"
+        ],
+        [
+          "x",
+          "a&\"b"
+        ]
+      ],
+      "expect": "<|open|>message role=\"assistant\" x=\"a&amp;&quot;b\"<|sep|>"
+    },
+    {
+      "tag": "",
+      "attrs": [
+        [
+          "k",
+          "v"
+        ]
+      ],
+      "expect": "<|open|> k=\"v\"<|sep|>"
+    }
+  ],
+  "closeTags": [
+    {
+      "tag": "message",
+      "expect": "<|close|>message<|sep|>"
+    },
+    {
+      "tag": "think",
+      "expect": "<|close|>think<|sep|>"
+    },
+    {
+      "tag": "",
+      "expect": "<|close|><|sep|>"
+    },
+    {
+      "tag": "tools",
+      "expect": "<|close|>tools<|sep|>"
+    }
+  ],
+  "blocks": [
+    {
+      "attrs": [],
+      "body": "",
+      "expect": "<|open|>message<|sep|><|close|>message<|sep|><|end_of_msg|>"
+    },
+    {
+      "attrs": [
+        [
+          "role",
+          "user"
+        ]
+      ],
+      "body": "hello",
+      "expect": "<|open|>message role=\"user\"<|sep|>hello<|close|>message<|sep|><|end_of_msg|>"
+    },
+    {
+      "attrs": [
+        [
+          "role",
+          "system"
+        ],
+        [
+          "type",
+          "tool-declare"
+        ]
+      ],
+      "body": "x",
+      "expect": "<|open|>message role=\"system\" type=\"tool-declare\"<|sep|>x<|close|>message<|sep|><|end_of_msg|>"
+    },
+    {
+      "attrs": [
+        [
+          "role",
+          "tool"
+        ],
+        [
+          "tool",
+          "a&\"b"
+        ],
+        [
+          "index",
+          "2"
+        ]
+      ],
+      "body": "内容",
+      "expect": "<|open|>message role=\"tool\" tool=\"a&amp;&quot;b\" index=\"2\"<|sep|>内容<|close|>message<|sep|><|end_of_msg|>"
+    }
+  ],
+  "notes": [
+    {
+      "input": "",
+      "expect": "<|open|>message role=\"system\"<|sep|><|close|>message<|sep|><|end_of_msg|>"
+    },
+    {
+      "input": "省略",
+      "expect": "<|open|>message role=\"system\"<|sep|>省略<|close|>message<|sep|><|end_of_msg|>"
+    },
+    {
+      "input": "[…中间省略 12 字…]",
+      "expect": "<|open|>message role=\"system\"<|sep|>[…中间省略 12 字…]<|close|>message<|sep|><|end_of_msg|>"
+    }
+  ],
+  "xtmlType": [
+    {
+      "input": "null",
+      "expect": "null"
+    },
+    {
+      "input": "true",
+      "expect": "boolean"
+    },
+    {
+      "input": "false",
+      "expect": "boolean"
+    },
+    {
+      "input": "0",
+      "expect": "number"
+    },
+    {
+      "input": "1",
+      "expect": "number"
+    },
+    {
+      "input": "-3",
+      "expect": "number"
+    },
+    {
+      "input": "1.5",
+      "expect": "number"
+    },
+    {
+      "input": "\"\"",
+      "expect": "string"
+    },
+    {
+      "input": "\"hi\"",
+      "expect": "string"
+    },
+    {
+      "input": "\"必 须\"",
+      "expect": "string"
+    },
+    {
+      "input": "\"a&b\\\"c\"",
+      "expect": "string"
+    },
+    {
+      "input": "[]",
+      "expect": "array"
+    },
+    {
+      "input": "[3,1,2]",
+      "expect": "array"
+    },
+    {
+      "input": "{\"b\":1,\"a\":2}",
+      "expect": "object"
+    },
+    {
+      "input": "{\"z\":{\"y\":2,\"x\":1},\"a\":[{\"d\":4,\"c\":3}]}",
+      "expect": "object"
+    },
+    {
+      "input": "{\"1\":3,\"2\":2,\"10\":1}",
+      "expect": "object"
+    },
+    {
+      "input": "[\"🙂\",{\"😀\":1,\"a\":2}]",
+      "expect": "array"
+    }
+  ],
+  "xtmlValue": [
+    {
+      "input": "null",
+      "expect": "null"
+    },
+    {
+      "input": "true",
+      "expect": "true"
+    },
+    {
+      "input": "false",
+      "expect": "false"
+    },
+    {
+      "input": "0",
+      "expect": "0"
+    },
+    {
+      "input": "1",
+      "expect": "1"
+    },
+    {
+      "input": "-3",
+      "expect": "-3"
+    },
+    {
+      "input": "1.5",
+      "expect": "1.5"
+    },
+    {
+      "input": "\"\"",
+      "expect": ""
+    },
+    {
+      "input": "\"hi\"",
+      "expect": "hi"
+    },
+    {
+      "input": "\"必 须\"",
+      "expect": "必 须"
+    },
+    {
+      "input": "\"a&b\\\"c\"",
+      "expect": "a&b\"c"
+    },
+    {
+      "input": "[]",
+      "expect": "[]"
+    },
+    {
+      "input": "[3,1,2]",
+      "expect": "[3, 1, 2]"
+    },
+    {
+      "input": "{\"b\":1,\"a\":2}",
+      "expect": "{\"b\": 1, \"a\": 2}"
+    },
+    {
+      "input": "{\"z\":{\"y\":2,\"x\":1},\"a\":[{\"d\":4,\"c\":3}]}",
+      "expect": "{\"z\": {\"y\": 2, \"x\": 1}, \"a\": [{\"d\": 4, \"c\": 3}]}"
+    },
+    {
+      "input": "{\"1\":3,\"2\":2,\"10\":1}",
+      "expect": "{\"1\": 3, \"2\": 2, \"10\": 1}"
+    },
+    {
+      "input": "[\"🙂\",{\"😀\":1,\"a\":2}]",
+      "expect": "[\"🙂\", {\"😀\": 1, \"a\": 2}]"
+    }
+  ]
+}

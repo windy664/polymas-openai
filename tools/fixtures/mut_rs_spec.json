@@ -1720,6 +1720,126 @@
    "new": "    let (cg_out, cg_n) = (text.to_owned(), 0usize);",
    "why": "native strip 不再先塌陷成片闭合标签 ⇒ 入站毒饵放行",
    "test": "native_vectors"
+  },
+  {
+   "label": "kx-open-const",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "pub const XTML_OPEN: &str = \"<|open|>\";",
+   "new": "pub const XTML_OPEN: &str = \"<|OPEN|>\";",
+   "why": "开标签常量大小写漂移 ⇒ 所有信封形状错",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-eom",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "pub const XTML_EOM: &str = \"<|end_of_msg|>\";",
+   "new": "pub const XTML_EOM: &str = \"<|end_of_message|>\";",
+   "why": "消息结束符写错 ⇒ 上游不认消息边界",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-deep-sort-off",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            keys.sort();",
+   "new": "            let _ = &keys;",
+   "why": "键不排序 ⇒ deep_sort_dict 失效（仍是插入序）",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-deep-sort-rec",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "                    out.set(k.clone(), deep_sort_value(v));",
+   "new": "                    out.set(k.clone(), v.clone());",
+   "why": "只排顶层不递归 ⇒ 嵌套对象还是乱序",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-json-compact-dumps",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "    py_dumps_compact(v).unwrap_or_default()",
+   "new": "    py_dumps(v).unwrap_or_default()",
+   "why": "用了默认分隔符（\", \" / \": \"）⇒ 与官方 compact 差字节",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-tool-declare-nonempty",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "    if arr.is_empty() {\n        return None;\n    }",
+   "new": "    if false {\n        return None;\n    }",
+   "why": "空 tools 也输出 tool-declare 块 ⇒ 多出一条系统消息",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-tool-declare-sort",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "json_compact(&deep_sort_value(tools))",
+   "new": "json_compact(tools)",
+   "why": "工具声明不按键排序 ⇒ 官方 JSONSchema 形状漂移",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-escape-order",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "    v.replace('&', \"&amp;\").replace('\"', \"&quot;\")",
+   "new": "    v.replace('\"', \"&quot;\").replace('&', \"&amp;\")",
+   "why": "转义顺序反了 ⇒ &quot; 里的 & 被二次转义",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-open-tag-escape",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        s.push_str(&escape_attr_value(v));",
+   "new": "        s.push_str(v);",
+   "why": "属性值不转义 ⇒ 含引号的属性破坏标签",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-close-sep",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "    format!(\"{XTML_CLOSE}{tag}{XTML_SEP}\")",
+   "new": "    format!(\"{XTML_CLOSE}{tag}\")",
+   "why": "闭合标签缺 SEP ⇒ 官方格式不认",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-system-note-type",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "    message_block(&[(\"role\", \"system\")], text)",
+   "new": "    message_block(&[(\"role\", \"system\"), (\"type\", \"tool-declare\")], text)",
+   "why": "省略提示自造 type 属性 ⇒ 与官方 system 形状不一致",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-type-none",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        PyVal::None => \"null\",",
+   "new": "        PyVal::None => \"object\",",
+   "why": "null 参数类型写成 object ⇒ 上游解析类型错",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-type-dict",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        PyVal::Dict(_) => \"object\",",
+   "new": "        PyVal::Dict(_) => \"array\",",
+   "why": "object 类型写成 array",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-value-string",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        PyVal::Str(s) => s.clone(),",
+   "new": "        PyVal::Str(s) => format!(\"\\\"{s}\\\"\"),",
+   "why": "字符串参数被加了引号 ⇒ 值不再原样",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx-message-eom",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        close_tag(\"message\"),\n        XTML_EOM",
+   "new": "        close_tag(\"message\"),\n        \"\"",
+   "why": "message 块缺 EOM ⇒ 消息边界丢失",
+   "test": "prompt_kimixtml_vectors"
   }
  ]
 }
