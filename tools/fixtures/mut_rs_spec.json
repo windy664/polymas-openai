@@ -3106,14 +3106,6 @@
    "test": "catalog_vectors"
   },
   {
-   "label": "cat-tier-path-home",
-   "file": "rs/src/catalog/mod.rs",
-   "old": "        None => std::env::var(\"HOME\").unwrap_or_default(),",
-   "new": "        None => \"/root\".to_owned(),",
-   "why": "HOME 兜底写死 /root",
-   "test": "catalog_vectors"
-  },
-  {
    "label": "cat-load-defaults",
    "file": "rs/src/catalog/mod.rs",
    "old": "        cache.fast = Some(default_fast.clone());\n        return (default_smart, default_fast);",

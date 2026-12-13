@@ -894,10 +894,6 @@
         "HOME": "/home/x"
       },
       "expect": "/home/x/.config/polymas-openai/model_tiers.json"
-    },
-    {
-      "env": {},
-      "expect": "/home/torin/.config/polymas-openai/model_tiers.json"
     }
   ],
   "loadTiers": [

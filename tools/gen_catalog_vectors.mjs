@@ -145,7 +145,8 @@ const TIER_ENVS = [
   { POLYMAS_TIER_FILE: TIER_FILE, HOME: "/h" },
   { POLYMAS_TIER_FILE: "  " + TIER_FILE + "  ", HOME: "/h" },
   { HOME: "/home/x" },
-  {},
+  // ⚠️ 不能放 `{}`：TS 与 Rust 都会退到**宿主机 HOME** ⇒ 期望表会随开发机/CI 变
+  //    （2026-12-13 CI 抓到的真问题）。默认路径的形状由 `{HOME:"/home/x"}` 覆盖。
 ];
 const tierFilePath = TIER_ENVS.map((env) => ({ env, expect: c.tierFilePath(env) }));
 
