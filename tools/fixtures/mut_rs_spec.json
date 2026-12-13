@@ -4616,6 +4616,182 @@
    "new": "    msg.set(\"content\", PyVal::Str(answer.clone()));",
    "why": "最终正文不去平台装饰",
    "test": "server_chat_vectors"
+  },
+  {
+   "label": "st-reason-hold",
+   "file": "rs/src/server/stream.rs",
+   "old": "const REASON_HOLD: i64 = 64;",
+   "new": "const REASON_HOLD: i64 = 32;",
+   "why": "思考跨块余量减半",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-drain-collapse",
+   "file": "rs/src/server/stream.rs",
+   "old": "        let (out, n) = collapse_stray_closers(&self.r_pending);\n        if n > 0 {\n            self.loop_closers += n;\n            self.r_pending = out;\n        }",
+   "new": "        let _ = &self.r_pending;",
+   "why": "思考通道不再塌陷成片闭合标签",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-protocol-collapse",
+   "file": "rs/src/server/stream.rs",
+   "old": "        let (full, n) = collapse_stray_closers(&buf.join(\"\"));\n        self.loop_closers += n;",
+   "new": "        let full = buf.join(\"\");\n        let _ = &full;",
+   "why": "协议路径出口不再塌陷",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-hold",
+   "file": "rs/src/server/stream.rs",
+   "old": "const HOLD: i64 = 64;",
+   "new": "const HOLD: i64 = 32;",
+   "why": "非协议尾巴余量减半",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-pending-collapse",
+   "file": "rs/src/server/stream.rs",
+   "old": "                let (out, n) = collapse_stray_closers(&pending);\n                if n > 0 {\n                    st.loop_closers += n;\n                    pending = out;\n                }",
+   "new": "                let _ = &pending;",
+   "why": "非协议不再就地塌陷",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-empty-guard",
+   "file": "rs/src/server/stream.rs",
+   "old": "    if !stream_empty_guard_on(&deps.env()) {\n        return String::new();\n    }",
+   "new": "    if false {\n        return String::new();\n    }",
+   "why": "空答复保护开关失效",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-empty-events",
+   "file": "rs/src/server/stream.rs",
+   "old": "    let ev_txt = events\n        .map(|evs| fmt_stream_events(&pair_events(evs)))\n        .unwrap_or_default();",
+   "new": "    let ev_txt = String::new();",
+   "why": "空答复日志不带上游事件",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-retry-count",
+   "file": "rs/src/server/stream.rs",
+   "old": "            for attempt in 0..3i64 {",
+   "new": "            for attempt in 0..0i64 {",
+   "why": "协议路径不再重试",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-retry-arm",
+   "file": "rs/src/server/stream.rs",
+   "old": "                st.retry_arm = broken_retry_arm(&deps_env(deps)).as_str().to_owned();",
+   "new": "                st.retry_arm = \"off\".to_owned();",
+   "why": "重试臂失效（retry_allowed 必拒）",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-tool-keep",
+   "file": "rs/src/server/stream.rs",
+   "old": "                let keep = match st.s_diag.get(\"answer_text\") {\n                    Some(PyVal::Str(s)) => s.clone(),\n                    _ => String::new(),\n                };",
+   "new": "                let keep = String::new();",
+   "why": "工具调用的块外正文被吞",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-finish",
+   "file": "rs/src/server/stream.rs",
+   "old": "                st.finish_reason = \"tool_calls\".to_owned();",
+   "new": "                st.finish_reason = \"stop\".to_owned();",
+   "why": "工具调用 finish_reason 写错",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-tool-id",
+   "file": "rs/src/server/stream.rs",
+   "old": "                        &format!(\"call_{i}_{stamp}\"),",
+   "new": "                        &format!(\"call_{i}\"),",
+   "why": "工具调用 id 少了时间戳",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-tool-args",
+   "file": "rs/src/server/stream.rs",
+   "old": "                        &call.args,\n                        deps.now(),",
+   "new": "                        &call.name,\n                        deps.now(),",
+   "why": "工具调用第二帧写成了名字",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-tail-write",
+   "file": "rs/src/server/stream.rs",
+   "old": "            let tail2 = strip_provider_decoration(&pending);\n            if !tail2.is_empty() {\n                st.emitted.push(tail2.clone());\n                sink.write(&openai_chunk(&tail2, false, deps.now()));\n                sink.flush();\n            }",
+   "new": "            let tail2 = strip_provider_decoration(&pending);\n            let _ = tail2;",
+   "why": "非协议结尾尾巴不下发",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-think-first",
+   "file": "rs/src/server/stream.rs",
+   "old": "        let now = deps.now();\n        if self.t_first_r.is_none() {\n            self.t_first_r = Some(now);\n        }\n        self.t_last_r = Some(now);",
+   "new": "        let now = deps.now();\n        self.t_first_r = Some(now);\n        self.t_last_r = Some(now);",
+   "why": "首块思考时间被后一块覆盖",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-status",
+   "file": "rs/src/server/stream.rs",
+   "old": "    let status = if !st.up_err.is_empty() {\n        502",
+   "new": "    let status = if false {\n        502",
+   "why": "失败请求日志仍记 200",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-err-code",
+   "file": "rs/src/server/stream.rs",
+   "old": "            if st.s_diag.get(\"proto_broken\").is_some_and(py_truthy) {\n                \"truncated_tool_call\"\n            } else {\n                \"empty_answer\"\n            }",
+   "new": "            \"upstream_error\"",
+   "why": "空答复的错误帧 code 写错",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-err-msg",
+   "file": "rs/src/server/stream.rs",
+   "old": "            \"truncated_tool_call\" => \"upstream tool call was truncated; not executed\",",
+   "new": "            \"truncated_tool_call\" => \"upstream error\",",
+   "why": "写断的错误帧文案写错",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-close",
+   "file": "rs/src/server/stream.rs",
+   "old": "    sink.close_connection();\n    Ok(None)",
+   "new": "    Ok(None)",
+   "why": "收尾不关连接",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-ans-chars",
+   "file": "rs/src/server/stream.rs",
+   "old": "            st.s_ans_chars = py_len(&st.emitted.join(\"\"));",
+   "new": "            st.s_ans_chars = 0;",
+   "why": "非协议日志的 answer_chars 恒 0",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-loop-log",
+   "file": "rs/src/server/stream.rs",
+   "old": "    f.set(\n        \"native_loop_closers\",\n        if st.loop_closers > 0 {\n            py_int(st.loop_closers as i64)\n        } else {\n            PyVal::None\n        },\n    );",
+   "new": "    f.set(\"native_loop_closers\", PyVal::None);",
+   "why": "塌陷个数不再留痕",
+   "test": "server_stream_vectors"
+  },
+  {
+   "label": "st-loop-cut",
+   "file": "rs/src/server/stream.rs",
+   "old": "                if st.loop_guard.scan(&t) {\n                    st.loop_cut = true;\n                    break;\n                }\n                let (out, n) = collapse_stray_closers(&pending);",
+   "new": "                if st.loop_guard.scan(&t) {\n                    st.loop_cut = true;\n                }\n                let (out, n) = collapse_stray_closers(&pending);",
+   "why": "熔断后不再停止读上游（统一流会挂住）",
+   "test": "server_stream_vectors"
   }
  ]
 }

@@ -1,0 +1,1179 @@
+{
+  "cases": [
+    {
+      "label": "普通流式两段",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"answer\",\"前\"],[\"answer\",\"后\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1002, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"前后\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1004, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1005, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 0, \"total_tokens\": 0}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 3,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 0, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": null, \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 5000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 1, \"answer_chars\": 2, \"reasoning_chars\": 0, \"tokens_in\": 0, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          2,
+          true,
+          false,
+          1
+        ]
+      ],
+      "nowCalls": 7
+    },
+    {
+      "label": "流式 reasoning",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"reasoning\",\"想\"],[\"answer\",\"答\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1002, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"reasoning_content\": \"想\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1004, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"答\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1006, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1007, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 0, \"total_tokens\": 0}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 4,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ],
+        [
+          "trace",
+          "reasoning",
+          "想",
+          "{\"agent\": false, \"model\": \"glm-5.3\"}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 0, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": null, \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 7000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 1, \"answer_chars\": 1, \"reasoning_chars\": 1, \"tokens_in\": 0, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": 0, \"gap_ms\": 2000, \"first_r_ms\": 2000}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          4,
+          true,
+          false,
+          1
+        ]
+      ],
+      "nowCalls": 9
+    },
+    {
+      "label": "长正文按 64 码点切",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"answer\",\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1002, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1003, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1005, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1006, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 25, \"total_tokens\": 25}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 4,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 0, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": null, \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 6000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 1, \"answer_chars\": 100, \"reasoning_chars\": 0, \"tokens_in\": 0, \"tokens_out\": 25, \"finish\": \"stop\", \"kind\": \"\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          3,
+          true,
+          false,
+          1
+        ]
+      ],
+      "nowCalls": 8
+    },
+    {
+      "label": "空答复",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"__events__\",[[\"ERROR\",\"boom\"]]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"error\":{\"message\":\"upstream returned no content\",\"type\":\"upstream_error\",\"code\":\"empty_answer\"}}\n\n"
+      ],
+      "flushes": 1,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 0, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": null, \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 2000, \"status\": 502, \"ok\": 0, \"error\": \"empty_answer: 上游未返回任何内容（上游事件：ERROR=boom）\", \"prompt_chars\": 1, \"answer_chars\": 0, \"reasoning_chars\": 0, \"tokens_in\": 0, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          1,
+          false,
+          false,
+          1
+        ]
+      ],
+      "nowCalls": 4
+    },
+    {
+      "label": "上游抛错",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"answer\",{\"throw\":\"net down\"}]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"error\":{\"message\":\"upstream error\",\"type\":\"upstream_error\",\"code\":\"upstream_error\"}}\n\n"
+      ],
+      "flushes": 1,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 0, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": null, \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 1000, \"status\": 502, \"ok\": 0, \"error\": \"RuntimeError: net down\", \"prompt_chars\": 1, \"answer_chars\": 0, \"reasoning_chars\": 0, \"tokens_in\": 0, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [],
+      "nowCalls": 3
+    },
+    {
+      "label": "客户端断开",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"answer\",{\"throw\":\"broken pipe\",\"pyName\":\"BrokenPipeError\"}]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1002, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1003, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 0, \"total_tokens\": 0}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 2,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 0, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": null, \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 3000, \"status\": 499, \"ok\": 0, \"error\": \"client_gone: BrokenPipeError: broken pipe\", \"prompt_chars\": 1, \"answer_chars\": 0, \"reasoning_chars\": 0, \"tokens_in\": 0, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [],
+      "nowCalls": 5
+    },
+    {
+      "label": "协议工具调用",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"读\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"read\",\"parameters\":{\"type\":\"object\",\"properties\":{\"p\":{\"type\":\"string\"}},\"required\":[\"p\"]}}}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"answer\",\"<tool name=\\\"read\\\">\\nx</tool>\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1005, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [{\"index\": 0, \"id\": \"call_0_NS\", \"type\": \"function\", \"function\": {\"name\": \"read\"}}]}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1006, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [{\"index\": 0, \"function\": {\"arguments\": \"{\\\"p\\\": \\\"x\\\"}\"}}]}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1007, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"tool_calls\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1008, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 180, \"completion_tokens\": 7, \"total_tokens\": 187}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 2,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "读",
+          "{\"agent\": true, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\", \"tools\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"读\", \"tools_names\": [\"read\"], \"messages\": [{\"role\": \"user\", \"content\": \"读\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"parameters\": {\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}}}]}"
+        ],
+        [
+          "trace",
+          "question",
+          "当前任务：读\n\n可用工具：\n- read:  参数={\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}\n\n⚠️ 你**没有**任何工具，不要自己执行上面的工具，也不要因为「工具没有返回」而放弃或改为直接作答。\n   工具由**调用方**执行：你只管输出下面格式的标签块，调用方会执行它并把结果回给你。\n   （不调工具时直接写回答正文。）\n\n⛔ **什么时候必须调工具**：\n   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py）；\n   · 或者答案必须**查看/打开/读取**某个东西才能知道。\n   ⇒ 这两种情况**一律先输出工具调用去读它**，**不许**直接写回答收尾。\n   ⇒ 尤其**不许**用「无法判断 / 信息不足 / 需要进一步查看 / 请提供文件内容」这类文案收尾 —— 那说明你**该去调工具**，而不是该放弃。\n\n## 输出格式\n要调工具 ⇒ 只输出下面这个块（不要解释、不要加代码块、不要反问）：\n<tool_call>read<arg_key>number</arg_key><arg_value>5</arg_value></tool_call>\n· 工具的参数**不止一个**时，每个参数各写一个 <arg_key>参数名</arg_key><arg_value>值</arg_value>；\n· 工具名换成上面清单里的真实工具名。\n· 参数值**照抄原文**：换行、引号、反斜杠都不用转义。\n· 不调工具 ⇒ **直接写回答正文**（不要写上面这种块）。\n",
+          "{\"agent\": true, \"tools\": 1, \"messages\": 1}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 1, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": \"glm\", \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 8000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 719, \"answer_chars\": 1, \"reasoning_chars\": 0, \"tokens_in\": 180, \"tokens_out\": 7, \"finish\": \"tool_calls\", \"kind\": \"calls\", \"tool_calls\": 1, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          2,
+          true,
+          true,
+          719
+        ]
+      ],
+      "nowCalls": 10
+    },
+    {
+      "label": "协议文本",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"read\",\"parameters\":{\"type\":\"object\",\"properties\":{\"p\":{\"type\":\"string\"}},\"required\":[\"p\"]}}}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"answer\",\"普通回答\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1005, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"普通回答\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1006, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1007, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 180, \"completion_tokens\": 1, \"total_tokens\": 181}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 2,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": true, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\", \"tools\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [\"read\"], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"parameters\": {\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}}}]}"
+        ],
+        [
+          "trace",
+          "question",
+          "当前任务：q\n\n可用工具：\n- read:  参数={\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}\n\n⚠️ 你**没有**任何工具，不要自己执行上面的工具，也不要因为「工具没有返回」而放弃或改为直接作答。\n   工具由**调用方**执行：你只管输出下面格式的标签块，调用方会执行它并把结果回给你。\n   （不调工具时直接写回答正文。）\n\n⛔ **什么时候必须调工具**：\n   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py）；\n   · 或者答案必须**查看/打开/读取**某个东西才能知道。\n   ⇒ 这两种情况**一律先输出工具调用去读它**，**不许**直接写回答收尾。\n   ⇒ 尤其**不许**用「无法判断 / 信息不足 / 需要进一步查看 / 请提供文件内容」这类文案收尾 —— 那说明你**该去调工具**，而不是该放弃。\n\n## 输出格式\n要调工具 ⇒ 只输出下面这个块（不要解释、不要加代码块、不要反问）：\n<tool_call>read<arg_key>number</arg_key><arg_value>5</arg_value></tool_call>\n· 工具的参数**不止一个**时，每个参数各写一个 <arg_key>参数名</arg_key><arg_value>值</arg_value>；\n· 工具名换成上面清单里的真实工具名。\n· 参数值**照抄原文**：换行、引号、反斜杠都不用转义。\n· 不调工具 ⇒ **直接写回答正文**（不要写上面这种块）。\n",
+          "{\"agent\": true, \"tools\": 1, \"messages\": 1}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 1, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": \"glm\", \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 7000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 719, \"answer_chars\": 4, \"reasoning_chars\": 0, \"tokens_in\": 180, \"tokens_out\": 1, \"finish\": \"stop\", \"kind\": \"text\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          2,
+          true,
+          false,
+          719
+        ]
+      ],
+      "nowCalls": 9
+    },
+    {
+      "label": "协议空答复",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"read\",\"parameters\":{\"type\":\"object\",\"properties\":{\"p\":{\"type\":\"string\"}},\"required\":[\"p\"]}}}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"error\":{\"message\":\"upstream returned no content\",\"type\":\"upstream_error\",\"code\":\"empty_answer\"}}\n\n"
+      ],
+      "flushes": 1,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": true, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\", \"tools\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [\"read\"], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"parameters\": {\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}}}]}"
+        ],
+        [
+          "trace",
+          "question",
+          "当前任务：q\n\n可用工具：\n- read:  参数={\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}\n\n⚠️ 你**没有**任何工具，不要自己执行上面的工具，也不要因为「工具没有返回」而放弃或改为直接作答。\n   工具由**调用方**执行：你只管输出下面格式的标签块，调用方会执行它并把结果回给你。\n   （不调工具时直接写回答正文。）\n\n⛔ **什么时候必须调工具**：\n   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py）；\n   · 或者答案必须**查看/打开/读取**某个东西才能知道。\n   ⇒ 这两种情况**一律先输出工具调用去读它**，**不许**直接写回答收尾。\n   ⇒ 尤其**不许**用「无法判断 / 信息不足 / 需要进一步查看 / 请提供文件内容」这类文案收尾 —— 那说明你**该去调工具**，而不是该放弃。\n\n## 输出格式\n要调工具 ⇒ 只输出下面这个块（不要解释、不要加代码块、不要反问）：\n<tool_call>read<arg_key>number</arg_key><arg_value>5</arg_value></tool_call>\n· 工具的参数**不止一个**时，每个参数各写一个 <arg_key>参数名</arg_key><arg_value>值</arg_value>；\n· 工具名换成上面清单里的真实工具名。\n· 参数值**照抄原文**：换行、引号、反斜杠都不用转义。\n· 不调工具 ⇒ **直接写回答正文**（不要写上面这种块）。\n",
+          "{\"agent\": true, \"tools\": 1, \"messages\": 1}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 1, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": \"glm\", \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 5000, \"status\": 502, \"ok\": 0, \"error\": \"empty_answer: 上游未返回任何内容\", \"prompt_chars\": 719, \"answer_chars\": 0, \"reasoning_chars\": 0, \"tokens_in\": 180, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"text\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          3,
+          false,
+          false,
+          719
+        ]
+      ],
+      "nowCalls": 7
+    },
+    {
+      "label": "协议重试后成功",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"read\",\"parameters\":{\"type\":\"object\",\"properties\":{\"p\":{\"type\":\"string\"}},\"required\":[\"p\"]}}}]}",
+      "cfg": "{\"env\":{\"POLYMAS_BROKEN_RETRY\":\"on\"},\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"__events__\",[]]],[[\"answer\",\"好后\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1006, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"好后\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1007, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1008, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 180, \"completion_tokens\": 0, \"total_tokens\": 180}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 2,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": true, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\", \"tools\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [\"read\"], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"parameters\": {\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}}}]}"
+        ],
+        [
+          "trace",
+          "question",
+          "当前任务：q\n\n可用工具：\n- read:  参数={\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}\n\n⚠️ 你**没有**任何工具，不要自己执行上面的工具，也不要因为「工具没有返回」而放弃或改为直接作答。\n   工具由**调用方**执行：你只管输出下面格式的标签块，调用方会执行它并把结果回给你。\n   （不调工具时直接写回答正文。）\n\n⛔ **什么时候必须调工具**：\n   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py）；\n   · 或者答案必须**查看/打开/读取**某个东西才能知道。\n   ⇒ 这两种情况**一律先输出工具调用去读它**，**不许**直接写回答收尾。\n   ⇒ 尤其**不许**用「无法判断 / 信息不足 / 需要进一步查看 / 请提供文件内容」这类文案收尾 —— 那说明你**该去调工具**，而不是该放弃。\n\n## 输出格式\n要调工具 ⇒ 只输出下面这个块（不要解释、不要加代码块、不要反问）：\n<tool_call>read<arg_key>number</arg_key><arg_value>5</arg_value></tool_call>\n· 工具的参数**不止一个**时，每个参数各写一个 <arg_key>参数名</arg_key><arg_value>值</arg_value>；\n· 工具名换成上面清单里的真实工具名。\n· 参数值**照抄原文**：换行、引号、反斜杠都不用转义。\n· 不调工具 ⇒ **直接写回答正文**（不要写上面这种块）。\n",
+          "{\"agent\": true, \"tools\": 1, \"messages\": 1}"
+        ],
+        [
+          "trace",
+          "retry",
+          "当前任务：q\n\n可用工具：\n- read:  参数={\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}\n\n⚠️ 你**没有**任何工具，不要自己执行上面的工具，也不要因为「工具没有返回」而放弃或改为直接作答。\n   工具由**调用方**执行：你只管输出下面格式的标签块，调用方会执行它并把结果回给你。\n   （不调工具时直接写回答正文。）\n\n⛔ **什么时候必须调工具**：\n   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py）；\n   · 或者答案必须**查看/打开/读取**某个东西才能知道。\n   ⇒ 这两种情况**一律先输出工具调用去读它**，**不许**直接写回答收尾。\n   ⇒ 尤其**不许**用「无法判断 / 信息不足 / 需要进一步查看 / 请提供文件内容」这类文案收尾 —— 那说明你**该去调工具**，而不是该放弃。\n\n## 输出格式\n要调工具 ⇒ 只输出下面这个块（不要解释、不要加代码块、不要反问）：\n<tool_call>read<arg_key>number</arg_key><arg_value>5</arg_value></tool_call>\n· 工具的参数**不止一个**时，每个参数各写一个 <arg_key>参数名</arg_key><arg_value>值</arg_value>；\n· 工具名换成上面清单里的真实工具名。\n· 参数值**照抄原文**：换行、引号、反斜杠都不用转义。\n· 不调工具 ⇒ **直接写回答正文**（不要写上面这种块）。\n",
+          "{\"agent\": true, \"reason\": \"upstream_empty\"}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 1, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": \"glm\", \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 8000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 719, \"answer_chars\": 2, \"reasoning_chars\": 0, \"tokens_in\": 180, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"text\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 1, \"retry_arm\": \"on\", \"retry_reason\": \"upstream_empty\", \"retry_first_ms\": 1000, \"retry_ok\": 1, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          3,
+          true,
+          false,
+          719
+        ]
+      ],
+      "nowCalls": 10
+    },
+    {
+      "label": "思考草稿隐藏",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"reasoning\",\"想<tool name=\\\"r\\\">x</tool>完\"],[\"answer\",\"答\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1002, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"reasoning_content\": \"想<tool name=\\\"r\\\">x</tool>完\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1004, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"答\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1006, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1007, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 0, \"total_tokens\": 0}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 4,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ],
+        [
+          "trace",
+          "reasoning",
+          "想<tool name=\"r\">x</tool>完",
+          "{\"agent\": false, \"model\": \"glm-5.3\"}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 0, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": null, \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 7000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 1, \"answer_chars\": 1, \"reasoning_chars\": 25, \"tokens_in\": 0, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": 0, \"gap_ms\": 2000, \"first_r_ms\": 2000}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          4,
+          true,
+          false,
+          1
+        ]
+      ],
+      "nowCalls": 9
+    },
+    {
+      "label": "成片 DSML 塌陷",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"answer\",\"前</｜DSML｜></｜DSML｜></｜DSML｜>后\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1002, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"前后\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1004, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1005, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 0, \"total_tokens\": 0}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 3,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 0, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": 3, \"native_loop_cut\": null, \"proto_family\": null, \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 5000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 1, \"answer_chars\": 2, \"reasoning_chars\": 0, \"tokens_in\": 0, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          2,
+          true,
+          false,
+          1
+        ]
+      ],
+      "nowCalls": 7
+    },
+    {
+      "label": "协议工具调用被写断",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"read\",\"parameters\":{\"type\":\"object\",\"properties\":{\"p\":{\"type\":\"string\"}},\"required\":[\"p\"]}}}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"answer\",\"<tool name=\\\"read\\\">\\nx\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"error\":{\"message\":\"upstream tool call was truncated; not executed\",\"type\":\"upstream_error\",\"code\":\"truncated_tool_call\"}}\n\n"
+      ],
+      "flushes": 1,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": true, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\", \"tools\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [\"read\"], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"parameters\": {\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}}}]}"
+        ],
+        [
+          "trace",
+          "question",
+          "当前任务：q\n\n可用工具：\n- read:  参数={\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}\n\n⚠️ 你**没有**任何工具，不要自己执行上面的工具，也不要因为「工具没有返回」而放弃或改为直接作答。\n   工具由**调用方**执行：你只管输出下面格式的标签块，调用方会执行它并把结果回给你。\n   （不调工具时直接写回答正文。）\n\n⛔ **什么时候必须调工具**：\n   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py）；\n   · 或者答案必须**查看/打开/读取**某个东西才能知道。\n   ⇒ 这两种情况**一律先输出工具调用去读它**，**不许**直接写回答收尾。\n   ⇒ 尤其**不许**用「无法判断 / 信息不足 / 需要进一步查看 / 请提供文件内容」这类文案收尾 —— 那说明你**该去调工具**，而不是该放弃。\n\n## 输出格式\n要调工具 ⇒ 只输出下面这个块（不要解释、不要加代码块、不要反问）：\n<tool_call>read<arg_key>number</arg_key><arg_value>5</arg_value></tool_call>\n· 工具的参数**不止一个**时，每个参数各写一个 <arg_key>参数名</arg_key><arg_value>值</arg_value>；\n· 工具名换成上面清单里的真实工具名。\n· 参数值**照抄原文**：换行、引号、反斜杠都不用转义。\n· 不调工具 ⇒ **直接写回答正文**（不要写上面这种块）。\n",
+          "{\"agent\": true, \"tools\": 1, \"messages\": 1}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 1, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": \"glm\", \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 5000, \"status\": 502, \"ok\": 0, \"error\": \"truncated_tool_call: 上游工具调用不完整，已拒绝执行（truncated_tag）\", \"prompt_chars\": 719, \"answer_chars\": 0, \"reasoning_chars\": 0, \"tokens_in\": 180, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"text\", \"tool_calls\": 0, \"proto_broken\": 1, \"truncated\": 1, \"stripped\": 1, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": \"truncated_tag\", \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": [\"read\"], \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          3,
+          false,
+          false,
+          719
+        ]
+      ],
+      "nowCalls": 7
+    },
+    {
+      "label": "长思考两段",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"reasoning\",\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"],[\"reasoning\",\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"],[\"answer\",\"答\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1002, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"reasoning_content\": \"xxxxxxxxxxxxxxxx\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1004, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"reasoning_content\": \"xxxxxxxxxxxxxxxxxxxxxxxxyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1006, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"答\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1008, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1009, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 0, \"total_tokens\": 0}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 5,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ],
+        [
+          "trace",
+          "reasoning",
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+          "{\"agent\": false, \"model\": \"glm-5.3\"}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 0, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": null, \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 9000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 1, \"answer_chars\": 1, \"reasoning_chars\": 80, \"tokens_in\": 0, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": 2000, \"gap_ms\": 2000, \"first_r_ms\": 2000}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          6,
+          true,
+          false,
+          1
+        ]
+      ],
+      "nowCalls": 11
+    },
+    {
+      "label": "协议 DSML 塌陷",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"read\",\"parameters\":{\"type\":\"object\",\"properties\":{\"p\":{\"type\":\"string\"}},\"required\":[\"p\"]}}}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"answer\",\"前</｜DSML｜></｜DSML｜></｜DSML｜>后\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1005, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"前后\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1006, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1007, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 180, \"completion_tokens\": 0, \"total_tokens\": 180}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 2,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": true, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\", \"tools\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [\"read\"], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"parameters\": {\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}}}]}"
+        ],
+        [
+          "trace",
+          "question",
+          "当前任务：q\n\n可用工具：\n- read:  参数={\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}\n\n⚠️ 你**没有**任何工具，不要自己执行上面的工具，也不要因为「工具没有返回」而放弃或改为直接作答。\n   工具由**调用方**执行：你只管输出下面格式的标签块，调用方会执行它并把结果回给你。\n   （不调工具时直接写回答正文。）\n\n⛔ **什么时候必须调工具**：\n   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py）；\n   · 或者答案必须**查看/打开/读取**某个东西才能知道。\n   ⇒ 这两种情况**一律先输出工具调用去读它**，**不许**直接写回答收尾。\n   ⇒ 尤其**不许**用「无法判断 / 信息不足 / 需要进一步查看 / 请提供文件内容」这类文案收尾 —— 那说明你**该去调工具**，而不是该放弃。\n\n## 输出格式\n要调工具 ⇒ 只输出下面这个块（不要解释、不要加代码块、不要反问）：\n<tool_call>read<arg_key>number</arg_key><arg_value>5</arg_value></tool_call>\n· 工具的参数**不止一个**时，每个参数各写一个 <arg_key>参数名</arg_key><arg_value>值</arg_value>；\n· 工具名换成上面清单里的真实工具名。\n· 参数值**照抄原文**：换行、引号、反斜杠都不用转义。\n· 不调工具 ⇒ **直接写回答正文**（不要写上面这种块）。\n",
+          "{\"agent\": true, \"tools\": 1, \"messages\": 1}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 1, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": 3, \"native_loop_cut\": null, \"proto_family\": \"glm\", \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 7000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 719, \"answer_chars\": 2, \"reasoning_chars\": 0, \"tokens_in\": 180, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"text\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          2,
+          true,
+          false,
+          719
+        ]
+      ],
+      "nowCalls": 9
+    },
+    {
+      "label": "协议调用带块外正文",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"read\",\"parameters\":{\"type\":\"object\",\"properties\":{\"p\":{\"type\":\"string\"}},\"required\":[\"p\"]}}}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"answer\",\"先看\\n<tool name=\\\"read\\\">\\nx</tool>\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1005, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"先看\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1006, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [{\"index\": 0, \"id\": \"call_0_NS\", \"type\": \"function\", \"function\": {\"name\": \"read\"}}]}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1007, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [{\"index\": 0, \"function\": {\"arguments\": \"{\\\"p\\\": \\\"x\\\"}\"}}]}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1008, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"tool_calls\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1009, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 180, \"completion_tokens\": 8, \"total_tokens\": 188}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 3,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": true, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\", \"tools\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [\"read\"], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"parameters\": {\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}}}]}"
+        ],
+        [
+          "trace",
+          "question",
+          "当前任务：q\n\n可用工具：\n- read:  参数={\"type\": \"object\", \"properties\": {\"p\": {\"type\": \"string\"}}, \"required\": [\"p\"]}\n\n⚠️ 你**没有**任何工具，不要自己执行上面的工具，也不要因为「工具没有返回」而放弃或改为直接作答。\n   工具由**调用方**执行：你只管输出下面格式的标签块，调用方会执行它并把结果回给你。\n   （不调工具时直接写回答正文。）\n\n⛔ **什么时候必须调工具**：\n   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py）；\n   · 或者答案必须**查看/打开/读取**某个东西才能知道。\n   ⇒ 这两种情况**一律先输出工具调用去读它**，**不许**直接写回答收尾。\n   ⇒ 尤其**不许**用「无法判断 / 信息不足 / 需要进一步查看 / 请提供文件内容」这类文案收尾 —— 那说明你**该去调工具**，而不是该放弃。\n\n## 输出格式\n要调工具 ⇒ 只输出下面这个块（不要解释、不要加代码块、不要反问）：\n<tool_call>read<arg_key>number</arg_key><arg_value>5</arg_value></tool_call>\n· 工具的参数**不止一个**时，每个参数各写一个 <arg_key>参数名</arg_key><arg_value>值</arg_value>；\n· 工具名换成上面清单里的真实工具名。\n· 参数值**照抄原文**：换行、引号、反斜杠都不用转义。\n· 不调工具 ⇒ **直接写回答正文**（不要写上面这种块）。\n",
+          "{\"agent\": true, \"tools\": 1, \"messages\": 1}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 1, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": \"glm\", \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 9000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 719, \"answer_chars\": 1, \"reasoning_chars\": 0, \"tokens_in\": 180, \"tokens_out\": 8, \"finish\": \"tool_calls\", \"kind\": \"calls\", \"tool_calls\": 1, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          2,
+          true,
+          true,
+          719
+        ]
+      ],
+      "nowCalls": 11
+    },
+    {
+      "label": "空答复保护关闭",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"env\":{\"POLYMAS_STREAM_EMPTY_GUARD\":\"0\"},\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"__events__\",[[\"ERROR\",\"x\"]]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1003, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1004, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 0, \"total_tokens\": 0}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 2,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 0, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": null, \"proto_family\": null, \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 4000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 1, \"answer_chars\": 0, \"reasoning_chars\": 0, \"tokens_in\": 0, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          1,
+          false,
+          false,
+          1
+        ]
+      ],
+      "nowCalls": 6
+    },
+    {
+      "label": "思考成片 DSML 被塌陷",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"reasoning\",\"想</｜DSML｜></｜DSML｜></｜DSML｜>完\"],[\"answer\",\"答\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1002, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"reasoning_content\": \"想完\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1004, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"答\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1006, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1007, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 0, \"total_tokens\": 0}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 4,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ],
+        [
+          "trace",
+          "reasoning",
+          "想</｜DSML｜></｜DSML｜></｜DSML｜>完",
+          "{\"agent\": false, \"model\": \"glm-5.3\"}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 0, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": 3, \"native_loop_cut\": null, \"proto_family\": null, \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 7000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 1, \"answer_chars\": 1, \"reasoning_chars\": 29, \"tokens_in\": 0, \"tokens_out\": 0, \"finish\": \"stop\", \"kind\": \"\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": 0, \"gap_ms\": 2000, \"first_r_ms\": 2000}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          4,
+          true,
+          false,
+          1
+        ]
+      ],
+      "nowCalls": 9
+    },
+    {
+      "label": "熔断后不再读后续 chunk",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"split\":{\"m\":[\"\",\"glm-5.3\"]},\"streams\":[[[\"answer\",\"前</｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜>\"],[\"answer\",\"后\"],[\"__events__\",[]]]]}",
+      "early": null,
+      "thrown": null,
+      "head": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ]
+      },
+      "frames": [
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1002, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"前</｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜>\"}, \"finish_reason\": null}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1004, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\n",
+        "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1005, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 1350, \"total_tokens\": 1350}}\n\n",
+        "data: [DONE]\n\n"
+      ],
+      "flushes": 3,
+      "closed": true,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"\", \"upstream\": \"glm-5.3\", \"agent\": 0, \"stream\": 1, \"auto\": 0, \"ct\": 0, \"idle_reset\": 0, \"idle_gap_s\": null, \"oldproto_stripped\": 0, \"native_stripped\": 0, \"native_loop_closers\": null, \"native_loop_cut\": 1, \"proto_family\": null, \"kimi_hist\": \"off\", \"kimi_hist_fallback\": null, \"kimi_hist_converted\": 0, \"kimi_hist_broken\": 0, \"ms\": 5000, \"status\": 200, \"ok\": 1, \"error\": null, \"prompt_chars\": 1, \"answer_chars\": 5401, \"reasoning_chars\": 0, \"tokens_in\": 0, \"tokens_out\": 1350, \"finish\": \"stop\", \"kind\": \"\", \"tool_calls\": 0, \"proto_broken\": 0, \"truncated\": 0, \"stripped\": 0, \"proto_recovered\": null, \"proto_rescue\": null, \"proto_degraded\": 0, \"bare_keys\": null, \"proto_shape\": null, \"native_family\": null, \"native_outer_closed\": null, \"native_tail_truncated\": null, \"native_tag_onesided\": null, \"native_name_inferred\": null, \"native_name_ambiguous\": null, \"tool_names\": null, \"json_keys\": null, \"loose_json\": 0, \"proto_repair\": \"off\", \"proto_normalized\": null, \"proto_repaired\": null, \"retry\": 0, \"retry_arm\": \"off\", \"retry_reason\": null, \"retry_first_ms\": null, \"retry_ok\": null, \"think_ms\": null, \"gap_ms\": null, \"first_r_ms\": null}"
+      ],
+      "speed": [
+        [
+          "glm-5.3",
+          2,
+          true,
+          false,
+          1
+        ]
+      ],
+      "nowCalls": 7
+    },
+    {
+      "label": "早退 resolve 失败",
+      "body": "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"q\"}]}",
+      "cfg": "{\"split\":{\"m\":[\"c1\",\"glm-5.3\"]},\"resolveErr\":\"拿不到课程\"}",
+      "early": {
+        "status": 502,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "67"
+          ]
+        ],
+        "body": "{\"error\": {\"message\": \"拿不到课程\", \"type\": \"upstream_error\"}}"
+      },
+      "thrown": null,
+      "head": null,
+      "frames": [],
+      "flushes": 0,
+      "closed": false,
+      "trace": [
+        [
+          "setCleanTime",
+          ""
+        ],
+        [
+          "trace",
+          "incoming",
+          "q",
+          "{\"agent\": false, \"top\": {\"model\": \"m\"}, \"top_keys\": [\"messages\", \"model\"], \"msgs_count\": 1, \"roles\": [\"user\"], \"chars_by_role\": {\"user\": 1}, \"system_len\": 0, \"system\": \"\", \"last_user\": \"q\", \"tools_names\": [], \"messages\": [{\"role\": \"user\", \"content\": \"q\"}], \"oldproto_stripped\": 0, \"native_stripped\": 0, \"tools\": []}"
+        ]
+      ],
+      "logs": [
+        "{\"model\": \"m\", \"course\": \"c1\", \"agent\": 0, \"status\": 502, \"ok\": 0, \"error\": \"拿不到课程\"}"
+      ],
+      "speed": [],
+      "nowCalls": 1
+    }
+  ]
+}

@@ -13,6 +13,7 @@ pub mod chat;
 pub mod handler;
 pub mod idle;
 pub mod sha1;
+pub mod stream;
 
 // ── 网关接口（TS `src/server/chat.ts` / `src/server/stream.ts` 的类型层）──────
 //
