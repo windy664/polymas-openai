@@ -16,6 +16,7 @@ import { PyDict, type PyVal } from "../protocol/pyjson.ts";
 import { pyDump, encodeUtf8Strict, type DumpVal } from "../openai/pydump.ts";
 import { pyLen, pySlice, pyStrip, pyTruthy } from "../prompt/pystr.ts";
 import { parseAgentReplySafe, stripProviderDecoration } from "../protocol/index.ts";
+import { collapseStrayClosers, NativeLoopGuard } from "../protocol/degeneration.ts";
 import { ReasoningGate } from "../reasoning/gate.ts";
 import { estimateTokens, usageFor } from "../openai/tokens.ts";
 import {
@@ -144,6 +145,11 @@ export async function handleChatStream(
   let retryReason: string | null = null;
   let retryFirstMs: number | null = null;
   let retryOk: number | null = null;
+  // ⭐⭐ 2026-12-13 生产事故：上游退化输出（成片 `</｜DSML｜>`）
+  //   ⇒ 塌陷（不进正文）+ 熔断（真·无限流不许把请求挂死）+ 留痕（纪律③）
+  const loopGuard = new NativeLoopGuard();
+  let loopClosers = 0;
+  let loopCut = 0;
 
   /** 单轮取答复：思考实时推给客户端，正文缓冲（agent 协议必须等末尾才完整） */
   const runOnce = async (
@@ -175,6 +181,8 @@ export async function handleChatStream(
         }
       } else {
         buf.push(text as string);
+        // ⭐ 熔断：连片到阈值就停止读上游（否则"无限的"闭合标签会把请求永远挂住）
+        if (loopGuard.scan(text as string)) { loopCut = 1; break; }
       }
     }
     const tail = gate.flush();
@@ -182,7 +190,10 @@ export async function handleChatStream(
       sink.write(openaiChunk(tail, true, deps.now));
       sink.flush();
     }
-    return { full: buf.join(""), events: upEvents };
+    // ⭐ 出口侧塌陷：成片孤立闭合标签绝不进解析 / 正文（否则客户端存历史 ⇒ 自我强化）
+    const cg = collapseStrayClosers(buf.join(""));
+    loopClosers += cg.n;
+    return { full: cg.out, events: upEvents };
   };
 
   try {
@@ -312,6 +323,10 @@ export async function handleChatStream(
           continue;
         }
         pending += text as string;
+        if (loopGuard.scan(text as string)) { loopCut = 1; break; }
+        // ⭐ 就地塌陷：HOLD=64 码点 > 一个标签 9 码点 ⇒ 跨 chunk 的连片也能在 pending 里凑齐
+        const cg = collapseStrayClosers(pending);
+        if (cg.n > 0) { loopClosers += cg.n; pending = cg.out; }
         const n = pyLen(pending);
         if (n > HOLD) {
           const head = pySlice(pending, 0, n - HOLD);
@@ -398,6 +413,9 @@ export async function handleChatStream(
       idle_gap_s: p.idleGapSec,
       oldproto_stripped: p.oldProtoStripped,
       native_stripped: p.nativeStripped,
+      // ⭐ 2026-12-13：上游退化输出被塌陷 / 熔断的留痕（纪律③；没发生就是 null）
+      native_loop_closers: loopClosers > 0 ? loopClosers : null,
+      native_loop_cut: loopCut ? 1 : null,
       proto_family: p.family || null,
       kimi_hist: p.kimiHist,
       kimi_hist_fallback: p.kimiHistDiag["kimi_hist_fallback"] ?? null,

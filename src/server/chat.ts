@@ -12,6 +12,7 @@
 import { PyDict, PyNum, pySorted, type PyVal } from "../protocol/pyjson.ts";
 import { pyDump, type DumpVal } from "../openai/pydump.ts";
 import { pyLen, pySlice, pyStrip, pyStr, pyLstrip, pyTruthy } from "../prompt/pystr.ts";
+import { collapseStrayClosers } from "../protocol/degeneration.ts";
 import { textOf, pickQuest } from "../prompt/history.ts";
 import { buildAgentQuestion, buildPlainQuestion } from "../prompt/build.ts";
 import { stripOldProtocolMessages } from "../prompt/oldproto.ts";
@@ -464,8 +465,15 @@ export async function handleChatNonStream(
   const diag: Record<string, unknown> = {};
   let kind = "text";
   let val: unknown = "";
+  // ⭐⭐ 2026-12-13 生产事故：上游退化输出（成片 `</｜DSML｜>`）⇒ 塌陷 + 留痕（纪律③）
+  let loopClosers = 0;
 
   const parseNow = (): void => {
+    // ⭐⭐ 2026-12-13 生产事故：成片孤立 DSML 闭合标签 = 上游退化输出。
+    //   旧行为：没有 invoke ⇒ 解析层不认 ⇒ 整坨当正文回给客户端 ⇒ 存进历史 ⇒ 自我强化。
+    //   ⇒ 解析前先塌陷（塌陷个数进日志；正文里不留任何网关痕迹 —— 纪律⑦）。
+    const cg = collapseStrayClosers(answer);
+    if (cg.n > 0) { loopClosers += cg.n; answer = cg.out; }
     if (p.protoMode) {
       const [k, v] = parseAgentReplySafe(
         answer, p.allowed, diag, p.specs,
@@ -601,6 +609,8 @@ export async function handleChatNonStream(
     idle_gap_s: p.idleGapSec,
     oldproto_stripped: p.oldProtoStripped,
     native_stripped: p.nativeStripped,
+    // ⭐ 2026-12-13：上游退化输出被塌陷掉的标签个数（纪律③；没发生就是 null）
+    native_loop_closers: loopClosers > 0 ? loopClosers : null,
     proto_family: p.family || null,
     kimi_hist: p.kimiHist,
     kimi_hist_fallback: p.kimiHistDiag["kimi_hist_fallback"] ?? null,
