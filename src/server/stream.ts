@@ -24,7 +24,7 @@ import {
 } from "../openai/frames.ts";
 import { envInt, streamEmptyGuardOn, fmtStreamEvents, type Response } from "./handler.ts";
 import { brokenRetryArm, retryMaxFirstMs } from "../prompt/switches.ts";
-import { retryTriggerOf, retryAllowed, retryOkFor } from "../prompt/retry.ts";
+import { retryTriggerOf, retryAllowed, retryOkFor, maxRetriesFor } from "../prompt/retry.ts";
 import {
   prepareChat, errStr, pyInt,
   type ChatGateway, type ChatDeps,
@@ -245,7 +245,8 @@ export async function handleChatStream(
       let akind = "text";
       let aval: unknown = "";
       let upEvents: [string, unknown][] | null = null;
-      for (let attempt = 0; attempt < 2; attempt++) {
+      // 最多 3 次尝试 = 1 + 最多 2 次重发（原生调用被写断时给到 2 次，见 maxRetriesFor）
+      for (let attempt = 0; attempt < 3; attempt++) {
         const once = await runOnce(q);
         upEvents = once.events;
         const d2: Record<string, unknown> = {};
@@ -257,7 +258,6 @@ export async function handleChatStream(
         // ⭐ 只留**最后一轮**的 diag（第一轮的拒派形状不许进日志）
         for (const k of Object.keys(sDiag)) delete sDiag[k];
         for (const k of Object.keys(d2)) sDiag[k] = d2[k];
-        if (attempt === 1) break;
         const trig = retryTriggerOf(
           d2,
           akind === "calls" ? (aval as [string, string][]) : [],
@@ -266,11 +266,13 @@ export async function handleChatStream(
           akind === "text" && pyStrip(String(aval === null || aval === undefined ? "" : aval)) === "",
         );
         if (trig === null) break;
+        // ⭐ 原生调用被写断值得多给一次（随机退化）；其余原因仍只 1 次
+        if (attempt >= maxRetriesFor(trig.reason)) break;
         // ⚠️ 只在真要重发时才读时钟（不重发的路径时钟消耗与原来一致）
         const firstMs = Math.trunc((deps.now() - t0s) * 1000);
         retryArm = brokenRetryArm(deps.env);
         if (!retryAllowed(retryArm, firstMs, retryMaxFirstMs(deps.env))) break;
-        retried = 1;
+        retried = attempt + 1;
         retryReason = trig.reason;
         retryFirstMs = firstMs;
         try {
@@ -280,7 +282,7 @@ export async function handleChatStream(
           gw.trace("retry", q, ex);
         } catch { /* 留痕失败不许影响主流程 */ }
       }
-      if (retried === 1) {
+      if (retried > 0) {
         retryOk = retryOkFor(
           akind,
           akind === "calls" ? (aval as [string, string][]) : [],

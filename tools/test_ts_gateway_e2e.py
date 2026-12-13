@@ -70,8 +70,8 @@ WANT_STREAM_LOG_STATUS = 200
 WANT_STREAM_LOG_OK = 1
 # ⚠️ 整个进程里 stream=1 的摘要行 = 6 条流式请求各一行（加场景必须同步改这里）：
 #    基础流式 [4] / 流式重试 [11] / 空流流式 [11e] / 坏消息不下发 [11f] / 长思考 [12] / 正文保留 [13]
-# 7 → 10：2026-12-13 新增「思考退化」「思考超阈值熔断」「标签汤」三条流式请求
-WANT_STREAM_HUMAN_LINES = 10
+# 7 → 11：2026-12-13 新增「思考退化」「思考超阈值熔断」「标签汤」「合法三层嵌套」四条流式请求
+WANT_STREAM_HUMAN_LINES = 11
 # ⭐⭐ 上游退化输出：成片的无名闭合标签 `</｜DSML｜>`（2026-12-13 生产事故）
 #   修前实测（2000 个连写）：解析层判 text 且**整坨当正文**下发（18000 字）⇒ 客户端存历史
 #   ⇒ 下一轮再喂回上游 ⇒ 自我强化。修后：塌陷成 0 字 + 熔断 + 日志留痕。
@@ -79,8 +79,8 @@ WANT_LOOP_CONTENT = "结论：文件读完了。"
 WANT_LOOP_N = 2000
 WANT_LOOP_CLOSER = "</" + chr(0xFF5C) + "DSML" + chr(0xFF5C) + ">"
 WANT_LOOP_STATUS = 200
-# 非流式/流式/思考流式/思考非流式/思考超阈值/标签汤 = 6 条
-WANT_LOOP_LOGS = 6
+# 非流式/流式/思考流式/思考非流式/思考超阈值/标签汤/合法三层嵌套 = 7 条
+WANT_LOOP_LOGS = 7
 # 思考通道：100 个（< 熔断阈值 512 ⇒ 只塌陷不熔断）；600 个（≥512 ⇒ 必须熔断）
 WANT_LOOP_REASON_TEXT = "思考开头。"
 WANT_LOOP_REASON_N = 100
@@ -826,22 +826,22 @@ def main() -> int:
         # ⭐ 硬编码三条各自的期望（纪律①：不从被测对象里取）
         check([l.get("native_loop_closers") for l in sclog]
               == [WANT_LOOP_N, WANT_LOOP_N, WANT_LOOP_REASON_N, WANT_LOOP_REASON_N,
-                  WANT_LOOP_REASON_BIG, WANT_SOUP_TOKENS],
+                  WANT_LOOP_REASON_BIG, WANT_SOUP_TOKENS, None],
               "⭐ 日志 native_loop_closers == [%d, %d, %d, %d, %d]（正文两条 + 思考三条；纪律③）"
               % (WANT_LOOP_N, WANT_LOOP_N, WANT_LOOP_REASON_N, WANT_LOOP_REASON_N,
                  WANT_LOOP_REASON_BIG),
               "实际 %r" % ([l.get("native_loop_closers") for l in sclog],))
         srec14 = [l for l in sclog if l.get("stream") == 1]
-        check(len(srec14) == 4 and srec14[0].get("native_loop_cut") == 1,
+        check(len(srec14) == 5 and srec14[0].get("native_loop_cut") == 1,
               "⭐ 流式（正文通道 2000 个）：native_loop_cut == 1（熔断生效）",
               "实际 %r" % ([(l.get("stream"), l.get("native_loop_cut")) for l in sclog],))
-        check(len(srec14) == 4 and srec14[1].get("native_loop_cut") is None,
+        check(len(srec14) == 5 and srec14[1].get("native_loop_cut") is None,
               "流式（思考通道 100 个）：< 熔断阈值 512 ⇒ 只塌陷、不熔断",
               "实际 %r" % ([(l.get("stream"), l.get("native_loop_cut")) for l in sclog],))
-        check([l.get("status") for l in sclog] == [200, 200, 200, 200, 502, 200],
+        check([l.get("status") for l in sclog] == [200, 200, 200, 200, 502, 200, 200],
               "前四条算成功；第五条（思考超阈值）如实 502 —— 熔断不许装成功",
               "实际 %r" % ([(l.get("status"), l.get("ok")) for l in sclog],))
-        check(len(srec14) == 4 and srec14[2].get("native_loop_cut") == 1,
+        check(len(srec14) == 5 and srec14[2].get("native_loop_cut") == 1,
               "⭐ 思考通道 600 个（≥512）：native_loop_cut == 1（熔断器连思考一起数）",
               "实际 %r" % ([(l.get("stream"), l.get("native_loop_cut")) for l in sclog],))
 
@@ -890,6 +890,19 @@ def main() -> int:
           "标签汤：连「无 < 残片」也没漏出去",
           "实际 %r" % ((sp.get("text") or "")[:200],))
     check(sp.get("hasDone") is True, "标签汤：跑完并收到 data: [DONE]")
+
+    # ⭐⭐ 合法三层嵌套：3 个连续收口必须保留（这是今天 502 的真凶）
+    nc = r.get("nested_call") or {}
+    check(nc.get("status") == WANT_LOOP_STATUS,
+          "合法三层嵌套 → %d（不许判 truncated）" % WANT_LOOP_STATUS,
+          "实际 %r" % (nc.get("status"),))
+    check(len(nc.get("frames") or []) == 2,
+          "⭐ 合法嵌套：拿到 2 条 tool_call 增量帧（name + args）",
+          "实际 %r" % (nc.get("frames"),))
+    check("truncated" not in (nc.get("text") or ""),
+          "合法嵌套：响应里没有 truncated 报错",
+          "实际 %r" % ((nc.get("text") or "")[:160],))
+    check(nc.get("hasDone") is True, "合法嵌套：跑完并收到 data: [DONE]")
 
     print()
     if fails:

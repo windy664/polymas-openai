@@ -80,19 +80,92 @@ function countStrayTokens(text: string): number {
 }
 
 /**
- * 把**成片**的退化记号整片删掉（连带片内空白）。
+ * 把**孤儿**退化记号成片删掉（连带片内空白）。
  *
- * @returns out = 塌陷后的文本；n = **被删掉的退化记号个数**（闭合标签 + 残片；
- *          纯闭合标签连片时与旧口径完全相同 ⇒ 历史判据不用改）
+ * ⭐⭐ 2026-12-13 三次事故后改成「按嵌套深度判孤儿」，不再「连片就删」：
+ *   合法调用的嵌套天然是 calls > invoke > parameter **三层** ⇒ 结尾就是 3 个连续闭合
+ *   （实测：三层合法块被旧规则整片吃掉 3 个收口 ⇒ 解析判 native_truncated ⇒ 502）。
+ *   ⇒ 现在只有「前面没有对应开标签」的收口（depth==0）才算孤儿；
+ *     残片（没有 <，如 ｜DSML｜>）永远不会开深度 ⇒ 一律孤儿。
+ *
+ * @returns out = 清洗后的文本；n = **删掉的退化记号个数**（纪律③：吞掉必须能看见）
  */
 export function collapseStrayClosers(text: string): { out: string; n: number } {
   if (!text || text.indexOf("DSML") < 0) return { out: text, n: 0 };
+  const re = new RegExp(TOKEN_SRC, "g");
+  const tokStart: number[] = [];
+  const tokEnd: number[] = [];
+  const tokKind: number[] = []; // 0 = 开标签, 1 = 闭合标签, 2 = 残片
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    const s = m[0];
+    tokStart.push(m.index);
+    tokEnd.push(m.index + s.length);
+    tokKind.push(s.startsWith("</") ? 1 : (s.startsWith("<") ? 0 : 2));
+  }
+  re.lastIndex = 0;
+  if (!tokStart.length) return { out: text, n: 0 };
+
+  // ① 先按「空白分隔的标签组」切：**组里含残片（没有 < 的 ｜DSML｜>）且 ≥3 个** ⇒ 整组删。
+  //   理由：合法嵌套里不会出现残片；出现残片就说明上游在乱写（标签汤）。
+  const deleted = new Uint8Array(tokKind.length);
+  {
+    let i = 0;
+    while (i < tokKind.length) {
+      let j = i;
+      while (j + 1 < tokKind.length && /^[ \t\r\n]*$/.test(text.slice(tokEnd[j], tokStart[j + 1]))) j += 1;
+      const size = j - i + 1;
+      let frags = 0;
+      for (let k = i; k <= j; k++) if (tokKind[k] === 2) frags += 1;
+      if (size >= STRAY_CLOSER_MIN_RUN && frags > 0) {
+        for (let k = i; k <= j; k++) deleted[k] = 1;
+      }
+      i = j + 1;
+    }
+  }
+
+  // ② 剩下的按嵌套深度判孤儿：只有 depth == 0 的收口才算孤儿（合法三层嵌套的收口全在 depth>0）
+  let depth = 0;
+  for (let i = 0; i < tokKind.length; i++) {
+    if (deleted[i]) continue;
+    const k = tokKind[i];
+    if (k === 0) { depth += 1; continue; }
+    if (k === 1 && depth > 0) { depth -= 1; continue; }
+    if (k === 1) deleted[i] = 2; // 2 = 孤儿收口（待成片判定）
+  }
+
+  const cuts: [number, number][] = [];
+  {
+    let i = 0;
+    while (i < tokKind.length) {
+      if (!deleted[i]) { i += 1; continue; }
+      let j = i;
+      while (j + 1 < tokKind.length && deleted[j + 1]
+        && /^[ \t\r\n]*$/.test(text.slice(tokEnd[j], tokStart[j + 1]))) j += 1;
+      const size = j - i + 1;
+      // ① 的整组删除已经满足阈值；② 的孤儿组仍要求 ≥ STRAY_CLOSER_MIN_RUN
+      const wholeGroup = deleted[i] === 1 && deleted[j] === 1;
+      if (wholeGroup || size >= STRAY_CLOSER_MIN_RUN) {
+        // 连带前面的空白一起删（与旧实现「(?:空白*标签){3,}」口径一致）
+        let s = tokStart[i];
+        while (s > 0 && /[ \t\r\n]/.test(text.charAt(s - 1))) s -= 1;
+        cuts.push([s, tokEnd[j]]);
+      }
+      i = j + 1;
+    }
+  }
+  if (!cuts.length) return { out: text, n: 0 };
+
+  let out = "";
+  let last = 0;
   let n = 0;
-  const out = text.replace(STRAY_RUN_RE, (m: string) => {
-    n += countStrayTokens(m);
-    return "";
-  });
-  return n > 0 ? { out, n } : { out: text, n: 0 };
+  for (const [s, e] of cuts) {
+    out += text.slice(last, s);
+    n += countStrayTokens(text.slice(s, e));
+    last = e;
+  }
+  out += text.slice(last);
+  return { out, n };
 }
 
 /**
