@@ -46,14 +46,14 @@ const CLOSER_SRC = "<\\/[ \\t]*" + JUNK + "DSML" + JUNK + "[ \\t]*>";
  *     · 连 < 都丢了的碎片： ｜DSML｜> / |DSML|> / DSML｜>
  *   ⇒ 三种都算退化记号，连片 ≥3 个整片删；有正文打断就不算连片（合法块不受影响）。
  */
-const OPEN_FRAG_SRC = "<[ \\t]*" + JUNK + "DSML" + JUNK + "[ \\t]*[A-Za-z_]{0,10}[ \\t]*>";
+const OPEN_SRC = "<[ \\t]*" + JUNK + "DSML[^<>]*>";
 const FRAG_SRC = JUNK + "DSML" + JUNK + "[ \\t]*>";
 
 /** 单个无名闭合标签（含漏写一侧竖线的写法） */
 const STRAY_CLOSER_RE = new RegExp(CLOSER_SRC, "g");
 
 /** 退化记号 = 闭合标签 | 空开标签 | 无 < 残片（顺序不能改：先长后短，否则残片会吃掉闭合标签的前缀） */
-const TOKEN_SRC = "(?:" + CLOSER_SRC + "|" + OPEN_FRAG_SRC + "|" + FRAG_SRC + ")";
+const TOKEN_SRC = "(?:" + CLOSER_SRC + "|" + OPEN_SRC + "|" + FRAG_SRC + ")";
 const STRAY_TOKEN_RE = new RegExp(TOKEN_SRC, "g");
 
 /** STRAY_CLOSER_MIN_RUN 个以上连写（记号之间允许空白/换行） */
