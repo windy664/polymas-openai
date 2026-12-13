@@ -4,7 +4,7 @@
 
 变异点清单：tools/fixtures/mut_rs_spec.json
    每条形如 {label, file, old, new, why, test}；`test` 是 cargo 测试目标
-   （`openai_vectors` / `log_vectors` …）。
+   （`openai_vectors` / `log_vectors` / `log_io_vectors` …）。
    判据文件：rs/tests/<test>.rs。
 
 ⭐ 为什么要有这一套：
@@ -18,6 +18,14 @@
    · 锚点必须**唯一**；每次变异后必须逐字节还原（sha256 校验）
    · 基线不绿直接退 2（否则后面的「红」可能全是别的原因）
 
+⭐ 强杀保护（2026-12-13 加，已被真实事故逼出来两次）：
+   变异是「改源文件 → 跑测试 → 改回来」。如果进程被 SIGKILL / 前台超时取消，
+   `finally` 根本没机会跑 ⇒ 源码里会**永久留下变异版**，下一次运行会把
+   「变异版」当基线，判据全绿而实际全是假的。
+   ⇒ 变异前先写 `<file>.mutbak`（原文），还原成功后删除；
+      启动时先扫一遍 `.mutbak`，有就无条件还原并报出来。
+   ⇒ 另装 SIGTERM/SIGINT 处理器转 SystemExit，让 `finally` 有机会执行。
+
 用法：
    python3 tools/mut_rs.py                      # 全部跑
    python3 tools/mut_rs.py --only=fixed1-half-up,frame-id
@@ -29,12 +37,14 @@ import hashlib
 import io
 import json
 import os
+import signal
 import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(REPO, "tools", "fixtures", "mut_rs_spec.json")
 RS = os.path.join(REPO, "rs")
+BAK = ".mutbak"
 
 
 def sha(path: str) -> str:
@@ -51,7 +61,31 @@ def run_judge(test: str):
     return proc.returncode, out, err
 
 
+def restore_stale(muts) -> int:
+    """上一轮被强杀留下的 `.mutbak`：先无条件还原，别拿变异版当基线。"""
+    n = 0
+    for rel in sorted(set(m["file"] for m in muts)):
+        path = os.path.join(REPO, rel)
+        bak = path + BAK
+        if not os.path.exists(bak):
+            continue
+        io.open(path, "w", encoding="utf-8").write(
+            io.open(bak, encoding="utf-8").read()
+        )
+        os.remove(bak)
+        print("↺ 还原上次中断留下的变异：%s" % rel)
+        n += 1
+    return n
+
+
 def main(argv) -> int:
+    # 让 SIGTERM / SIGINT 走 SystemExit ⇒ finally 与 `.mutbak` 都能生效
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        try:
+            signal.signal(sig, lambda s, f: (_ for _ in ()).throw(SystemExit(128 + s)))
+        except (ValueError, OSError):
+            pass
+
     spec = json.load(io.open(SPEC, encoding="utf-8"))
     muts = spec["mutations"]
     only = None
@@ -69,6 +103,8 @@ def main(argv) -> int:
         muts = [m for m in muts if m["label"] in only]
     if want_test is not None:
         muts = [m for m in muts if m["test"] == want_test]
+
+    restore_stale(muts)
 
     # 基线：未变异时必须全绿
     for test in sorted(set(m["test"] for m in muts)):
@@ -90,12 +126,19 @@ def main(argv) -> int:
             crashed += 1
             print("%-38s %-22s 锚点出现 %d 次" % (label, "**崩溃(锚点不唯一)** ✗", n))
             continue
+        bak = path + BAK
+        io.open(bak, "w", encoding="utf-8").write(text)
+        restored = False
         try:
             io.open(path, "w", encoding="utf-8").write(text.replace(old, new))
             rc, out, err = run_judge(test)
         finally:
+            if os.path.exists(bak):
+                io.open(bak, encoding="utf-8").read()  # 只为对称，内容就是 text
             io.open(path, "w", encoding="utf-8").write(text)
-        restored = before == sha(path)
+            restored = before == sha(path)
+            if restored and os.path.exists(bak):
+                os.remove(bak)
         if not restored:
             bad_restore += 1
         blob = out + err

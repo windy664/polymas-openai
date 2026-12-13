@@ -392,6 +392,94 @@
    "new": "                if let PyVal::Dict(d) = it {\n                    types.push(py_str(py_or(\n                        get(d, \"type\"),\n                        &PyVal::Str(\"text\".to_owned()),\n                    )));\n                } else {\n                    types.push(\"text\".to_owned());\n                }",
    "why": "列表里的非 dict 元素直接跳过（不占位）",
    "test": "log_vectors"
+  },
+  {
+   "label": "rotate-exact-threshold",
+   "file": "rs/src/log/rotate.rs",
+   "old": "        Ok(m) if m.len() < max_bytes => return,",
+   "new": "        Ok(m) if m.len() <= max_bytes => return,",
+   "why": "阈值写成 <= ⇒ 正好等于上限的文件不再轮转（rotate-at-threshold）",
+   "test": "log_io_vectors"
+  },
+  {
+   "label": "rotate-forward-order",
+   "file": "rs/src/log/rotate.rs",
+   "old": "    for i in (1..keep).rev() {",
+   "new": "    for i in (1..keep) {",
+   "why": "正向改名会先覆盖 path.2 再搬它 ⇒ 旧档丢失（rotate-chain-keep3）",
+   "test": "log_io_vectors"
+  },
+  {
+   "label": "rotate-keep-inclusive",
+   "file": "rs/src/log/rotate.rs",
+   "old": "    for i in (1..keep).rev() {",
+   "new": "    for i in (1..=keep).rev() {",
+   "why": "保留份数多算一份 ⇒ 多出 path.{keep+1} 文件",
+   "test": "log_io_vectors"
+  },
+  {
+   "label": "append-no-newline",
+   "file": "rs/src/log/write.rs",
+   "old": "    text.push('\\n');",
+   "new": "",
+   "why": "jsonl 缺行尾换行 ⇒ 两条记录黏成一行（所有 append 场景）",
+   "test": "log_io_vectors"
+  },
+  {
+   "label": "event-keep-none-values",
+   "file": "rs/src/log/write.rs",
+   "old": "            if matches!(v, PyVal::None) {\n                continue;\n            }\n            rec.set(k.clone(), v.clone()); // 已存在的键保持原位置（dict.update 语义）",
+   "new": "            rec.set(k.clone(), v.clone());",
+   "why": "Python 是 `if v is not None` ⇒ 值为 null 的键整条不写（event-skips-null-and-empty）",
+   "test": "log_io_vectors"
+  },
+  {
+   "label": "incoming-full-wrong-filename",
+   "file": "rs/src/log/write.rs",
+   "old": "        let target = std::path::Path::new(&base).join(\"requests_full.jsonl\");",
+   "new": "        let target = std::path::Path::new(&base).join(\"requests_full.json\");",
+   "why": "全量留痕文件名错一个字符 ⇒ 运维按文档找不到文件（incoming-full-on）",
+   "test": "log_io_vectors"
+  },
+  {
+   "label": "dump-enabled-drop-one",
+   "file": "rs/src/log/dump.rs",
+   "old": "    matches!(v.as_str(), \"1\" | \"on\" | \"true\" | \"yes\")",
+   "new": "    matches!(v.as_str(), \"on\" | \"true\" | \"yes\")",
+   "why": "开关少认一个真值 ⇒ POLYMAS_DUMP_RESPONSE=1 时静默不转储（dump-basic）",
+   "test": "log_io_vectors"
+  },
+  {
+   "label": "dump-max-no-strip",
+   "file": "rs/src/log/dump.rs",
+   "old": "    let raw = py_strip(env.get(DUMP_MAX_ENV).map(String::as_str).unwrap_or(\"\"));",
+   "new": "    let raw = env.get(DUMP_MAX_ENV).map(String::as_str).unwrap_or(\"\");",
+   "why": "不 strip ⇒ \" 20 \" 判成非法值退回缺省 ⇒ 该截断的没截断（dump-max-odd-values）",
+   "test": "log_io_vectors"
+  },
+  {
+   "label": "dump-truncated-off",
+   "file": "rs/src/log/dump.rs",
+   "old": "    let over = max > 0 && (body.len() as i64) > max;",
+   "new": "    let over = false;",
+   "why": "永不截断 ⇒ 转储文件被大响应撑爆（dump-truncated）",
+   "test": "log_io_vectors"
+  },
+  {
+   "label": "dump-sha-of-kept",
+   "file": "rs/src/log/dump.rs",
+   "old": "    rec.set(\"sha256_16\", PyVal::Str(sha256_hex16(body)));",
+   "new": "    rec.set(\"sha256_16\", PyVal::Str(sha256_hex16(kept.as_bytes())));",
+   "why": "指纹必须按**完整正文**算，截断片段算出来的值无法与上游日志对账（dump-truncated）",
+   "test": "log_io_vectors"
+  },
+  {
+   "label": "sha256-hex16-take8",
+   "file": "rs/src/log/sha256.rs",
+   "old": "    s.chars().take(16).collect()",
+   "new": "    s.chars().take(8).collect()",
+   "why": "指纹长度少一半 ⇒ 与 Node crypto 期望值不符",
+   "test": "log_io_vectors"
   }
  ]
 }
