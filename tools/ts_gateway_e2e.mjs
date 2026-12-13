@@ -904,6 +904,39 @@ async function main() {
     hasDone: (rLoop7.text || "").indexOf("data: [DONE]") >= 0,
   };
 
+  // ── [14g] 「空开标签汤」：只有开标签、一个闭合都没有、也没有残片 ──
+  //   2026-12-13 15:30 用户在客户端实测到的形状（21,160 字里 1,719 个开标签）：
+  //     <｜DSML｜> ⏎ <｜DSML｜ calls> ⏎ <｜DSML｜> ⏎ ⏎ …
+  //   旧两条规则都不抓：没有闭合标签可数、也没有残片可判 ⇒ 整锅进正文。
+  const OPEN_SOUP_ONE = "<" + LOOP_B + "DSML" + LOOP_B + ">";
+  const OPEN_SOUP_REP = 50; // 每组 3 个开标签 ⇒ 150 个
+  stLoop.sseChunks = [sse([
+    ["ANSWER", LOOP_REAL + "\n" + Array.from({ length: OPEN_SOUP_REP },
+      () => [OPEN_SOUP_ONE, SOUP_OPEN, OPEN_SOUP_ONE].join("\n")).join("\n\n")],
+  ])];
+  const rLoop8 = await call(baseLoop, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", stream: true,
+      messages: [{ role: "user", content: "读 a.txt" }], tools: toolsRead },
+  });
+  let openSoupContent = "";
+  for (const line of (rLoop8.text || "").split("\n")) {
+    if (!line.startsWith("data: ")) continue;
+    const body = line.slice(6).trim();
+    if (body === "[DONE]") continue;
+    try {
+      const d = JSON.parse(body);
+      const delta = ((d.choices || [])[0] || {}).delta || {};
+      if (typeof delta.content === "string") openSoupContent += delta.content;
+    } catch { /* 非 JSON 帧忽略 */ }
+  }
+  out.stray_open_soup = {
+    status: rLoop8.status,
+    text: rLoop8.text,
+    content: openSoupContent,
+    hasDone: (rLoop8.text || "").indexOf("data: [DONE]") >= 0,
+  };
+
   const logLoop = [];
   try {
     for (const line of readFileSync(envLoop.POLYMAS_LOG_FILE, "utf8").split("\n")) {

@@ -82,5 +82,11 @@
   "file": "src/protocol/degeneration.ts",
   "old": "const FRAG_SRC = JUNK + \"DSML\" + JUNK + \"[ \\\\t]*>\";",
   "new": "const FRAG_SRC = \"(?!)\";"
+ },
+ {
+  "label": "s_open_soup_off",
+  "file": "src/protocol/degeneration.ts",
+  "old": "      const openSoup = size >= STRAY_CLOSER_MIN_RUN && opens === size && bare > 0;",
+  "new": "      const openSoup = false; // 变异：不认空开标签汤"
  }
 ]
