@@ -31,6 +31,8 @@ const STRS = [
   "𠮷野家",
   "🙂🙂",
   "a𠮷b",
+  "𠮷",
+  "x𠮷",
   "line1\nline2\n",
 ];
 

@@ -95,6 +95,20 @@
       "rstrip": "a𠮷b"
     },
     {
+      "s": "𠮷",
+      "len": 1,
+      "strip": "𠮷",
+      "lstrip": "𠮷",
+      "rstrip": "𠮷"
+    },
+    {
+      "s": "x𠮷",
+      "len": 2,
+      "strip": "x𠮷",
+      "lstrip": "x𠮷",
+      "rstrip": "x𠮷"
+    },
+    {
       "s": "line1\nline2\n",
       "len": 12,
       "strip": "line1\nline2",
@@ -806,6 +820,114 @@
       "expect": ""
     },
     {
+      "s": "𠮷",
+      "start": 0,
+      "end": null,
+      "expect": "𠮷"
+    },
+    {
+      "s": "𠮷",
+      "start": 0,
+      "end": 3,
+      "expect": "𠮷"
+    },
+    {
+      "s": "𠮷",
+      "start": 1,
+      "end": null,
+      "expect": ""
+    },
+    {
+      "s": "𠮷",
+      "start": 1,
+      "end": 3,
+      "expect": ""
+    },
+    {
+      "s": "𠮷",
+      "start": -2,
+      "end": null,
+      "expect": "𠮷"
+    },
+    {
+      "s": "𠮷",
+      "start": -3,
+      "end": -1,
+      "expect": ""
+    },
+    {
+      "s": "𠮷",
+      "start": 5,
+      "end": 99,
+      "expect": ""
+    },
+    {
+      "s": "𠮷",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "𠮷",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "x𠮷",
+      "start": 0,
+      "end": null,
+      "expect": "x𠮷"
+    },
+    {
+      "s": "x𠮷",
+      "start": 0,
+      "end": 3,
+      "expect": "x𠮷"
+    },
+    {
+      "s": "x𠮷",
+      "start": 1,
+      "end": null,
+      "expect": "𠮷"
+    },
+    {
+      "s": "x𠮷",
+      "start": 1,
+      "end": 3,
+      "expect": "𠮷"
+    },
+    {
+      "s": "x𠮷",
+      "start": -2,
+      "end": null,
+      "expect": "x𠮷"
+    },
+    {
+      "s": "x𠮷",
+      "start": -3,
+      "end": -1,
+      "expect": "x"
+    },
+    {
+      "s": "x𠮷",
+      "start": 5,
+      "end": 99,
+      "expect": ""
+    },
+    {
+      "s": "x𠮷",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "x𠮷",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
       "s": "line1\nline2\n",
       "start": 0,
       "end": null,
@@ -1252,6 +1374,66 @@
       "expect": -1
     },
     {
+      "s": "𠮷",
+      "sub": "",
+      "expect": 1
+    },
+    {
+      "s": "𠮷",
+      "sub": "a",
+      "expect": -1
+    },
+    {
+      "s": "𠮷",
+      "sub": "ab",
+      "expect": -1
+    },
+    {
+      "s": "𠮷",
+      "sub": "𠮷",
+      "expect": 0
+    },
+    {
+      "s": "𠮷",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "𠮷",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": "x𠮷",
+      "sub": "",
+      "expect": 2
+    },
+    {
+      "s": "x𠮷",
+      "sub": "a",
+      "expect": -1
+    },
+    {
+      "s": "x𠮷",
+      "sub": "ab",
+      "expect": -1
+    },
+    {
+      "s": "x𠮷",
+      "sub": "𠮷",
+      "expect": 1
+    },
+    {
+      "s": "x𠮷",
+      "sub": "x",
+      "expect": 0
+    },
+    {
+      "s": "x𠮷",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
       "s": "line1\nline2\n",
       "sub": "",
       "expect": 12
@@ -1334,6 +1516,14 @@
     {
       "s": "a𠮷b",
       "expect": "b"
+    },
+    {
+      "s": "𠮷",
+      "expect": "𠮷"
+    },
+    {
+      "s": "x𠮷",
+      "expect": "𠮷"
     },
     {
       "s": "line1\nline2\n",
@@ -1667,6 +1857,56 @@
       "expect": "a𠮷b"
     },
     {
+      "s": "𠮷",
+      "chars": " ,;:.—-",
+      "expect": "𠮷"
+    },
+    {
+      "s": "𠮷",
+      "chars": "abc",
+      "expect": "𠮷"
+    },
+    {
+      "s": "𠮷",
+      "chars": "𠮷",
+      "expect": "𠮷"
+    },
+    {
+      "s": "𠮷",
+      "chars": " ",
+      "expect": "𠮷"
+    },
+    {
+      "s": "𠮷",
+      "chars": "",
+      "expect": "𠮷"
+    },
+    {
+      "s": "x𠮷",
+      "chars": " ,;:.—-",
+      "expect": "x𠮷"
+    },
+    {
+      "s": "x𠮷",
+      "chars": "abc",
+      "expect": "x𠮷"
+    },
+    {
+      "s": "x𠮷",
+      "chars": "𠮷",
+      "expect": "x𠮷"
+    },
+    {
+      "s": "x𠮷",
+      "chars": " ",
+      "expect": "x𠮷"
+    },
+    {
+      "s": "x𠮷",
+      "chars": "",
+      "expect": "x𠮷"
+    },
+    {
       "s": "line1\nline2\n",
       "chars": " ,;:.—-",
       "expect": "line1\nline2\n"
@@ -1768,6 +2008,18 @@
       "s": "a𠮷b",
       "expect": [
         "a𠮷b"
+      ]
+    },
+    {
+      "s": "𠮷",
+      "expect": [
+        "𠮷"
+      ]
+    },
+    {
+      "s": "x𠮷",
+      "expect": [
+        "x𠮷"
       ]
     },
     {

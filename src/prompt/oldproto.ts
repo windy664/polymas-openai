@@ -17,6 +17,7 @@
 //    纪律③「静默失败不许静默」⇒ 调用方必须把 n 记进请求日志（oldproto_stripped）。
 import { PyDict, pyLoads, pyStrip, type PyVal } from "../protocol/pyjson.ts";
 import { stripNativeEnvelopes } from "../protocol/native.ts";
+import { collapseStrayClosers } from "../protocol/degeneration.ts";
 
 const TICK3 = String.fromCharCode(96).repeat(3);
 const DQ = String.fromCharCode(34);
@@ -174,6 +175,12 @@ function stripMessage(m: PyVal): { msg: PyVal; n: number; native: number } {
     if (isAssistant) {
       const nv = stripNativeEnvelopes(out);
       if (nv.n > 0) { native = nv.n; out = nv.out; }
+    } else {
+      // ⭐ 2026-12-13 用户要求「入站也过滤」：user / tool / system 里同样可能存着退化连片。
+      //   ⚠️ 这里**只塌陷退化连片**，不剥合法信封 —— 用户自己贴的例子、工具读到的协议样例
+      //      都可能在这些角色里，剥信封等于篡改原文（纪律⑦同理：只删垃圾，不动正文）。
+      const cg = collapseStrayClosers(out);
+      if (cg.n > 0) { native = cg.n; out = cg.out; }
     }
     if (n > 0 || native > 0) content = out;
   } else if (Array.isArray(c)) {
@@ -183,6 +190,10 @@ function stripMessage(m: PyVal): { msg: PyVal; n: number; native: number } {
     if (isAssistant) {
       const r2 = stripContentArray(items, (t) => stripNativeEnvelopes(t));
       if (r2.n > 0) { native = r2.n; items = r2.items; }
+    } else {
+      // 同上：非 assistant 的多模态数组只做退化连片塌陷
+      const r3 = stripContentArray(items, (t) => collapseStrayClosers(t));
+      if (r3.n > 0) { native = r3.n; items = r3.items; }
     }
     if (n > 0 || native > 0) content = items;
   }
