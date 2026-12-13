@@ -84,6 +84,9 @@ CORE = [
     # ⭐ DSML 信封概率变体（2026-12-08 实证：217 条里只有 25 条写 </invoke>）
     #   —— 缺 </invoke>/缺 </calls>/漏竖线/丢 invoke 行，三条件式收口，多候选必须拒派
     "tools/test_outer_close.py",
+    # ⭐⭐ 上游退化输出：无限的 DSML 闭合标签（2026-12-13 生产事故）
+    #   —— 成片无名闭合标签必须塌陷（出口 + 入站历史两层）+ 熔断，合法块一个字不许动
+    "tools/test_stray_closers.py",
     # ⭐ 并发分析器的已知答案自检（Fisher 下界曾算错，差点用假结论解释实测数据）
     "tools/test_analyze_concurrency.py",
     # ⭐ env 读取点清单不漂移（波次 1 的地基：69 个 POLYMAS_* 收表前先钉住面）
@@ -148,6 +151,7 @@ ZH = {
     "tools/test_trace_proto.py": "真实语料回归（298 条生产答复）：有调用意图不许静默 / 正文不许残留残片 / 派发时不许丢正文 / 派发率下限",
     "tools/check_family_dispatch.py": "静态闸门：「看模型下菜」必须查表 —— src/prompt 与 src/server 里除 family.ts 外不许出现 family 字面量比较（旧实现写死 kimi ⇒ 只做了一半）",
     # ── 解析兼容面 ──
+    "tools/test_stray_closers.py": "上游退化输出（无限的 DSML 闭合标签）⇒ 成片无名闭合标签塌陷 + 熔断：出口侧不进正文、入站历史不回流、合法调用块一个字不许动",
     "tools/test_outer_close.py": "DSML 信封概率变体：缺 </invoke> 靠 </calls> 收口 / 缺 </calls> 靠参数收尾 / 漏一侧竖线 / 丢 <invoke> 行按参数键反推（多候选必须拒派）；两侧都无竖线的 <DSML calls> 不算标签",
     # ── 分析工具自检 ──
     "tools/test_analyze_concurrency.py": "并发分析器已知答案自检：Fisher 精确检验下界 / Wilson 置信区间（分析器自己会错 ⇒ 必须有对照答案）",

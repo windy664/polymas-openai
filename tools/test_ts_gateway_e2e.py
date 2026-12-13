@@ -70,7 +70,15 @@ WANT_STREAM_LOG_STATUS = 200
 WANT_STREAM_LOG_OK = 1
 # ⚠️ 整个进程里 stream=1 的摘要行 = 6 条流式请求各一行（加场景必须同步改这里）：
 #    基础流式 [4] / 流式重试 [11] / 空流流式 [11e] / 坏消息不下发 [11f] / 长思考 [12] / 正文保留 [13]
-WANT_STREAM_HUMAN_LINES = 6
+WANT_STREAM_HUMAN_LINES = 7
+# ⭐⭐ 上游退化输出：成片的无名闭合标签 `</｜DSML｜>`（2026-12-13 生产事故）
+#   修前实测（2000 个连写）：解析层判 text 且**整坨当正文**下发（18000 字）⇒ 客户端存历史
+#   ⇒ 下一轮再喂回上游 ⇒ 自我强化。修后：塌陷成 0 字 + 熔断 + 日志留痕。
+WANT_LOOP_CONTENT = "结论：文件读完了。"
+WANT_LOOP_N = 2000
+WANT_LOOP_CLOSER = "</" + chr(0xFF5C) + "DSML" + chr(0xFF5C) + ">"
+WANT_LOOP_STATUS = 200
+WANT_LOOP_LOGS = 2
 WANT_AGENT_STATUS = 200
 WANT_AGENT_FINISH = "tool_calls"
 WANT_AGENT_TOOL = "read"
@@ -782,6 +790,41 @@ def main() -> int:
           "流式：同时拿到 %r(%r)" % (WANT_KEEP_TOOL, WANT_KEEP_ARGS),
           "实际 %r" % (kfirst,))
     check(ks.get("hasDone") is True, "流式收到 data: [DONE]")
+
+    print("[14] 上游退化输出：无限的 </｜DSML｜>（纪律⑤⑥：判据打在客户端收到的字节上）", flush=True)
+    scl = r.get("stray_closers") or {}
+    scln = scl.get("nonstream") or {}
+    check(scln.get("status") == WANT_LOOP_STATUS,
+          "非流式 → %d" % WANT_LOOP_STATUS, "实际 %r" % (scln.get("status"),))
+    nmsg = (((scln.get("json") or {}).get("choices") or [{}])[0]).get("message") or {}
+    check(nmsg.get("content") == WANT_LOOP_CONTENT,
+          "⭐ 非流式：客户端只拿到真正文 %r（%d 个闭合标签一个都没下发）" % (WANT_LOOP_CONTENT, WANT_LOOP_N),
+          "实际 %r" % (nmsg.get("content"),))
+    check(WANT_LOOP_CLOSER not in str(nmsg.get("content") or ""),
+          "非流式：content 里没有闭合标签", "实际 %r" % (str(nmsg.get("content"))[:120],))
+    scls = scl.get("stream") or {}
+    check(scls.get("status") == WANT_LOOP_STATUS,
+          "流式 → %d" % WANT_LOOP_STATUS, "实际 %r" % (scls.get("status"),))
+    check((scls.get("content") or "") == WANT_LOOP_CONTENT,
+          "⭐ 流式：客户端拼出来的正文 == %r" % WANT_LOOP_CONTENT,
+          "实际 %r" % ((scls.get("content") or "")[:160],))
+    check(WANT_LOOP_CLOSER not in (scls.get("text") or ""),
+          "流式：整条 SSE 里一个闭合标签都没有", "实际 %r" % ((scls.get("text") or "")[:200],))
+    check(scls.get("hasDone") is True,
+          "流式：跑完并收到 data: [DONE]（没有被「无限的」标签挂死）")
+    sclog = scl.get("log") or []
+    check(len(sclog) == WANT_LOOP_LOGS, "两条请求都留了日志", "实际 %d 条" % len(sclog))
+    if len(sclog) == WANT_LOOP_LOGS:
+        check(all(l.get("native_loop_closers") == WANT_LOOP_N for l in sclog),
+              "⭐ 日志 native_loop_closers == %d（纪律③：塌陷必须能看见）" % WANT_LOOP_N,
+              "实际 %r" % ([l.get("native_loop_closers") for l in sclog],))
+        srec14 = [l for l in sclog if l.get("stream") == 1]
+        check(len(srec14) == 1 and srec14[0].get("native_loop_cut") == 1,
+              "⭐ 流式：日志 native_loop_cut == 1（熔断生效）",
+              "实际 %r" % ([(l.get("stream"), l.get("native_loop_cut")) for l in sclog],))
+        check(all(l.get("ok") == 1 and l.get("status") == WANT_LOOP_STATUS for l in sclog),
+              "两条请求都算成功（正文可用 ⇒ 不许记 502）",
+              "实际 %r" % ([(l.get("status"), l.get("ok")) for l in sclog],))
 
     print()
     if fails:

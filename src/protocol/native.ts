@@ -21,6 +21,7 @@
 //    要加别的家族，先去官方源把形状查实，别问模型（它只会照着你给的说法编）。
 import { PyDict, pyDumps, pyLoads, pyStrip, type PyVal } from "./pyjson.ts";
 import { coerce, type Call, type ToolSpecs } from "./tags.ts";
+import { collapseStrayClosers } from "./degeneration.ts";
 
 /** 一个认出来的原生调用块 */
 interface RawBlock {
@@ -622,17 +623,25 @@ export function extractNativeCalls(
  */
 export function stripNativeEnvelopes(text: string): { out: string; n: number } {
   if (!text) return { out: text, n: 0 };
-  const sc = scanAll(text);
-  if (!sc.spans.length && !sc.blocks.length) return { out: text, n: 0 };
+  // ⭐⭐ 2026-12-13 生产事故：上游退化输出 = **成片无名闭合标签** `</｜DSML｜>…`
+  //   旧逻辑只剥「块 / 信封 span」，而只有闭合标签时**一个 span 都不产生**（没有 invoke、
+  //   没有外层 <calls>）⇒ 返回 n=0、原样放行 ⇒ 垃圾回流上游（自我强化）。
+  //   ⇒ 先塌陷成片孤立闭合标签，再走原有扫描；塌陷个数并入 n（纪律③：吞掉要能看见）。
+  const cg = collapseStrayClosers(text);
+  const src = cg.n > 0 ? cg.out : text;
+  const sc = scanAll(src);
+  if (!sc.spans.length && !sc.blocks.length) {
+    return cg.n > 0 ? { out: src, n: cg.n } : { out: text, n: 0 };
+  }
   const spans = sc.spans.concat(sc.blocks.map((b) => b.span));
   const sorted = spans.slice().sort((a, b) => a[0] - b[0]);
   let out = "";
   let pos = 0;
   for (const [s, e] of sorted) {
     if (s < pos) continue;
-    out += text.slice(pos, s);
+    out += src.slice(pos, s);
     pos = e;
   }
-  out += text.slice(pos);
-  return { out: out, n: spans.length };
+  out += src.slice(pos);
+  return { out: out, n: spans.length + cg.n };
 }

@@ -720,6 +720,71 @@ async function main() {
   };
   startedKeep.server.close();
 
+  // ── [14] 上游退化输出：成片 `</｜DSML｜>`（2026-12-13 生产事故）──
+  //   修前实测（18000 个标签）：解析层判 text 且**整坨当正文**下发；入站清洗 n=0 ⇒ 存历史 ⇒ 自我强化。
+  //   ⭐ 纪律⑤⑥：判据打在**客户端收到的字节**上（流式 + 非流式各一条）。
+  const dirLoop = mkdtempSync(join(tmpdir(), "polymas-loop-"));
+  const envLoop = Object.assign({}, env, {
+    POLYMAS_LOG_FILE: join(dirLoop, "requests.jsonl"),
+    POLYMAS_REQLOG_FILE: join(dirLoop, "requests_in.jsonl"),
+    POLYMAS_SPEED_FILE: join(dirLoop, "speed.json"),
+    POLYMAS_TRACE_DIR: join(dirLoop, "trace"),
+  });
+  const LOOP_REAL = "结论：文件读完了。";
+  const LOOP_B = String.fromCharCode(0xFF5C);
+  const LOOP_CL = "</" + LOOP_B + "DSML" + LOOP_B + ">";
+  const loopChunk = sse([["ANSWER", LOOP_REAL + "\n" + LOOP_CL.repeat(2000)]]);
+  const stLoop = { posts: [], gets: [], streams: 0, failNext: 0, sseChunks: [loopChunk], sseQueue: [] };
+  const gwLoop = new TsGateway(configFromEnv(envLoop), {
+    env: envLoop, upstream: undefined, upstreamOpts: makeStub(stLoop),
+  });
+  await gwLoop.warmup();
+  const startedLoop = await startGateway({
+    env: envLoop, port: 0, host: "127.0.0.1", gateway: gwLoop, skipCredentials: true,
+  });
+  const baseLoop = "http://127.0.0.1:" + startedLoop.server.address().port;
+  const rLoop1 = await call(baseLoop, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", messages: [{ role: "user", content: "读 a.txt" }],
+      tools: toolsRead },
+  });
+  const rLoop2 = await call(baseLoop, "/v1/chat/completions", {
+    method: "POST", headers: AUTH,
+    body: { model: "polymas/测试课/glm-5.3", stream: true,
+      messages: [{ role: "user", content: "读 a.txt" }], tools: toolsRead },
+  });
+  // 流式：把 content 增量拼起来（客户端真正看到的正文）
+  let loopContent = "";
+  for (const line of (rLoop2.text || "").split("\n")) {
+    if (!line.startsWith("data: ")) continue;
+    const body = line.slice(6).trim();
+    if (body === "[DONE]") continue;
+    try {
+      const d = JSON.parse(body);
+      const delta = ((d.choices || [])[0] || {}).delta || {};
+      if (typeof delta.content === "string") loopContent += delta.content;
+    } catch { /* 非 JSON 帧忽略 */ }
+  }
+  const logLoop = [];
+  try {
+    for (const line of readFileSync(envLoop.POLYMAS_LOG_FILE, "utf8").split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const d = JSON.parse(line);
+        if (d && d.event === "request") logLoop.push(d);
+      } catch { /* 坏行忽略 */ }
+    }
+  } catch { /* 没写日志也算信息，判据会红 */ }
+  out.stray_closers = {
+    nonstream: { status: rLoop1.status, json: safeJson(rLoop1.text), streams: stLoop.streams },
+    stream: {
+      status: rLoop2.status, text: rLoop2.text, content: loopContent,
+      hasDone: (rLoop2.text || "").indexOf("data: [DONE]") >= 0,
+    },
+    log: logLoop,
+  };
+  startedLoop.server.close();
+
   started.server.close();
   process.stdout.write(JSON.stringify(out) + "\n");
 }
