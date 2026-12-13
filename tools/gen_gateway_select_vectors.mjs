@@ -200,9 +200,24 @@ for (const cs of [COURSES, [COURSES[1]], [COURSES[2]], [], [COURSES[0], COURSES[
   }
 }
 
+// ── 9) catalogAssemble ────────────────────────────────────────────────
+const catalogAssemble = [];
+for (const cs of [COURSES, [], null, 5]) {
+  for (const codes of [["glm-5.3", "qwen3.8-max"], ["z", "a"], [], null]) {
+    try {
+      catalogAssemble.push({
+        courses: text(cs), codes, ok: true,
+        expect: pyDumps(s.catalogAssemble(load(cs), codes, 12345)),
+      });
+    } catch (e) {
+      catalogAssemble.push({ courses: text(cs), codes, ...errOf(e) });
+    }
+  }
+}
+
 const doc = {
   staticAliases, kgModels, aliasTable, matchCode, splitModel,
-  resolveMatch, resolveTarget, upstreamModelCodes, upstreamModels,
+  resolveMatch, resolveTarget, upstreamModelCodes, upstreamModels, catalogAssemble,
   // ⚠️ 存 JSON **文本**：serde_json 默认 BTreeMap 会把键排序，
   //    PyDict 的插入序是契约（kind 的 set 位置）⇒ 必须由 py_loads 还原。
   io: {
@@ -241,5 +256,5 @@ console.error(
   "groups: aliasTable=" + aliasTable.length + " matchCode=" + matchCode.length +
   " splitModel=" + splitModel.length + " resolveMatch=" + resolveMatch.length +
   " resolveTarget=" + resolveTarget.length + " upstreamModelCodes=" + upstreamModelCodes.length +
-  " upstreamModels=" + upstreamModels.length,
+  " upstreamModels=" + upstreamModels.length + " catalogAssemble=" + catalogAssemble.length,
 );

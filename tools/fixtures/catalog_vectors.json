@@ -1,0 +1,2142 @@
+{
+  "truthy": [
+    {
+      "input": "null",
+      "expect": false
+    },
+    {
+      "input": "true",
+      "expect": true
+    },
+    {
+      "input": "false",
+      "expect": false
+    },
+    {
+      "input": "0",
+      "expect": false
+    },
+    {
+      "input": "0",
+      "expect": false
+    },
+    {
+      "input": "1",
+      "expect": true
+    },
+    {
+      "input": "1.5",
+      "expect": true
+    },
+    {
+      "input": "\"\"",
+      "expect": false
+    },
+    {
+      "input": "\"0\"",
+      "expect": true
+    },
+    {
+      "input": "\"x\"",
+      "expect": true
+    },
+    {
+      "input": "[]",
+      "expect": false
+    },
+    {
+      "input": "[1]",
+      "expect": true
+    },
+    {
+      "input": "{}",
+      "expect": false
+    },
+    {
+      "input": "{\"a\":1}",
+      "expect": true
+    },
+    {
+      "input": "\"1e400\"",
+      "expect": true
+    }
+  ],
+  "strOf": [
+    {
+      "input": "null",
+      "expect": "None"
+    },
+    {
+      "input": "true",
+      "expect": "True"
+    },
+    {
+      "input": "false",
+      "expect": "False"
+    },
+    {
+      "input": "0",
+      "expect": "0"
+    },
+    {
+      "input": "0",
+      "expect": "0"
+    },
+    {
+      "input": "1",
+      "expect": "1"
+    },
+    {
+      "input": "1.5",
+      "expect": "1.5"
+    },
+    {
+      "input": "\"\"",
+      "expect": ""
+    },
+    {
+      "input": "\"0\"",
+      "expect": "0"
+    },
+    {
+      "input": "\"x\"",
+      "expect": "x"
+    },
+    {
+      "input": "[]",
+      "expect": "[]"
+    },
+    {
+      "input": "[1]",
+      "expect": "[1]"
+    },
+    {
+      "input": "{}",
+      "expect": "{}"
+    },
+    {
+      "input": "{\"a\":1}",
+      "expect": "{'a': 1}"
+    },
+    {
+      "input": "\"1e400\"",
+      "expect": "1e400"
+    }
+  ],
+  "strOr": [
+    {
+      "input": "null",
+      "expect": ""
+    },
+    {
+      "input": "true",
+      "expect": "True"
+    },
+    {
+      "input": "false",
+      "expect": ""
+    },
+    {
+      "input": "0",
+      "expect": ""
+    },
+    {
+      "input": "0",
+      "expect": ""
+    },
+    {
+      "input": "1",
+      "expect": "1"
+    },
+    {
+      "input": "1.5",
+      "expect": "1.5"
+    },
+    {
+      "input": "\"\"",
+      "expect": ""
+    },
+    {
+      "input": "\"0\"",
+      "expect": "0"
+    },
+    {
+      "input": "\"x\"",
+      "expect": "x"
+    },
+    {
+      "input": "[]",
+      "expect": ""
+    },
+    {
+      "input": "[1]",
+      "expect": "[1]"
+    },
+    {
+      "input": "{}",
+      "expect": ""
+    },
+    {
+      "input": "{\"a\":1}",
+      "expect": "{'a': 1}"
+    },
+    {
+      "input": "\"1e400\"",
+      "expect": "1e400"
+    }
+  ],
+  "iter": [
+    {
+      "input": "null",
+      "ok": true,
+      "expect": "[]"
+    },
+    {
+      "input": "[]",
+      "ok": true,
+      "expect": "[]"
+    },
+    {
+      "input": "[1,2]",
+      "ok": true,
+      "expect": "[1, 2]"
+    },
+    {
+      "input": "{}",
+      "ok": true,
+      "expect": "[]"
+    },
+    {
+      "input": "{\"a\":1,\"b\":2}",
+      "ok": true,
+      "expect": "[\"a\", \"b\"]"
+    },
+    {
+      "input": "\"\"",
+      "ok": true,
+      "expect": "[]"
+    },
+    {
+      "input": "\"ab\"",
+      "ok": true,
+      "expect": "[\"a\", \"b\"]"
+    },
+    {
+      "input": "\" \"",
+      "ok": true,
+      "expect": "[\" \"]"
+    },
+    {
+      "input": "0",
+      "ok": true,
+      "expect": "[]"
+    },
+    {
+      "input": "1.5",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'float' object is not iterable"
+    },
+    {
+      "input": "true",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'bool' object is not iterable"
+    },
+    {
+      "input": "false",
+      "ok": true,
+      "expect": "[]"
+    }
+  ],
+  "iterStrict": [
+    {
+      "input": "null",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'NoneType' object is not iterable"
+    },
+    {
+      "input": "[]",
+      "ok": true,
+      "expect": "[]"
+    },
+    {
+      "input": "[1,2]",
+      "ok": true,
+      "expect": "[1, 2]"
+    },
+    {
+      "input": "{}",
+      "ok": true,
+      "expect": "[]"
+    },
+    {
+      "input": "{\"a\":1,\"b\":2}",
+      "ok": true,
+      "expect": "[\"a\", \"b\"]"
+    },
+    {
+      "input": "\"\"",
+      "ok": true,
+      "expect": "[]"
+    },
+    {
+      "input": "\"ab\"",
+      "ok": true,
+      "expect": "[\"a\", \"b\"]"
+    },
+    {
+      "input": "\" \"",
+      "ok": true,
+      "expect": "[\" \"]"
+    },
+    {
+      "input": "0",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'int' object is not iterable"
+    },
+    {
+      "input": "1.5",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'float' object is not iterable"
+    },
+    {
+      "input": "true",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'bool' object is not iterable"
+    },
+    {
+      "input": "false",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'bool' object is not iterable"
+    }
+  ],
+  "isDigit": [
+    {
+      "input": "",
+      "expect": false
+    },
+    {
+      "input": "1",
+      "expect": true
+    },
+    {
+      "input": "12",
+      "expect": true
+    },
+    {
+      "input": "a",
+      "expect": false
+    },
+    {
+      "input": "１２",
+      "expect": true
+    },
+    {
+      "input": "²",
+      "expect": true
+    },
+    {
+      "input": "①",
+      "expect": true
+    },
+    {
+      "input": "1a",
+      "expect": false
+    },
+    {
+      "input": " 1",
+      "expect": false
+    },
+    {
+      "input": "Ⅷ",
+      "expect": false
+    },
+    {
+      "input": "𝟙",
+      "expect": true
+    }
+  ],
+  "pinyinInitial": [
+    {
+      "input": "阿",
+      "expect": "A"
+    },
+    {
+      "input": "八",
+      "expect": "B"
+    },
+    {
+      "input": "间",
+      "expect": "J"
+    },
+    {
+      "input": "啊",
+      "expect": ""
+    },
+    {
+      "input": "中",
+      "expect": "Z"
+    },
+    {
+      "input": "文",
+      "expect": "W"
+    },
+    {
+      "input": "a",
+      "expect": "A"
+    },
+    {
+      "input": "Z",
+      "expect": "Z"
+    },
+    {
+      "input": "1",
+      "expect": "1"
+    },
+    {
+      "input": "!",
+      "expect": ""
+    },
+    {
+      "input": "！",
+      "expect": ""
+    },
+    {
+      "input": "é",
+      "expect": ""
+    },
+    {
+      "input": "🙂",
+      "expect": ""
+    },
+    {
+      "input": " ",
+      "expect": ""
+    }
+  ],
+  "pinyinInitials": [
+    {
+      "input": "",
+      "expect": ""
+    },
+    {
+      "input": "abc",
+      "expect": "abc"
+    },
+    {
+      "input": "网络空间安全导论",
+      "expect": "wlkjaqdl"
+    },
+    {
+      "input": "高等数学I(理)",
+      "expect": "gdsxil"
+    },
+    {
+      "input": "程序设计基础2026年秋冬学期",
+      "expect": "cxsjjc2026nqdxq"
+    },
+    {
+      "input": "啊芭擦",
+      "expect": "ac"
+    },
+    {
+      "input": "A中1",
+      "expect": "az1"
+    }
+  ],
+  "stripTerm": [
+    {
+      "input": "",
+      "expect": ""
+    },
+    {
+      "input": "  ",
+      "expect": ""
+    },
+    {
+      "input": "网络空间安全导论",
+      "expect": "网络空间安全导论"
+    },
+    {
+      "input": "网络空间安全导论2026年秋冬学期",
+      "expect": "网络空间安全导论"
+    },
+    {
+      "input": "程序设计基础 2026年秋冬学期",
+      "expect": "程序设计基础"
+    },
+    {
+      "input": "高等数学I(理)2026年秋冬学期",
+      "expect": "高等数学I(理)"
+    },
+    {
+      "input": "26-27-1思想道德与法治",
+      "expect": "思想道德与法治"
+    },
+    {
+      "input": "26-27（1）思想道德与法治",
+      "expect": "思想道德与法治"
+    },
+    {
+      "input": "26-27 思想道德与法治",
+      "expect": "思想道德与法治"
+    },
+    {
+      "input": "思想道德与法治2026-2027-1",
+      "expect": "思想道德与法治"
+    },
+    {
+      "input": "思想道德与法治2026/2027",
+      "expect": "思想道德与法治"
+    },
+    {
+      "input": "2026年秋冬学期",
+      "expect": "2026年秋冬学期"
+    },
+    {
+      "input": "!!!",
+      "expect": "!!!"
+    },
+    {
+      "input": "网络空间安全导论\n",
+      "expect": "网络空间安全导论"
+    },
+    {
+      "input": "  - 网络 安全 - ",
+      "expect": "网络 安全"
+    },
+    {
+      "input": "abc课",
+      "expect": "abc课"
+    }
+  ],
+  "stableKey": [
+    {
+      "input": "",
+      "expect": "cda39a3"
+    },
+    {
+      "input": "  ",
+      "expect": "cda39a3"
+    },
+    {
+      "input": "网络空间安全导论",
+      "expect": "wlkjaqdl"
+    },
+    {
+      "input": "网络空间安全导论2026年秋冬学期",
+      "expect": "wlkjaqdl"
+    },
+    {
+      "input": "程序设计基础 2026年秋冬学期",
+      "expect": "cxsjjc"
+    },
+    {
+      "input": "高等数学I(理)2026年秋冬学期",
+      "expect": "gdsxil"
+    },
+    {
+      "input": "26-27-1思想道德与法治",
+      "expect": "sxddyfz"
+    },
+    {
+      "input": "26-27（1）思想道德与法治",
+      "expect": "sxddyfz"
+    },
+    {
+      "input": "26-27 思想道德与法治",
+      "expect": "sxddyfz"
+    },
+    {
+      "input": "思想道德与法治2026-2027-1",
+      "expect": "sxddyfz"
+    },
+    {
+      "input": "思想道德与法治2026/2027",
+      "expect": "sxddyfz"
+    },
+    {
+      "input": "2026年秋冬学期",
+      "expect": "2026nqdxq"
+    },
+    {
+      "input": "!!!",
+      "expect": "c9a7b00"
+    },
+    {
+      "input": "网络空间安全导论\n",
+      "expect": "wlkjaqdl"
+    },
+    {
+      "input": "  - 网络 安全 - ",
+      "expect": "wlaq"
+    },
+    {
+      "input": "abc课",
+      "expect": "abck"
+    }
+  ],
+  "courses": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"网络空间安全导论2026年秋冬学期\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c3\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c4\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c5\",\"courseType\":\"hikeAiCourse\"},{\"courseName\":\"无 id 课\",\"courseType\":\"hikeAiCourse\",\"appCode\":\"app5\"},{\"courseId\":\"c7\",\"name\":\"name 字段课\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c8\",\"courseName\":\"!!!\",\"courseType\":\"hikeAiCourse\"},\"不是 dict\",{\"courseId\":\"c9\",\"courseName\":\"未知类型\",\"courseType\":\"x\"}]",
+  "courseItems": {
+    "ok": true,
+    "expect": "[{\"key\": \"wlkjaqdl\", \"name\": \"网络空间安全导论\", \"cid\": \"c1\"}, {\"key\": \"wlkjaqdl\", \"name\": \"网络空间安全导论2026年秋冬学期\", \"cid\": \"c2\"}, {\"key\": \"gdsxil\", \"name\": \"高等数学I(理)\", \"cid\": \"c3\"}, {\"key\": \"widk\", \"name\": \"无 id 课\", \"cid\": \"app5\"}, {\"key\": \"namezdk\", \"name\": \"name 字段课\", \"cid\": \"c7\"}, {\"key\": \"c9a7b00\", \"name\": \"!!!\", \"cid\": \"c8\"}]"
+  },
+  "courseAliases": {
+    "ok": true,
+    "expect": "{\"wlkjaqdl-2f22\": \"网络空间安全导论\", \"wlkjaqdl-6b1f\": \"网络空间安全导论2026年秋冬学期\", \"gdsxil\": \"高等数学I(理)\", \"widk\": \"无 id 课\", \"namezdk\": \"name 字段课\", \"c9a7b00\": \"!!!\"}"
+  },
+  "courseIndex": {
+    "ok": true,
+    "expect": "{\"网络空间安全导论\": \"wlkjaqdl-2f22\", \"网络空间安全导论2026年秋冬学期\": \"wlkjaqdl-6b1f\", \"高等数学I(理)\": \"gdsxil\", \"无 id 课\": \"widk\", \"name 字段课\": \"namezdk\", \"!!!\": \"c9a7b00\"}"
+  },
+  "splitModelCode": [
+    {
+      "input": "",
+      "expect": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "input": "glm-5.3",
+      "expect": [
+        "glm",
+        "5.3",
+        ""
+      ]
+    },
+    {
+      "input": "GLM-5.3-flash",
+      "expect": [
+        "glm",
+        "5.3",
+        "flash"
+      ]
+    },
+    {
+      "input": "qwen3.8-max",
+      "expect": [
+        "qwen",
+        "3.8",
+        "max"
+      ]
+    },
+    {
+      "input": "Doubao-Seed-2.1-pro",
+      "expect": [
+        "doubao",
+        "2.1",
+        "pro"
+      ]
+    },
+    {
+      "input": "doubao-seed-evolving",
+      "expect": [
+        "doubao",
+        "",
+        "evolving"
+      ]
+    },
+    {
+      "input": "deepseek-v4.1-flash",
+      "expect": [
+        "deepseek",
+        "4.1",
+        "flash"
+      ]
+    },
+    {
+      "input": "kimi-k3.1-pro",
+      "expect": [
+        "kimi",
+        "",
+        "k3.1-pro"
+      ]
+    },
+    {
+      "input": "kg-kimi",
+      "expect": [
+        "kg",
+        "",
+        "kimi"
+      ]
+    },
+    {
+      "input": "x_y",
+      "expect": [
+        "x",
+        "",
+        "y"
+      ]
+    },
+    {
+      "input": "a_b-c",
+      "expect": [
+        "a",
+        "",
+        "b-c"
+      ]
+    },
+    {
+      "input": "v2",
+      "expect": [
+        "v",
+        "2",
+        ""
+      ]
+    },
+    {
+      "input": "3.5",
+      "expect": [
+        "3.5",
+        "",
+        ""
+      ]
+    },
+    {
+      "input": "seed-x",
+      "expect": [
+        "x",
+        "",
+        ""
+      ]
+    },
+    {
+      "input": "abc\n",
+      "expect": [
+        "abc",
+        "",
+        ""
+      ]
+    },
+    {
+      "input": "a\nb",
+      "expect": [
+        "a\nb",
+        "",
+        ""
+      ]
+    }
+  ],
+  "buildModelAliases": [
+    {
+      "input": "[]",
+      "ok": true,
+      "expect": "{}"
+    },
+    {
+      "input": "[\"glm-5.3\"]",
+      "ok": true,
+      "expect": "{\"glm\": \"glm-5.3\"}"
+    },
+    {
+      "input": "[\"glm-5.3\",\"qwen3.8-max\",\"doubao-seed-2.1-pro\"]",
+      "ok": true,
+      "expect": "{\"glm\": \"glm-5.3\", \"qwen\": \"qwen3.8-max\", \"doubao\": \"doubao-seed-2.1-pro\"}"
+    },
+    {
+      "input": "[\"glm-5.3\",\"glm-5.3-flash\"]",
+      "ok": true,
+      "expect": "{\"glm\": \"glm-5.3\", \"glm-flash\": \"glm-5.3-flash\"}"
+    },
+    {
+      "input": "[\"glm-5.2\",\"glm-5.3\",\"glm-5.3-flash\"]",
+      "ok": true,
+      "expect": "{\"glm\": \"glm-5.3\", \"glm-52\": \"glm-5.2\", \"glm-flash\": \"glm-5.3-flash\"}"
+    },
+    {
+      "input": "[\"qwen3.8-max\",\"qwen3.8-flash\",\"qwen3.7-max\"]",
+      "ok": true,
+      "expect": "{\"qwen\": \"qwen3.8-max\", \"qwen-flash\": \"qwen3.8-flash\", \"qwen-max\": \"qwen3.7-max\"}"
+    },
+    {
+      "input": "[\"a\",\"b\",\"c\"]",
+      "ok": true,
+      "expect": "{\"a\": \"a\", \"b\": \"b\", \"c\": \"c\"}"
+    },
+    {
+      "input": "[\"kg-kimi\",\"kg-doubao\"]",
+      "ok": true,
+      "expect": "{\"kg-kimi\": \"kg-kimi\", \"kg-doubao\": \"kg-doubao\"}"
+    },
+    {
+      "input": "[\"x\\n\"]",
+      "ok": true,
+      "expect": "{\"x\": \"x\\n\"}"
+    }
+  ],
+  "combined": [
+    {
+      "courses": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"网络空间安全导论2026年秋冬学期\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c3\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c4\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c5\",\"courseType\":\"hikeAiCourse\"},{\"courseName\":\"无 id 课\",\"courseType\":\"hikeAiCourse\",\"appCode\":\"app5\"},{\"courseId\":\"c7\",\"name\":\"name 字段课\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c8\",\"courseName\":\"!!!\",\"courseType\":\"hikeAiCourse\"},\"不是 dict\",{\"courseId\":\"c9\",\"courseName\":\"未知类型\",\"courseType\":\"x\"}]",
+      "codes": "[\"glm-5.3\",\"qwen3.8-max\"]",
+      "ok": true,
+      "expect": "{\"wlkjaqdl-2f22\": \"网络空间安全导论\", \"wlkjaqdl-6b1f\": \"网络空间安全导论2026年秋冬学期\", \"gdsxil\": \"高等数学I(理)\", \"widk\": \"无 id 课\", \"namezdk\": \"name 字段课\", \"c9a7b00\": \"!!!\", \"glm\": \"glm-5.3\", \"qwen\": \"qwen3.8-max\", \"wlkjaqdl-2f22-glm\": \"网络空间安全导论/glm-5.3\", \"wlkjaqdl-2f22-qwen\": \"网络空间安全导论/qwen3.8-max\", \"wlkjaqdl-6b1f-glm\": \"网络空间安全导论2026年秋冬学期/glm-5.3\", \"wlkjaqdl-6b1f-qwen\": \"网络空间安全导论2026年秋冬学期/qwen3.8-max\", \"widk-glm\": \"无 id 课/glm-5.3\", \"widk-qwen\": \"无 id 课/qwen3.8-max\", \"namezdk-glm\": \"name 字段课/glm-5.3\", \"namezdk-qwen\": \"name 字段课/qwen3.8-max\", \"c9a7b00-glm\": \"!!!/glm-5.3\", \"c9a7b00-qwen\": \"!!!/qwen3.8-max\"}"
+    },
+    {
+      "courses": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"网络空间安全导论2026年秋冬学期\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c3\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c4\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c5\",\"courseType\":\"hikeAiCourse\"},{\"courseName\":\"无 id 课\",\"courseType\":\"hikeAiCourse\",\"appCode\":\"app5\"},{\"courseId\":\"c7\",\"name\":\"name 字段课\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c8\",\"courseName\":\"!!!\",\"courseType\":\"hikeAiCourse\"},\"不是 dict\",{\"courseId\":\"c9\",\"courseName\":\"未知类型\",\"courseType\":\"x\"}]",
+      "codes": "[]",
+      "ok": true,
+      "expect": "{\"wlkjaqdl-2f22\": \"网络空间安全导论\", \"wlkjaqdl-6b1f\": \"网络空间安全导论2026年秋冬学期\", \"gdsxil\": \"高等数学I(理)\", \"widk\": \"无 id 课\", \"namezdk\": \"name 字段课\", \"c9a7b00\": \"!!!\"}"
+    },
+    {
+      "courses": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"网络空间安全导论2026年秋冬学期\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c3\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c4\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c5\",\"courseType\":\"hikeAiCourse\"},{\"courseName\":\"无 id 课\",\"courseType\":\"hikeAiCourse\",\"appCode\":\"app5\"},{\"courseId\":\"c7\",\"name\":\"name 字段课\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c8\",\"courseName\":\"!!!\",\"courseType\":\"hikeAiCourse\"},\"不是 dict\",{\"courseId\":\"c9\",\"courseName\":\"未知类型\",\"courseType\":\"x\"}]",
+      "codes": "[\"glm-5.3\",\"glm-5.3-flash\"]",
+      "ok": true,
+      "expect": "{\"wlkjaqdl-2f22\": \"网络空间安全导论\", \"wlkjaqdl-6b1f\": \"网络空间安全导论2026年秋冬学期\", \"gdsxil\": \"高等数学I(理)\", \"widk\": \"无 id 课\", \"namezdk\": \"name 字段课\", \"c9a7b00\": \"!!!\", \"glm\": \"glm-5.3\", \"glm-flash\": \"glm-5.3-flash\", \"wlkjaqdl-2f22-glm\": \"网络空间安全导论/glm-5.3\", \"wlkjaqdl-2f22-glm-flash\": \"网络空间安全导论/glm-5.3-flash\", \"wlkjaqdl-6b1f-glm\": \"网络空间安全导论2026年秋冬学期/glm-5.3\", \"wlkjaqdl-6b1f-glm-flash\": \"网络空间安全导论2026年秋冬学期/glm-5.3-flash\", \"widk-glm\": \"无 id 课/glm-5.3\", \"widk-glm-flash\": \"无 id 课/glm-5.3-flash\", \"namezdk-glm\": \"name 字段课/glm-5.3\", \"namezdk-glm-flash\": \"name 字段课/glm-5.3-flash\", \"c9a7b00-glm\": \"!!!/glm-5.3\", \"c9a7b00-glm-flash\": \"!!!/glm-5.3-flash\"}"
+    },
+    {
+      "courses": "null",
+      "codes": "null",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'NoneType' object is not iterable"
+    },
+    {
+      "courses": "null",
+      "codes": "5",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'int' object is not iterable"
+    },
+    {
+      "courses": "null",
+      "codes": "[\"glm-5.3\"]",
+      "ok": true,
+      "expect": "{\"glm\": \"glm-5.3\"}"
+    },
+    {
+      "courses": "\"x\"",
+      "codes": "null",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'NoneType' object is not iterable"
+    },
+    {
+      "courses": "\"x\"",
+      "codes": "5",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'int' object is not iterable"
+    },
+    {
+      "courses": "\"x\"",
+      "codes": "[\"glm-5.3\"]",
+      "ok": true,
+      "expect": "{\"glm\": \"glm-5.3\"}"
+    },
+    {
+      "courses": "5",
+      "codes": "null",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'int' object is not iterable"
+    },
+    {
+      "courses": "5",
+      "codes": "5",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'int' object is not iterable"
+    },
+    {
+      "courses": "5",
+      "codes": "[\"glm-5.3\"]",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'int' object is not iterable"
+    }
+  ],
+  "newTierCache": {
+    "mtime": 0,
+    "smart": null,
+    "fast": null,
+    "swallowed": 0,
+    "lastError": null
+  },
+  "tierFilePath": [
+    {
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "expect": "/t.json"
+    },
+    {
+      "env": {
+        "POLYMAS_TIER_FILE": "  /t.json  ",
+        "HOME": "/h"
+      },
+      "expect": "/t.json"
+    },
+    {
+      "env": {
+        "HOME": "/home/x"
+      },
+      "expect": "/home/x/.config/polymas-openai/model_tiers.json"
+    },
+    {
+      "env": {},
+      "expect": "/home/torin/.config/polymas-openai/model_tiers.json"
+    }
+  ],
+  "loadTiers": [
+    {
+      "label": "拿不到 mtime",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {},
+      "mtimes": {},
+      "steps": 1,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 0,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 1,
+          "read": 0
+        }
+      }
+    },
+    {
+      "label": "拿不到 mtime",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {},
+      "mtimes": {},
+      "steps": 2,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 0,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 2,
+          "read": 0
+        }
+      }
+    },
+    {
+      "label": "拿不到 mtime",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {},
+      "mtimes": {},
+      "steps": 3,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 0,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 3,
+          "read": 0
+        }
+      }
+    },
+    {
+      "label": "合法档位",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{\"smart\":[\"glm-5.3\",\"x\"],\"fast\":[\"y\"]}"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 1,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "x"
+          ],
+          [
+            "y"
+          ]
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "x"
+          ],
+          "fast": [
+            "y"
+          ],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 1,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "合法档位",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{\"smart\":[\"glm-5.3\",\"x\"],\"fast\":[\"y\"]}"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 2,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "x"
+          ],
+          [
+            "y"
+          ]
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "x"
+          ],
+          "fast": [
+            "y"
+          ],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 2,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "合法档位",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{\"smart\":[\"glm-5.3\",\"x\"],\"fast\":[\"y\"]}"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 3,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "x"
+          ],
+          [
+            "y"
+          ]
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "x"
+          ],
+          "fast": [
+            "y"
+          ],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 3,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "非法 JSON",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{oops"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 1,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 1,
+          "lastError": {
+            "pyName": "JSONDecodeError"
+          }
+        },
+        "counts": {
+          "get": 1,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "非法 JSON",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{oops"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 2,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 1,
+          "lastError": {
+            "pyName": "JSONDecodeError"
+          }
+        },
+        "counts": {
+          "get": 2,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "非法 JSON",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{oops"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 3,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 1,
+          "lastError": {
+            "pyName": "JSONDecodeError"
+          }
+        },
+        "counts": {
+          "get": 3,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "BOM",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "﻿{\"smart\":[]}"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 1,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 1,
+          "lastError": {
+            "pyName": "JSONDecodeError"
+          }
+        },
+        "counts": {
+          "get": 1,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "BOM",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "﻿{\"smart\":[]}"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 2,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 1,
+          "lastError": {
+            "pyName": "JSONDecodeError"
+          }
+        },
+        "counts": {
+          "get": 2,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "BOM",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "﻿{\"smart\":[]}"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 3,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 1,
+          "lastError": {
+            "pyName": "JSONDecodeError"
+          }
+        },
+        "counts": {
+          "get": 3,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "非 dict",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "[1,2]"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 1,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 1,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "非 dict",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "[1,2]"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 2,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 2,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "非 dict",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "[1,2]"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 3,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 3,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "CRLF",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{\r\n\"smart\":[\"a\"]\r\n}"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 1,
+      "expect": {
+        "res": [
+          [
+            "a"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "a"
+          ],
+          "fast": [],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 1,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "CRLF",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{\r\n\"smart\":[\"a\"]\r\n}"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 2,
+      "expect": {
+        "res": [
+          [
+            "a"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "a"
+          ],
+          "fast": [],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 2,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "CRLF",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{\r\n\"smart\":[\"a\"]\r\n}"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 3,
+      "expect": {
+        "res": [
+          [
+            "a"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "a"
+          ],
+          "fast": [],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 3,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "字段不是数组",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{\"smart\":\"x\",\"fast\":[1,null,true]}"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 1,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          [
+            "1",
+            "None",
+            "True"
+          ]
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [
+            "1",
+            "None",
+            "True"
+          ],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 1,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "字段不是数组",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{\"smart\":\"x\",\"fast\":[1,null,true]}"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 2,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          [
+            "1",
+            "None",
+            "True"
+          ]
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [
+            "1",
+            "None",
+            "True"
+          ],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 2,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "字段不是数组",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{\"smart\":\"x\",\"fast\":[1,null,true]}"
+      },
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 3,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          [
+            "1",
+            "None",
+            "True"
+          ]
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [
+            "1",
+            "None",
+            "True"
+          ],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 3,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "读盘失败",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {},
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 1,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 1,
+          "lastError": {}
+        },
+        "counts": {
+          "get": 1,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "读盘失败",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {},
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 2,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 1,
+          "lastError": {}
+        },
+        "counts": {
+          "get": 2,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "读盘失败",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {},
+      "mtimes": {
+        "/t.json": 1
+      },
+      "steps": 3,
+      "expect": {
+        "res": [
+          [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 1,
+          "smart": [
+            "glm-5.3",
+            "deepseek-v4.1-flash"
+          ],
+          "fast": [],
+          "swallowed": 1,
+          "lastError": {}
+        },
+        "counts": {
+          "get": 3,
+          "read": 1
+        }
+      }
+    },
+    {
+      "label": "mtime 变化",
+      "env": {
+        "POLYMAS_TIER_FILE": "/t.json",
+        "HOME": "/h"
+      },
+      "fs": {
+        "/t.json": "{\"smart\":[\"b\"]}"
+      },
+      "mtimes": {
+        "/t.json": 2
+      },
+      "steps": 2,
+      "fs0": {
+        "/t.json": "{\"smart\":[\"a\"]}"
+      },
+      "mtimes0": {
+        "/t.json": 1
+      },
+      "expect": {
+        "res": [
+          [
+            "b"
+          ],
+          []
+        ],
+        "first": [
+          [
+            "a"
+          ],
+          []
+        ],
+        "cache": {
+          "mtime": 2,
+          "smart": [
+            "b"
+          ],
+          "fast": [],
+          "swallowed": 0,
+          "lastError": null
+        },
+        "counts": {
+          "get": 2,
+          "read": 2
+        }
+      }
+    }
+  ],
+  "modelTier": [
+    {
+      "input": "\"glm-5.3\"",
+      "expect": "smart",
+      "cache": {
+        "mtime": 1,
+        "smart": [
+          "glm-5.3"
+        ],
+        "fast": [
+          "fast-m"
+        ],
+        "swallowed": 0,
+        "lastError": null
+      }
+    },
+    {
+      "input": "\"fast-m\"",
+      "expect": "fast",
+      "cache": {
+        "mtime": 1,
+        "smart": [
+          "glm-5.3"
+        ],
+        "fast": [
+          "fast-m"
+        ],
+        "swallowed": 0,
+        "lastError": null
+      }
+    },
+    {
+      "input": "\"unknown\"",
+      "expect": "fast",
+      "cache": {
+        "mtime": 1,
+        "smart": [
+          "glm-5.3"
+        ],
+        "fast": [
+          "fast-m"
+        ],
+        "swallowed": 0,
+        "lastError": null
+      }
+    },
+    {
+      "input": "\"\"",
+      "expect": "fast",
+      "cache": {
+        "mtime": 0,
+        "smart": null,
+        "fast": null,
+        "swallowed": 0,
+        "lastError": null
+      }
+    },
+    {
+      "input": "\"  GLM-5.3  \"",
+      "expect": "fast",
+      "cache": {
+        "mtime": 1,
+        "smart": [
+          "glm-5.3"
+        ],
+        "fast": [
+          "fast-m"
+        ],
+        "swallowed": 0,
+        "lastError": null
+      }
+    },
+    {
+      "input": "5",
+      "expect": "fast",
+      "cache": {
+        "mtime": 1,
+        "smart": [
+          "glm-5.3"
+        ],
+        "fast": [
+          "fast-m"
+        ],
+        "swallowed": 0,
+        "lastError": null
+      }
+    },
+    {
+      "input": "null",
+      "expect": "fast",
+      "cache": {
+        "mtime": 0,
+        "smart": null,
+        "fast": null,
+        "swallowed": 0,
+        "lastError": null
+      }
+    }
+  ],
+  "splitByTier": [
+    {
+      "input": "[\"glm-5.3\",\"fast-m\",\"u\"]",
+      "ok": true,
+      "expect": [
+        "[\"glm-5.3\"]",
+        "[\"fast-m\", \"u\"]"
+      ],
+      "cache": {
+        "mtime": 1,
+        "smart": [
+          "glm-5.3"
+        ],
+        "fast": [
+          "fast-m"
+        ],
+        "swallowed": 0,
+        "lastError": null
+      }
+    },
+    {
+      "input": "[]",
+      "ok": true,
+      "expect": [
+        "[]",
+        "[]"
+      ],
+      "cache": {
+        "mtime": 0,
+        "smart": null,
+        "fast": null,
+        "swallowed": 0,
+        "lastError": null
+      }
+    },
+    {
+      "input": "5",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'int' object is not iterable",
+      "cache": {
+        "mtime": 0,
+        "smart": null,
+        "fast": null,
+        "swallowed": 0,
+        "lastError": null
+      }
+    }
+  ],
+  "pickModel": [
+    {
+      "codes": "[\"glm-5.3\",\"deepseek-v4.1-flash\"]",
+      "pri": null,
+      "ok": true,
+      "expect": "\"deepseek-v4.1-flash\""
+    },
+    {
+      "codes": "[\"glm-5.3\",\"deepseek-v4.1-flash\"]",
+      "pri": "[\"x\"]",
+      "ok": true,
+      "expect": "\"glm-5.3\""
+    },
+    {
+      "codes": "[\"glm-5.3\",\"deepseek-v4.1-flash\"]",
+      "pri": "[\"doubao-seed-2.1-pro\"]",
+      "ok": true,
+      "expect": "\"glm-5.3\""
+    },
+    {
+      "codes": "[\"x\",\"GLM-5.3\"]",
+      "pri": null,
+      "ok": true,
+      "expect": "\"GLM-5.3\""
+    },
+    {
+      "codes": "[\"x\",\"GLM-5.3\"]",
+      "pri": "[\"x\"]",
+      "ok": true,
+      "expect": "\"x\""
+    },
+    {
+      "codes": "[\"x\",\"GLM-5.3\"]",
+      "pri": "[\"doubao-seed-2.1-pro\"]",
+      "ok": true,
+      "expect": "\"x\""
+    },
+    {
+      "codes": "[\"qwen3.8-flash\"]",
+      "pri": null,
+      "ok": true,
+      "expect": "\"qwen3.8-flash\""
+    },
+    {
+      "codes": "[\"qwen3.8-flash\"]",
+      "pri": "[\"x\"]",
+      "ok": true,
+      "expect": "\"qwen3.8-flash\""
+    },
+    {
+      "codes": "[\"qwen3.8-flash\"]",
+      "pri": "[\"doubao-seed-2.1-pro\"]",
+      "ok": true,
+      "expect": "\"qwen3.8-flash\""
+    },
+    {
+      "codes": "[\"doubao-seed-2.1-pro\",\"deepseek-v4.1-flash\"]",
+      "pri": null,
+      "ok": true,
+      "expect": "\"deepseek-v4.1-flash\""
+    },
+    {
+      "codes": "[\"doubao-seed-2.1-pro\",\"deepseek-v4.1-flash\"]",
+      "pri": "[\"x\"]",
+      "ok": true,
+      "expect": "\"doubao-seed-2.1-pro\""
+    },
+    {
+      "codes": "[\"doubao-seed-2.1-pro\",\"deepseek-v4.1-flash\"]",
+      "pri": "[\"doubao-seed-2.1-pro\"]",
+      "ok": true,
+      "expect": "\"doubao-seed-2.1-pro\""
+    },
+    {
+      "codes": "[]",
+      "pri": null,
+      "ok": true,
+      "expect": "\"\""
+    },
+    {
+      "codes": "[]",
+      "pri": "[\"x\"]",
+      "ok": true,
+      "expect": "\"\""
+    },
+    {
+      "codes": "[]",
+      "pri": "[\"doubao-seed-2.1-pro\"]",
+      "ok": true,
+      "expect": "\"\""
+    }
+  ],
+  "pickFlagship": [
+    {
+      "codes": "[\"glm-5.3\",\"deepseek-v4.1-flash\"]",
+      "ok": true,
+      "expect": "\"glm-5.3\""
+    },
+    {
+      "codes": "[\"x\",\"GLM-5.3\"]",
+      "ok": true,
+      "expect": "\"GLM-5.3\""
+    },
+    {
+      "codes": "[\"qwen3.8-flash\"]",
+      "ok": true,
+      "expect": "\"\""
+    },
+    {
+      "codes": "[\"doubao-seed-2.1-pro\",\"deepseek-v4.1-flash\"]",
+      "ok": true,
+      "expect": "\"\""
+    },
+    {
+      "codes": "[]",
+      "ok": true,
+      "expect": "\"\""
+    }
+  ],
+  "tierEnv": {
+    "POLYMAS_TIER_FILE": "/t.json",
+    "HOME": "/h"
+  },
+  "tierFs": {
+    "/t.json": "{\"smart\":[\"glm-5.3\"],\"fast\":[\"fast-m\"]}"
+  },
+  "tierMtimes": {
+    "/t.json": 1
+  }
+}

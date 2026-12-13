@@ -223,6 +223,8 @@ jobs:
           node tools/gen_prompt_build_vectors.mjs --check
           node tools/gen_gateway_presets_vectors.mjs --check
           node tools/gen_gateway_select_vectors.mjs --check
+          node tools/gen_catalog_vectors.mjs --check
+          node tools/gen_rs_gb2312.mjs --check
       # 格式守门：fmt 单独跑不会失败，必须 --check 才把「格式不一致」当错误退出
       - name: Format check
         working-directory: rs

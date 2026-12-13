@@ -7,9 +7,9 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
 use polymas::gateway::select::{
-    MatchResult, SelectIo, UpstreamCodes, alias_table, build_static_aliases, kg_assistant_models,
-    match_model_code, resolve_match, resolve_target, split_model, upstream_model_codes,
-    upstream_models,
+    MatchResult, SelectIo, UpstreamCodes, alias_table, build_static_aliases, catalog_assemble,
+    kg_assistant_models, match_model_code, resolve_match, resolve_target, split_model,
+    upstream_model_codes, upstream_models,
 };
 use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
 use serde_json::Value;
@@ -331,5 +331,27 @@ fn upstream_models_matches_ts() {
         }
         check_calls(&io, &c["calls"], &ctx);
         check_cache(&agents, &c["cache"], &ctx);
+    }
+}
+
+#[test]
+fn catalog_assemble_matches_ts() {
+    let t = table();
+    for c in arr(&t, "catalogAssemble") {
+        let courses = load(c["courses"].as_str().unwrap());
+        let codes: Option<Vec<String>> = c["codes"]
+            .as_array()
+            .map(|a| a.iter().map(|x| x.as_str().unwrap().to_owned()).collect());
+        let got = catalog_assemble(&courses, codes.as_deref(), 12345);
+        let ctx = format!("{} / {}", c["courses"], c["codes"]);
+        if c["ok"].as_bool().unwrap() {
+            assert_eq!(
+                py_dumps(&PyVal::Dict(got)).unwrap(),
+                c["expect"].as_str().unwrap(),
+                "{ctx}"
+            );
+        } else {
+            panic!("{ctx}：TS 抛异常而 Rust 的 catalogAssemble 不抛");
+        }
     }
 }

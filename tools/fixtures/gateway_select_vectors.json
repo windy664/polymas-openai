@@ -1699,6 +1699,128 @@
       "cache": []
     }
   ],
+  "catalogAssemble": [
+    {
+      "courses": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "ok": true,
+      "expect": "{\"aliases\": {\"wlkjaqdl\": \"网络空间安全导论\", \"gdsxil\": \"高等数学I(理)\", \"sxddyfz\": \"思想道德与法治\", \"fdictkc\": \"非 dict 课程\", \"glm\": \"glm-5.3\", \"qwen\": \"qwen3.8-max\", \"wlkjaqdl-glm\": \"网络空间安全导论/glm-5.3\", \"wlkjaqdl-qwen\": \"网络空间安全导论/qwen3.8-max\", \"sxddyfz-glm\": \"思想道德与法治/glm-5.3\", \"sxddyfz-qwen\": \"思想道德与法治/qwen3.8-max\", \"fdictkc-glm\": \"非 dict 课程/glm-5.3\", \"fdictkc-qwen\": \"非 dict 课程/qwen3.8-max\"}, \"codes\": [\"glm-5.3\", \"qwen3.8-max\"], \"courses\": [{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\"}, {\"courseId\": \"c2\", \"courseName\": \"高等数学I(理)\", \"courseType\": \"mapCourse\"}, {\"courseId\": \"c3\", \"courseName\": \"程序设计基础\", \"courseType\": \"spocCourse\"}, {\"courseId\": \"c4\", \"courseName\": \"思想道德与法治\", \"courseType\": \"hikeAiCourse\"}, {\"courseId\": \"c5\", \"courseName\": \"完全不同的课\"}, {\"courseId\": \"c6\", \"courseName\": \"非 dict 课程\", \"courseType\": \"hikeAiCourse\"}], \"at\": 12345}"
+    },
+    {
+      "courses": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "codes": [
+        "z",
+        "a"
+      ],
+      "ok": true,
+      "expect": "{\"aliases\": {\"wlkjaqdl\": \"网络空间安全导论\", \"gdsxil\": \"高等数学I(理)\", \"sxddyfz\": \"思想道德与法治\", \"fdictkc\": \"非 dict 课程\", \"a\": \"a\", \"z\": \"z\", \"wlkjaqdl-a\": \"网络空间安全导论/a\", \"wlkjaqdl-z\": \"网络空间安全导论/z\", \"sxddyfz-a\": \"思想道德与法治/a\", \"sxddyfz-z\": \"思想道德与法治/z\", \"fdictkc-a\": \"非 dict 课程/a\", \"fdictkc-z\": \"非 dict 课程/z\"}, \"codes\": [\"a\", \"z\"], \"courses\": [{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\"}, {\"courseId\": \"c2\", \"courseName\": \"高等数学I(理)\", \"courseType\": \"mapCourse\"}, {\"courseId\": \"c3\", \"courseName\": \"程序设计基础\", \"courseType\": \"spocCourse\"}, {\"courseId\": \"c4\", \"courseName\": \"思想道德与法治\", \"courseType\": \"hikeAiCourse\"}, {\"courseId\": \"c5\", \"courseName\": \"完全不同的课\"}, {\"courseId\": \"c6\", \"courseName\": \"非 dict 课程\", \"courseType\": \"hikeAiCourse\"}], \"at\": 12345}"
+    },
+    {
+      "courses": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "codes": [],
+      "ok": true,
+      "expect": "{\"aliases\": {\"wlkjaqdl\": \"网络空间安全导论\", \"gdsxil\": \"高等数学I(理)\", \"sxddyfz\": \"思想道德与法治\", \"fdictkc\": \"非 dict 课程\"}, \"codes\": [], \"courses\": [{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\"}, {\"courseId\": \"c2\", \"courseName\": \"高等数学I(理)\", \"courseType\": \"mapCourse\"}, {\"courseId\": \"c3\", \"courseName\": \"程序设计基础\", \"courseType\": \"spocCourse\"}, {\"courseId\": \"c4\", \"courseName\": \"思想道德与法治\", \"courseType\": \"hikeAiCourse\"}, {\"courseId\": \"c5\", \"courseName\": \"完全不同的课\"}, {\"courseId\": \"c6\", \"courseName\": \"非 dict 课程\", \"courseType\": \"hikeAiCourse\"}], \"at\": 12345}"
+    },
+    {
+      "courses": "[{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c2\",\"courseName\":\"高等数学I(理)\",\"courseType\":\"mapCourse\"},{\"courseId\":\"c3\",\"courseName\":\"程序设计基础\",\"courseType\":\"spocCourse\"},{\"courseId\":\"c4\",\"courseName\":\"思想道德与法治\",\"courseType\":\"hikeAiCourse\"},{\"courseId\":\"c5\",\"courseName\":\"完全不同的课\"},{\"courseId\":\"c6\",\"courseName\":\"非 dict 课程\",\"courseType\":\"hikeAiCourse\"}]",
+      "codes": null,
+      "ok": true,
+      "expect": "{\"aliases\": {\"wlkjaqdl\": \"网络空间安全导论\", \"gdsxil\": \"高等数学I(理)\", \"sxddyfz\": \"思想道德与法治\", \"fdictkc\": \"非 dict 课程\"}, \"codes\": [], \"courses\": [{\"courseId\": \"c1\", \"courseName\": \"网络空间安全导论\", \"courseType\": \"hikeAiCourse\"}, {\"courseId\": \"c2\", \"courseName\": \"高等数学I(理)\", \"courseType\": \"mapCourse\"}, {\"courseId\": \"c3\", \"courseName\": \"程序设计基础\", \"courseType\": \"spocCourse\"}, {\"courseId\": \"c4\", \"courseName\": \"思想道德与法治\", \"courseType\": \"hikeAiCourse\"}, {\"courseId\": \"c5\", \"courseName\": \"完全不同的课\"}, {\"courseId\": \"c6\", \"courseName\": \"非 dict 课程\", \"courseType\": \"hikeAiCourse\"}], \"at\": 12345}"
+    },
+    {
+      "courses": "[]",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "ok": true,
+      "expect": "{\"aliases\": {\"glm\": \"glm-5.3\", \"qwen\": \"qwen3.8-max\"}, \"codes\": [\"glm-5.3\", \"qwen3.8-max\"], \"courses\": [], \"at\": 12345}"
+    },
+    {
+      "courses": "[]",
+      "codes": [
+        "z",
+        "a"
+      ],
+      "ok": true,
+      "expect": "{\"aliases\": {\"a\": \"a\", \"z\": \"z\"}, \"codes\": [\"a\", \"z\"], \"courses\": [], \"at\": 12345}"
+    },
+    {
+      "courses": "[]",
+      "codes": [],
+      "ok": true,
+      "expect": "{\"aliases\": {}, \"codes\": [], \"courses\": [], \"at\": 12345}"
+    },
+    {
+      "courses": "[]",
+      "codes": null,
+      "ok": true,
+      "expect": "{\"aliases\": {}, \"codes\": [], \"courses\": [], \"at\": 12345}"
+    },
+    {
+      "courses": "null",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "ok": true,
+      "expect": "{\"aliases\": {\"glm\": \"glm-5.3\", \"qwen\": \"qwen3.8-max\"}, \"codes\": [\"glm-5.3\", \"qwen3.8-max\"], \"courses\": null, \"at\": 12345}"
+    },
+    {
+      "courses": "null",
+      "codes": [
+        "z",
+        "a"
+      ],
+      "ok": true,
+      "expect": "{\"aliases\": {\"a\": \"a\", \"z\": \"z\"}, \"codes\": [\"a\", \"z\"], \"courses\": null, \"at\": 12345}"
+    },
+    {
+      "courses": "null",
+      "codes": [],
+      "ok": true,
+      "expect": "{\"aliases\": {}, \"codes\": [], \"courses\": null, \"at\": 12345}"
+    },
+    {
+      "courses": "null",
+      "codes": null,
+      "ok": true,
+      "expect": "{\"aliases\": {}, \"codes\": [], \"courses\": null, \"at\": 12345}"
+    },
+    {
+      "courses": "5",
+      "codes": [
+        "glm-5.3",
+        "qwen3.8-max"
+      ],
+      "ok": true,
+      "expect": "{\"aliases\": {}, \"codes\": [\"glm-5.3\", \"qwen3.8-max\"], \"courses\": 5, \"at\": 12345}"
+    },
+    {
+      "courses": "5",
+      "codes": [
+        "z",
+        "a"
+      ],
+      "ok": true,
+      "expect": "{\"aliases\": {}, \"codes\": [\"a\", \"z\"], \"courses\": 5, \"at\": 12345}"
+    },
+    {
+      "courses": "5",
+      "codes": [],
+      "ok": true,
+      "expect": "{\"aliases\": {}, \"codes\": [], \"courses\": 5, \"at\": 12345}"
+    },
+    {
+      "courses": "5",
+      "codes": null,
+      "ok": true,
+      "expect": "{\"aliases\": {}, \"codes\": [], \"courses\": 5, \"at\": 12345}"
+    }
+  ],
   "io": {
     "agents": {
       "c1": "{\"courseId\":\"c1\",\"courseName\":\"网络空间安全导论\",\"appCode\":\"app1\",\"kind\":\"old\"}",

@@ -2928,6 +2928,294 @@
    "new": "    str_of(v)",
    "why": "str_or 不再把假值折成空串",
    "test": "gateway_select_vectors"
+  },
+  {
+   "label": "cat-isascii",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "fn py_is_ascii(s: &str) -> bool {\n    s.is_ascii()\n}",
+   "new": "fn py_is_ascii(s: &str) -> bool {\n    true\n}",
+   "why": "非 ASCII 也走 ASCII 分支 ⇒ 拼音丢失",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-alnum",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "fn py_is_alnum_ascii(s: &str) -> bool {\n    !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric())\n}",
+   "new": "fn py_is_alnum_ascii(s: &str) -> bool {\n    !s.is_empty() && s.chars().all(|c| c.is_ascii())\n}",
+   "why": "ASCII 标点被当字母",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-pinyin-bisect",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        if b.keys[mid] <= c {",
+   "new": "        if b.keys[mid] < c {",
+   "why": "二分边界少一档 ⇒ 首字母整体前移",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-pinyin-lower",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    py_lower(&out)\n}\n\n// ── 学期前后缀剥离",
+   "new": "    out\n}\n\n// ── 学期前后缀剥离",
+   "why": "拼音首字母不再小写",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-strip-brackets",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    let stripped = strip_chars(&s, \" -－\");",
+   "new": "    let stripped = strip_chars(&s, \" -－()（）\");",
+   "why": "学期剥离把课程名括号也剥了",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-strip-fallback",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    if !stripped.is_empty() {\n        stripped\n    } else {\n        py_strip(&orig).to_owned()\n    }",
+   "new": "    stripped",
+   "why": "剥成空串后不再回退原名",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-stable-hashlen",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        format!(\"c{}\", &sha1_hex(base.as_bytes())[..6])",
+   "new": "        format!(\"c{}\", &sha1_hex(base.as_bytes())[..5])",
+   "why": "哈希兜底少取一位",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-stable-ascii",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    if !ascii_part.is_empty() && key.is_empty() {",
+   "new": "    if !ascii_part.is_empty() {",
+   "why": "拼音键非空时也被 ASCII 覆盖",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-course-type",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        if !AI_COURSE_TYPES.contains(&ct_str.as_str()) {\n            continue;\n        }",
+   "new": "        if false {\n            continue;\n        }",
+   "why": "翻转课也被收进别名表",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-course-name",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        let name = course_name(&c);\n        if name.is_empty() {\n            continue;\n        }",
+   "new": "        let name = course_name(&c);",
+   "why": "空课程名也进表",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-course-cid",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "            _ => match app_v {\n                Some(v) if truthy(v) => str_of(v),\n                _ => String::new(),\n            },",
+   "new": "            _ => String::new(),",
+   "why": "courseId 缺失时不再回退 appCode",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-course-disambig",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        if seen.get(&it.key).copied().unwrap_or(0) > 1 {",
+   "new": "        if seen.get(&it.key).copied().unwrap_or(0) > 2 {",
+   "why": "同稳定键不再用哈希消歧",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-course-src",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "            let src = if it.cid.is_empty() { &it.name } else { &it.cid };",
+   "new": "            let src = &it.name;",
+   "why": "消歧哈希不再用 courseId",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-course-index",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        out.set(str_of(name), PyVal::Str(alias.clone()));",
+   "new": "        out.set(alias.clone(), PyVal::Str(str_of(name)));",
+   "why": "课程索引方向反了（应 名→别名）",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-split-family",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    while fi < bytes.len() && bytes[fi].is_ascii_lowercase() {",
+   "new": "    while fi < bytes.len() && bytes[fi].is_ascii_alphanumeric() {",
+   "why": "家族名把数字也吃进去",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-split-version",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    if ver.is_match(&head) {",
+   "new": "    if true {",
+   "why": "任何 head 都当版本号",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-split-vstrip",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        (fam, lstrip_chars(&head, \"v\"), tail)",
+   "new": "        (fam, head, tail)",
+   "why": "版本号不再去掉前导 v",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-model-preferred",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        if let Some(real) = lower.get(code_low)\n            && !real.is_empty()\n            && !out.has(short)",
+   "new": "        if let Some(real) = lower.get(code_low)\n            && !real.is_empty()\n            && !out.has(short)\n            && false",
+   "why": "锁定旧短名整体失效",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-model-single",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        if group.len() == 1 {",
+   "new": "        if group.len() == 2 {",
+   "why": "单模型家族不再走候选命名",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-combined-hike",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        if ct_str != \"hikeAiCourse\" {\n            continue;\n        }",
+   "new": "        if false {\n            continue;\n        }",
+   "why": "图谱课也生成组合别名",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-combined-key",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "            let key = format!(\"{calias}-{short}\");",
+   "new": "            let key = format!(\"{short}-{calias}\");",
+   "why": "组合别名顺序反了",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-tier-path-trim",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    let t = py_strip(&raw);",
+   "new": "    let t = raw.as_str();",
+   "why": "档位文件路径不再 strip",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-tier-path-home",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        None => std::env::var(\"HOME\").unwrap_or_default(),",
+   "new": "        None => \"/root\".to_owned(),",
+   "why": "HOME 兜底写死 /root",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-load-defaults",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        cache.fast = Some(default_fast.clone());\n        return (default_smart, default_fast);",
+   "new": "        cache.fast = Some(default_fast.clone());\n        return (default_fast, default_smart);",
+   "why": "拿不到文件时两档返回反了",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-load-cache",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    if cache.mtime != mtime || cache.smart.is_none() {",
+   "new": "    if true {",
+   "why": "档位缓存永不命中（每次重读）",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-load-fields",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "                if let Some(PyVal::List(sj)) = j.get(\"smart\") {\n                    smart = sj.iter().map(str_of).collect();\n                }",
+   "new": "                if let Some(PyVal::List(sj)) = j.get(\"smart\") {\n                    fast = sj.iter().map(str_of).collect();\n                }",
+   "why": "smart 字段写进了 fast",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-load-swallow",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "                cache.swallowed += 1;",
+   "new": "                cache.swallowed += 0;",
+   "why": "吞掉的异常不再计数",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-model-tier-empty",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    if c.is_empty() {\n        return \"fast\".to_owned();\n    }",
+   "new": "    if c.is_empty() {\n        return \"smart\".to_owned();\n    }",
+   "why": "空模型码被算成聪明档",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-model-tier-smart",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    if smart.contains(&c) {\n        return \"smart\".to_owned();\n    }",
+   "new": "    if false {\n        return \"smart\".to_owned();\n    }",
+   "why": "聪明档判定失效",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-split-tier",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        if model_tier(&c, cache, env, io) == \"smart\" {",
+   "new": "        if false {",
+   "why": "split_by_tier 全进快档",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-pick-priority",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        None => PyVal::List(\n            MODEL_PRIORITY\n                .iter()\n                .map(|s| PyVal::Str((*s).to_owned()))\n                .collect(),\n        ),",
+   "new": "        None => PyVal::List(Vec::new()),",
+   "why": "默认优先级表被清空",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-pick-first",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    Ok(PyVal::Str(str_of(&py_index0(model_codes))))",
+   "new": "    Ok(PyVal::Str(String::new()))",
+   "why": "优先级都不命中时不再取第一个",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "cat-pick-flagship",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    for f in FLAGSHIP_MODELS {\n        if let Some(hit) = lower.get(&py_lower(f))\n            && truthy(hit)\n        {\n            return Ok(hit.clone());\n        }\n    }",
+   "new": "    for f in FLAGSHIP_MODELS {\n        let _ = f;\n    }",
+   "why": "旗舰挑选失效",
+   "test": "catalog_vectors"
+  },
+  {
+   "label": "sl-catassemble-sort",
+   "file": "rs/src/gateway/select.rs",
+   "old": "            let mut v = c.to_vec();\n            v.sort();\n            v",
+   "new": "            let v = c.to_vec();\n            v",
+   "why": "装配时模型码不再排序",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-catassemble-now",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    cat.set(\"at\", PyVal::Num(PyNum::new(now.to_string())));",
+   "new": "    cat.set(\"at\", PyVal::Num(PyNum::new(\"0\".to_owned())));",
+   "why": "装配时间戳写死 0",
+   "test": "gateway_select_vectors"
+  },
+  {
+   "label": "sl-catassemble-aliases",
+   "file": "rs/src/gateway/select.rs",
+   "old": "    let aliases = build_combined_aliases(courses, &codes_v)\n        .map(PyVal::Dict)\n        .unwrap_or_else(|_| PyVal::Dict(PyDict::new()));",
+   "new": "    let aliases = build_combined_aliases(courses, &codes_v)\n        .map(PyVal::Dict)\n        .unwrap_or_else(|_| PyVal::List(Vec::new()));",
+   "why": "别名构建失败时形状写错（应空 dict）",
+   "test": "gateway_select_vectors"
   }
  ]
 }

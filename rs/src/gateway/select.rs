@@ -10,7 +10,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
-use crate::catalog::{CatalogPyError, py_iter, str_of, str_or, truthy};
+use crate::catalog::{CatalogPyError, build_combined_aliases, py_iter, str_of, str_or, truthy};
 use crate::protocol::pyjson::{PyDict, PyNum, PyVal};
 
 // ── 静态基线表（Python: COURSE_ALIAS_PREFIX 等；数组顺序 = dict 插入序）──────
@@ -503,7 +503,32 @@ pub fn resolve_target(
     Ok(ad)
 }
 
-// ── 探测装配（catalogAssemble 留到 catalog 刀）────────────────────────
+// ── 探测装配 ────────────────────────────────────────────────────────
+
+/// Python `Gateway.catalog` 的装配部分（不含锁 / TTL）。
+///
+/// ⚠️ 两处 try/except 照搬：codes 排序失败 ⇒ []；`build_combined_aliases` 抛 ⇒ {}；
+///    courses 本身**原样**进结果。
+pub fn catalog_assemble(courses: &PyVal, codes: Option<&[String]>, now: i64) -> PyDict {
+    let sorted: Vec<String> = match codes {
+        Some(c) => {
+            let mut v = c.to_vec();
+            v.sort();
+            v
+        }
+        None => Vec::new(),
+    };
+    let codes_v = PyVal::List(sorted.iter().map(|s| PyVal::Str(s.clone())).collect());
+    let aliases = build_combined_aliases(courses, &codes_v)
+        .map(PyVal::Dict)
+        .unwrap_or_else(|_| PyVal::Dict(PyDict::new()));
+    let mut cat = PyDict::new();
+    cat.set("aliases", aliases);
+    cat.set("codes", codes_v);
+    cat.set("courses", courses.clone());
+    cat.set("at", PyVal::Num(PyNum::new(now.to_string())));
+    cat
+}
 
 /// Python `Gateway.upstream_model_codes` ⇒ {并集, 每课映射}。
 pub struct UpstreamCodes {
