@@ -1,0 +1,368 @@
+{
+  "counts": [
+    {
+      "input": "",
+      "expect": 0
+    },
+    {
+      "input": "hello",
+      "expect": 0
+    },
+    {
+      "input": "DSML",
+      "expect": 0
+    },
+    {
+      "input": "</｜DSML｜>",
+      "expect": 1
+    },
+    {
+      "input": "</｜DSML｜></｜DSML｜>",
+      "expect": 2
+    },
+    {
+      "input": "</｜DSML｜></｜DSML｜></｜DSML｜>",
+      "expect": 3
+    },
+    {
+      "input": "</DSML>",
+      "expect": 1
+    },
+    {
+      "input": "</爪DSML爪>",
+      "expect": 1
+    },
+    {
+      "input": "</｜DSML>",
+      "expect": 1
+    },
+    {
+      "input": "</DSML｜>",
+      "expect": 1
+    },
+    {
+      "input": "Use </｜DSML｜> to close",
+      "expect": 1
+    },
+    {
+      "input": "<｜DSML｜>",
+      "expect": 0
+    },
+    {
+      "input": "<｜DSML｜ calls>",
+      "expect": 0
+    },
+    {
+      "input": "｜DSML｜>",
+      "expect": 0
+    },
+    {
+      "input": "</｜DSML｜><｜DSML｜></｜DSML｜>｜DSML｜>",
+      "expect": 2
+    }
+  ],
+  "collapse": [
+    {
+      "label": "无 DSML",
+      "input": "plain text",
+      "expect": {
+        "out": "plain text",
+        "n": 0
+      }
+    },
+    {
+      "label": "空串",
+      "input": "",
+      "expect": {
+        "out": "",
+        "n": 0
+      }
+    },
+    {
+      "label": "单个孤儿闭合",
+      "input": "a</｜DSML｜>b",
+      "expect": {
+        "out": "a</｜DSML｜>b",
+        "n": 0
+      }
+    },
+    {
+      "label": "两个孤儿闭合",
+      "input": "</｜DSML｜></｜DSML｜>",
+      "expect": {
+        "out": "</｜DSML｜></｜DSML｜>",
+        "n": 0
+      }
+    },
+    {
+      "label": "三个孤儿闭合",
+      "input": "</｜DSML｜></｜DSML｜></｜DSML｜>",
+      "expect": {
+        "out": "",
+        "n": 3
+      }
+    },
+    {
+      "label": "三个孤儿闭合带换行",
+      "input": "</｜DSML｜>\n</｜DSML｜>\n</｜DSML｜>",
+      "expect": {
+        "out": "",
+        "n": 3
+      }
+    },
+    {
+      "label": "三个孤儿闭合带前导空白",
+      "input": "x  </｜DSML｜></｜DSML｜></｜DSML｜>",
+      "expect": {
+        "out": "x",
+        "n": 3
+      }
+    },
+    {
+      "label": "合法三层嵌套",
+      "input": "<｜DSML｜ calls><｜DSML｜ invoke name=\"w\"><｜DSML｜>参数</｜DSML｜ parameter></｜DSML｜ invoke></｜DSML｜>",
+      "expect": {
+        "out": "参数",
+        "n": 6
+      }
+    },
+    {
+      "label": "合法三层 + 一个真孤儿",
+      "input": "<｜DSML｜ calls><｜DSML｜></｜DSML｜ invoke></｜DSML｜> tail </｜DSML｜></｜DSML｜></｜DSML｜>",
+      "expect": {
+        "out": "<｜DSML｜ calls><｜DSML｜></｜DSML｜ invoke></｜DSML｜> tail",
+        "n": 3
+      }
+    },
+    {
+      "label": "标签汤（闭合/空开/闭合/残片）",
+      "input": "</｜DSML｜>\n<｜DSML｜ calls>\n</｜DSML｜>\n｜DSML｜>\n</｜DSML｜>\n<｜DSML｜>\n</｜DSML｜>\n｜DSML｜>",
+      "expect": {
+        "out": "",
+        "n": 8
+      }
+    },
+    {
+      "label": "残片组",
+      "input": "｜DSML｜> x｜DSML｜> ｜DSML｜>",
+      "expect": {
+        "out": "",
+        "n": 3
+      }
+    },
+    {
+      "label": "两个残片不删",
+      "input": "｜DSML｜> ｜DSML｜>",
+      "expect": {
+        "out": "｜DSML｜> ｜DSML｜>",
+        "n": 0
+      }
+    },
+    {
+      "label": "成片空开标签",
+      "input": "<｜DSML｜>\n<｜DSML｜ calls>\n<｜DSML｜>",
+      "expect": {
+        "out": "",
+        "n": 3
+      }
+    },
+    {
+      "label": "两个空开标签不删",
+      "input": "<｜DSML｜> <｜DSML｜ calls>",
+      "expect": {
+        "out": "<｜DSML｜> <｜DSML｜ calls>",
+        "n": 0
+      }
+    },
+    {
+      "label": "夹垃圾字的闭合",
+      "input": "</爪DSML爪></爪DSML爪></爪DSML爪>",
+      "expect": {
+        "out": "",
+        "n": 3
+      }
+    },
+    {
+      "label": "正文打断连片",
+      "input": "</｜DSML｜> words </｜DSML｜> more </｜DSML｜>",
+      "expect": {
+        "out": "</｜DSML｜> words </｜DSML｜> more </｜DSML｜>",
+        "n": 0
+      }
+    },
+    {
+      "label": "星平面正文",
+      "input": "🙂</｜DSML｜></｜DSML｜></｜DSML｜>😀",
+      "expect": {
+        "out": "🙂😀",
+        "n": 3
+      }
+    },
+    {
+      "label": "单侧竖线",
+      "input": "</｜DSML></｜DSML></｜DSML>",
+      "expect": {
+        "out": "",
+        "n": 3
+      }
+    },
+    {
+      "label": "混入合法词",
+      "input": "calls invoke parameter </｜DSML｜></｜DSML｜></｜DSML｜> done",
+      "expect": {
+        "out": "calls invoke parameter done",
+        "n": 3
+      }
+    },
+    {
+      "label": "闭合后接正文",
+      "input": "</｜DSML｜></｜DSML｜></｜DSML｜>tail",
+      "expect": {
+        "out": "tail",
+        "n": 3
+      }
+    },
+    {
+      "label": "只有闭合但不连片",
+      "input": "</｜DSML｜> </｜DSML｜> </｜DSML｜> </｜DSML｜>",
+      "expect": {
+        "out": "",
+        "n": 4
+      }
+    },
+    {
+      "label": "非 ASCII 空白不算分隔",
+      "input": "</｜DSML｜> </｜DSML｜> </｜DSML｜>",
+      "expect": {
+        "out": "</｜DSML｜> </｜DSML｜> </｜DSML｜>",
+        "n": 0
+      }
+    },
+    {
+      "label": "两个闭合加一个带属性空开",
+      "input": "</｜DSML｜>\n</｜DSML｜>\n<｜DSML｜ calls>",
+      "expect": {
+        "out": "</｜DSML｜>\n</｜DSML｜>\n<｜DSML｜ calls>",
+        "n": 0
+      }
+    }
+  ],
+  "guards": [
+    {
+      "limit": 5,
+      "chunks": [
+        "</｜DSML｜></｜DSML｜>",
+        "</｜DSML｜></｜DSML｜>",
+        "</｜DSML｜></｜DSML｜>"
+      ],
+      "steps": [
+        {
+          "tripped": false,
+          "seen": 2
+        },
+        {
+          "tripped": false,
+          "seen": 4
+        },
+        {
+          "tripped": true,
+          "seen": 6
+        }
+      ]
+    },
+    {
+      "limit": 5,
+      "chunks": [
+        "</｜DSML｜>",
+        "no dsml",
+        "</｜DSML｜>"
+      ],
+      "steps": [
+        {
+          "tripped": false,
+          "seen": 1
+        },
+        {
+          "tripped": false,
+          "seen": 1
+        },
+        {
+          "tripped": false,
+          "seen": 2
+        }
+      ]
+    },
+    {
+      "limit": 0,
+      "chunks": [
+        "</｜DSML｜></｜DSML｜></｜DSML｜>"
+      ],
+      "steps": [
+        {
+          "tripped": false,
+          "seen": 3
+        }
+      ]
+    },
+    {
+      "limit": 3,
+      "chunks": [
+        "</｜DSML｜></｜DSML｜>",
+        ""
+      ],
+      "steps": [
+        {
+          "tripped": false,
+          "seen": 2
+        },
+        {
+          "tripped": false,
+          "seen": 2
+        }
+      ]
+    },
+    {
+      "limit": 3,
+      "chunks": [
+        "nothing",
+        "</｜DSML｜></｜DSML｜></｜DSML｜>",
+        "</｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜>"
+      ],
+      "steps": [
+        {
+          "tripped": false,
+          "seen": 0
+        },
+        {
+          "tripped": true,
+          "seen": 3
+        },
+        {
+          "tripped": true,
+          "seen": 3
+        }
+      ]
+    },
+    {
+      "limit": 10,
+      "chunks": [
+        "</｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜></｜DSML｜>",
+        "</｜DSML｜></｜DSML｜>"
+      ],
+      "steps": [
+        {
+          "tripped": false,
+          "seen": 9
+        },
+        {
+          "tripped": true,
+          "seen": 11
+        }
+      ]
+    }
+  ],
+  "consts": {
+    "STRAY_CLOSER_MIN_RUN": 3,
+    "LOOP_TRIP_CLOSERS": 512
+  }
+}

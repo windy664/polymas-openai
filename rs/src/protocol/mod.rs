@@ -4,6 +4,7 @@
 //! ⚠️ 本层**零 io、零 env、零时钟**（§6.2）：只接收字符串，返回值或错误。
 
 pub mod bareargs;
+pub mod degeneration;
 pub mod index;
 pub mod native;
 pub mod pyjson;

@@ -1464,6 +1464,126 @@
    "new": "\"可用工具：\\n{listing}\\n{no_tools}\\n{hint}\\n{skeleton}\"",
    "why": "head 模式的段落顺序反了（清单跑到协议前）",
    "test": "prompt_instructions_vectors"
+  },
+  {
+   "label": "dg-min-run",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "pub const STRAY_CLOSER_MIN_RUN: usize = 3;",
+   "new": "pub const STRAY_CLOSER_MIN_RUN: usize = 2;",
+   "why": "连片阈值 3→2 ⇒ 两个孤立收口也被删（误伤正文）",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-trip",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "pub const LOOP_TRIP_CLOSERS: usize = 512;",
+   "new": "pub const LOOP_TRIP_CLOSERS: usize = 500;",
+   "why": "熔断阈值写错 ⇒ 常量契约漂移",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-junk-zero",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "const JUNK: &str = r\"[^<>\\s\\u{feff}]{0,4}\";",
+   "new": "const JUNK: &str = r\"[^<>\\s\\u{feff}]{0,0}\";",
+   "why": "夹垃圾字变体不再识别 ⇒ </爪DSML> 漏网",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-closer-no-tail",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "const CLOSER_SRC: &str = r\"<[/][ \\t]*%J%DSML%J%[ \\t]*>\";",
+   "new": "const CLOSER_SRC: &str = r\"<[/][ \\t]*%J%DSML[ \\t]*>\";",
+   "why": "闭合标签右侧的竖线/垃圾字不再允许 ⇒ 常量里的闭合全失配",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-open-soup-off",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "let open_soup = size >= STRAY_CLOSER_MIN_RUN && opens == size && bare > 0;",
+   "new": "let open_soup = size >= STRAY_CLOSER_MIN_RUN && opens == size && bare > 0 && false;",
+   "why": "成片空开标签不再识别 ⇒ 那一坨进正文",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-frag-off",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "if (size >= STRAY_CLOSER_MIN_RUN && frags > 0) || open_soup {",
+   "new": "if open_soup {",
+   "why": "含残片的标签汤不再整组删 ⇒ 残片留在正文",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-depth-ge",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "if k == 1 && depth > 0 {",
+   "new": "if k == 1 && depth >= 0 {",
+   "why": "孤儿收口判定放宽 ⇒ 真孤儿被当成嵌套收口",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-gap-unicode",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "s.chars().all(|c| matches!(c, ' ' | '\\t' | '\\r' | '\\n'))",
+   "new": "s.chars().all(char::is_whitespace)",
+   "why": "分隔符从 [ \\t\\r\\n] 放宽到 Unicode 空白 ⇒ nbsp 隔开的标签被并组",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-ws-back-off",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "                    if is_ws_char(c) {\n                        s = idx;\n                    }",
+   "new": "                    if false && is_ws_char(c) {\n                        s = idx;\n                    }",
+   "why": "删除时不再连带前面的空白 ⇒ 残留空格/换行",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-n-one",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "n += count_stray_tokens(&text[s..e]);",
+   "new": "n += 1;",
+   "why": "删掉的记号数恒记 1 ⇒ 日志少报吞掉量",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-guard-early",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "        if self.tripped {\n            return true;\n        }",
+   "new": "        if false {\n            return true;\n        }",
+   "why": "熔断后仍继续计数 ⇒ seen 超过阈值后还在涨",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-guard-zero",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "limit: if limit > 0 { limit } else { LOOP_TRIP_CLOSERS },",
+   "new": "limit: if limit > 0 { limit } else { 1 },",
+   "why": "limit=0 不再回落默认 512 ⇒ 首个 chunk 立刻熔断",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-frag-kind-open",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "            } else {\n                2\n            };",
+   "new": "            } else {\n                0\n            };",
+   "why": "残片被当成开标签 ⇒ 纯残片组不进 frag 判定",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-close-kind-open",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "let kind = if s.starts_with(\"</\") {\n                1\n            } else if s.starts_with('<') {",
+   "new": "let kind = if s.starts_with(\"</\") {\n                0\n            } else if s.starts_with('<') {",
+   "why": "闭合标签被当成开标签 ⇒ 深度只增不减，孤儿识别全错",
+   "test": "protocol_degeneration_vectors"
+  },
+  {
+   "label": "dg-open-src-broken",
+   "file": "rs/src/protocol/degeneration.rs",
+   "old": "const OPEN_SRC: &str = r\"<[ \\t]*%J%DSML[^<>]*>\";",
+   "new": "const OPEN_SRC: &str = r\"<[ \\t]*%J%DSML[^<>]*X>\";",
+   "why": "空开标签正则失效 ⇒ 只有空开标签的标签汤漏网",
+   "test": "protocol_degeneration_vectors"
   }
  ]
 }
