@@ -1,0 +1,1509 @@
+{
+  "typeName": [
+    {
+      "input": "null",
+      "expect": "NoneType"
+    },
+    {
+      "input": "true",
+      "expect": "bool"
+    },
+    {
+      "input": "false",
+      "expect": "bool"
+    },
+    {
+      "input": "0",
+      "expect": "int"
+    },
+    {
+      "input": "1",
+      "expect": "int"
+    },
+    {
+      "input": "-2",
+      "expect": "int"
+    },
+    {
+      "input": "1.5",
+      "expect": "float"
+    },
+    {
+      "input": "\"\"",
+      "expect": "str"
+    },
+    {
+      "input": "\"x\"",
+      "expect": "str"
+    },
+    {
+      "input": "\"😀😀\"",
+      "expect": "str"
+    },
+    {
+      "input": "[]",
+      "expect": "list"
+    },
+    {
+      "input": "[1]",
+      "expect": "list"
+    },
+    {
+      "input": "{}",
+      "expect": "dict"
+    },
+    {
+      "input": "{\"a\":1}",
+      "expect": "dict"
+    }
+  ],
+  "lenOf": [
+    {
+      "input": "null",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "object of type 'NoneType' has no len()"
+    },
+    {
+      "input": "true",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "object of type 'bool' has no len()"
+    },
+    {
+      "input": "false",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "object of type 'bool' has no len()"
+    },
+    {
+      "input": "0",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "object of type 'int' has no len()"
+    },
+    {
+      "input": "1",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "object of type 'int' has no len()"
+    },
+    {
+      "input": "-2",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "object of type 'int' has no len()"
+    },
+    {
+      "input": "1.5",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "object of type 'float' has no len()"
+    },
+    {
+      "input": "\"\"",
+      "ok": true,
+      "expect": 0
+    },
+    {
+      "input": "\"x\"",
+      "ok": true,
+      "expect": 1
+    },
+    {
+      "input": "\"😀😀\"",
+      "ok": true,
+      "expect": 2
+    },
+    {
+      "input": "[]",
+      "ok": true,
+      "expect": 0
+    },
+    {
+      "input": "[1]",
+      "ok": true,
+      "expect": 1
+    },
+    {
+      "input": "{}",
+      "ok": true,
+      "expect": 0
+    },
+    {
+      "input": "{\"a\":1}",
+      "ok": true,
+      "expect": 1
+    }
+  ],
+  "intOf": [
+    {
+      "input": "null",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+    },
+    {
+      "input": "true",
+      "ok": true,
+      "expect": 1
+    },
+    {
+      "input": "false",
+      "ok": true,
+      "expect": 0
+    },
+    {
+      "input": "0",
+      "ok": true,
+      "expect": 0
+    },
+    {
+      "input": "7",
+      "ok": true,
+      "expect": 7
+    },
+    {
+      "input": "-3",
+      "ok": true,
+      "expect": -3
+    },
+    {
+      "input": "1.9",
+      "ok": true,
+      "expect": 1
+    },
+    {
+      "input": "-1.9",
+      "ok": true,
+      "expect": -1
+    },
+    {
+      "input": "\"\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "ValueError",
+      "message": "invalid literal for int() with base 10: ''"
+    },
+    {
+      "input": "\" 12 \"",
+      "ok": true,
+      "expect": 12
+    },
+    {
+      "input": "\"+3\"",
+      "ok": true,
+      "expect": 3
+    },
+    {
+      "input": "\"-0\"",
+      "ok": true,
+      "expect": 0
+    },
+    {
+      "input": "\"1_2\"",
+      "ok": true,
+      "expect": 12
+    },
+    {
+      "input": "\"_1\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "ValueError",
+      "message": "invalid literal for int() with base 10: '_1'"
+    },
+    {
+      "input": "\"1_\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "ValueError",
+      "message": "invalid literal for int() with base 10: '1_'"
+    },
+    {
+      "input": "\"1__2\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "ValueError",
+      "message": "invalid literal for int() with base 10: '1__2'"
+    },
+    {
+      "input": "\"x\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "ValueError",
+      "message": "invalid literal for int() with base 10: 'x'"
+    },
+    {
+      "input": "\"１\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "ValueError",
+      "message": "invalid literal for int() with base 10: '１'"
+    },
+    {
+      "input": "\"1e2\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "ValueError",
+      "message": "invalid literal for int() with base 10: '1e2'"
+    },
+    {
+      "input": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "int() argument must be a string, a bytes-like object or a real number, not 'list'"
+    },
+    {
+      "input": "{}",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "int() argument must be a string, a bytes-like object or a real number, not 'dict'"
+    },
+    {
+      "input": "NaN",
+      "ok": false,
+      "expect": null,
+      "pyName": "ValueError",
+      "message": "cannot convert float NaN to integer"
+    },
+    {
+      "input": "Infinity",
+      "ok": false,
+      "expect": null,
+      "pyName": "OverflowError",
+      "message": "cannot convert float infinity to integer"
+    },
+    {
+      "input": "-Infinity",
+      "ok": false,
+      "expect": null,
+      "pyName": "OverflowError",
+      "message": "cannot convert float infinity to integer"
+    },
+    {
+      "input": "float_int",
+      "ok": true,
+      "expect": 3
+    }
+  ],
+  "geInt": [
+    {
+      "n": 3,
+      "input": "3",
+      "ok": true,
+      "expect": true
+    },
+    {
+      "n": 3,
+      "input": "4",
+      "ok": true,
+      "expect": false
+    },
+    {
+      "n": 3,
+      "input": "true",
+      "ok": true,
+      "expect": true
+    },
+    {
+      "n": 0,
+      "input": "true",
+      "ok": true,
+      "expect": false
+    },
+    {
+      "n": 0,
+      "input": "false",
+      "ok": true,
+      "expect": true
+    },
+    {
+      "n": 3,
+      "input": "2.5",
+      "ok": true,
+      "expect": true
+    },
+    {
+      "n": 3,
+      "input": "\"3\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'>=' not supported between instances of 'int' and 'str'"
+    },
+    {
+      "n": 3,
+      "input": "null",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'>=' not supported between instances of 'int' and 'NoneType'"
+    },
+    {
+      "n": 3,
+      "input": "[]",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'>=' not supported between instances of 'int' and 'list'"
+    }
+  ],
+  "gatewayTimeoutFor": [
+    {
+      "label": "正常 int",
+      "expect": "30"
+    },
+    {
+      "label": "字符串数字",
+      "expect": "7"
+    },
+    {
+      "label": "float 截断",
+      "expect": "7"
+    },
+    {
+      "label": "None",
+      "expect": "120"
+    },
+    {
+      "label": "抛异常",
+      "expect": "120"
+    },
+    {
+      "label": "bool",
+      "expect": "1"
+    }
+  ],
+  "longCtx": [
+    {
+      "longChars": 5,
+      "q": "\"abc\"",
+      "expect": false
+    },
+    {
+      "longChars": 5,
+      "q": "\"abcde\"",
+      "expect": true
+    },
+    {
+      "longChars": 5,
+      "q": "\"abcdef\"",
+      "expect": true
+    },
+    {
+      "longChars": 5,
+      "q": "\"\"",
+      "expect": false
+    },
+    {
+      "longChars": 5,
+      "q": "\"😀😀😀😀😀\"",
+      "expect": true
+    },
+    {
+      "longChars": 5,
+      "q": "5",
+      "expect": false
+    },
+    {
+      "longChars": "5",
+      "q": "\"abcdef\"",
+      "expect": true
+    },
+    {
+      "longChars": "x",
+      "q": "\"abcdef\"",
+      "expect": false
+    }
+  ],
+  "cfgTimeoutFor": [
+    {
+      "cfg": {
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5
+      },
+      "q": "\"abcd\"",
+      "ok": true,
+      "expect": "30"
+    },
+    {
+      "cfg": {
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5
+      },
+      "q": "\"abcde\"",
+      "ok": true,
+      "expect": "30"
+    },
+    {
+      "cfg": {
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": "5",
+        "q": "abcdef"
+      },
+      "q": "\"abcdef\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'>=' not supported between instances of 'int' and 'str'"
+    },
+    {
+      "cfg": {
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": "x",
+        "q": "abcdef"
+      },
+      "q": "\"abcdef\"",
+      "ok": false,
+      "expect": null,
+      "pyName": "TypeError",
+      "message": "'>=' not supported between instances of 'int' and 'str'"
+    },
+    {
+      "cfg": {
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5
+      },
+      "q": "null",
+      "ok": true,
+      "expect": "30"
+    },
+    {
+      "cfg": {
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5
+      },
+      "q": "null",
+      "ok": true,
+      "expect": "30"
+    },
+    {
+      "cfg": {
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5
+      },
+      "q": "\"abc\"",
+      "ok": true,
+      "expect": "30"
+    },
+    {
+      "cfg": {
+        "timeout": 30,
+        "timeoutLong": 60,
+        "timeoutLongChars": 5
+      },
+      "q": "5",
+      "ok": true,
+      "expect": "60"
+    }
+  ],
+  "traceMaxBytes": [
+    {
+      "input": null,
+      "ok": true,
+      "expect": 268435456
+    },
+    {
+      "input": "",
+      "ok": true,
+      "expect": 268435456
+    },
+    {
+      "input": "1024",
+      "ok": true,
+      "expect": 1024
+    },
+    {
+      "input": "0",
+      "ok": true,
+      "expect": 0
+    },
+    {
+      "input": "x",
+      "ok": false,
+      "expect": null,
+      "pyName": "ValueError",
+      "message": "invalid literal for int() with base 10: 'x'"
+    },
+    {
+      "input": " 2048 ",
+      "ok": true,
+      "expect": 2048
+    }
+  ],
+  "breaker": {
+    "initial": {
+      "upFails": 0,
+      "upTimeouts": 0,
+      "upFailAt": 0
+    },
+    "steps": [
+      {
+        "op": "open",
+        "now": 0,
+        "expect": false
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 0,
+          "upFailAt": 0
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": false,
+        "soft": false,
+        "now": 1
+      },
+      {
+        "state": {
+          "upFails": 1,
+          "upTimeouts": 0,
+          "upFailAt": 1
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": true,
+        "soft": true,
+        "now": 2
+      },
+      {
+        "state": {
+          "upFails": 1,
+          "upTimeouts": 1,
+          "upFailAt": 2
+        }
+      },
+      {
+        "op": "ok"
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 0,
+          "upFailAt": 2
+        }
+      },
+      {
+        "op": "open",
+        "now": 100,
+        "expect": false
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 0,
+          "upFailAt": 2
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": true,
+        "soft": false,
+        "now": 200
+      },
+      {
+        "state": {
+          "upFails": 1,
+          "upTimeouts": 0,
+          "upFailAt": 200
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": true,
+        "soft": true,
+        "now": 201
+      },
+      {
+        "state": {
+          "upFails": 1,
+          "upTimeouts": 1,
+          "upFailAt": 201
+        }
+      },
+      {
+        "op": "open",
+        "now": 230,
+        "expect": false
+      },
+      {
+        "state": {
+          "upFails": 1,
+          "upTimeouts": 1,
+          "upFailAt": 201
+        }
+      },
+      {
+        "op": "open",
+        "now": 290,
+        "expect": false
+      },
+      {
+        "state": {
+          "upFails": 1,
+          "upTimeouts": 1,
+          "upFailAt": 201
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": false,
+        "soft": false,
+        "now": 300
+      },
+      {
+        "state": {
+          "upFails": 2,
+          "upTimeouts": 1,
+          "upFailAt": 300
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": false,
+        "soft": false,
+        "now": 301
+      },
+      {
+        "state": {
+          "upFails": 3,
+          "upTimeouts": 1,
+          "upFailAt": 301
+        }
+      },
+      {
+        "op": "open",
+        "now": 302,
+        "expect": true
+      },
+      {
+        "state": {
+          "upFails": 3,
+          "upTimeouts": 1,
+          "upFailAt": 301
+        }
+      },
+      {
+        "op": "open",
+        "now": 400,
+        "expect": false
+      },
+      {
+        "state": {
+          "upFails": 3,
+          "upTimeouts": 1,
+          "upFailAt": 301
+        }
+      },
+      {
+        "op": "ok"
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 0,
+          "upFailAt": 301
+        }
+      },
+      {
+        "op": "open",
+        "now": 302,
+        "expect": false
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 0,
+          "upFailAt": 301
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": true,
+        "soft": true,
+        "now": 310
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 1,
+          "upFailAt": 310
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": true,
+        "soft": true,
+        "now": 311
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 2,
+          "upFailAt": 311
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": true,
+        "soft": true,
+        "now": 312
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 3,
+          "upFailAt": 312
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": true,
+        "soft": true,
+        "now": 313
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 4,
+          "upFailAt": 313
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": true,
+        "soft": true,
+        "now": 314
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 5,
+          "upFailAt": 314
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": true,
+        "soft": true,
+        "now": 315
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 6,
+          "upFailAt": 315
+        }
+      },
+      {
+        "op": "open",
+        "now": 316,
+        "expect": true
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 6,
+          "upFailAt": 315
+        }
+      },
+      {
+        "op": "open",
+        "now": 400,
+        "expect": false
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 6,
+          "upFailAt": 315
+        }
+      },
+      {
+        "op": "ok"
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 0,
+          "upFailAt": 315
+        }
+      },
+      {
+        "op": "open",
+        "now": 317,
+        "expect": false
+      },
+      {
+        "state": {
+          "upFails": 0,
+          "upTimeouts": 0,
+          "upFailAt": 315
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": false,
+        "soft": false,
+        "now": 330
+      },
+      {
+        "state": {
+          "upFails": 1,
+          "upTimeouts": 0,
+          "upFailAt": 330
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": false,
+        "soft": false,
+        "now": 331
+      },
+      {
+        "state": {
+          "upFails": 2,
+          "upTimeouts": 0,
+          "upFailAt": 331
+        }
+      },
+      {
+        "op": "fail",
+        "timeout": false,
+        "soft": false,
+        "now": 332
+      },
+      {
+        "state": {
+          "upFails": 3,
+          "upTimeouts": 0,
+          "upFailAt": 332
+        }
+      },
+      {
+        "op": "open",
+        "now": 333,
+        "expect": true
+      },
+      {
+        "state": {
+          "upFails": 3,
+          "upTimeouts": 0,
+          "upFailAt": 332
+        }
+      },
+      {
+        "op": "open",
+        "now": 392,
+        "expect": false
+      },
+      {
+        "state": {
+          "upFails": 3,
+          "upTimeouts": 0,
+          "upFailAt": 332
+        }
+      }
+    ],
+    "errMsg": "上游暂时不可用（连续失败 3 次 / 超时 6 次，60s 内不再重试）。这是 polymas 侧的网络/服务问题，不是请求本身的问题；稍等一会儿再试，或先用 aixueban 那个网关。"
+  },
+  "cleanTime": [
+    {
+      "ops": [
+        [
+          "take"
+        ]
+      ],
+      "out": [
+        {
+          "op": "take",
+          "expect": "\"\""
+        },
+        {
+          "tls": null
+        }
+      ]
+    },
+    {
+      "ops": [
+        [
+          "set",
+          "a"
+        ],
+        [
+          "take"
+        ],
+        [
+          "take"
+        ]
+      ],
+      "out": [
+        {
+          "op": "set"
+        },
+        {
+          "tls": {
+            "hasClean": true,
+            "hasEvents": false
+          }
+        },
+        {
+          "op": "take",
+          "expect": "\"a\""
+        },
+        {
+          "tls": {
+            "hasClean": false,
+            "hasEvents": false
+          }
+        },
+        {
+          "op": "take",
+          "expect": "\"\""
+        },
+        {
+          "tls": {
+            "hasClean": false,
+            "hasEvents": false
+          }
+        }
+      ]
+    },
+    {
+      "ops": [
+        [
+          "set",
+          ""
+        ],
+        [
+          "take"
+        ]
+      ],
+      "out": [
+        {
+          "op": "set"
+        },
+        {
+          "tls": {
+            "hasClean": true,
+            "hasEvents": false
+          }
+        },
+        {
+          "op": "take",
+          "expect": "\"\""
+        },
+        {
+          "tls": {
+            "hasClean": false,
+            "hasEvents": false
+          }
+        }
+      ]
+    },
+    {
+      "ops": [
+        [
+          "set",
+          5
+        ],
+        [
+          "take"
+        ]
+      ],
+      "out": [
+        {
+          "op": "set"
+        },
+        {
+          "tls": {
+            "hasClean": true,
+            "hasEvents": false
+          }
+        },
+        {
+          "op": "take",
+          "expect": "5"
+        },
+        {
+          "tls": {
+            "hasClean": false,
+            "hasEvents": false
+          }
+        }
+      ]
+    },
+    {
+      "ops": [
+        [
+          "set",
+          "a"
+        ],
+        [
+          "set",
+          "b"
+        ],
+        [
+          "take"
+        ]
+      ],
+      "out": [
+        {
+          "op": "set"
+        },
+        {
+          "tls": {
+            "hasClean": true,
+            "hasEvents": false
+          }
+        },
+        {
+          "op": "set"
+        },
+        {
+          "tls": {
+            "hasClean": true,
+            "hasEvents": false
+          }
+        },
+        {
+          "op": "take",
+          "expect": "\"b\""
+        },
+        {
+          "tls": {
+            "hasClean": false,
+            "hasEvents": false
+          }
+        }
+      ]
+    }
+  ],
+  "streamEvents": [
+    {
+      "ops": [
+        [
+          "note",
+          "ERROR",
+          "  a   b  c "
+        ],
+        [
+          "take"
+        ],
+        [
+          "take"
+        ]
+      ],
+      "out": [
+        {
+          "op": "note",
+          "ok": true
+        },
+        {
+          "op": "take",
+          "expect": "[[\"ERROR\", \"a b c\"]]"
+        },
+        {
+          "op": "take",
+          "expect": "[]"
+        }
+      ]
+    },
+    {
+      "ops": [
+        [
+          "reset"
+        ],
+        [
+          "note",
+          "ERROR",
+          "x"
+        ],
+        [
+          "note",
+          "OUT",
+          ""
+        ],
+        [
+          "take"
+        ]
+      ],
+      "out": [
+        {
+          "op": "reset"
+        },
+        {
+          "op": "note",
+          "ok": true
+        },
+        {
+          "op": "note",
+          "ok": true
+        },
+        {
+          "op": "take",
+          "expect": "[[\"ERROR\", \"x\"], [\"OUT\", \"\"]]"
+        }
+      ]
+    },
+    {
+      "ops": [
+        [
+          "note",
+          "ERROR",
+          5
+        ]
+      ],
+      "out": [
+        {
+          "op": "note",
+          "ok": false,
+          "expect": null,
+          "pyName": "AttributeError",
+          "message": "'int' object has no attribute 'split'"
+        }
+      ]
+    },
+    {
+      "ops": [
+        [
+          "inject",
+          "x"
+        ],
+        [
+          "note",
+          "ERROR",
+          "y"
+        ]
+      ],
+      "out": [
+        {
+          "op": "inject"
+        },
+        {
+          "op": "note",
+          "ok": false,
+          "expect": null,
+          "pyName": "AttributeError",
+          "message": "'str' object has no attribute 'append'"
+        }
+      ]
+    },
+    {
+      "ops": [
+        [
+          "inject",
+          [
+            "已存在"
+          ]
+        ],
+        [
+          "note",
+          "ERROR",
+          "y"
+        ],
+        [
+          "take"
+        ]
+      ],
+      "out": [
+        {
+          "op": "inject"
+        },
+        {
+          "op": "note",
+          "ok": true
+        },
+        {
+          "op": "take",
+          "expect": "[\"已存在\", [\"ERROR\", \"y\"]]"
+        }
+      ]
+    },
+    {
+      "ops": [
+        [
+          "inject",
+          "x"
+        ],
+        [
+          "take"
+        ]
+      ],
+      "out": [
+        {
+          "op": "inject"
+        },
+        {
+          "op": "take",
+          "expect": "[\"x\"]"
+        }
+      ]
+    },
+    {
+      "ops": [
+        [
+          "note",
+          "OUT",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        [
+          "take"
+        ]
+      ],
+      "out": [
+        {
+          "op": "note",
+          "ok": true
+        },
+        {
+          "op": "take",
+          "expect": "[[\"OUT\", \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]]"
+        }
+      ]
+    }
+  ],
+  "traceWrite": [
+    {
+      "label": "关闭",
+      "opts": {
+        "traceDir": "",
+        "now": 1,
+        "kind": "answer",
+        "text": "x",
+        "extra": null,
+        "maxBytes": 1000
+      },
+      "files": {},
+      "mkErr": false,
+      "sizeErr": false,
+      "appendErr": false,
+      "expect": {
+        "files": {},
+        "dirs": []
+      }
+    },
+    {
+      "label": "普通",
+      "opts": {
+        "traceDir": "/d",
+        "now": 1234.5,
+        "kind": "answer",
+        "text": "好",
+        "extra": null,
+        "maxBytes": 1000
+      },
+      "files": {},
+      "mkErr": false,
+      "sizeErr": false,
+      "appendErr": false,
+      "expect": {
+        "files": {
+          "/d/upstream.jsonl": "{\"ts\": 1234.5, \"kind\": \"answer\", \"len\": 1, \"text\": \"好\"}\n"
+        },
+        "dirs": [
+          "/d"
+        ]
+      }
+    },
+    {
+      "label": "带 extra",
+      "opts": {
+        "traceDir": "/d",
+        "now": 1,
+        "kind": "answer",
+        "text": "x",
+        "extra": "{\"reasoning\": \"r\", \"course\": \"c\"}",
+        "maxBytes": 1000
+      },
+      "files": {},
+      "mkErr": false,
+      "sizeErr": false,
+      "appendErr": false,
+      "expect": {
+        "files": {
+          "/d/upstream.jsonl": "{\"ts\": 1.0, \"kind\": \"answer\", \"len\": 1, \"text\": \"x\", \"reasoning\": \"r\", \"course\": \"c\"}\n"
+        },
+        "dirs": [
+          "/d"
+        ]
+      }
+    },
+    {
+      "label": "extra 非 dict 真值",
+      "opts": {
+        "traceDir": "/d",
+        "now": 1,
+        "kind": "k",
+        "text": "x",
+        "extra": "\"oops\"",
+        "maxBytes": 1000
+      },
+      "files": {},
+      "mkErr": false,
+      "sizeErr": false,
+      "appendErr": false,
+      "expect": {
+        "files": {},
+        "dirs": [
+          "/d"
+        ]
+      }
+    },
+    {
+      "label": "轮转",
+      "opts": {
+        "traceDir": "/d",
+        "now": 1,
+        "kind": "k",
+        "text": "x",
+        "extra": null,
+        "maxBytes": 1
+      },
+      "files": {
+        "/d/upstream.jsonl": "0123456789"
+      },
+      "mkErr": false,
+      "sizeErr": false,
+      "appendErr": false,
+      "expect": {
+        "files": {
+          "/d/upstream.jsonl.1": "0123456789",
+          "/d/upstream.jsonl": "{\"ts\": 1.0, \"kind\": \"k\", \"len\": 1, \"text\": \"x\"}\n"
+        },
+        "dirs": [
+          "/d"
+        ]
+      }
+    },
+    {
+      "label": "不轮转",
+      "opts": {
+        "traceDir": "/d",
+        "now": 1,
+        "kind": "k",
+        "text": "x",
+        "extra": null,
+        "maxBytes": 100
+      },
+      "files": {
+        "/d/upstream.jsonl": "0123"
+      },
+      "mkErr": false,
+      "sizeErr": false,
+      "appendErr": false,
+      "expect": {
+        "files": {
+          "/d/upstream.jsonl": "0123{\"ts\": 1.0, \"kind\": \"k\", \"len\": 1, \"text\": \"x\"}\n"
+        },
+        "dirs": [
+          "/d"
+        ]
+      }
+    },
+    {
+      "label": "makedirs 抛",
+      "opts": {
+        "traceDir": "/d",
+        "now": 1,
+        "kind": "k",
+        "text": "x",
+        "extra": null,
+        "maxBytes": 100
+      },
+      "files": {},
+      "mkErr": true,
+      "sizeErr": false,
+      "appendErr": false,
+      "expect": {
+        "files": {},
+        "dirs": []
+      }
+    },
+    {
+      "label": "getsize 抛",
+      "opts": {
+        "traceDir": "/d",
+        "now": 1,
+        "kind": "k",
+        "text": "x",
+        "extra": null,
+        "maxBytes": 1
+      },
+      "files": {
+        "/d/upstream.jsonl": "0123"
+      },
+      "mkErr": false,
+      "sizeErr": true,
+      "appendErr": false,
+      "expect": {
+        "files": {
+          "/d/upstream.jsonl": "0123{\"ts\": 1.0, \"kind\": \"k\", \"len\": 1, \"text\": \"x\"}\n"
+        },
+        "dirs": [
+          "/d"
+        ]
+      }
+    },
+    {
+      "label": "append 抛",
+      "opts": {
+        "traceDir": "/d",
+        "now": 1,
+        "kind": "k",
+        "text": "x",
+        "extra": null,
+        "maxBytes": 100
+      },
+      "files": {},
+      "mkErr": false,
+      "sizeErr": false,
+      "appendErr": true,
+      "expect": {
+        "files": {},
+        "dirs": [
+          "/d"
+        ]
+      }
+    },
+    {
+      "label": "traceDir 为 None",
+      "opts": {
+        "traceDir": null,
+        "now": 1,
+        "kind": "k",
+        "text": "x",
+        "extra": null,
+        "maxBytes": 100
+      },
+      "files": {},
+      "mkErr": false,
+      "sizeErr": false,
+      "appendErr": false,
+      "expect": {
+        "files": {},
+        "dirs": []
+      }
+    }
+  ]
+}

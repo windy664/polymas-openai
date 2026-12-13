@@ -223,6 +223,7 @@ jobs:
           node tools/gen_prompt_build_vectors.mjs --check
           node tools/gen_gateway_presets_vectors.mjs --check
           node tools/gen_gateway_badanswer_vectors.mjs --check
+          node tools/gen_gateway_runtime_vectors.mjs --check
           node tools/gen_gateway_select_vectors.mjs --check
           node tools/gen_catalog_vectors.mjs --check
           node tools/gen_rs_gb2312.mjs --check

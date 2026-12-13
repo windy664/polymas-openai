@@ -3360,6 +3360,230 @@
    "new": "        || is_echo(answer, prompt)",
    "why": "is_bad_answer 漏掉拒绝判据",
    "test": "gateway_badanswer_vectors"
+  },
+  {
+   "label": "rt-len-str",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "        PyVal::Str(s) => Ok(py_len(s)),",
+   "new": "        PyVal::Str(s) => Ok(s.len()),",
+   "why": "str 长度按字节数（emoji 会翻倍）",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-int-underscore",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "                if c == '_' && digit_run > 0 && i + 1 < bytes.len() && bytes[i + 1].is_ascii_digit()\n                {",
+   "new": "                if c == '_' {",
+   "why": "下划线位置规则失效（1__2 / 1_ / _1 都被认）",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-int-trunc",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "            Ok(f.trunc())",
+   "new": "            Ok(f)",
+   "why": "float 转 int 不再截断",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-int-nan",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "                    \"ValueError\",\n                    \"cannot convert float NaN to integer\",",
+   "new": "                    \"OverflowError\",\n                    \"cannot convert float NaN to integer\",",
+   "why": "NaN 的错误类名写错",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-int-bool",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "        PyVal::Bool(b) => Ok(if *b { 1.0 } else { 0.0 }),",
+   "new": "        PyVal::Bool(b) => Ok(if *b { 0.0 } else { 1.0 }),",
+   "why": "bool 转 int 反了",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-ge-bool",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "        PyVal::Bool(true) => Ok(n >= 1.0),",
+   "new": "        PyVal::Bool(true) => Ok(n >= 0.0),",
+   "why": "True 被当成 0",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-timeout-fallback",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "        Err(_) => PyVal::Num(PyNum::new(\"120\")),",
+   "new": "        Err(_) => PyVal::Num(PyNum::new(\"60\")),",
+   "why": "超时兜底从 120 变 60",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-long-ge",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "        Ok(b) => py_ge_int(n as f64, &PyVal::Num(PyNum::new(b.to_string()))).unwrap_or(false),",
+   "new": "        Ok(b) => n as f64 > b,",
+   "why": "长上下文判定用 > 而不是 >=",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-long-chars-type",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "        Ok(b) => py_ge_int(n as f64, &PyVal::Num(PyNum::new(b.to_string()))).unwrap_or(false),",
+   "new": "        Ok(b) => py_ge_int(n as f64, &PyVal::Str(b.to_string())).unwrap_or(false),",
+   "why": "长上下文阈值被当字符串（TypeError ⇒ false）",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-cfg-timeout",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "    if py_ge_int(n, &cfg.timeout_long_chars)? {",
+   "new": "    if false {",
+   "why": "cfg 分档永远取短超时",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-trace-max",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "        None | Some(\"\") => \"268435456\",",
+   "new": "        None | Some(\"\") => \"1048576\",",
+   "why": "trace 默认上限写错",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-breaker-or",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "    if s.up_fails < BREAKER_FAILS && s.up_timeouts < BREAKER_TIMEOUT_FAILS {",
+   "new": "    if s.up_fails < BREAKER_FAILS || s.up_timeouts < BREAKER_TIMEOUT_FAILS {",
+   "why": "两个门槛从 and 变 or",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-breaker-cooldown",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "    (now - s.up_fail_at) < BREAKER_COOLDOWN",
+   "new": "    (now - s.up_fail_at) <= BREAKER_COOLDOWN",
+   "why": "冷却边界从 < 变 <=",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-breaker-ok",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "    s.up_fails = 0;\n    s.up_timeouts = 0;",
+   "new": "    s.up_fails = 0;\n    s.up_timeouts = 0;\n    s.up_fail_at = 0.0;",
+   "why": "breaker_ok 顺手重置了冷却起点（Python 不重置）",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-breaker-soft",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "    if truthy(timeout) && truthy(soft) {",
+   "new": "    if truthy(timeout) {",
+   "why": "短上下文超时也被记成超时（应记硬失败）",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-ct-set",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "    tls.clean_time = Some(if truthy(clean_time) {\n        clean_time.clone()\n    } else {\n        PyVal::Str(String::new())\n    });",
+   "new": "    tls.clean_time = Some(PyVal::Str(String::new()));",
+   "why": "set_clean_time 把值吞掉",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-ct-take",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "    let ct = tls.clean_time.take().unwrap_or(PyVal::Str(String::new()));",
+   "new": "    let ct = tls.clean_time.clone().unwrap_or(PyVal::Str(String::new()));",
+   "why": "take_clean_time 不再读走即清",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-forward-falsy",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "    let v = if truthy(clean_time) {\n        clean_time.clone()\n    } else {\n        PyVal::Str(String::new())\n    };\n    setter(&v);",
+   "new": "    setter(clean_time);",
+   "why": "forward 不再把假值折成空串",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-reset",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "    tls.stream_events = Some(PyVal::List(Vec::new()));\n}\n\n/// Python: `Gateway._note_stream_event`",
+   "new": "    tls.stream_events = Some(PyVal::Str(\"x\".to_owned()));\n}\n\n/// Python: `Gateway._note_stream_event`",
+   "why": "reset 写错形状 ⇒ 后续 note 抛错",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-note-split",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "    let joined = py_split_ws(t).join(\" \");",
+   "new": "    let joined = t.clone();",
+   "why": "事件文本不再折叠空白",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-note-slice",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "        PyVal::Str(py_slice(&joined, 0, Some(80))),",
+   "new": "        PyVal::Str(py_slice(&joined, 0, Some(8))),",
+   "why": "事件文本截断从 80 变 8",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-note-kind",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "        PyVal::Str(py_str(kind)),",
+   "new": "        PyVal::Str(\"x\".to_owned()),",
+   "why": "事件 kind 被写死",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-trace-len",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "        rec.set(\"len\", PyVal::Num(PyNum::new(len.to_string())));",
+   "new": "        rec.set(\"len\", PyVal::Num(PyNum::new((len + 1).to_string())));",
+   "why": "trace 里的 len 多记一个",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-trace-extra",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "            for (k, v) in extra.iter() {\n                rec.set(k.clone(), v.clone());\n            }",
+   "new": "            for _ in extra.iter() {}",
+   "why": "trace 不再合并 extra",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-trace-rotate",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "            && size as f64 > o.max_bytes",
+   "new": "            && (size as f64) < o.max_bytes",
+   "why": "轮转条件反了",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-trace-dir",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "    if !truthy(&o.trace_dir) {\n        return;\n    }",
+   "new": "    if false {\n        return;\n    }",
+   "why": "traceDir 为空也写盘",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-trace-mk",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "        io.makedirs(&dir)?;",
+   "new": "        let _ = io.makedirs(&dir);",
+   "why": "makedirs 失败仍然继续写",
+   "test": "gateway_runtime_vectors"
+  },
+  {
+   "label": "rt-trace-ts",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "        rec.set(\"ts\", PyVal::Num(PyNum::new(py_float_repr(o.now))));",
+   "new": "        rec.set(\"ts\", PyVal::Num(PyNum::new(o.now.to_string())));",
+   "why": "trace 时间戳不再按 Python float repr",
+   "test": "gateway_runtime_vectors"
   }
  ]
 }
