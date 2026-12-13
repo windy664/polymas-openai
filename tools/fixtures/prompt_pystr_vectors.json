@@ -1,0 +1,2515 @@
+{
+  "note": "prompt/pystr 期望表：由 node 直接 import src/prompt/pystr.ts 产出",
+  "wordClass": "[\\p{L}\\p{N}_]",
+  "dollar": "(?=\\n?$)",
+  "unary": [
+    {
+      "s": "",
+      "len": 0,
+      "strip": "",
+      "lstrip": "",
+      "rstrip": ""
+    },
+    {
+      "s": "abc",
+      "len": 3,
+      "strip": "abc",
+      "lstrip": "abc",
+      "rstrip": "abc"
+    },
+    {
+      "s": "  abc  ",
+      "len": 7,
+      "strip": "abc",
+      "lstrip": "abc  ",
+      "rstrip": "  abc"
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "len": 12,
+      "strip": "abc",
+      "lstrip": "abc \t\n",
+      "rstrip": "\t\n\u000b\f\r abc"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "len": 8,
+      "strip": "abc",
+      "lstrip": "abc\u001f",
+      "rstrip": "\u001c\u001d\u001e\u001fabc"
+    },
+    {
+      "s": "nel",
+      "len": 5,
+      "strip": "nel",
+      "lstrip": "nel",
+      "rstrip": "nel"
+    },
+    {
+      "s": "﻿bom",
+      "len": 4,
+      "strip": "﻿bom",
+      "lstrip": "﻿bom",
+      "rstrip": "﻿bom"
+    },
+    {
+      "s": " nbsp　全角 ",
+      "len": 9,
+      "strip": "nbsp　全角",
+      "lstrip": "nbsp　全角 ",
+      "rstrip": " nbsp　全角"
+    },
+    {
+      "s": "必须must",
+      "len": 6,
+      "strip": "必须must",
+      "lstrip": "必须must",
+      "rstrip": "必须must"
+    },
+    {
+      "s": "áb",
+      "len": 3,
+      "strip": "áb",
+      "lstrip": "áb",
+      "rstrip": "áb"
+    },
+    {
+      "s": "𠮷野家",
+      "len": 3,
+      "strip": "𠮷野家",
+      "lstrip": "𠮷野家",
+      "rstrip": "𠮷野家"
+    },
+    {
+      "s": "🙂🙂",
+      "len": 2,
+      "strip": "🙂🙂",
+      "lstrip": "🙂🙂",
+      "rstrip": "🙂🙂"
+    },
+    {
+      "s": "a𠮷b",
+      "len": 3,
+      "strip": "a𠮷b",
+      "lstrip": "a𠮷b",
+      "rstrip": "a𠮷b"
+    },
+    {
+      "s": "line1\nline2\n",
+      "len": 12,
+      "strip": "line1\nline2",
+      "lstrip": "line1\nline2\n",
+      "rstrip": "line1\nline2"
+    }
+  ],
+  "slices": [
+    {
+      "s": "",
+      "start": 0,
+      "end": null,
+      "expect": ""
+    },
+    {
+      "s": "",
+      "start": 0,
+      "end": 3,
+      "expect": ""
+    },
+    {
+      "s": "",
+      "start": 1,
+      "end": null,
+      "expect": ""
+    },
+    {
+      "s": "",
+      "start": 1,
+      "end": 3,
+      "expect": ""
+    },
+    {
+      "s": "",
+      "start": -2,
+      "end": null,
+      "expect": ""
+    },
+    {
+      "s": "",
+      "start": -3,
+      "end": -1,
+      "expect": ""
+    },
+    {
+      "s": "",
+      "start": 5,
+      "end": 99,
+      "expect": ""
+    },
+    {
+      "s": "",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "abc",
+      "start": 0,
+      "end": null,
+      "expect": "abc"
+    },
+    {
+      "s": "abc",
+      "start": 0,
+      "end": 3,
+      "expect": "abc"
+    },
+    {
+      "s": "abc",
+      "start": 1,
+      "end": null,
+      "expect": "bc"
+    },
+    {
+      "s": "abc",
+      "start": 1,
+      "end": 3,
+      "expect": "bc"
+    },
+    {
+      "s": "abc",
+      "start": -2,
+      "end": null,
+      "expect": "bc"
+    },
+    {
+      "s": "abc",
+      "start": -3,
+      "end": -1,
+      "expect": "ab"
+    },
+    {
+      "s": "abc",
+      "start": 5,
+      "end": 99,
+      "expect": ""
+    },
+    {
+      "s": "abc",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "abc",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "  abc  ",
+      "start": 0,
+      "end": null,
+      "expect": "  abc  "
+    },
+    {
+      "s": "  abc  ",
+      "start": 0,
+      "end": 3,
+      "expect": "  a"
+    },
+    {
+      "s": "  abc  ",
+      "start": 1,
+      "end": null,
+      "expect": " abc  "
+    },
+    {
+      "s": "  abc  ",
+      "start": 1,
+      "end": 3,
+      "expect": " a"
+    },
+    {
+      "s": "  abc  ",
+      "start": -2,
+      "end": null,
+      "expect": "  "
+    },
+    {
+      "s": "  abc  ",
+      "start": -3,
+      "end": -1,
+      "expect": "c "
+    },
+    {
+      "s": "  abc  ",
+      "start": 5,
+      "end": 99,
+      "expect": "  "
+    },
+    {
+      "s": "  abc  ",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "  abc  ",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "start": 0,
+      "end": null,
+      "expect": "\t\n\u000b\f\r abc \t\n"
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "start": 0,
+      "end": 3,
+      "expect": "\t\n\u000b"
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "start": 1,
+      "end": null,
+      "expect": "\n\u000b\f\r abc \t\n"
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "start": 1,
+      "end": 3,
+      "expect": "\n\u000b"
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "start": -2,
+      "end": null,
+      "expect": "\t\n"
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "start": -3,
+      "end": -1,
+      "expect": " \t"
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "start": 5,
+      "end": 99,
+      "expect": " abc \t\n"
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "start": 0,
+      "end": null,
+      "expect": "\u001c\u001d\u001e\u001fabc\u001f"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "start": 0,
+      "end": 3,
+      "expect": "\u001c\u001d\u001e"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "start": 1,
+      "end": null,
+      "expect": "\u001d\u001e\u001fabc\u001f"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "start": 1,
+      "end": 3,
+      "expect": "\u001d\u001e"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "start": -2,
+      "end": null,
+      "expect": "c\u001f"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "start": -3,
+      "end": -1,
+      "expect": "bc"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "start": 5,
+      "end": 99,
+      "expect": "bc\u001f"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "nel",
+      "start": 0,
+      "end": null,
+      "expect": "nel"
+    },
+    {
+      "s": "nel",
+      "start": 0,
+      "end": 3,
+      "expect": "ne"
+    },
+    {
+      "s": "nel",
+      "start": 1,
+      "end": null,
+      "expect": "nel"
+    },
+    {
+      "s": "nel",
+      "start": 1,
+      "end": 3,
+      "expect": "ne"
+    },
+    {
+      "s": "nel",
+      "start": -2,
+      "end": null,
+      "expect": "l"
+    },
+    {
+      "s": "nel",
+      "start": -3,
+      "end": -1,
+      "expect": "el"
+    },
+    {
+      "s": "nel",
+      "start": 5,
+      "end": 99,
+      "expect": ""
+    },
+    {
+      "s": "nel",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "nel",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "﻿bom",
+      "start": 0,
+      "end": null,
+      "expect": "﻿bom"
+    },
+    {
+      "s": "﻿bom",
+      "start": 0,
+      "end": 3,
+      "expect": "﻿bo"
+    },
+    {
+      "s": "﻿bom",
+      "start": 1,
+      "end": null,
+      "expect": "bom"
+    },
+    {
+      "s": "﻿bom",
+      "start": 1,
+      "end": 3,
+      "expect": "bo"
+    },
+    {
+      "s": "﻿bom",
+      "start": -2,
+      "end": null,
+      "expect": "om"
+    },
+    {
+      "s": "﻿bom",
+      "start": -3,
+      "end": -1,
+      "expect": "bo"
+    },
+    {
+      "s": "﻿bom",
+      "start": 5,
+      "end": 99,
+      "expect": ""
+    },
+    {
+      "s": "﻿bom",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "﻿bom",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": " nbsp　全角 ",
+      "start": 0,
+      "end": null,
+      "expect": " nbsp　全角 "
+    },
+    {
+      "s": " nbsp　全角 ",
+      "start": 0,
+      "end": 3,
+      "expect": " nb"
+    },
+    {
+      "s": " nbsp　全角 ",
+      "start": 1,
+      "end": null,
+      "expect": "nbsp　全角 "
+    },
+    {
+      "s": " nbsp　全角 ",
+      "start": 1,
+      "end": 3,
+      "expect": "nb"
+    },
+    {
+      "s": " nbsp　全角 ",
+      "start": -2,
+      "end": null,
+      "expect": "角 "
+    },
+    {
+      "s": " nbsp　全角 ",
+      "start": -3,
+      "end": -1,
+      "expect": "全角"
+    },
+    {
+      "s": " nbsp　全角 ",
+      "start": 5,
+      "end": 99,
+      "expect": "　全角 "
+    },
+    {
+      "s": " nbsp　全角 ",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": " nbsp　全角 ",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "必须must",
+      "start": 0,
+      "end": null,
+      "expect": "必须must"
+    },
+    {
+      "s": "必须must",
+      "start": 0,
+      "end": 3,
+      "expect": "必须m"
+    },
+    {
+      "s": "必须must",
+      "start": 1,
+      "end": null,
+      "expect": "须must"
+    },
+    {
+      "s": "必须must",
+      "start": 1,
+      "end": 3,
+      "expect": "须m"
+    },
+    {
+      "s": "必须must",
+      "start": -2,
+      "end": null,
+      "expect": "st"
+    },
+    {
+      "s": "必须must",
+      "start": -3,
+      "end": -1,
+      "expect": "us"
+    },
+    {
+      "s": "必须must",
+      "start": 5,
+      "end": 99,
+      "expect": "t"
+    },
+    {
+      "s": "必须must",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "必须must",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "áb",
+      "start": 0,
+      "end": null,
+      "expect": "áb"
+    },
+    {
+      "s": "áb",
+      "start": 0,
+      "end": 3,
+      "expect": "áb"
+    },
+    {
+      "s": "áb",
+      "start": 1,
+      "end": null,
+      "expect": "́b"
+    },
+    {
+      "s": "áb",
+      "start": 1,
+      "end": 3,
+      "expect": "́b"
+    },
+    {
+      "s": "áb",
+      "start": -2,
+      "end": null,
+      "expect": "́b"
+    },
+    {
+      "s": "áb",
+      "start": -3,
+      "end": -1,
+      "expect": "á"
+    },
+    {
+      "s": "áb",
+      "start": 5,
+      "end": 99,
+      "expect": ""
+    },
+    {
+      "s": "áb",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "áb",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "𠮷野家",
+      "start": 0,
+      "end": null,
+      "expect": "𠮷野家"
+    },
+    {
+      "s": "𠮷野家",
+      "start": 0,
+      "end": 3,
+      "expect": "𠮷野家"
+    },
+    {
+      "s": "𠮷野家",
+      "start": 1,
+      "end": null,
+      "expect": "野家"
+    },
+    {
+      "s": "𠮷野家",
+      "start": 1,
+      "end": 3,
+      "expect": "野家"
+    },
+    {
+      "s": "𠮷野家",
+      "start": -2,
+      "end": null,
+      "expect": "野家"
+    },
+    {
+      "s": "𠮷野家",
+      "start": -3,
+      "end": -1,
+      "expect": "𠮷野"
+    },
+    {
+      "s": "𠮷野家",
+      "start": 5,
+      "end": 99,
+      "expect": ""
+    },
+    {
+      "s": "𠮷野家",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "𠮷野家",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "🙂🙂",
+      "start": 0,
+      "end": null,
+      "expect": "🙂🙂"
+    },
+    {
+      "s": "🙂🙂",
+      "start": 0,
+      "end": 3,
+      "expect": "🙂🙂"
+    },
+    {
+      "s": "🙂🙂",
+      "start": 1,
+      "end": null,
+      "expect": "🙂"
+    },
+    {
+      "s": "🙂🙂",
+      "start": 1,
+      "end": 3,
+      "expect": "🙂"
+    },
+    {
+      "s": "🙂🙂",
+      "start": -2,
+      "end": null,
+      "expect": "🙂🙂"
+    },
+    {
+      "s": "🙂🙂",
+      "start": -3,
+      "end": -1,
+      "expect": "🙂"
+    },
+    {
+      "s": "🙂🙂",
+      "start": 5,
+      "end": 99,
+      "expect": ""
+    },
+    {
+      "s": "🙂🙂",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "🙂🙂",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "a𠮷b",
+      "start": 0,
+      "end": null,
+      "expect": "a𠮷b"
+    },
+    {
+      "s": "a𠮷b",
+      "start": 0,
+      "end": 3,
+      "expect": "a𠮷b"
+    },
+    {
+      "s": "a𠮷b",
+      "start": 1,
+      "end": null,
+      "expect": "𠮷b"
+    },
+    {
+      "s": "a𠮷b",
+      "start": 1,
+      "end": 3,
+      "expect": "𠮷b"
+    },
+    {
+      "s": "a𠮷b",
+      "start": -2,
+      "end": null,
+      "expect": "𠮷b"
+    },
+    {
+      "s": "a𠮷b",
+      "start": -3,
+      "end": -1,
+      "expect": "a𠮷"
+    },
+    {
+      "s": "a𠮷b",
+      "start": 5,
+      "end": 99,
+      "expect": ""
+    },
+    {
+      "s": "a𠮷b",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "a𠮷b",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    },
+    {
+      "s": "line1\nline2\n",
+      "start": 0,
+      "end": null,
+      "expect": "line1\nline2\n"
+    },
+    {
+      "s": "line1\nline2\n",
+      "start": 0,
+      "end": 3,
+      "expect": "lin"
+    },
+    {
+      "s": "line1\nline2\n",
+      "start": 1,
+      "end": null,
+      "expect": "ine1\nline2\n"
+    },
+    {
+      "s": "line1\nline2\n",
+      "start": 1,
+      "end": 3,
+      "expect": "in"
+    },
+    {
+      "s": "line1\nline2\n",
+      "start": -2,
+      "end": null,
+      "expect": "2\n"
+    },
+    {
+      "s": "line1\nline2\n",
+      "start": -3,
+      "end": -1,
+      "expect": "e2"
+    },
+    {
+      "s": "line1\nline2\n",
+      "start": 5,
+      "end": 99,
+      "expect": "\nline2\n"
+    },
+    {
+      "s": "line1\nline2\n",
+      "start": 99,
+      "end": 100,
+      "expect": ""
+    },
+    {
+      "s": "line1\nline2\n",
+      "start": 3,
+      "end": 1,
+      "expect": ""
+    }
+  ],
+  "rfind": [
+    {
+      "s": "",
+      "sub": "",
+      "expect": 0
+    },
+    {
+      "s": "",
+      "sub": "a",
+      "expect": -1
+    },
+    {
+      "s": "",
+      "sub": "ab",
+      "expect": -1
+    },
+    {
+      "s": "",
+      "sub": "𠮷",
+      "expect": -1
+    },
+    {
+      "s": "",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": "abc",
+      "sub": "",
+      "expect": 3
+    },
+    {
+      "s": "abc",
+      "sub": "a",
+      "expect": 0
+    },
+    {
+      "s": "abc",
+      "sub": "ab",
+      "expect": 0
+    },
+    {
+      "s": "abc",
+      "sub": "𠮷",
+      "expect": -1
+    },
+    {
+      "s": "abc",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "abc",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": "  abc  ",
+      "sub": "",
+      "expect": 7
+    },
+    {
+      "s": "  abc  ",
+      "sub": "a",
+      "expect": 2
+    },
+    {
+      "s": "  abc  ",
+      "sub": "ab",
+      "expect": 2
+    },
+    {
+      "s": "  abc  ",
+      "sub": "𠮷",
+      "expect": -1
+    },
+    {
+      "s": "  abc  ",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "  abc  ",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "sub": "",
+      "expect": 12
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "sub": "a",
+      "expect": 6
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "sub": "ab",
+      "expect": 6
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "sub": "𠮷",
+      "expect": -1
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "sub": "\n",
+      "expect": 11
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "sub": "",
+      "expect": 8
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "sub": "a",
+      "expect": 4
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "sub": "ab",
+      "expect": 4
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "sub": "𠮷",
+      "expect": -1
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": "nel",
+      "sub": "",
+      "expect": 5
+    },
+    {
+      "s": "nel",
+      "sub": "a",
+      "expect": -1
+    },
+    {
+      "s": "nel",
+      "sub": "ab",
+      "expect": -1
+    },
+    {
+      "s": "nel",
+      "sub": "𠮷",
+      "expect": -1
+    },
+    {
+      "s": "nel",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "nel",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": "﻿bom",
+      "sub": "",
+      "expect": 4
+    },
+    {
+      "s": "﻿bom",
+      "sub": "a",
+      "expect": -1
+    },
+    {
+      "s": "﻿bom",
+      "sub": "ab",
+      "expect": -1
+    },
+    {
+      "s": "﻿bom",
+      "sub": "𠮷",
+      "expect": -1
+    },
+    {
+      "s": "﻿bom",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "﻿bom",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": " nbsp　全角 ",
+      "sub": "",
+      "expect": 9
+    },
+    {
+      "s": " nbsp　全角 ",
+      "sub": "a",
+      "expect": -1
+    },
+    {
+      "s": " nbsp　全角 ",
+      "sub": "ab",
+      "expect": -1
+    },
+    {
+      "s": " nbsp　全角 ",
+      "sub": "𠮷",
+      "expect": -1
+    },
+    {
+      "s": " nbsp　全角 ",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": " nbsp　全角 ",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": "必须must",
+      "sub": "",
+      "expect": 6
+    },
+    {
+      "s": "必须must",
+      "sub": "a",
+      "expect": -1
+    },
+    {
+      "s": "必须must",
+      "sub": "ab",
+      "expect": -1
+    },
+    {
+      "s": "必须must",
+      "sub": "𠮷",
+      "expect": -1
+    },
+    {
+      "s": "必须must",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "必须must",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": "áb",
+      "sub": "",
+      "expect": 3
+    },
+    {
+      "s": "áb",
+      "sub": "a",
+      "expect": 0
+    },
+    {
+      "s": "áb",
+      "sub": "ab",
+      "expect": -1
+    },
+    {
+      "s": "áb",
+      "sub": "𠮷",
+      "expect": -1
+    },
+    {
+      "s": "áb",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "áb",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": "𠮷野家",
+      "sub": "",
+      "expect": 3
+    },
+    {
+      "s": "𠮷野家",
+      "sub": "a",
+      "expect": -1
+    },
+    {
+      "s": "𠮷野家",
+      "sub": "ab",
+      "expect": -1
+    },
+    {
+      "s": "𠮷野家",
+      "sub": "𠮷",
+      "expect": 0
+    },
+    {
+      "s": "𠮷野家",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "𠮷野家",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": "🙂🙂",
+      "sub": "",
+      "expect": 2
+    },
+    {
+      "s": "🙂🙂",
+      "sub": "a",
+      "expect": -1
+    },
+    {
+      "s": "🙂🙂",
+      "sub": "ab",
+      "expect": -1
+    },
+    {
+      "s": "🙂🙂",
+      "sub": "𠮷",
+      "expect": -1
+    },
+    {
+      "s": "🙂🙂",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "🙂🙂",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": "a𠮷b",
+      "sub": "",
+      "expect": 3
+    },
+    {
+      "s": "a𠮷b",
+      "sub": "a",
+      "expect": 0
+    },
+    {
+      "s": "a𠮷b",
+      "sub": "ab",
+      "expect": -1
+    },
+    {
+      "s": "a𠮷b",
+      "sub": "𠮷",
+      "expect": 1
+    },
+    {
+      "s": "a𠮷b",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "a𠮷b",
+      "sub": "\n",
+      "expect": -1
+    },
+    {
+      "s": "line1\nline2\n",
+      "sub": "",
+      "expect": 12
+    },
+    {
+      "s": "line1\nline2\n",
+      "sub": "a",
+      "expect": -1
+    },
+    {
+      "s": "line1\nline2\n",
+      "sub": "ab",
+      "expect": -1
+    },
+    {
+      "s": "line1\nline2\n",
+      "sub": "𠮷",
+      "expect": -1
+    },
+    {
+      "s": "line1\nline2\n",
+      "sub": "x",
+      "expect": -1
+    },
+    {
+      "s": "line1\nline2\n",
+      "sub": "\n",
+      "expect": 11
+    }
+  ],
+  "lastChar": [
+    {
+      "s": "",
+      "expect": ""
+    },
+    {
+      "s": "abc",
+      "expect": "c"
+    },
+    {
+      "s": "  abc  ",
+      "expect": " "
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "expect": "\n"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "expect": "\u001f"
+    },
+    {
+      "s": "nel",
+      "expect": ""
+    },
+    {
+      "s": "﻿bom",
+      "expect": "m"
+    },
+    {
+      "s": " nbsp　全角 ",
+      "expect": " "
+    },
+    {
+      "s": "必须must",
+      "expect": "t"
+    },
+    {
+      "s": "áb",
+      "expect": "b"
+    },
+    {
+      "s": "𠮷野家",
+      "expect": "家"
+    },
+    {
+      "s": "🙂🙂",
+      "expect": "🙂"
+    },
+    {
+      "s": "a𠮷b",
+      "expect": "b"
+    },
+    {
+      "s": "line1\nline2\n",
+      "expect": "\n"
+    }
+  ],
+  "rstripChars": [
+    {
+      "s": "",
+      "chars": " ,;:.—-",
+      "expect": ""
+    },
+    {
+      "s": "",
+      "chars": "abc",
+      "expect": ""
+    },
+    {
+      "s": "",
+      "chars": "𠮷",
+      "expect": ""
+    },
+    {
+      "s": "",
+      "chars": " ",
+      "expect": ""
+    },
+    {
+      "s": "",
+      "chars": "",
+      "expect": ""
+    },
+    {
+      "s": "abc",
+      "chars": " ,;:.—-",
+      "expect": "abc"
+    },
+    {
+      "s": "abc",
+      "chars": "abc",
+      "expect": ""
+    },
+    {
+      "s": "abc",
+      "chars": "𠮷",
+      "expect": "abc"
+    },
+    {
+      "s": "abc",
+      "chars": " ",
+      "expect": "abc"
+    },
+    {
+      "s": "abc",
+      "chars": "",
+      "expect": "abc"
+    },
+    {
+      "s": "  abc  ",
+      "chars": " ,;:.—-",
+      "expect": "  abc"
+    },
+    {
+      "s": "  abc  ",
+      "chars": "abc",
+      "expect": "  abc  "
+    },
+    {
+      "s": "  abc  ",
+      "chars": "𠮷",
+      "expect": "  abc  "
+    },
+    {
+      "s": "  abc  ",
+      "chars": " ",
+      "expect": "  abc"
+    },
+    {
+      "s": "  abc  ",
+      "chars": "",
+      "expect": "  abc  "
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "chars": " ,;:.—-",
+      "expect": "\t\n\u000b\f\r abc \t\n"
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "chars": "abc",
+      "expect": "\t\n\u000b\f\r abc \t\n"
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "chars": "𠮷",
+      "expect": "\t\n\u000b\f\r abc \t\n"
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "chars": " ",
+      "expect": "\t\n\u000b\f\r abc \t\n"
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "chars": "",
+      "expect": "\t\n\u000b\f\r abc \t\n"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "chars": " ,;:.—-",
+      "expect": "\u001c\u001d\u001e\u001fabc\u001f"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "chars": "abc",
+      "expect": "\u001c\u001d\u001e\u001fabc\u001f"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "chars": "𠮷",
+      "expect": "\u001c\u001d\u001e\u001fabc\u001f"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "chars": " ",
+      "expect": "\u001c\u001d\u001e\u001fabc\u001f"
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "chars": "",
+      "expect": "\u001c\u001d\u001e\u001fabc\u001f"
+    },
+    {
+      "s": "nel",
+      "chars": " ,;:.—-",
+      "expect": "nel"
+    },
+    {
+      "s": "nel",
+      "chars": "abc",
+      "expect": "nel"
+    },
+    {
+      "s": "nel",
+      "chars": "𠮷",
+      "expect": "nel"
+    },
+    {
+      "s": "nel",
+      "chars": " ",
+      "expect": "nel"
+    },
+    {
+      "s": "nel",
+      "chars": "",
+      "expect": "nel"
+    },
+    {
+      "s": "﻿bom",
+      "chars": " ,;:.—-",
+      "expect": "﻿bom"
+    },
+    {
+      "s": "﻿bom",
+      "chars": "abc",
+      "expect": "﻿bom"
+    },
+    {
+      "s": "﻿bom",
+      "chars": "𠮷",
+      "expect": "﻿bom"
+    },
+    {
+      "s": "﻿bom",
+      "chars": " ",
+      "expect": "﻿bom"
+    },
+    {
+      "s": "﻿bom",
+      "chars": "",
+      "expect": "﻿bom"
+    },
+    {
+      "s": " nbsp　全角 ",
+      "chars": " ,;:.—-",
+      "expect": " nbsp　全角"
+    },
+    {
+      "s": " nbsp　全角 ",
+      "chars": "abc",
+      "expect": " nbsp　全角 "
+    },
+    {
+      "s": " nbsp　全角 ",
+      "chars": "𠮷",
+      "expect": " nbsp　全角 "
+    },
+    {
+      "s": " nbsp　全角 ",
+      "chars": " ",
+      "expect": " nbsp　全角"
+    },
+    {
+      "s": " nbsp　全角 ",
+      "chars": "",
+      "expect": " nbsp　全角 "
+    },
+    {
+      "s": "必须must",
+      "chars": " ,;:.—-",
+      "expect": "必须must"
+    },
+    {
+      "s": "必须must",
+      "chars": "abc",
+      "expect": "必须must"
+    },
+    {
+      "s": "必须must",
+      "chars": "𠮷",
+      "expect": "必须must"
+    },
+    {
+      "s": "必须must",
+      "chars": " ",
+      "expect": "必须must"
+    },
+    {
+      "s": "必须must",
+      "chars": "",
+      "expect": "必须must"
+    },
+    {
+      "s": "áb",
+      "chars": " ,;:.—-",
+      "expect": "áb"
+    },
+    {
+      "s": "áb",
+      "chars": "abc",
+      "expect": "á"
+    },
+    {
+      "s": "áb",
+      "chars": "𠮷",
+      "expect": "áb"
+    },
+    {
+      "s": "áb",
+      "chars": " ",
+      "expect": "áb"
+    },
+    {
+      "s": "áb",
+      "chars": "",
+      "expect": "áb"
+    },
+    {
+      "s": "𠮷野家",
+      "chars": " ,;:.—-",
+      "expect": "𠮷野家"
+    },
+    {
+      "s": "𠮷野家",
+      "chars": "abc",
+      "expect": "𠮷野家"
+    },
+    {
+      "s": "𠮷野家",
+      "chars": "𠮷",
+      "expect": "𠮷野家"
+    },
+    {
+      "s": "𠮷野家",
+      "chars": " ",
+      "expect": "𠮷野家"
+    },
+    {
+      "s": "𠮷野家",
+      "chars": "",
+      "expect": "𠮷野家"
+    },
+    {
+      "s": "🙂🙂",
+      "chars": " ,;:.—-",
+      "expect": "🙂🙂"
+    },
+    {
+      "s": "🙂🙂",
+      "chars": "abc",
+      "expect": "🙂🙂"
+    },
+    {
+      "s": "🙂🙂",
+      "chars": "𠮷",
+      "expect": "🙂🙂"
+    },
+    {
+      "s": "🙂🙂",
+      "chars": " ",
+      "expect": "🙂🙂"
+    },
+    {
+      "s": "🙂🙂",
+      "chars": "",
+      "expect": "🙂🙂"
+    },
+    {
+      "s": "a𠮷b",
+      "chars": " ,;:.—-",
+      "expect": "a𠮷b"
+    },
+    {
+      "s": "a𠮷b",
+      "chars": "abc",
+      "expect": "a𠮷"
+    },
+    {
+      "s": "a𠮷b",
+      "chars": "𠮷",
+      "expect": "a𠮷b"
+    },
+    {
+      "s": "a𠮷b",
+      "chars": " ",
+      "expect": "a𠮷b"
+    },
+    {
+      "s": "a𠮷b",
+      "chars": "",
+      "expect": "a𠮷b"
+    },
+    {
+      "s": "line1\nline2\n",
+      "chars": " ,;:.—-",
+      "expect": "line1\nline2\n"
+    },
+    {
+      "s": "line1\nline2\n",
+      "chars": "abc",
+      "expect": "line1\nline2\n"
+    },
+    {
+      "s": "line1\nline2\n",
+      "chars": "𠮷",
+      "expect": "line1\nline2\n"
+    },
+    {
+      "s": "line1\nline2\n",
+      "chars": " ",
+      "expect": "line1\nline2\n"
+    },
+    {
+      "s": "line1\nline2\n",
+      "chars": "",
+      "expect": "line1\nline2\n"
+    }
+  ],
+  "splitWs": [
+    {
+      "s": "",
+      "expect": []
+    },
+    {
+      "s": "abc",
+      "expect": [
+        "abc"
+      ]
+    },
+    {
+      "s": "  abc  ",
+      "expect": [
+        "abc"
+      ]
+    },
+    {
+      "s": "\t\n\u000b\f\r abc \t\n",
+      "expect": [
+        "abc"
+      ]
+    },
+    {
+      "s": "\u001c\u001d\u001e\u001fabc\u001f",
+      "expect": [
+        "abc"
+      ]
+    },
+    {
+      "s": "nel",
+      "expect": [
+        "nel"
+      ]
+    },
+    {
+      "s": "﻿bom",
+      "expect": [
+        "﻿bom"
+      ]
+    },
+    {
+      "s": " nbsp　全角 ",
+      "expect": [
+        "nbsp",
+        "全角"
+      ]
+    },
+    {
+      "s": "必须must",
+      "expect": [
+        "必须must"
+      ]
+    },
+    {
+      "s": "áb",
+      "expect": [
+        "áb"
+      ]
+    },
+    {
+      "s": "𠮷野家",
+      "expect": [
+        "𠮷野家"
+      ]
+    },
+    {
+      "s": "🙂🙂",
+      "expect": [
+        "🙂🙂"
+      ]
+    },
+    {
+      "s": "a𠮷b",
+      "expect": [
+        "a𠮷b"
+      ]
+    },
+    {
+      "s": "line1\nline2\n",
+      "expect": [
+        "line1",
+        "line2"
+      ]
+    }
+  ],
+  "truthy": [
+    {
+      "val": {
+        "t": "none"
+      },
+      "expect": false
+    },
+    {
+      "val": {
+        "t": "bool",
+        "v": true
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "bool",
+        "v": false
+      },
+      "expect": false
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "0"
+      },
+      "expect": false
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "-0"
+      },
+      "expect": false
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "1"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "-3"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "0.0"
+      },
+      "expect": false
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "-0.0"
+      },
+      "expect": false
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "0.5"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "NaN"
+      },
+      "expect": false
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "Infinity"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "-Infinity"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": ""
+      },
+      "expect": false
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "hi"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "it's"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "a\"b"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "a'b\"c"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "a\\b"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "a\nb\tc\rd"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "\u0000\u001f"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "必须must"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "𠮷🙂"
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "list",
+        "n": 0
+      },
+      "expect": false
+    },
+    {
+      "val": {
+        "t": "list",
+        "n": 2
+      },
+      "expect": true
+    },
+    {
+      "val": {
+        "t": "dict",
+        "n": 0
+      },
+      "expect": false
+    },
+    {
+      "val": {
+        "t": "dict",
+        "n": 1
+      },
+      "expect": true
+    }
+  ],
+  "repr": [
+    {
+      "val": {
+        "t": "none"
+      },
+      "expect": "None"
+    },
+    {
+      "val": {
+        "t": "bool",
+        "v": true
+      },
+      "expect": "True"
+    },
+    {
+      "val": {
+        "t": "bool",
+        "v": false
+      },
+      "expect": "False"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "0"
+      },
+      "expect": "0"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "-0"
+      },
+      "expect": "0"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "1"
+      },
+      "expect": "1"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "-3"
+      },
+      "expect": "-3"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "0.0"
+      },
+      "expect": "0.0"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "-0.0"
+      },
+      "expect": "-0.0"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "0.5"
+      },
+      "expect": "0.5"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "NaN"
+      },
+      "expect": "NaN"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "Infinity"
+      },
+      "expect": "Infinity"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "-Infinity"
+      },
+      "expect": "-Infinity"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": ""
+      },
+      "expect": "''"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "hi"
+      },
+      "expect": "'hi'"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "it's"
+      },
+      "expect": "\"it's\""
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "a\"b"
+      },
+      "expect": "'a\"b'"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "a'b\"c"
+      },
+      "expect": "'a\\'b\"c'"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "a\\b"
+      },
+      "expect": "'a\\\\b'"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "a\nb\tc\rd"
+      },
+      "expect": "'a\\nb\\tc\\rd'"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "\u0000\u001f"
+      },
+      "expect": "'\\x00\\x1f\\x7f'"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "必须must"
+      },
+      "expect": "'必须must'"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "𠮷🙂"
+      },
+      "expect": "'𠮷🙂'"
+    },
+    {
+      "val": {
+        "t": "list",
+        "n": 0
+      },
+      "expect": "[]"
+    },
+    {
+      "val": {
+        "t": "list",
+        "n": 2
+      },
+      "expect": "[0, 1]"
+    },
+    {
+      "val": {
+        "t": "dict",
+        "n": 0
+      },
+      "expect": "{}"
+    },
+    {
+      "val": {
+        "t": "dict",
+        "n": 1
+      },
+      "expect": "{'k0': 0}"
+    }
+  ],
+  "str": [
+    {
+      "val": {
+        "t": "none"
+      },
+      "expect": "None"
+    },
+    {
+      "val": {
+        "t": "bool",
+        "v": true
+      },
+      "expect": "True"
+    },
+    {
+      "val": {
+        "t": "bool",
+        "v": false
+      },
+      "expect": "False"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "0"
+      },
+      "expect": "0"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "-0"
+      },
+      "expect": "0"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "1"
+      },
+      "expect": "1"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "-3"
+      },
+      "expect": "-3"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "0.0"
+      },
+      "expect": "0.0"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "-0.0"
+      },
+      "expect": "-0.0"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "0.5"
+      },
+      "expect": "0.5"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "NaN"
+      },
+      "expect": "NaN"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "Infinity"
+      },
+      "expect": "Infinity"
+    },
+    {
+      "val": {
+        "t": "num",
+        "raw": "-Infinity"
+      },
+      "expect": "-Infinity"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": ""
+      },
+      "expect": ""
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "hi"
+      },
+      "expect": "hi"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "it's"
+      },
+      "expect": "it's"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "a\"b"
+      },
+      "expect": "a\"b"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "a'b\"c"
+      },
+      "expect": "a'b\"c"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "a\\b"
+      },
+      "expect": "a\\b"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "a\nb\tc\rd"
+      },
+      "expect": "a\nb\tc\rd"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "\u0000\u001f"
+      },
+      "expect": "\u0000\u001f"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "必须must"
+      },
+      "expect": "必须must"
+    },
+    {
+      "val": {
+        "t": "str",
+        "s": "𠮷🙂"
+      },
+      "expect": "𠮷🙂"
+    },
+    {
+      "val": {
+        "t": "list",
+        "n": 0
+      },
+      "expect": "[]"
+    },
+    {
+      "val": {
+        "t": "list",
+        "n": 2
+      },
+      "expect": "[0, 1]"
+    },
+    {
+      "val": {
+        "t": "dict",
+        "n": 0
+      },
+      "expect": "{}"
+    },
+    {
+      "val": {
+        "t": "dict",
+        "n": 1
+      },
+      "expect": "{'k0': 0}"
+    }
+  ],
+  "intStrict": [
+    {
+      "input": "",
+      "err": "invalid literal for int(): \"\""
+    },
+    {
+      "input": " ",
+      "err": "invalid literal for int(): \" \""
+    },
+    {
+      "input": "42",
+      "ok": "42"
+    },
+    {
+      "input": "+42",
+      "ok": "42"
+    },
+    {
+      "input": "-0",
+      "ok": "0"
+    },
+    {
+      "input": "007",
+      "ok": "7"
+    },
+    {
+      "input": "  1_000  ",
+      "ok": "1000"
+    },
+    {
+      "input": "12_",
+      "ok": "12"
+    },
+    {
+      "input": "_12",
+      "ok": "12"
+    },
+    {
+      "input": "1__2",
+      "ok": "12"
+    },
+    {
+      "input": "4.2",
+      "err": "invalid literal for int(): \"4.2\""
+    },
+    {
+      "input": "0x10",
+      "err": "invalid literal for int(): \"0x10\""
+    },
+    {
+      "input": "1e3",
+      "err": "invalid literal for int(): \"1e3\""
+    },
+    {
+      "input": "١٢",
+      "err": "invalid literal for int(): \"١٢\""
+    },
+    {
+      "input": "abc",
+      "err": "invalid literal for int(): \"abc\""
+    },
+    {
+      "input": "999999999999999999999",
+      "ok": "1e+21"
+    }
+  ],
+  "floatStrict": [
+    {
+      "input": "",
+      "err": "could not convert string to float: \"\""
+    },
+    {
+      "input": " ",
+      "err": "could not convert string to float: \" \""
+    },
+    {
+      "input": "0",
+      "ok": "0"
+    },
+    {
+      "input": "0.4",
+      "ok": "0.4"
+    },
+    {
+      "input": " 0.5 ",
+      "ok": "0.5"
+    },
+    {
+      "input": "-2.5",
+      "ok": "-2.5"
+    },
+    {
+      "input": "1e3",
+      "ok": "1000"
+    },
+    {
+      "input": "1E-3",
+      "ok": "0.001"
+    },
+    {
+      "input": ".5",
+      "ok": "0.5"
+    },
+    {
+      "input": "+.5",
+      "ok": "0.5"
+    },
+    {
+      "input": "-.5",
+      "ok": "-0.5"
+    },
+    {
+      "input": "5.",
+      "ok": "5"
+    },
+    {
+      "input": "1_5",
+      "ok": "15"
+    },
+    {
+      "input": "1_0.5",
+      "ok": "10.5"
+    },
+    {
+      "input": "inf",
+      "ok": "Infinity"
+    },
+    {
+      "input": "+Inf",
+      "ok": "Infinity"
+    },
+    {
+      "input": "-Infinity",
+      "ok": "-Infinity"
+    },
+    {
+      "input": "nan",
+      "ok": "NaN"
+    },
+    {
+      "input": "NaN",
+      "ok": "NaN"
+    },
+    {
+      "input": "-NaN",
+      "ok": "NaN"
+    },
+    {
+      "input": "abc",
+      "err": "could not convert string to float: \"abc\""
+    },
+    {
+      "input": "4.2.1",
+      "err": "could not convert string to float: \"4.2.1\""
+    },
+    {
+      "input": "1e",
+      "err": "could not convert string to float: \"1e\""
+    },
+    {
+      "input": "0x10",
+      "err": "could not convert string to float: \"0x10\""
+    }
+  ]
+}
