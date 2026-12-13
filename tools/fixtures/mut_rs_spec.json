@@ -1968,6 +1968,182 @@
    "new": "            &[(\"tool\", &c.name), (\"index\", \"1\")],",
    "why": "index 恒为 1 ⇒ 多调用时上游分不清哪个结果属于哪个",
    "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-lastuser",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        if i as i64 == last_user {\n            continue;\n        }",
+   "new": "        if false && i as i64 == last_user {\n            continue;\n        }",
+   "why": "quest（最后一条 user）也进历史",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-notdict",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        if !matches!(m, PyVal::Dict(_)) {\n            diag.set_str(\"kimi_hist_fallback\", \"message_not_dict\");\n            return Ok(None);\n        }",
+   "new": "        if !matches!(m, PyVal::Dict(_)) {\n            diag.set_str(\"kimi_hist_fallback\", \"message_not_dict\");\n        }",
+   "why": "非 dict 消息不再当场回落 ⇒ 落成 unknown_role",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-sysfilter",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        if (role == \"system\" || role == \"developer\") && !forward_system {",
+   "new": "        if (role == \"system\" || role == \"developer\") && forward_system {",
+   "why": "system 过滤条件反了 ⇒ 该跳的反而不跳",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-decl-diag",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "    if decl.is_some() {\n        diag.set_int(\"kimi_tool_declare\", 1);\n    }",
+   "new": "    if false {\n        diag.set_int(\"kimi_tool_declare\", 1);\n    }",
+   "why": "工具声明不再留痕",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-empty-return",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        return Ok(Some(match decl {\n            Some(d) => vec![d],\n            None => Vec::new(),\n        }));",
+   "new": "        return Ok(Some(Vec::new()));",
+   "why": "空历史丢了工具声明块",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-aligned",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "    diag.set_int(\"kimi_hist_aligned\", norm.aligned);",
+   "new": "    diag.set_int(\"kimi_hist_aligned\", norm.msgs.len());",
+   "why": "对齐计数写成消息条数",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-system-tools",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            if role == \"system\" && m.get(\"tools\").is_some_and(py_truthy) {",
+   "new": "            if false && role == \"system\" && m.get(\"tools\").is_some_and(py_truthy) {",
+   "why": "system 带 tools 不再回落",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-reasoning",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            let reasoning: Option<&PyVal> = if rc.is_some_and(py_truthy) { rc } else { r2 };",
+   "new": "            let reasoning: Option<&PyVal> = { r2 };",
+   "why": "reasoning_content 不再优先",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-think-text",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "                let s = py_str(r);",
+   "new": "                let s = String::new();",
+   "why": "think 文本被清空",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-convert",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "                let cv = convert_content_blocks(&body, allowed, specs);",
+   "new": "                let cv = convert_content_blocks(\"\", allowed, specs);",
+   "why": "历史正文里的协议块不再转换（正文也丢了）",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-broken",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "                if cv.broken {\n                    broken += 1;\n                }",
+   "new": "                if false && cv.broken {\n                    broken += 1;\n                }",
+   "why": "坏块计数丢失",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-tool-explicit",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            let mut tool_name: Option<PyVal> = if m_has(mv, \"tool\") {\n                m_get(mv, \"tool\")\n            } else {\n                m_get(mv, \"name\")\n            };",
+   "new": "            let mut tool_name: Option<PyVal> = if m_has(mv, \"name\") {\n                m_get(mv, \"name\")\n            } else {\n                m_get(mv, \"tool\")\n            };",
+   "why": "tool 属性不再优先（name 抢占）",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-tool-fallback",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "                && tool_index <= tcs.len()",
+   "new": "                && tool_index < 1",
+   "why": "tool 名字不再从 last_tool_calls 回退",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-tool-index",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            let idx_s = tool_index.to_string();",
+   "new": "            let idx_s = \"1\".to_owned();",
+   "why": "tool 序号恒为 1",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-struct",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            let mut calls = match structured_calls(m) {",
+   "new": "            let mut calls = match Ok::<Vec<RenderCall>, &'static str>(Vec::new()) {",
+   "why": "结构化工具调用全丢",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-call-count",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            call_count += calls.len();",
+   "new": "            call_count += calls.len() + 1;",
+   "why": "调用计数多记一个",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-throw-prop",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            s.push_str(&render_tools_block(&calls)?);",
+   "new": "            s.push_str(&render_tools_block(&calls).unwrap_or_default());",
+   "why": "参数类型错误被吞 ⇒ 该抛不抛",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-reset-index",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            tool_index = 0;\n            let mut attrs",
+   "new": "            let _ = tool_index;\n            let mut attrs",
+   "why": "每个 assistant 不再重置 tool 序号",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-eom",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            s.push_str(XTML_EOM);\n            blocks.push(s);",
+   "new": "            blocks.push(s);",
+   "why": "assistant 块缺 end_of_msg",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-name-attr",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            if let Some(nm) = m.get(\"name\")\n                && py_truthy(nm)\n            {\n                attrs.push((\"name\", py_str(nm)));\n            }\n            let c = match content_text(m) {",
+   "new": "            let c = match content_text(m) {",
+   "why": "user/system 的 name 属性丢失",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-unknown-role",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        diag.set_str(\"kimi_hist_fallback\", &format!(\"unknown_role:{role}\"));",
+   "new": "        diag.set_str(\"kimi_hist_fallback\", \"unknown_role\");",
+   "why": "未知角色不再带出角色名",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx3-blocks-count",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        blocks.len() - usize::from(decl.is_some()),",
+   "new": "        blocks.len(),",
+   "why": "消息块数把工具声明块也算进去",
+   "test": "prompt_kimixtml_vectors"
   }
  ]
 }

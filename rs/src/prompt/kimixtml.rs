@@ -6,6 +6,7 @@
 //!
 //! 本文件是**第一刀**：模板常量 + 基础装配函数（不含参数解析 / 工具结果重排 / 整段历史渲染）。
 
+use crate::protocol::index::JsonDiag;
 use crate::protocol::pyjson::{PyDict, PyVal, py_dumps, py_dumps_compact};
 use crate::protocol::pystr::{py_str, py_truthy};
 
@@ -724,7 +725,6 @@ pub fn normalize_tool_result_messages(messages: &[PyVal]) -> ReorderResult {
 
 // ── 正文 / 内容块 ────────────────────────────────────────────────────────
 
-#[allow(dead_code)] // 第三刀 renderKimiNativeHistory 会用
 fn has_reasoning(m: &PyDict) -> bool {
     for k in ["reasoning_content", "reasoning"] {
         if let Some(PyVal::Str(s)) = m.get(k)
@@ -737,7 +737,6 @@ fn has_reasoning(m: &PyDict) -> bool {
 }
 
 /// 官方 `_render_content_segments`（图片我们不支持 ⇒ 退回 legacy）。
-#[allow(dead_code)] // 第三刀 renderKimiNativeHistory 会用
 fn content_text(m: &PyDict) -> Result<String, &'static str> {
     match m.get("content") {
         Some(PyVal::Str(s)) => Ok(s.clone()),
@@ -916,4 +915,241 @@ pub fn structured_calls(m: &PyDict) -> Result<Vec<RenderCall>, &'static str> {
         });
     }
     Ok(out)
+}
+
+/// 渲染整段历史为原生 XTML 消息块（每条消息一块，调用方按块裁剪）。
+///
+/// 返回 `Ok(None)` ⇒ 官方会**返回 null**（调用方必须退回 legacy 并看 diag）；
+/// `Err(..)` ⇒ 官方会**抛异常**的情形（目前只有 `renderToolsBlock` 的参数类型错误）。
+pub fn render_kimi_native_history(
+    messages: &[PyVal],
+    last_user: i64,
+    forward_system: bool,
+    allowed: &[String],
+    specs: &crate::protocol::tags::ToolSpecs,
+    diag: &mut JsonDiag,
+    tools: Option<&PyVal>,
+) -> Result<Option<Vec<String>>, XtmlArgTypeError> {
+    // ① 过滤：quest（最后一条 user）不进历史；system/developer 不转发时跳过（与 legacy 一致）
+    let mut filtered: Vec<PyVal> = Vec::new();
+    for (i, m) in messages.iter().enumerate() {
+        if i as i64 == last_user {
+            continue;
+        }
+        if !matches!(m, PyVal::Dict(_)) {
+            diag.set_str("kimi_hist_fallback", "message_not_dict");
+            return Ok(None);
+        }
+        let role = role_str(m);
+        if (role == "system" || role == "developer") && !forward_system {
+            continue;
+        }
+        filtered.push(m.clone());
+    }
+    // ①b 官方 build_chat_segments：tools 先 deep_sort_dict，再**在所有消息之前**
+    //     输出一条 role="system" type="tool-declare" 块（encoding_k3.py）。
+    let decl = tools.and_then(render_tool_declare);
+    if decl.is_some() {
+        diag.set_int("kimi_tool_declare", 1);
+    }
+    if filtered.is_empty() {
+        return Ok(Some(match decl {
+            Some(d) => vec![d],
+            None => Vec::new(),
+        }));
+    }
+
+    // ② 官方：先按 tool_call_id 重排工具结果
+    let norm = normalize_tool_result_messages(&filtered);
+    diag.set_int("kimi_hist_aligned", norm.aligned);
+
+    let mut blocks: Vec<String> = Vec::new();
+    if let Some(d) = &decl {
+        blocks.push(d.clone());
+    }
+    let mut last_tool_calls: Option<PyVal> = None;
+    let mut tool_index = 0usize;
+    let mut converted = 0usize;
+    let mut broken = 0usize;
+    let mut call_count = 0usize;
+
+    for mv in &norm.msgs {
+        let role = role_str(mv);
+        if role == "user" || role == "system" {
+            let PyVal::Dict(m) = mv else {
+                diag.set_str("kimi_hist_fallback", "unknown_role:");
+                return Ok(None);
+            };
+            if role == "system" && m.get("tools").is_some_and(py_truthy) {
+                diag.set_str("kimi_hist_fallback", "system_with_tools");
+                return Ok(None);
+            }
+            let mut attrs: Vec<(&str, String)> = vec![("role", role.clone())];
+            if let Some(nm) = m.get("name")
+                && py_truthy(nm)
+            {
+                attrs.push(("name", py_str(nm)));
+            }
+            let c = match content_text(m) {
+                Ok(t) => t,
+                Err(e) => {
+                    diag.set_str("kimi_hist_fallback", e);
+                    return Ok(None);
+                }
+            };
+            let refs: Vec<(&str, &str)> = attrs.iter().map(|(k, v)| (*k, v.as_str())).collect();
+            blocks.push(message_block(&refs, &append_text(&c)));
+            continue;
+        }
+        if role == "tool" {
+            tool_index += 1;
+            // 官方：message.get("tool", message.get("name"))
+            let mut tool_name: Option<PyVal> = if m_has(mv, "tool") {
+                m_get(mv, "tool")
+            } else {
+                m_get(mv, "name")
+            };
+            if tool_name.is_none()
+                && let Some(PyVal::List(tcs)) = &last_tool_calls
+                && tool_index <= tcs.len()
+            {
+                let tc = &tcs[tool_index - 1];
+                if let PyVal::Dict(td) = tc {
+                    let fnv: Option<&PyVal> = if td.has("function") {
+                        td.get("function")
+                    } else {
+                        Some(tc)
+                    };
+                    if let Some(PyVal::Dict(fd)) = fnv
+                        && let Some(n) = fd.get("name").filter(|v| !matches!(v, PyVal::None))
+                    {
+                        tool_name = Some(n.clone());
+                    }
+                }
+            }
+            let Some(tn) = tool_name else {
+                diag.set_str("kimi_hist_fallback", "tool_name_unresolvable");
+                return Ok(None);
+            };
+            let PyVal::Dict(m) = mv else {
+                diag.set_str("kimi_hist_fallback", "unknown_role:");
+                return Ok(None);
+            };
+            let c = match content_text(m) {
+                Ok(t) => t,
+                Err(e) => {
+                    diag.set_str("kimi_hist_fallback", e);
+                    return Ok(None);
+                }
+            };
+            let idx_s = tool_index.to_string();
+            blocks.push(message_block(
+                &[("role", "tool"), ("tool", &py_str(&tn)), ("index", &idx_s)],
+                &append_text(&c),
+            ));
+            continue;
+        }
+        if role == "assistant" {
+            let PyVal::Dict(m) = mv else {
+                diag.set_str("kimi_hist_fallback", "unknown_role:");
+                return Ok(None);
+            };
+            last_tool_calls = m.get("tool_calls").cloned();
+            tool_index = 0;
+            let mut attrs: Vec<(&str, String)> = vec![("role", "assistant".to_owned())];
+            if let Some(nm) = m.get("name")
+                && py_truthy(nm)
+            {
+                attrs.push(("name", py_str(nm)));
+            }
+
+            // think 通道：官方 message.get("reasoning_content") or message.get("reasoning")
+            let rc = m
+                .get("reasoning_content")
+                .filter(|v| !matches!(v, PyVal::None));
+            let r2 = m.get("reasoning").filter(|v| !matches!(v, PyVal::None));
+            let reasoning: Option<&PyVal> = if rc.is_some_and(py_truthy) { rc } else { r2 };
+            let mut think = String::new();
+            if let Some(r) = reasoning {
+                let s = py_str(r);
+                if !s.is_empty() {
+                    think = s;
+                }
+            }
+
+            let mut body = match content_text(m) {
+                Ok(t) => t,
+                Err(e) => {
+                    diag.set_str("kimi_hist_fallback", e);
+                    return Ok(None);
+                }
+            };
+            let mut extra: Vec<RenderCall> = Vec::new();
+            if !body.is_empty() {
+                let cv = convert_content_blocks(&body, allowed, specs);
+                // ⚠️ 坏块时 cv.text **就是原文**（convert_content_blocks 保证）⇒ 这里无条件接管正文，
+                //    「不吞并」这条不变量只由 convert_content_blocks 一处负责。
+                body = cv.text;
+                let n = cv.calls.len();
+                for c in cv.calls {
+                    extra.push(RenderCall {
+                        name: c.name,
+                        args: PyVal::Str(c.args),
+                    });
+                }
+                converted += n;
+                if cv.broken {
+                    broken += 1;
+                }
+            }
+
+            let mut calls = match structured_calls(m) {
+                Ok(v) => v,
+                Err(bad) => {
+                    diag.set_str("kimi_hist_fallback", bad);
+                    return Ok(None);
+                }
+            };
+            calls.extend(extra);
+            call_count += calls.len();
+
+            let refs: Vec<(&str, &str)> = attrs.iter().map(|(k, v)| (*k, v.as_str())).collect();
+            let mut s = open_tag("message", &refs);
+            s.push_str(&open_tag("think", &[]));
+            s.push_str(&append_text(&think));
+            s.push_str(&close_tag("think"));
+            s.push_str(&open_tag("response", &[]));
+            s.push_str(&append_text(&body));
+            s.push_str(&close_tag("response"));
+            s.push_str(&render_tools_block(&calls)?);
+            s.push_str(&close_tag("message"));
+            s.push_str(XTML_EOM);
+            blocks.push(s);
+            continue;
+        }
+        diag.set_str("kimi_hist_fallback", &format!("unknown_role:{role}"));
+        return Ok(None);
+    }
+
+    // 工具声明块不算「消息块」（判据按消息数断言）
+    diag.set_int(
+        "kimi_hist_blocks",
+        blocks.len() - usize::from(decl.is_some()),
+    );
+    diag.set_int("kimi_hist_calls", call_count);
+    diag.set_int("kimi_hist_converted", converted);
+    diag.set_int("kimi_hist_broken", broken);
+    Ok(Some(blocks))
+}
+
+/// TS `m.has(k) ? m.get(k) : null` 的「键存在且非 null」取值助手。
+fn m_has(m: &PyVal, k: &str) -> bool {
+    matches!(m, PyVal::Dict(d) if d.has(k))
+}
+
+fn m_get(m: &PyVal, k: &str) -> Option<PyVal> {
+    match m {
+        PyVal::Dict(d) => d.get(k).filter(|v| !matches!(v, PyVal::None)).cloned(),
+        _ => None,
+    }
 }

@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pyDumps, pyLoads } from "../src/protocol/pyjson.ts";
 import * as k from "../src/prompt/kimixtml.ts";
+import { toolSpecs } from "../src/protocol/tags.ts";
 
 const doWrite = process.argv.includes("--write");
 const doCheck = process.argv.includes("--check");
@@ -278,6 +279,287 @@ const toolsBlock = RENDER_CALLS.map((calls) => {
   }
 });
 
+
+// ── 10) renderKimiNativeHistory（整段历史）──────────────────────────────
+const HIST_TOOLS = [
+  { type: "function", function: { name: "shell", description: "跑命令",
+    parameters: { type: "object", properties: {
+      command: { type: "string" }, timeout: { type: "number" },
+      background: { type: "boolean" } }, required: ["command"] } } },
+  { type: "function", function: { name: "write", description: "写文件",
+    parameters: { type: "object", properties: {
+      path: { type: "string" }, content: { type: "string" } },
+      required: ["path", "content"] } } },
+  { type: "function", function: { name: "probe_tool", description: "探针",
+    parameters: { type: "object", properties: { message: { type: "string" } },
+      required: ["message"] } } },
+  { type: "function", function: { name: "anytool", description: "任意参数",
+    parameters: { type: "object", properties: {}, required: [] } } },
+];
+const HIST_ALLOWED = ["shell", "write", "probe_tool", "anytool"];
+const HIST_SPECS = toolSpecs(load(HIST_TOOLS));
+const DECL = [{
+  type: "function",
+  function: { name: "shell", description: "跑命令",
+    parameters: { type: "object", properties: { command: { type: "string" } },
+      required: ["command"] } },
+}];
+
+const HIST_CASES = [
+  {
+    label: "最基础 user→assistant(tool_calls)→tool→quest",
+    messages: [
+      { role: "user", content: "第一句" },
+      { role: "assistant", content: "好的", tool_calls: [
+        { id: "c1", type: "function", function: { name: "shell",
+          arguments: '{"command":"ls -l","timeout":30}' } }] },
+      { role: "tool", tool_call_id: "c1", content: "total 0" },
+      { role: "user", content: "继续" },
+    ],
+    lastUser: 3, forwardSystem: false,
+  },
+  {
+    label: "六种参数类型 + 原始 JSON 字面量",
+    messages: [
+      { role: "assistant", content: "", tool_calls: [
+        { id: "c1", type: "function", function: { name: "anytool",
+          arguments: '{"s":"x","i":1,"f":1.50,"b":true,"n":null,"l":[1, 2],"o":{"y":2}}' } }] },
+      { role: "tool", tool_call_id: "c1", content: "ok" },
+    ],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "工具结果乱序重排",
+    messages: [
+      { role: "assistant", tool_calls: [
+        { id: "a", function: { name: "shell" } },
+        { id: "b", function: { name: "write" } }] },
+      { role: "tool", tool_call_id: "b", content: "2" },
+      { role: "tool", tool_call_id: "a", content: "1" },
+    ],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "think 通道 reasoning_content",
+    messages: [
+      { role: "assistant", content: "答", reasoning_content: "想一想" },
+    ],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "think 通道回退 reasoning",
+    messages: [{ role: "assistant", content: "答", reasoning: "另一个" }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "think 两键都有取第一个",
+    messages: [
+      { role: "assistant", content: "答", reasoning_content: "第一", reasoning: "第二" },
+      { role: "assistant", content: "答2", reasoning_content: "", reasoning: "第二" },
+    ],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "system 不转发时跳过",
+    messages: [
+      { role: "system", content: "系统" },
+      { role: "user", content: "问" },
+    ],
+    lastUser: 1, forwardSystem: false,
+  },
+  {
+    label: "system 转发时渲染 + name 属性",
+    messages: [
+      { role: "system", content: "系统", name: "sys" },
+      { role: "user", content: "问", name: "u" },
+    ],
+    lastUser: 1, forwardSystem: true,
+  },
+  {
+    label: "developer 转发 ⇒ 未知角色回落",
+    messages: [{ role: "developer", content: "x" }],
+    lastUser: -1, forwardSystem: true,
+  },
+  {
+    label: "system 带 tools ⇒ 回落",
+    messages: [{ role: "system", content: "x", tools: [1] }],
+    lastUser: -1, forwardSystem: true,
+  },
+  {
+    label: "未知角色回落",
+    messages: [{ role: "function", content: "x" }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "非 dict 消息回落",
+    messages: ["x"],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "纯文本多段直接拼接",
+    messages: [{ role: "user", content: [
+      { type: "text", text: "甲" }, { type: "text", text: "乙" }] }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "有 reasoning 时不走拼接快路",
+    messages: [{ role: "assistant", content: [
+      { type: "text", text: "甲" }, { type: "text", text: "乙" }], reasoning: "r" }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "图片内容回落",
+    messages: [{ role: "user", content: [
+      { type: "text", text: "x" }, { type: "image_url", image_url: { url: "u" } }] }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "内容段缺 text 回落",
+    messages: [{ role: "user", content: [{ type: "input_audio" }] }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "内容不是文本回落",
+    messages: [{ role: "user", content: 5 }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "内容段不是 dict 回落",
+    messages: [{ role: "user", content: ["x"] }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "正文协议块可派发 ⇒ 转成调用",
+    messages: [
+      { role: "assistant",
+        content: '先看\n<tool name="shell">\nls\n</tool>\n完毕' },
+    ],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "正文协议块派发不了 ⇒ 原样保留 + broken",
+    messages: [
+      { role: "assistant",
+        content: '看\n<tool name="rm_rf">\nx\n</tool>\n完毕' },
+    ],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "tool 名字取不到 ⇒ 回落",
+    messages: [{ role: "tool", tool_call_id: "zzz", content: "x" }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    // ⚠️ 必须让整段 tool 结果「匹配不全」⇒ normalize 原样不动 ⇒ tool 上没有 tool 属性
+    //    ⇒ 才走得到 last_tool_calls 回退（否则重排会先把 tool/name 补上）
+    label: "tool 名字从 last_tool_calls 回退",
+    messages: [
+      { role: "assistant", content: "", tool_calls: [
+        { id: "a", function: { name: "write" } },
+        { id: "b", function: { name: "shell" } }] },
+      { role: "tool", tool_call_id: "a", content: "1" },
+      { role: "tool", tool_call_id: "zzz", content: "2" },
+    ],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    // ⚠️ 同样：无 assistant 可对齐 ⇒ 原消息里的 tool/name 都保留 ⇒ 才能分辨优先级
+    label: "tool 显式 tool 属性优先",
+    messages: [
+      { role: "tool", tool_call_id: "zzz", tool: "shell", name: "old", content: "1" },
+    ],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "tool_calls 不是数组 ⇒ 回落",
+    messages: [{ role: "assistant", content: "", tool_calls: { a: 1 } }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "tool_call 不是 dict ⇒ 回落",
+    messages: [{ role: "assistant", content: "", tool_calls: [5] }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "tool_call.function 不是 dict ⇒ 回落",
+    messages: [{ role: "assistant", content: "", tool_calls: [
+      { id: "a", function: 5 }] }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "tool_call 没有名字 ⇒ 回落",
+    messages: [{ role: "assistant", content: "", tool_calls: [
+      { id: "a", function: { arguments: "{}" } }] }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "工具调用参数是数字 ⇒ 抛异常",
+    messages: [{ role: "assistant", content: "", tool_calls: [
+      { id: "a", function: { name: "anytool", arguments: 5 } }] }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "扁平工具调用（无 function 包层）",
+    messages: [{ role: "assistant", content: "", tool_calls: [
+      { id: "a", name: "anytool", arguments: '{"x":1}' }] }],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "空历史 + 工具声明",
+    messages: [],
+    lastUser: -1, forwardSystem: false, tools: DECL,
+  },
+  {
+    label: "空历史无工具声明 ⇒ 空数组",
+    messages: [],
+    lastUser: -1, forwardSystem: false,
+  },
+  {
+    label: "声明块排在所有消息之前",
+    messages: [
+      { role: "user", content: "问" },
+      { role: "assistant", content: "答", tool_calls: [
+        { id: "a", function: { name: "anytool", arguments: "{}" } }] },
+      { role: "tool", tool_call_id: "a", content: "r" },
+    ],
+    lastUser: 0, forwardSystem: false, tools: DECL,
+  },
+  {
+    label: "每个 assistant 重置 tool 序号",
+    messages: [
+      { role: "assistant", content: "", tool_calls: [
+        { id: "a", function: { name: "anytool" } }] },
+      { role: "tool", tool_call_id: "a", content: "1" },
+      { role: "assistant", content: "", tool_calls: [
+        { id: "b", function: { name: "anytool" } }] },
+      { role: "tool", tool_call_id: "b", content: "2" },
+    ],
+    lastUser: -1, forwardSystem: false,
+  },
+];
+const history = HIST_CASES.map((c) => {
+  const d = {};
+  let blocks = null;
+  let err = null;
+  try {
+    blocks = k.renderKimiNativeHistory(
+      load(c.messages), c.lastUser, c.forwardSystem, HIST_ALLOWED, HIST_SPECS, d,
+      c.tools === undefined ? null : load(c.tools));
+  } catch (e) {
+    err = String(e && e.message ? e.message : e);
+  }
+  return {
+    label: c.label,
+    messages: text(c.messages),
+    lastUser: c.lastUser,
+    forwardSystem: c.forwardSystem,
+    tools: c.tools === undefined ? null : text(c.tools),
+    blocks: blocks,
+    diag: JSON.stringify(d),
+    err: err,
+  };
+});
+
 const doc = {
   consts: {
     XTML_OPEN: k.XTML_OPEN,
@@ -300,6 +582,8 @@ const doc = {
   idIndex: idIndex,
   reorder: reorder,
   toolsBlock: toolsBlock,
+  history: history,
+  histTools: text(HIST_TOOLS),
 };
 
 const body = JSON.stringify(doc, null, 2) + "\n";
@@ -329,5 +613,6 @@ console.error(
   " toolDeclare=" + toolDeclare.length + " escape=" + escape.length +
   " openTags=" + openTags.length + " closeTags=" + closeTags.length +
   " blocks=" + blocks.length + " notes=" + notes.length +
-  " xtmlType=" + xtmlType.length + " xtmlValue=" + xtmlValue.length,
+  " xtmlType=" + xtmlType.length + " xtmlValue=" + xtmlValue.length +
+  " history=" + history.length,
 );

@@ -10,10 +10,12 @@
 use polymas::prompt::kimixtml::{
     RenderCall, XTML_CLOSE, XTML_EOM, XTML_OPEN, XTML_SEP, close_tag, deep_sort_value,
     escape_attr_value, json_compact, kimi_system_note, message_block, normalize_tool_arguments,
-    normalize_tool_result_messages, open_tag, parse_arguments_object, render_tool_declare,
-    render_tools_block, tool_call_id_index, xtml_type, xtml_value,
+    normalize_tool_result_messages, open_tag, parse_arguments_object, render_kimi_native_history,
+    render_tool_declare, render_tools_block, tool_call_id_index, xtml_type, xtml_value,
 };
-use polymas::protocol::pyjson::{PyVal, py_dumps, py_loads};
+use polymas::protocol::index::JsonDiag;
+use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
+use polymas::protocol::tags::tool_specs;
 use serde_json::Value;
 
 const TABLE: &str = "../tools/fixtures/prompt_kimixtml_vectors.json";
@@ -341,6 +343,58 @@ fn tools_block_matches_ts() {
             assert_eq!(got.ok().as_deref(), c["expect"].as_str(), "{}", c["calls"]);
         } else {
             assert!(got.is_err(), "{} 应报类型错误", c["calls"]);
+        }
+    }
+}
+
+#[test]
+fn history_matches_ts() {
+    let t = table();
+    let cases = arr(&t, "history");
+    assert!(cases.len() >= 33, "history 用例被删了（应 ≥33）");
+    let tools_v = load(t["histTools"].as_str().unwrap());
+    let specs = tool_specs(&tools_v);
+    let allowed: Vec<String> = ["shell", "write", "probe_tool", "anytool"]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+    for c in cases {
+        let label = c["label"].as_str().unwrap();
+        let msgs = load(c["messages"].as_str().unwrap());
+        let PyVal::List(list) = msgs else {
+            panic!("{label}: messages 应是数组");
+        };
+        let decl = c["tools"].as_str().map(load);
+        let mut diag = JsonDiag::new();
+        let got = render_kimi_native_history(
+            &list,
+            c["lastUser"].as_i64().unwrap(),
+            c["forwardSystem"].as_bool().unwrap(),
+            &allowed,
+            &specs,
+            &mut diag,
+            decl.as_ref(),
+        );
+        let want_diag = load(c["diag"].as_str().unwrap());
+        let mut got_diag = PyDict::new();
+        for (k, v) in diag.0.iter() {
+            got_diag.set(k.clone(), v.clone());
+        }
+        assert_eq!(PyVal::Dict(got_diag), want_diag, "{label}（diag）");
+        match c["err"].as_str() {
+            Some(msg) => assert!(got.is_err(), "{label} 应抛异常：{msg}"),
+            None => {
+                let blocks = got.expect("不该抛异常");
+                match c["blocks"].as_array() {
+                    None => assert!(blocks.is_none(), "{label}: TS 返回 null 而 Rust 返回了数组"),
+                    Some(want) => {
+                        let got = blocks
+                            .unwrap_or_else(|| panic!("{label}: TS 返回了数组，Rust 却返回 None"));
+                        let want: Vec<&str> = want.iter().map(|b| b.as_str().unwrap()).collect();
+                        assert_eq!(got, want, "{label}");
+                    }
+                }
+            }
         }
     }
 }
