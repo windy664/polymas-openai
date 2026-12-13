@@ -690,9 +690,18 @@ pub fn py_truthy(v: &PyVal) -> bool {
         PyVal::Bool(b) => *b,
         PyVal::Num(n) => {
             if n.is_float {
-                n.raw.parse::<f64>().map(|f| f != 0.0).unwrap_or(false)
+                // ⚠️ 与 TS `pyTruthy` 逐字对齐：TS 走 `Number(raw)`，
+                //    能认 `NaN` / `Infinity` / `-Infinity` 三个字面量；Rust 的
+                //    `parse::<f64>()` 不认它们 ⇒ 必须先分开判，否则 Infinity 会被判成假。
+                //    `NaN` 在 Python 里是**假**（`Number('NaN') !== 0` 为真，这条得自己排掉）。
+                match n.raw.as_str() {
+                    "NaN" => false,
+                    "Infinity" | "-Infinity" => true,
+                    raw => raw.parse::<f64>().map(|f| f != 0.0).unwrap_or(false),
+                }
             } else {
-                n.raw.parse::<i64>().map(|i| i != 0).unwrap_or(true)
+                // TS 是字符串比较（`raw !== "0" && raw !== "-0"`），逐字照抄。
+                n.raw != "0" && n.raw != "-0"
             }
         }
         PyVal::Str(s) => !s.is_empty(),

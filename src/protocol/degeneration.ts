@@ -30,11 +30,27 @@ export const LOOP_TRIP_CLOSERS = 512;
 const BARS = "[\uFF5C|]{0,2}";
 const CLOSER_SRC = "<\\/[ \\t]*" + BARS + "[ \\t]*DSML[ \\t]*" + BARS + "[ \\t]*>";
 
-/** 单个无名闭合标签（`</｜DSML｜>` / `</|DSML|>` / `</｜DSML>` / `</DSML｜>` / `</DSML>`） */
+/**
+ * ⭐⭐ 2026-12-13 二次事故的真形状：退化不是清一色闭合标签，而是「标签汤」。
+ *   实证（客户端历史里那条 assistant 消息，7,490 字里 352 个）：
+ *     [闭合] [空开标签 calls] [闭合] [残片 ｜DSML｜>] 交替出现，换行分隔
+ *   两种残片旧规则一个都抓不到（旧规则只认闭合标签，且中间只许空白）：
+ *     · 空的开标签： <｜DSML｜> / <｜DSML｜ calls>
+ *     · 连 < 都丢了的碎片： ｜DSML｜> / |DSML|> / DSML｜>
+ *   ⇒ 三种都算退化记号，连片 ≥3 个整片删；有正文打断就不算连片（合法块不受影响）。
+ */
+const OPEN_FRAG_SRC = "<[ \\t]*" + BARS + "[ \\t]*DSML[ \\t]*" + BARS + "?[ \\t]*[A-Za-z_]{0,10}[ \\t]*>";
+const FRAG_SRC = BARS + "[ \\t]*DSML[ \\t]*" + BARS + "?[ \\t]*>";
+
+/** 单个无名闭合标签（含漏写一侧竖线的写法） */
 const STRAY_CLOSER_RE = new RegExp(CLOSER_SRC, "g");
 
-/** `STRAY_CLOSER_MIN_RUN` 个以上连写（中间允许空白/换行） */
-const STRAY_RUN_RE = new RegExp("(?:[ \\t\\r\\n]*" + CLOSER_SRC + "){"
+/** 退化记号 = 闭合标签 | 空开标签 | 无 < 残片（顺序不能改：先长后短，否则残片会吃掉闭合标签的前缀） */
+const TOKEN_SRC = "(?:" + CLOSER_SRC + "|" + OPEN_FRAG_SRC + "|" + FRAG_SRC + ")";
+const STRAY_TOKEN_RE = new RegExp(TOKEN_SRC, "g");
+
+/** STRAY_CLOSER_MIN_RUN 个以上连写（记号之间允许空白/换行） */
+const STRAY_RUN_RE = new RegExp("(?:[ \\t\\r\\n]*" + TOKEN_SRC + "){"
   + String(STRAY_CLOSER_MIN_RUN) + ",}", "g");
 
 /** 数一段文本里有多少个孤立闭合标签（只数，不改） */
@@ -47,19 +63,29 @@ export function countStrayClosers(text: string): number {
   return n;
 }
 
+/** 数一段文本里有多少个退化记号（闭合标签 + 残片） */
+function countStrayTokens(text: string): number {
+  STRAY_TOKEN_RE.lastIndex = 0;
+  let n = 0;
+  while (STRAY_TOKEN_RE.exec(text) !== null) n++;
+  STRAY_TOKEN_RE.lastIndex = 0;
+  return n;
+}
+
 /**
- * 把**成片**的孤立闭合标签整片删掉（连带片内空白）。
+ * 把**成片**的退化记号整片删掉（连带片内空白）。
  *
- * @returns out = 塌陷后的文本；n = **被删掉的标签个数**（纪律③：吞掉必须能看见）
+ * @returns out = 塌陷后的文本；n = **被删掉的退化记号个数**（闭合标签 + 残片；
+ *          纯闭合标签连片时与旧口径完全相同 ⇒ 历史判据不用改）
  */
 export function collapseStrayClosers(text: string): { out: string; n: number } {
   if (!text || text.indexOf("DSML") < 0) return { out: text, n: 0 };
   let n = 0;
   const out = text.replace(STRAY_RUN_RE, (m: string) => {
-    n += countStrayClosers(m);
+    n += countStrayTokens(m);
     return "";
   });
-  return { out: n > 0 ? out : text, n };
+  return n > 0 ? { out, n } : { out: text, n: 0 };
 }
 
 /**

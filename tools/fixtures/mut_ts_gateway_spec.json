@@ -64,5 +64,17 @@
   "file": "src/server/chat.ts",
   "old": "    const rg = collapseStrayClosers(reasoning);\n    if (rg.n > 0) { loopClosers += rg.n; reasoning = rg.out; }",
   "new": "    const rg = { out: reasoning, n: 0 };\n    if (rg.n > 0) { loopClosers += rg.n; reasoning = rg.out; }"
+ },
+ {
+  "label": "s_soup_open_frag_off",
+  "file": "src/protocol/degeneration.ts",
+  "old": "const TOKEN_SRC = \"(?:\" + CLOSER_SRC + \"|\" + OPEN_FRAG_SRC + \"|\" + FRAG_SRC + \")\";",
+  "new": "const TOKEN_SRC = \"(?:\" + CLOSER_SRC + \"|\" + FRAG_SRC + \")\";"
+ },
+ {
+  "label": "s_soup_bare_frag_off",
+  "file": "src/protocol/degeneration.ts",
+  "old": "const TOKEN_SRC = \"(?:\" + CLOSER_SRC + \"|\" + OPEN_FRAG_SRC + \"|\" + FRAG_SRC + \")\";",
+  "new": "const TOKEN_SRC = \"(?:\" + CLOSER_SRC + \"|\" + OPEN_FRAG_SRC + \")\";"
  }
 ]
