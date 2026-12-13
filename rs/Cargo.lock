@@ -714,6 +714,7 @@ dependencies = [
  "cbc",
  "cipher",
  "indexmap",
+ "libc",
  "num-bigint",
  "num-traits",
  "png",

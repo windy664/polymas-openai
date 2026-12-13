@@ -9,6 +9,7 @@
 //! ⚠️ 依赖方向：本层在最上面，可以依赖 `log` / `protocol` / `openai`；
 //!   反过来任何下层都不许 `use crate::server`。
 
+pub mod chat;
 pub mod handler;
 pub mod idle;
 pub mod sha1;

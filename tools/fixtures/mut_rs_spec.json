@@ -4392,6 +4392,230 @@
    "new": "            out.push(REASONING_DRAFT_MARKER.to_owned());\n            let cut_at = m.end() + cm.end();",
    "why": "闭合草稿时计数没加",
    "test": "reasoning_gate_vectors"
+  },
+  {
+   "label": "ch-role-nondict",
+   "file": "rs/src/server/chat.rs",
+   "old": "    let PyVal::Dict(d) = m else {\n        return Err(UpstreamError::Named(\n            \"Error\".into(),\n            \"object has no attribute get\".into(),\n        ));\n    };\n    let r = d.get(\"role\").unwrap_or(&PyVal::None);",
+   "new": "    let PyVal::Dict(d) = m else {\n        return Ok(String::new());\n    };\n    let r = d.get(\"role\").unwrap_or(&PyVal::None);",
+   "why": "非 dict 消息不再抛（静默走通）",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-agent-empty",
+   "file": "rs/src/server/chat.rs",
+   "old": "    let agent_mode = matches!(&raw_tools, PyVal::List(v) if !v.is_empty());",
+   "new": "    let agent_mode = matches!(&raw_tools, PyVal::List(_));",
+   "why": "空 tools 也被当成 agent",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-clean-always",
+   "file": "rs/src/server/chat.rs",
+   "old": "    let clean_time = if idle_reset || ct_mode == \"always\" || (ct_mode == \"agent\" && agent_mode) {",
+   "new": "    let clean_time = if idle_reset || (ct_mode == \"agent\" && agent_mode) {",
+   "why": "always 模式失效",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-clean-agent",
+   "file": "rs/src/server/chat.rs",
+   "old": "    let clean_time = if idle_reset || ct_mode == \"always\" || (ct_mode == \"agent\" && agent_mode) {",
+   "new": "    let clean_time = if idle_reset || ct_mode == \"always\" || (ct_mode == \"agent\" && false) {",
+   "why": "agent 模式不看 agentMode",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-topkeys",
+   "file": "rs/src/server/chat.rs",
+   "old": "            PyVal::List(py_sorted(&keys).into_iter().map(PyVal::Str).collect()),",
+   "new": "            PyVal::List(py_sorted(&keys).into_iter().rev().map(PyVal::Str).collect()),",
+   "why": "top_keys 顺序反了",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-extra-tools",
+   "file": "rs/src/server/chat.rs",
+   "old": "        extra.set(\n            \"tools\",\n            if py_truthy(&raw_tools) {\n                raw_tools.clone()\n            } else {\n                PyVal::List(Vec::new())\n            },\n        );",
+   "new": "        extra.set(\"tools\", raw_tools.clone());",
+   "why": "非 agent 的 incoming.tools 不是 []",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-question-join",
+   "file": "rs/src/server/chat.rs",
+   "old": "        .collect::<Vec<_>>()\n        .join(\"\\n\");",
+   "new": "        .collect::<Vec<_>>()\n        .join(\"\");",
+   "why": "多段 user 文本不再换行拼接",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-fam-model",
+   "file": "rs/src/server/chat.rs",
+   "old": "        if let Ok((_, m0)) = gw.split_model(&model_s) {\n            fam_model = m0;\n        }",
+   "new": "        if let Ok((m0, _)) = gw.split_model(&model_s) {\n            fam_model = m0;\n        }",
+   "why": "协议家族误用了课程段",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-kimi-arm",
+   "file": "rs/src/server/chat.rs",
+   "old": "        kimi_hist = arm.as_str().to_owned();",
+   "new": "        kimi_hist = \"off\".to_owned();",
+   "why": "kimi 原生历史臂失效",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-proto-repair",
+   "file": "rs/src/server/chat.rs",
+   "old": "        proto_repair = proto_repair_arm(&env).as_str().to_owned();",
+   "new": "        proto_repair = \"off\".to_owned();",
+   "why": "协议修复臂失效",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-model-default",
+   "file": "rs/src/server/chat.rs",
+   "old": "        _ => \"polymas\".to_owned(),\n    };\n    let (mut course, mut up_model)",
+   "new": "        _ => \"x\".to_owned(),\n    };\n    let (mut course, mut up_model)",
+   "why": "缺省 model 名写错",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-auto-flag",
+   "file": "rs/src/server/chat.rs",
+   "old": "    let auto_flag = if agent_lane {\n        2\n    } else if is_auto {\n        1\n    } else {\n        0\n    };",
+   "new": "    let auto_flag = if agent_lane { 2 } else { 0 };",
+   "why": "auto 请求的 autoFlag 变成 0",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-lane-upmodel",
+   "file": "rs/src/server/chat.rs",
+   "old": "                        up_model = m;\n                        agent_lane = true;",
+   "new": "                        up_model = model.clone();\n                        agent_lane = true;",
+   "why": "泳道接管换错了模型字段",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-course-fallback",
+   "file": "rs/src/server/chat.rs",
+   "old": "        course = env_map.get(\"POLYMAS_COURSE\").cloned().unwrap_or_default();",
+   "new": "        course = String::new();",
+   "why": "POLYMAS_COURSE 兜底失效",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-resolve-check",
+   "file": "rs/src/server/chat.rs",
+   "old": "        return Ok(ChatPrepResult::Early(json_response(\n            502,\n            &err_obj(&err_str(&e), Some(\"upstream_error\")),\n        )));",
+   "new": "        let _ = &e;",
+   "why": "resolve 失败分支不再早退（占位）",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ch-up-default",
+   "file": "rs/src/server/chat.rs",
+   "old": "    let up = if up_model.is_empty() {\n        DEFAULT_MODEL.to_owned()",
+   "new": "    let up = if up_model.is_empty() {\n        String::new()",
+   "why": "up 为空不再落默认模型",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ns-ask-fail-speed",
+   "file": "rs/src/server/chat.rs",
+   "old": "            deps.speed_record(&p.up, deps.now() - t0, false, None, None);",
+   "new": "            deps.speed_record(&p.up, deps.now() - t0, true, None, None);",
+   "why": "上游失败也记成成功",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ns-parse-collapse",
+   "file": "rs/src/server/chat.rs",
+   "old": "        let (out, n) = crate::protocol::degeneration::collapse_stray_closers(answer);\n        if n > 0 {\n            *loop_closers += n;\n            *answer = out;\n        }",
+   "new": "        let _ = loop_closers;",
+   "why": "成片闭合标签不再塌陷",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ns-blank",
+   "file": "rs/src/server/chat.rs",
+   "old": "    let blank = !py_truthy(&tcs) && (py_strip(&comp).is_empty() || broken_no_calls);",
+   "new": "    let blank = false;",
+   "why": "空答复不再判失败",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ns-retry-count",
+   "file": "rs/src/server/chat.rs",
+   "old": "        for attempt in 0..3i64 {",
+   "new": "        for attempt in 0..0i64 {",
+   "why": "空答复不再重试",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ns-tool-keep",
+   "file": "rs/src/server/chat.rs",
+   "old": "            let keep = match diag.get(\"answer_text\") {\n                Some(PyVal::Str(s)) => s.clone(),\n                _ => String::new(),\n            };",
+   "new": "            let keep = String::new();",
+   "why": "工具调用的块外正文被吞",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ns-finish",
+   "file": "rs/src/server/chat.rs",
+   "old": "            finish = \"tool_calls\".to_owned();",
+   "new": "            finish = \"stop\".to_owned();",
+   "why": "工具调用 finish_reason 写错",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ns-msg-role",
+   "file": "rs/src/server/chat.rs",
+   "old": "    msg.set(\"role\", PyVal::Str(\"assistant\".to_owned()));\n    msg.set(\"content\", PyVal::Str(strip_provider_decoration(&answer)));",
+   "new": "    msg.set(\"role\", PyVal::Str(\"user\".to_owned()));\n    msg.set(\"content\", PyVal::Str(strip_provider_decoration(&answer)));",
+   "why": "响应消息 role 写错",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ns-reasoning",
+   "file": "rs/src/server/chat.rs",
+   "old": "        msg.set(\n            \"reasoning_content\",\n            PyVal::Str(sanitize_reasoning(\n                &strip_provider_decoration(&reasoning),\n                None,\n                None,\n            )),\n        );",
+   "new": "        msg.set(\"reasoning_content\", PyVal::Str(reasoning.clone()));",
+   "why": "思考草稿未清洗",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ns-log-status",
+   "file": "rs/src/server/chat.rs",
+   "old": "    f.set(\"status\", py_int(if blank { 502 } else { 200 }));",
+   "new": "    f.set(\"status\", py_int(200));",
+   "why": "空答复日志仍记 200",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ns-id",
+   "file": "rs/src/server/chat.rs",
+   "old": "    out.set(\"id\", PyVal::Str(\"chatcmpl-polymas\".to_owned()));",
+   "new": "    out.set(\"id\", PyVal::Str(\"x\".to_owned()));",
+   "why": "响应 id 写错",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ns-created",
+   "file": "rs/src/server/chat.rs",
+   "old": "    out.set(\"created\", py_int(deps.now().trunc() as i64));",
+   "new": "    out.set(\"created\", py_int(0));",
+   "why": "created 写死 0",
+   "test": "server_chat_vectors"
+  },
+  {
+   "label": "ns-content-strip",
+   "file": "rs/src/server/chat.rs",
+   "old": "    msg.set(\"content\", PyVal::Str(strip_provider_decoration(&answer)));",
+   "new": "    msg.set(\"content\", PyVal::Str(answer.clone()));",
+   "why": "最终正文不去平台装饰",
+   "test": "server_chat_vectors"
   }
  ]
 }
