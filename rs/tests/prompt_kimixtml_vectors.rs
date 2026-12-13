@@ -8,11 +8,12 @@
 //! 因为 `jsonCompact` 的输出键序是契约。
 
 use polymas::prompt::kimixtml::{
-    XTML_CLOSE, XTML_EOM, XTML_OPEN, XTML_SEP, close_tag, deep_sort_value, escape_attr_value,
-    json_compact, kimi_system_note, message_block, open_tag, render_tool_declare, xtml_type,
-    xtml_value,
+    RenderCall, XTML_CLOSE, XTML_EOM, XTML_OPEN, XTML_SEP, close_tag, deep_sort_value,
+    escape_attr_value, json_compact, kimi_system_note, message_block, normalize_tool_arguments,
+    normalize_tool_result_messages, open_tag, parse_arguments_object, render_tool_declare,
+    render_tools_block, tool_call_id_index, xtml_type, xtml_value,
 };
-use polymas::protocol::pyjson::{PyVal, py_loads};
+use polymas::protocol::pyjson::{PyVal, py_dumps, py_loads};
 use serde_json::Value;
 
 const TABLE: &str = "../tools/fixtures/prompt_kimixtml_vectors.json";
@@ -192,5 +193,154 @@ fn xtml_value_and_type_match_ts() {
             "{}",
             c["input"]
         );
+    }
+}
+
+fn triples(v: &Value) -> Vec<(String, String, String)> {
+    v.as_array()
+        .unwrap()
+        .iter()
+        .map(|x| {
+            let a = x.as_array().unwrap();
+            (
+                a[0].as_str().unwrap().to_owned(),
+                a[1].as_str().unwrap().to_owned(),
+                a[2].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn parse_arguments_matches_ts() {
+    let t = table();
+    let cases = arr(&t, "parse");
+    assert!(cases.len() >= 25, "parse 用例被删了（应 ≥25）");
+    for c in cases {
+        let s = c["input"].as_str().unwrap();
+        let got = parse_arguments_object(s);
+        if c["ok"].as_bool().unwrap() {
+            assert_eq!(got.ok(), Some(triples(&c["args"])), "{s:?}");
+        } else {
+            assert!(got.is_err(), "{s:?} 应解析失败");
+        }
+    }
+}
+
+#[test]
+fn normalize_arguments_matches_ts() {
+    let t = table();
+    let cases = arr(&t, "norm");
+    assert!(cases.len() >= 11, "norm 用例被删了（应 ≥11）");
+    for c in cases {
+        let v = load(c["input"].as_str().unwrap());
+        let got = normalize_tool_arguments(&v);
+        if c["ok"].as_bool().unwrap() {
+            let na = got.expect("应成功");
+            assert_eq!(na.args, triples(&c["args"]), "{}", c["input"]);
+            assert_eq!(
+                na.json_block.as_deref(),
+                c["jsonBlock"].as_str(),
+                "{}（jsonBlock）",
+                c["input"]
+            );
+        } else {
+            assert!(got.is_err(), "{} 应报类型错误", c["input"]);
+        }
+    }
+}
+
+#[test]
+fn id_index_matches_ts() {
+    let t = table();
+    let cases = arr(&t, "idIndex");
+    assert!(cases.len() >= 12, "idIndex 用例被删了（应 ≥12）");
+    for c in cases {
+        let v = load(c["input"].as_str().unwrap());
+        let m = tool_call_id_index(&v);
+        let mut got: Vec<(String, u64, Option<String>)> = m
+            .into_iter()
+            .map(|(k, (pos, name))| (k, pos as u64, name))
+            .collect();
+        got.sort_by(|a, b| a.0.cmp(&b.0));
+        let mut want: Vec<(String, u64, Option<String>)> = c["expect"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| {
+                let kv = e.as_array().unwrap();
+                let pos = kv[1].as_array().unwrap()[0].as_u64().unwrap();
+                let name = kv[1].as_array().unwrap()[1].as_str().map(str::to_owned);
+                (kv[0].as_str().unwrap().to_owned(), pos, name)
+            })
+            .collect();
+        want.sort_by(|a, b| a.0.cmp(&b.0));
+        assert_eq!(got, want, "{}", c["input"]);
+    }
+}
+
+#[test]
+fn reorder_matches_ts() {
+    let t = table();
+    let cases = arr(&t, "reorder");
+    assert!(cases.len() >= 11, "reorder 用例被删了（应 ≥11）");
+    for c in cases {
+        let v = load(c["input"].as_str().unwrap());
+        let PyVal::List(msgs) = v else {
+            panic!("reorder 输入应是数组");
+        };
+        let r = normalize_tool_result_messages(&msgs);
+        let got: Vec<String> = r
+            .msgs
+            .iter()
+            .map(|m| py_dumps(m).expect("dumps 不该失败"))
+            .collect();
+        let want: Vec<&str> = c["expect"]["msgs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_str().unwrap())
+            .collect();
+        assert_eq!(got, want, "{}", c["label"]);
+        assert_eq!(
+            r.aligned as i64,
+            c["expect"]["aligned"].as_i64().unwrap(),
+            "{}（aligned）",
+            c["label"]
+        );
+    }
+}
+
+#[test]
+fn tools_block_matches_ts() {
+    let t = table();
+    let cases = arr(&t, "toolsBlock");
+    assert!(cases.len() >= 6, "toolsBlock 用例被删了（应 ≥6）");
+    for c in cases {
+        let v = load(c["calls"].as_str().unwrap());
+        let PyVal::List(items) = v else {
+            panic!("calls 应是数组");
+        };
+        let calls: Vec<RenderCall> = items
+            .iter()
+            .map(|it| {
+                let PyVal::Dict(d) = it else {
+                    panic!("call 应是 dict");
+                };
+                let PyVal::Str(name) = d.get("name").unwrap() else {
+                    panic!("name 应是字符串");
+                };
+                RenderCall {
+                    name: name.clone(),
+                    args: d.get("args").cloned().unwrap_or(PyVal::None),
+                }
+            })
+            .collect();
+        let got = render_tools_block(&calls);
+        if c["ok"].as_bool().unwrap() {
+            assert_eq!(got.ok().as_deref(), c["expect"].as_str(), "{}", c["calls"]);
+        } else {
+            assert!(got.is_err(), "{} 应报类型错误", c["calls"]);
+        }
     }
 }

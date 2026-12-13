@@ -462,5 +462,651 @@
       "input": "[\"🙂\",{\"😀\":1,\"a\":2}]",
       "expect": "[\"🙂\", {\"😀\": 1, \"a\": 2}]"
     }
+  ],
+  "parse": [
+    {
+      "input": "{}",
+      "ok": true,
+      "args": []
+    },
+    {
+      "input": "{ \"a\" : 1 , \"b\" : \"x\" }",
+      "ok": true,
+      "args": [
+        [
+          "a",
+          "number",
+          "1"
+        ],
+        [
+          "b",
+          "string",
+          "x"
+        ]
+      ]
+    },
+    {
+      "input": "{\"a\":1,\"b\":\"x\",\"c\":true,\"d\":null,\"e\":[1,2],\"f\":{\"x\":1}}",
+      "ok": true,
+      "args": [
+        [
+          "a",
+          "number",
+          "1"
+        ],
+        [
+          "b",
+          "string",
+          "x"
+        ],
+        [
+          "c",
+          "boolean",
+          "true"
+        ],
+        [
+          "d",
+          "null",
+          "null"
+        ],
+        [
+          "e",
+          "array",
+          "[1,2]"
+        ],
+        [
+          "f",
+          "object",
+          "{\"x\":1}"
+        ]
+      ]
+    },
+    {
+      "input": "{\"a\":1e2,\"b\":-0,\"c\":1.50,\"d\":-Infinity,\"e\":NaN}",
+      "ok": true,
+      "args": [
+        [
+          "a",
+          "number",
+          "1e2"
+        ],
+        [
+          "b",
+          "number",
+          "-0"
+        ],
+        [
+          "c",
+          "number",
+          "1.50"
+        ],
+        [
+          "d",
+          "number",
+          "-Infinity"
+        ],
+        [
+          "e",
+          "number",
+          "NaN"
+        ]
+      ]
+    },
+    {
+      "input": "{\"a\": [1, 2] ,\"b\": {\"y\": 2}}",
+      "ok": true,
+      "args": [
+        [
+          "a",
+          "array",
+          "[1, 2]"
+        ],
+        [
+          "b",
+          "object",
+          "{\"y\": 2}"
+        ]
+      ]
+    },
+    {
+      "input": "{\"s\":\"line\\nquote\\\"slash\\\\tab\\t\"}",
+      "ok": true,
+      "args": [
+        [
+          "s",
+          "string",
+          "line\nquote\"slash\\tab\t"
+        ]
+      ]
+    },
+    {
+      "input": "{\"u\":\"\\u4e2d\\u6587\"}",
+      "ok": true,
+      "args": [
+        [
+          "u",
+          "string",
+          "中文"
+        ]
+      ]
+    },
+    {
+      "input": "{\"emoji\":\"\\ud83d\\ude00\"}",
+      "ok": true,
+      "args": [
+        [
+          "emoji",
+          "string",
+          "😀"
+        ]
+      ]
+    },
+    {
+      "input": "{\"dup\":1,\"dup\":2}",
+      "ok": true,
+      "args": [
+        [
+          "dup",
+          "number",
+          "1"
+        ],
+        [
+          "dup",
+          "number",
+          "2"
+        ]
+      ]
+    },
+    {
+      "input": "{\"a\":1} trailing ignored",
+      "ok": true,
+      "args": [
+        [
+          "a",
+          "number",
+          "1"
+        ]
+      ]
+    },
+    {
+      "input": "{\"a\":1,\"b\":2}",
+      "ok": true,
+      "args": [
+        [
+          "a",
+          "number",
+          "1"
+        ],
+        [
+          "b",
+          "number",
+          "2"
+        ]
+      ]
+    },
+    {
+      "input": "[]",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "\"x\"",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "{",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "{\"a\" 1}",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "{a:1}",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "{\"a\":1,}",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "{\"a\":}",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "{\"a\":01}",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "{\"a\":1.}",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "{\"a\":.5}",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "{\"a\":\"unterminated}",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "{\"a\":\"bad \\q escape\"}",
+      "ok": false,
+      "args": null
+    },
+    {
+      "input": "{\"a\":\"\\u12\"}",
+      "ok": false,
+      "args": null
+    }
+  ],
+  "norm": [
+    {
+      "input": "null",
+      "ok": true,
+      "args": [],
+      "jsonBlock": null
+    },
+    {
+      "input": "{}",
+      "ok": true,
+      "args": [],
+      "jsonBlock": null
+    },
+    {
+      "input": "{\"a\":1,\"b\":\"x\",\"c\":true,\"d\":null,\"e\":[1,2],\"f\":{\"x\":1}}",
+      "ok": true,
+      "args": [
+        [
+          "a",
+          "number",
+          "1"
+        ],
+        [
+          "b",
+          "string",
+          "x"
+        ],
+        [
+          "c",
+          "boolean",
+          "true"
+        ],
+        [
+          "d",
+          "null",
+          "null"
+        ],
+        [
+          "e",
+          "array",
+          "[1, 2]"
+        ],
+        [
+          "f",
+          "object",
+          "{\"x\": 1}"
+        ]
+      ],
+      "jsonBlock": null
+    },
+    {
+      "input": "\"\"",
+      "ok": true,
+      "args": [],
+      "jsonBlock": null
+    },
+    {
+      "input": "\"not json\"",
+      "ok": true,
+      "args": [],
+      "jsonBlock": "not json"
+    },
+    {
+      "input": "\"[1]\"",
+      "ok": true,
+      "args": [],
+      "jsonBlock": "[1]"
+    },
+    {
+      "input": "\"{\\\"a\\\":1,\\\"b\\\":\\\"x\\\"}\"",
+      "ok": true,
+      "args": [
+        [
+          "a",
+          "number",
+          "1"
+        ],
+        [
+          "b",
+          "string",
+          "x"
+        ]
+      ],
+      "jsonBlock": null
+    },
+    {
+      "input": "\"{\\\"a\\\":1} trailing\"",
+      "ok": true,
+      "args": [
+        [
+          "a",
+          "number",
+          "1"
+        ]
+      ],
+      "jsonBlock": null
+    },
+    {
+      "input": "5",
+      "ok": false,
+      "args": null,
+      "jsonBlock": null
+    },
+    {
+      "input": "[1]",
+      "ok": false,
+      "args": null,
+      "jsonBlock": null
+    },
+    {
+      "input": "true",
+      "ok": false,
+      "args": null,
+      "jsonBlock": null
+    }
+  ],
+  "idIndex": [
+    {
+      "input": "null",
+      "expect": []
+    },
+    {
+      "input": "[]",
+      "expect": []
+    },
+    {
+      "input": "\"x\"",
+      "expect": []
+    },
+    {
+      "input": "[null,5,\"s\"]",
+      "expect": []
+    },
+    {
+      "input": "[{\"id\":\"a\"}]",
+      "expect": [
+        [
+          "a",
+          [
+            1,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "input": "[{\"id\":\"a\"},{\"id\":\"b\"}]",
+      "expect": [
+        [
+          "a",
+          [
+            1,
+            null
+          ]
+        ],
+        [
+          "b",
+          [
+            2,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "input": "[{\"id\":\"a\"},{\"id\":\"a\"}]",
+      "expect": [
+        [
+          "a",
+          [
+            1,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "input": "[{\"id\":null},{\"id\":\"a\"}]",
+      "expect": [
+        [
+          "a",
+          [
+            2,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "input": "[{},{\"id\":\"a\"}]",
+      "expect": [
+        [
+          "a",
+          [
+            2,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "input": "[{\"id\":\"a\",\"function\":{\"name\":\"read\"}}]",
+      "expect": [
+        [
+          "a",
+          [
+            1,
+            "read"
+          ]
+        ]
+      ]
+    },
+    {
+      "input": "[{\"id\":\"a\",\"name\":\"flat\"}]",
+      "expect": [
+        [
+          "a",
+          [
+            1,
+            "flat"
+          ]
+        ]
+      ]
+    },
+    {
+      "input": "[{\"id\":\"a\",\"function\":{}}]",
+      "expect": [
+        [
+          "a",
+          [
+            1,
+            null
+          ]
+        ]
+      ]
+    }
+  ],
+  "reorder": [
+    {
+      "label": "空",
+      "input": "[]",
+      "expect": {
+        "msgs": [],
+        "aligned": 0
+      }
+    },
+    {
+      "label": "普通消息",
+      "input": "[{\"role\":\"user\",\"content\":\"hi\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"user\", \"content\": \"hi\"}"
+        ],
+        "aligned": 0
+      }
+    },
+    {
+      "label": "非 dict",
+      "input": "[\"x\",5,null]",
+      "expect": {
+        "msgs": [
+          "\"x\"",
+          "5",
+          "null"
+        ],
+        "aligned": 0
+      }
+    },
+    {
+      "label": "顺序正确",
+      "input": "[{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"a\",\"function\":{\"name\":\"read\"}},{\"id\":\"b\",\"function\":{\"name\":\"write\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"a\",\"content\":\"1\"},{\"role\":\"tool\",\"tool_call_id\":\"b\",\"content\":\"2\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"tool_calls\": [{\"id\": \"a\", \"function\": {\"name\": \"read\"}}, {\"id\": \"b\", \"function\": {\"name\": \"write\"}}]}",
+          "{\"role\": \"tool\", \"tool_call_id\": \"a\", \"content\": \"1\", \"tool\": \"read\"}",
+          "{\"role\": \"tool\", \"tool_call_id\": \"b\", \"content\": \"2\", \"tool\": \"write\"}"
+        ],
+        "aligned": 2
+      }
+    },
+    {
+      "label": "乱序重排",
+      "input": "[{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"a\",\"function\":{\"name\":\"read\"}},{\"id\":\"b\",\"function\":{\"name\":\"write\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"b\",\"content\":\"2\"},{\"role\":\"tool\",\"tool_call_id\":\"a\",\"content\":\"1\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"tool_calls\": [{\"id\": \"a\", \"function\": {\"name\": \"read\"}}, {\"id\": \"b\", \"function\": {\"name\": \"write\"}}]}",
+          "{\"role\": \"tool\", \"tool_call_id\": \"a\", \"content\": \"1\", \"tool\": \"read\"}",
+          "{\"role\": \"tool\", \"tool_call_id\": \"b\", \"content\": \"2\", \"tool\": \"write\"}"
+        ],
+        "aligned": 2
+      }
+    },
+    {
+      "label": "匹配不全整段不动",
+      "input": "[{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"a\",\"function\":{\"name\":\"read\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"a\",\"content\":\"1\"},{\"role\":\"tool\",\"tool_call_id\":\"zzz\",\"content\":\"2\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"tool_calls\": [{\"id\": \"a\", \"function\": {\"name\": \"read\"}}]}",
+          "{\"role\": \"tool\", \"tool_call_id\": \"a\", \"content\": \"1\"}",
+          "{\"role\": \"tool\", \"tool_call_id\": \"zzz\", \"content\": \"2\"}"
+        ],
+        "aligned": 0
+      }
+    },
+    {
+      "label": "id 回退 + name 对齐",
+      "input": "[{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"a\",\"function\":{\"name\":\"read\"}}]},{\"role\":\"tool\",\"id\":\"a\",\"content\":\"1\",\"name\":\"old\"},{\"role\":\"tool\",\"id\":\"a\",\"content\":\"2\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"tool_calls\": [{\"id\": \"a\", \"function\": {\"name\": \"read\"}}]}",
+          "{\"role\": \"tool\", \"id\": \"a\", \"content\": \"1\", \"name\": \"read\", \"tool\": \"read\"}",
+          "{\"role\": \"tool\", \"id\": \"a\", \"content\": \"2\", \"tool\": \"read\"}"
+        ],
+        "aligned": 2
+      }
+    },
+    {
+      "label": "tool_call_id 存在但为 null",
+      "input": "[{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"a\",\"function\":{\"name\":\"read\"}}]},{\"role\":\"tool\",\"tool_call_id\":null,\"id\":\"a\",\"content\":\"1\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"tool_calls\": [{\"id\": \"a\", \"function\": {\"name\": \"read\"}}]}",
+          "{\"role\": \"tool\", \"tool_call_id\": null, \"id\": \"a\", \"content\": \"1\"}"
+        ],
+        "aligned": 0
+      }
+    },
+    {
+      "label": "重复 id 取首次",
+      "input": "[{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"a\",\"function\":{\"name\":\"first\"}},{\"id\":\"a\",\"function\":{\"name\":\"second\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"a\",\"content\":\"1\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"tool_calls\": [{\"id\": \"a\", \"function\": {\"name\": \"first\"}}, {\"id\": \"a\", \"function\": {\"name\": \"second\"}}]}",
+          "{\"role\": \"tool\", \"tool_call_id\": \"a\", \"content\": \"1\", \"tool\": \"first\"}"
+        ],
+        "aligned": 1
+      }
+    },
+    {
+      "label": "assistant 重设索引",
+      "input": "[{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"a\",\"function\":{\"name\":\"one\"}}]},{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"a\",\"function\":{\"name\":\"two\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"a\",\"content\":\"1\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"tool_calls\": [{\"id\": \"a\", \"function\": {\"name\": \"one\"}}]}",
+          "{\"role\": \"assistant\", \"tool_calls\": [{\"id\": \"a\", \"function\": {\"name\": \"two\"}}]}",
+          "{\"role\": \"tool\", \"tool_call_id\": \"a\", \"content\": \"1\", \"tool\": \"two\"}"
+        ],
+        "aligned": 1
+      }
+    },
+    {
+      "label": "无 tool_calls 的 assistant",
+      "input": "[{\"role\":\"assistant\",\"tool_calls\":[]},{\"role\":\"tool\",\"tool_call_id\":\"a\",\"content\":\"1\"}]",
+      "expect": {
+        "msgs": [
+          "{\"role\": \"assistant\", \"tool_calls\": []}",
+          "{\"role\": \"tool\", \"tool_call_id\": \"a\", \"content\": \"1\"}"
+        ],
+        "aligned": 0
+      }
+    }
+  ],
+  "toolsBlock": [
+    {
+      "calls": "[]",
+      "ok": true,
+      "expect": ""
+    },
+    {
+      "calls": "[{\"name\":\"read\",\"args\":{\"path\":\"/tmp/x\"}}]",
+      "ok": true,
+      "expect": "<|open|>tools<|sep|><|open|>call tool=\"read\" index=\"1\"<|sep|><|open|>argument key=\"path\" type=\"string\"<|sep|>/tmp/x<|close|>argument<|sep|><|close|>call<|sep|><|close|>tools<|sep|>"
+    },
+    {
+      "calls": "[{\"name\":\"write\",\"args\":\"{\\\"path\\\":\\\"x\\\",\\\"content\\\":\\\"y\\\"}\"}]",
+      "ok": true,
+      "expect": "<|open|>tools<|sep|><|open|>call tool=\"write\" index=\"1\"<|sep|><|open|>argument key=\"path\" type=\"string\"<|sep|>x<|close|>argument<|sep|><|open|>argument key=\"content\" type=\"string\"<|sep|>y<|close|>argument<|sep|><|close|>call<|sep|><|close|>tools<|sep|>"
+    },
+    {
+      "calls": "[{\"name\":\"a\",\"args\":null},{\"name\":\"b\",\"args\":\"\"}]",
+      "ok": true,
+      "expect": "<|open|>tools<|sep|><|open|>call tool=\"a\" index=\"1\"<|sep|><|close|>call<|sep|><|open|>call tool=\"b\" index=\"2\"<|sep|><|close|>call<|sep|><|close|>tools<|sep|>"
+    },
+    {
+      "calls": "[{\"name\":\"bad\",\"args\":\"not json\"}]",
+      "ok": true,
+      "expect": "<|open|>tools<|sep|><|open|>call tool=\"bad\" index=\"1\"<|sep|><|open|>json type=\"object\"<|sep|>not json<|close|>json<|sep|><|close|>call<|sep|><|close|>tools<|sep|>"
+    },
+    {
+      "calls": "[{\"name\":\"n\",\"args\":{\"n\":1.5,\"b\":true,\"z\":null,\"l\":[1,2]}}]",
+      "ok": true,
+      "expect": "<|open|>tools<|sep|><|open|>call tool=\"n\" index=\"1\"<|sep|><|open|>argument key=\"n\" type=\"number\"<|sep|>1.5<|close|>argument<|sep|><|open|>argument key=\"b\" type=\"boolean\"<|sep|>true<|close|>argument<|sep|><|open|>argument key=\"z\" type=\"null\"<|sep|>null<|close|>argument<|sep|><|open|>argument key=\"l\" type=\"array\"<|sep|>[1, 2]<|close|>argument<|sep|><|close|>call<|sep|><|close|>tools<|sep|>"
+    }
   ]
 }

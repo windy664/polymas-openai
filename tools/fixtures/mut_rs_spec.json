@@ -1840,6 +1840,134 @@
    "new": "        close_tag(\"message\"),\n        \"\"",
    "why": "message 块缺 EOM ⇒ 消息边界丢失",
    "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-number-lower-e",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "if matches!(self.cur(), Some('e' | 'E')) {",
+   "new": "if matches!(self.cur(), Some('E')) {",
+   "why": "只认大写 E ⇒ 1e2 解析失败",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-number-dot",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        if self.cur() == Some('.') {\n            self.i += 1;\n            if digits(self, self.i) != Some(true) {\n                return self.fail();\n            }",
+   "new": "        if self.cur() == Some('.') {\n            self.i += 1;",
+   "why": "小数点后允许没有数字 ⇒ 1. 被当合法数字",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-surrogate",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "                                let cp = 0x10000 + ((cu - 0xd800) << 10) + (cu2 - 0xdc00);",
+   "new": "                                let cp = cu;",
+   "why": "代理对不合并 ⇒ emoji 变替换字符",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-raw-literal",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            None => s[v_start..v_end].to_owned(),",
+   "new": "            None => String::new(),",
+   "why": "非字符串值不再保留原始 JSON 字面量（1e2 / [1, 2] 全变空）",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-string-quoted",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            Some(d) => d,",
+   "new": "            Some(d) => format!(\"\\\"{d}\\\"\"),",
+   "why": "字符串值被重新加引号 ⇒ 解码后的文本没被用",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-parse-comma",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        if c == Some('}') {\n            break;\n        }\n        if c == Some(',') {\n            continue;\n        }\n        return Err(ArgParseError);",
+   "new": "        if c == Some('}') {\n            break;\n        }\n        if c == Some(',') {\n            break;\n        }\n        return Err(ArgParseError);",
+   "why": "遇到逗号就停 ⇒ 第二个参数起全丢",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-norm-empty",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        PyVal::Str(s) => {\n            if s.is_empty() {",
+   "new": "        PyVal::Str(s) => {\n            if false && s.is_empty() {",
+   "why": "空字符串参数不再视为「无参数」⇒ 退成 <json> 块",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-norm-jsonblock",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "                    json_block: Some(s.clone()),",
+   "new": "                    json_block: None,",
+   "why": "解析失败时不再整块保留原文 ⇒ 参数被静默吞掉",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-norm-dict-type",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": ".map(|(k, v)| (k.clone(), xtml_type(v).to_owned(), xtml_value(v)))",
+   "new": ".map(|(k, v)| (k.clone(), \"string\".to_owned(), xtml_value(v)))",
+   "why": "dict 参数类型全写成 string ⇒ 上游按字符串解析数字/布尔",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-id-position",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        position += 1; // ⚠️ 官方：每个条目都推进位置（没有 id 的也算）",
+   "new": "        position += 2; // ⚠️ 官方：每个条目都推进位置（没有 id 的也算）",
+   "why": "位置步长写成 2 ⇒ tool 消息排序位置全错",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-id-name-source",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        let name_v = match d.get(\"function\") {\n            Some(PyVal::Dict(f)) => f.get(\"name\"),\n            _ => d.get(\"name\"),\n        };",
+   "new": "        let name_v = d.get(\"name\");",
+   "why": "不再从 function.name 取名字 ⇒ OpenAI 形状的工具名全丢",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-id-dup",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        if idx.contains_key(&key) {\n            continue;\n        }",
+   "new": "        if false && idx.contains_key(&key) {\n            continue;\n        }",
+   "why": "重复 id 不再取首次 ⇒ 后一个覆盖前一个",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-reorder-sort",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        run.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));",
+   "new": "        run.sort_by(|a, b| b.0.cmp(&a.0));",
+   "why": "排序反了 ⇒ tool 结果顺序与 tool_calls 相反",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-reorder-unresolved",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "        if unresolved {",
+   "new": "        if false && unresolved {",
+   "why": "匹配不全也照常重排 ⇒ 官方要求整段原样不动",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-tools-jsonblock",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "                s.push_str(&append_text(&j));",
+   "new": "                s.push_str(&append_text(&j[..0]));",
+   "why": "<json> 块正文被清空 ⇒ 解析失败的参数原文丢了",
+   "test": "prompt_kimixtml_vectors"
+  },
+  {
+   "label": "kx2-tools-index",
+   "file": "rs/src/prompt/kimixtml.rs",
+   "old": "            &[(\"tool\", &c.name), (\"index\", &index.to_string())],",
+   "new": "            &[(\"tool\", &c.name), (\"index\", \"1\")],",
+   "why": "index 恒为 1 ⇒ 多调用时上游分不清哪个结果属于哪个",
+   "test": "prompt_kimixtml_vectors"
   }
  ]
 }
