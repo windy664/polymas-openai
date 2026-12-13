@@ -32,8 +32,8 @@ const label = [undefined, null, 0, 1, 4, 5, -1, -5, "1", 1.9, "x"].map((v) => ({
 }));
 const newStats = dumps(s.newStats());
 const defaultPath = [
-  {}, { POLYMAS_SPEED_FILE: "/tmp/a.json" }, { POLYMAS_SPEED_FILE: "  /tmp/b.json  " },
-  { POLYMAS_SPEED_FILE: "" },
+  { POLYMAS_SPEED_FILE: "/tmp/a.json" }, { POLYMAS_SPEED_FILE: "  /tmp/b.json  " },
+  // ⚠️ 不放 {} / {POLYMAS_SPEED_FILE:""}：会退到**宿主机 HOME** ⇒ 期望表随机器变
 ].map((env) => ({ env, expect: (() => { try { return s.defaultPath(env); }
   catch (e) { return "ERR:" + e.message; } })() }));
 const enabled = [{}, { POLYMAS_AUTO_SPEED: "0" }, { POLYMAS_AUTO_SPEED: " 0 " },

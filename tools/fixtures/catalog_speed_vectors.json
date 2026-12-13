@@ -118,10 +118,6 @@
   "newStats": "{\"n\": 0, \"ok\": 0, \"tool_ok\": 0, \"ema\": 0.0, \"last\": 0.0, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 0.0, \"buckets\": {}}",
   "defaultPath": [
     {
-      "env": {},
-      "expect": "/home/torin/.local/share/polymas-openai/speed.json"
-    },
-    {
       "env": {
         "POLYMAS_SPEED_FILE": "/tmp/a.json"
       },
@@ -132,12 +128,6 @@
         "POLYMAS_SPEED_FILE": "  /tmp/b.json  "
       },
       "expect": "/tmp/b.json"
-    },
-    {
-      "env": {
-        "POLYMAS_SPEED_FILE": ""
-      },
-      "expect": "/home/torin/.local/share/polymas-openai/speed.json"
     }
   ],
   "enabled": [
