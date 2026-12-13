@@ -1,0 +1,1615 @@
+{
+  "bucket": [
+    {
+      "input": "null",
+      "expect": 0
+    },
+    {
+      "input": "null",
+      "expect": 0
+    },
+    {
+      "input": "0",
+      "expect": 0
+    },
+    {
+      "input": "1",
+      "expect": 0
+    },
+    {
+      "input": "9999",
+      "expect": 0
+    },
+    {
+      "input": "10000",
+      "expect": 1
+    },
+    {
+      "input": "59999",
+      "expect": 1
+    },
+    {
+      "input": "60000",
+      "expect": 2
+    },
+    {
+      "input": "149999",
+      "expect": 2
+    },
+    {
+      "input": "150000",
+      "expect": 3
+    },
+    {
+      "input": "200000",
+      "expect": 3
+    },
+    {
+      "input": "\"70000\"",
+      "expect": 2
+    },
+    {
+      "input": "\"x\"",
+      "expect": 0
+    },
+    {
+      "input": "true",
+      "expect": 0
+    },
+    {
+      "input": "false",
+      "expect": 0
+    },
+    {
+      "input": "1.9",
+      "expect": 0
+    },
+    {
+      "input": "\"1e400\"",
+      "expect": 0
+    }
+  ],
+  "label": [
+    {
+      "input": "null",
+      "expect": "None"
+    },
+    {
+      "input": "null",
+      "expect": "None"
+    },
+    {
+      "input": "0",
+      "expect": "<1万字"
+    },
+    {
+      "input": "1",
+      "expect": "1-6万字"
+    },
+    {
+      "input": "4",
+      "expect": "4"
+    },
+    {
+      "input": "5",
+      "expect": "5"
+    },
+    {
+      "input": "-1",
+      "expect": "≥15万字"
+    },
+    {
+      "input": "-5",
+      "expect": "-5"
+    },
+    {
+      "input": "\"1\"",
+      "expect": "1-6万字"
+    },
+    {
+      "input": "1.9",
+      "expect": "1-6万字"
+    },
+    {
+      "input": "\"x\"",
+      "expect": "x"
+    }
+  ],
+  "newStats": "{\"n\": 0, \"ok\": 0, \"tool_ok\": 0, \"ema\": 0.0, \"last\": 0.0, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 0.0, \"buckets\": {}}",
+  "defaultPath": [
+    {
+      "env": {},
+      "expect": "/home/torin/.local/share/polymas-openai/speed.json"
+    },
+    {
+      "env": {
+        "POLYMAS_SPEED_FILE": "/tmp/a.json"
+      },
+      "expect": "/tmp/a.json"
+    },
+    {
+      "env": {
+        "POLYMAS_SPEED_FILE": "  /tmp/b.json  "
+      },
+      "expect": "/tmp/b.json"
+    },
+    {
+      "env": {
+        "POLYMAS_SPEED_FILE": ""
+      },
+      "expect": "/home/torin/.local/share/polymas-openai/speed.json"
+    }
+  ],
+  "enabled": [
+    {
+      "env": {},
+      "expect": false
+    },
+    {
+      "env": {
+        "POLYMAS_AUTO_SPEED": "0"
+      },
+      "expect": false
+    },
+    {
+      "env": {
+        "POLYMAS_AUTO_SPEED": " 0 "
+      },
+      "expect": false
+    },
+    {
+      "env": {
+        "POLYMAS_AUTO_SPEED": "1"
+      },
+      "expect": true
+    },
+    {
+      "env": {
+        "POLYMAS_AUTO_SPEED": "x"
+      },
+      "expect": true
+    }
+  ],
+  "scenarios": [
+    {
+      "label": "record 基本",
+      "ops": [
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": 2,
+          "prompt": 5000
+        },
+        {
+          "op": "snapshot"
+        },
+        {
+          "op": "bucketStats"
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "snapshot",
+          "ok": true,
+          "expect": "{\"m\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 1.0, \"buckets\": {\"0\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 2.0, \"buckets\": {}}}}}"
+        },
+        {
+          "op": "bucketStats",
+          "ok": true,
+          "expect": "{\"m\": {\"0\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 2.0, \"buckets\": {}}}}"
+        }
+      ],
+      "file": "{\n  \"saved_at\": 3.0,\n  \"stats\": {\n    \"m\": {\n      \"n\": 1,\n      \"ok\": 1,\n      \"tool_ok\": 1,\n      \"ema\": 0.6,\n      \"last\": 2.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 1.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 1,\n          \"ok\": 1,\n          \"tool_ok\": 1,\n          \"ema\": 0.6,\n          \"last\": 2.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 2.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 3.0, \"stats\": {\"m\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 1.0, \"buckets\": {\"0\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 2.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 3,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "record 分桶+多模型",
+      "ops": [
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": 1,
+          "prompt": 5000
+        },
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": 3,
+          "prompt": 70000
+        },
+        {
+          "op": "record",
+          "model": "n",
+          "seconds": 2,
+          "ok": false,
+          "tool": true,
+          "prompt": 200000
+        },
+        {
+          "op": "snapshot"
+        },
+        {
+          "op": "bucketStats"
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "snapshot",
+          "ok": true,
+          "expect": "{\"m\": {\"n\": 2, \"ok\": 2, \"tool_ok\": 2, \"ema\": 1.1099999999999999, \"last\": 3.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 4.0, \"buckets\": {\"0\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.3, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 2.0, \"buckets\": {}}, \"2\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.8999999999999999, \"last\": 3.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 5.0, \"buckets\": {}}}}, \"n\": {\"n\": 1, \"ok\": 0, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": false, \"last_tool_ok\": true, \"ts\": 7.0, \"buckets\": {\"3\": {\"n\": 1, \"ok\": 0, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": false, \"last_tool_ok\": true, \"ts\": 8.0, \"buckets\": {}}}}}"
+        },
+        {
+          "op": "bucketStats",
+          "ok": true,
+          "expect": "{\"m\": {\"0\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.3, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 2.0, \"buckets\": {}}, \"2\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.8999999999999999, \"last\": 3.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 5.0, \"buckets\": {}}}, \"n\": {\"3\": {\"n\": 1, \"ok\": 0, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": false, \"last_tool_ok\": true, \"ts\": 8.0, \"buckets\": {}}}}"
+        }
+      ],
+      "file": "{\n  \"saved_at\": 9.0,\n  \"stats\": {\n    \"m\": {\n      \"n\": 2,\n      \"ok\": 2,\n      \"tool_ok\": 2,\n      \"ema\": 1.1099999999999999,\n      \"last\": 3.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 4.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 1,\n          \"ok\": 1,\n          \"tool_ok\": 1,\n          \"ema\": 0.3,\n          \"last\": 1.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 2.0,\n          \"buckets\": {}\n        },\n        \"2\": {\n          \"n\": 1,\n          \"ok\": 1,\n          \"tool_ok\": 1,\n          \"ema\": 0.8999999999999999,\n          \"last\": 3.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 5.0,\n          \"buckets\": {}\n        }\n      }\n    },\n    \"n\": {\n      \"n\": 1,\n      \"ok\": 0,\n      \"tool_ok\": 1,\n      \"ema\": 0.6,\n      \"last\": 2.0,\n      \"last_ok\": false,\n      \"last_tool_ok\": true,\n      \"ts\": 7.0,\n      \"buckets\": {\n        \"3\": {\n          \"n\": 1,\n          \"ok\": 0,\n          \"tool_ok\": 1,\n          \"ema\": 0.6,\n          \"last\": 2.0,\n          \"last_ok\": false,\n          \"last_tool_ok\": true,\n          \"ts\": 8.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 9.0, \"stats\": {\"m\": {\"n\": 2, \"ok\": 2, \"tool_ok\": 2, \"ema\": 1.1099999999999999, \"last\": 3.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 4.0, \"buckets\": {\"0\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.3, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 2.0, \"buckets\": {}}, \"2\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.8999999999999999, \"last\": 3.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 5.0, \"buckets\": {}}}}, \"n\": {\"n\": 1, \"ok\": 0, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": false, \"last_tool_ok\": true, \"ts\": 7.0, \"buckets\": {\"3\": {\"n\": 1, \"ok\": 0, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": false, \"last_tool_ok\": true, \"ts\": 8.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 9,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "record 字符串秒/坏秒/空模型",
+      "ops": [
+        {
+          "op": "record",
+          "model": " m ",
+          "seconds": "1.5",
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": "bad",
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": 2,
+          "ok": false,
+          "tool": false,
+          "prompt": 0
+        },
+        {
+          "op": "snapshot"
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "snapshot",
+          "ok": true,
+          "expect": "{\"m\": {\"n\": 2, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.9149999999999999, \"last\": 2.0, \"last_ok\": false, \"last_tool_ok\": false, \"ts\": 4.0, \"buckets\": {\"0\": {\"n\": 2, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.9149999999999999, \"last\": 2.0, \"last_ok\": false, \"last_tool_ok\": false, \"ts\": 5.0, \"buckets\": {}}}}}"
+        }
+      ],
+      "file": "{\n  \"saved_at\": 6.0,\n  \"stats\": {\n    \"m\": {\n      \"n\": 2,\n      \"ok\": 1,\n      \"tool_ok\": 1,\n      \"ema\": 0.9149999999999999,\n      \"last\": 2.0,\n      \"last_ok\": false,\n      \"last_tool_ok\": false,\n      \"ts\": 4.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 2,\n          \"ok\": 1,\n          \"tool_ok\": 1,\n          \"ema\": 0.9149999999999999,\n          \"last\": 2.0,\n          \"last_ok\": false,\n          \"last_tool_ok\": false,\n          \"ts\": 5.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 6.0, \"stats\": {\"m\": {\"n\": 2, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.9149999999999999, \"last\": 2.0, \"last_ok\": false, \"last_tool_ok\": false, \"ts\": 4.0, \"buckets\": {\"0\": {\"n\": 2, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.9149999999999999, \"last\": 2.0, \"last_ok\": false, \"last_tool_ok\": false, \"ts\": 5.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 6,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "record buckets 非 dict",
+      "ops": [
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "prewriteText",
+          "text": "{\"saved_at\": 1, \"stats\": {\"m\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": \"x\"}}}"
+        },
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": 2,
+          "prompt": 0
+        },
+        {
+          "op": "snapshot"
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "prewrite",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": false,
+          "expect": null,
+          "pyName": "AttributeError",
+          "message": "object has no attribute 'setdefault'"
+        },
+        {
+          "op": "snapshot",
+          "ok": true,
+          "expect": "{\"m\": {\"n\": 2, \"ok\": 2, \"tool_ok\": 1, \"ema\": 1.2999999999999998, \"last\": 2.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 4.0, \"buckets\": \"x\"}}"
+        }
+      ],
+      "file": "{\"saved_at\": 1, \"stats\": {\"m\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": \"x\"}}}",
+      "parsedFile": "{\"saved_at\": 1, \"stats\": {\"m\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": \"x\"}}}",
+      "callCounts": {
+        "now": 4,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "rank 无实测走静态",
+      "ops": [
+        {
+          "op": "rank",
+          "codes": [
+            "a",
+            "b",
+            "c"
+          ],
+          "static": [
+            "c",
+            "a"
+          ]
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "rank",
+          "ok": true,
+          "expect": "[\"c\", \"a\", \"b\"]"
+        }
+      ],
+      "file": null,
+      "parsedFile": null,
+      "callCounts": {
+        "now": 0,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "rank 过滤/去重",
+      "ops": [
+        {
+          "op": "rank",
+          "codes": [
+            "a",
+            "a",
+            "",
+            "b"
+          ],
+          "static": [
+            "b",
+            "z",
+            "a"
+          ]
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "rank",
+          "ok": true,
+          "expect": "[\"b\", \"a\"]"
+        }
+      ],
+      "file": null,
+      "parsedFile": null,
+      "callCounts": {
+        "now": 0,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "rank 该桶没样本退回静态",
+      "ops": [
+        {
+          "op": "record",
+          "model": "b",
+          "seconds": 1,
+          "prompt": 5000
+        },
+        {
+          "op": "record",
+          "model": "b",
+          "seconds": 1,
+          "prompt": 5000
+        },
+        {
+          "op": "record",
+          "model": "b",
+          "seconds": 1,
+          "prompt": 5000
+        },
+        {
+          "op": "rank",
+          "codes": [
+            "a",
+            "b"
+          ],
+          "static": [
+            "a",
+            "b"
+          ],
+          "prompt": 70000
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "rank",
+          "ok": true,
+          "expect": "[\"a\", \"b\"]"
+        }
+      ],
+      "file": "{\n  \"saved_at\": 9.0,\n  \"stats\": {\n    \"b\": {\n      \"n\": 3,\n      \"ok\": 3,\n      \"tool_ok\": 3,\n      \"ema\": 0.657,\n      \"last\": 1.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 7.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 3,\n          \"ok\": 3,\n          \"tool_ok\": 3,\n          \"ema\": 0.657,\n          \"last\": 1.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 8.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 9.0, \"stats\": {\"b\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 7.0, \"buckets\": {\"0\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 8.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 9,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "rank 按成功率/EMA",
+      "ops": [
+        {
+          "op": "record",
+          "model": "slow",
+          "seconds": 10,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "slow",
+          "seconds": 10,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "slow",
+          "seconds": 10,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "bad",
+          "seconds": 1,
+          "ok": false,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "bad",
+          "seconds": 1,
+          "ok": false,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "bad",
+          "seconds": 1,
+          "ok": false,
+          "prompt": 0
+        },
+        {
+          "op": "rank",
+          "codes": [
+            "slow",
+            "bad"
+          ],
+          "static": [
+            "bad",
+            "slow"
+          ],
+          "prompt": 0
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "rank",
+          "ok": true,
+          "expect": "[\"slow\", \"bad\"]"
+        }
+      ],
+      "file": "{\n  \"saved_at\": 18.0,\n  \"stats\": {\n    \"slow\": {\n      \"n\": 3,\n      \"ok\": 3,\n      \"tool_ok\": 3,\n      \"ema\": 6.569999999999999,\n      \"last\": 10.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 7.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 3,\n          \"ok\": 3,\n          \"tool_ok\": 3,\n          \"ema\": 6.569999999999999,\n          \"last\": 10.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 8.0,\n          \"buckets\": {}\n        }\n      }\n    },\n    \"bad\": {\n      \"n\": 3,\n      \"ok\": 0,\n      \"tool_ok\": 0,\n      \"ema\": 0.657,\n      \"last\": 1.0,\n      \"last_ok\": false,\n      \"last_tool_ok\": false,\n      \"ts\": 16.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 3,\n          \"ok\": 0,\n          \"tool_ok\": 0,\n          \"ema\": 0.657,\n          \"last\": 1.0,\n          \"last_ok\": false,\n          \"last_tool_ok\": false,\n          \"ts\": 17.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 18.0, \"stats\": {\"slow\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 6.569999999999999, \"last\": 10.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 7.0, \"buckets\": {\"0\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 6.569999999999999, \"last\": 10.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 8.0, \"buckets\": {}}}}, \"bad\": {\"n\": 3, \"ok\": 0, \"tool_ok\": 0, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": false, \"last_tool_ok\": false, \"ts\": 16.0, \"buckets\": {\"0\": {\"n\": 3, \"ok\": 0, \"tool_ok\": 0, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": false, \"last_tool_ok\": false, \"ts\": 17.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 18,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "rank ema null 多候选抛",
+      "ops": [
+        {
+          "op": "prewriteText",
+          "text": "{\"saved_at\": 1, \"stats\": {\"a\": {\"n\": 5, \"ok\": 5, \"tool_ok\": 0, \"ema\": null, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}, \"b\": {\"n\": 5, \"ok\": 5, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}}}"
+        },
+        {
+          "op": "rank",
+          "codes": [
+            "a",
+            "b"
+          ],
+          "static": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "prewrite",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "rank",
+          "ok": false,
+          "expect": null,
+          "pyName": "TypeError",
+          "message": "'<' not supported between instances of 'int' and 'NoneType'"
+        }
+      ],
+      "file": "{\"saved_at\": 1, \"stats\": {\"a\": {\"n\": 5, \"ok\": 5, \"tool_ok\": 0, \"ema\": null, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}, \"b\": {\"n\": 5, \"ok\": 5, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}}}",
+      "parsedFile": "{\"saved_at\": 1, \"stats\": {\"a\": {\"n\": 5, \"ok\": 5, \"tool_ok\": 0, \"ema\": null, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}, \"b\": {\"n\": 5, \"ok\": 5, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}}}",
+      "callCounts": {
+        "now": 0,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "rank ema NaN 稳定",
+      "ops": [
+        {
+          "op": "prewriteText",
+          "text": "{\"saved_at\": 1, \"stats\": {\"a\": {\"n\": 5, \"ok\": 5, \"tool_ok\": 0, \"ema\": NaN, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}, \"b\": {\"n\": 5, \"ok\": 5, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}}}"
+        },
+        {
+          "op": "rank",
+          "codes": [
+            "a",
+            "b"
+          ],
+          "static": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "prewriteText",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "rank",
+          "ok": true,
+          "expect": "[\"a\", \"b\"]"
+        }
+      ],
+      "file": "{\"saved_at\": 1, \"stats\": {\"a\": {\"n\": 5, \"ok\": 5, \"tool_ok\": 0, \"ema\": NaN, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}, \"b\": {\"n\": 5, \"ok\": 5, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}}}",
+      "parsedFile": "{\"saved_at\": 1, \"stats\": {\"a\": {\"n\": 5, \"ok\": 5, \"tool_ok\": 0, \"ema\": NaN, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}, \"b\": {\"n\": 5, \"ok\": 5, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}}}",
+      "callCounts": {
+        "now": 0,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "pick 冷启动不探索",
+      "ops": [
+        {
+          "op": "pick",
+          "codes": [
+            "a",
+            "b"
+          ],
+          "static": [
+            "b"
+          ],
+          "random": [
+            0
+          ]
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "pick",
+          "ok": true,
+          "expect": "\"b\""
+        }
+      ],
+      "file": null,
+      "parsedFile": null,
+      "callCounts": {
+        "now": 0,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "pick 探索挑未实测",
+      "ops": [
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "pick",
+          "codes": [
+            "a",
+            "b",
+            "c"
+          ],
+          "static": [
+            "a"
+          ],
+          "random": [
+            0
+          ],
+          "randints": []
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "pick",
+          "ok": true,
+          "expect": "\"b\""
+        }
+      ],
+      "file": "{\n  \"saved_at\": 9.0,\n  \"stats\": {\n    \"a\": {\n      \"n\": 3,\n      \"ok\": 3,\n      \"tool_ok\": 3,\n      \"ema\": 0.657,\n      \"last\": 1.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 7.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 3,\n          \"ok\": 3,\n          \"tool_ok\": 3,\n          \"ema\": 0.657,\n          \"last\": 1.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 8.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 9.0, \"stats\": {\"a\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 7.0, \"buckets\": {\"0\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 8.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 9,
+        "random": 0,
+        "randint": [
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "label": "pick 探索无未实测",
+      "ops": [
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "pick",
+          "codes": [
+            "a"
+          ],
+          "static": [
+            "a"
+          ],
+          "random": [
+            0
+          ]
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "pick",
+          "ok": true,
+          "expect": "\"a\""
+        }
+      ],
+      "file": "{\n  \"saved_at\": 9.0,\n  \"stats\": {\n    \"a\": {\n      \"n\": 3,\n      \"ok\": 3,\n      \"tool_ok\": 3,\n      \"ema\": 0.657,\n      \"last\": 1.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 7.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 3,\n          \"ok\": 3,\n          \"tool_ok\": 3,\n          \"ema\": 0.657,\n          \"last\": 1.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 8.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 9.0, \"stats\": {\"a\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 7.0, \"buckets\": {\"0\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 8.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 9,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "pick toolFloor",
+      "ops": [
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "tool": false,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "tool": false,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "tool": false,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "b",
+          "seconds": 5,
+          "tool": true,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "b",
+          "seconds": 5,
+          "tool": true,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "b",
+          "seconds": 5,
+          "tool": true,
+          "prompt": 0
+        },
+        {
+          "op": "pick",
+          "codes": [
+            "a",
+            "b"
+          ],
+          "static": [
+            "a",
+            "b"
+          ],
+          "toolFloor": 0.5
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "pick",
+          "ok": true,
+          "expect": "\"b\""
+        }
+      ],
+      "file": "{\n  \"saved_at\": 18.0,\n  \"stats\": {\n    \"a\": {\n      \"n\": 3,\n      \"ok\": 3,\n      \"tool_ok\": 0,\n      \"ema\": 0.657,\n      \"last\": 1.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": false,\n      \"ts\": 7.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 3,\n          \"ok\": 3,\n          \"tool_ok\": 0,\n          \"ema\": 0.657,\n          \"last\": 1.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": false,\n          \"ts\": 8.0,\n          \"buckets\": {}\n        }\n      }\n    },\n    \"b\": {\n      \"n\": 3,\n      \"ok\": 3,\n      \"tool_ok\": 3,\n      \"ema\": 3.2849999999999997,\n      \"last\": 5.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 16.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 3,\n          \"ok\": 3,\n          \"tool_ok\": 3,\n          \"ema\": 3.2849999999999997,\n          \"last\": 5.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 17.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 18.0, \"stats\": {\"a\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 0, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 7.0, \"buckets\": {\"0\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 0, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 8.0, \"buckets\": {}}}}, \"b\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 3.2849999999999997, \"last\": 5.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 16.0, \"buckets\": {\"0\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 3.2849999999999997, \"last\": 5.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 17.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 18,
+        "random": 1,
+        "randint": []
+      }
+    },
+    {
+      "label": "record 缺 ema 第二次抛",
+      "ops": [
+        {
+          "op": "prewriteText",
+          "text": "{\"saved_at\": 1, \"stats\": {\"m\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 0, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}}}"
+        },
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": 2,
+          "prompt": 0
+        },
+        {
+          "op": "snapshot"
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "prewriteText",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": false,
+          "expect": null,
+          "pyName": "KeyError",
+          "message": "'ema'"
+        },
+        {
+          "op": "snapshot",
+          "ok": true,
+          "expect": "{\"m\": {\"n\": 2, \"ok\": 2, \"tool_ok\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1.0, \"buckets\": {}}}"
+        }
+      ],
+      "file": "{\"saved_at\": 1, \"stats\": {\"m\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 0, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}}}",
+      "parsedFile": "{\"saved_at\": 1, \"stats\": {\"m\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 0, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}}}",
+      "callCounts": {
+        "now": 1,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "rank 成功率恰好等于门槛",
+      "ops": [
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "ok": false,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "b",
+          "seconds": 5,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "b",
+          "seconds": 5,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "b",
+          "seconds": 5,
+          "prompt": 0
+        },
+        {
+          "op": "rank",
+          "codes": [
+            "b",
+            "a"
+          ],
+          "static": [
+            "b",
+            "a"
+          ],
+          "prompt": 0
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "rank",
+          "ok": true,
+          "expect": "[\"a\", \"b\"]"
+        }
+      ],
+      "file": "{\n  \"saved_at\": 24.0,\n  \"stats\": {\n    \"a\": {\n      \"n\": 5,\n      \"ok\": 4,\n      \"tool_ok\": 4,\n      \"ema\": 0.8319300000000001,\n      \"last\": 1.0,\n      \"last_ok\": false,\n      \"last_tool_ok\": false,\n      \"ts\": 13.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 5,\n          \"ok\": 4,\n          \"tool_ok\": 4,\n          \"ema\": 0.8319300000000001,\n          \"last\": 1.0,\n          \"last_ok\": false,\n          \"last_tool_ok\": false,\n          \"ts\": 14.0,\n          \"buckets\": {}\n        }\n      }\n    },\n    \"b\": {\n      \"n\": 3,\n      \"ok\": 3,\n      \"tool_ok\": 3,\n      \"ema\": 3.2849999999999997,\n      \"last\": 5.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 22.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 3,\n          \"ok\": 3,\n          \"tool_ok\": 3,\n          \"ema\": 3.2849999999999997,\n          \"last\": 5.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 23.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 24.0, \"stats\": {\"a\": {\"n\": 5, \"ok\": 4, \"tool_ok\": 4, \"ema\": 0.8319300000000001, \"last\": 1.0, \"last_ok\": false, \"last_tool_ok\": false, \"ts\": 13.0, \"buckets\": {\"0\": {\"n\": 5, \"ok\": 4, \"tool_ok\": 4, \"ema\": 0.8319300000000001, \"last\": 1.0, \"last_ok\": false, \"last_tool_ok\": false, \"ts\": 14.0, \"buckets\": {}}}}, \"b\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 3.2849999999999997, \"last\": 5.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 22.0, \"buckets\": {\"0\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 3.2849999999999997, \"last\": 5.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 23.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 24,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "pick 四个未实测 randint 上界",
+      "ops": [
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "pick",
+          "codes": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "static": [
+            "a"
+          ],
+          "random": [
+            0
+          ],
+          "randints": []
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "pick",
+          "ok": true,
+          "expect": "\"b\""
+        }
+      ],
+      "file": "{\n  \"saved_at\": 9.0,\n  \"stats\": {\n    \"a\": {\n      \"n\": 3,\n      \"ok\": 3,\n      \"tool_ok\": 3,\n      \"ema\": 0.657,\n      \"last\": 1.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 7.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 3,\n          \"ok\": 3,\n          \"tool_ok\": 3,\n          \"ema\": 0.657,\n          \"last\": 1.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 8.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 9.0, \"stats\": {\"a\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 7.0, \"buckets\": {\"0\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 8.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 9,
+        "random": 0,
+        "randint": [
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "label": "save 与磁盘合并",
+      "ops": [
+        {
+          "op": "prewriteText",
+          "text": "{\"saved_at\": 1, \"stats\": {\"m\": {\"n\": 9, \"ok\": 9, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 9, \"buckets\": {}}}}"
+        },
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": 2,
+          "prompt": 0
+        },
+        {
+          "op": "snapshot"
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "prewrite",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "snapshot",
+          "ok": true,
+          "expect": "{\"m\": {\"n\": 10, \"ok\": 10, \"tool_ok\": 1, \"ema\": 1.2999999999999998, \"last\": 2.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 1.0, \"buckets\": {\"0\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 2.0, \"buckets\": {}}}}}"
+        }
+      ],
+      "file": "{\n  \"saved_at\": 3.0,\n  \"stats\": {\n    \"m\": {\n      \"n\": 10,\n      \"ok\": 10,\n      \"tool_ok\": 1,\n      \"ema\": 1.2999999999999998,\n      \"last\": 2.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 1.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 1,\n          \"ok\": 1,\n          \"tool_ok\": 1,\n          \"ema\": 0.6,\n          \"last\": 2.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 2.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 3.0, \"stats\": {\"m\": {\"n\": 10, \"ok\": 10, \"tool_ok\": 1, \"ema\": 1.2999999999999998, \"last\": 2.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 1.0, \"buckets\": {\"0\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 2.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 3,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "save 外部进程更新",
+      "ops": [
+        {
+          "op": "externalWriteText",
+          "text": "{\"saved_at\": 1, \"stats\": {\"m\": {\"n\": 9, \"ok\": 9, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 9, \"buckets\": {}}}}"
+        },
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": 2,
+          "prompt": 0
+        },
+        {
+          "op": "snapshot"
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "externalWrite",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "snapshot",
+          "ok": true,
+          "expect": "{\"m\": {\"n\": 9, \"ok\": 9, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 9, \"buckets\": {\"0\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 2.0, \"buckets\": {}}}}}"
+        }
+      ],
+      "file": "{\n  \"saved_at\": 3.0,\n  \"stats\": {\n    \"m\": {\n      \"n\": 9,\n      \"ok\": 9,\n      \"tool_ok\": 0,\n      \"ema\": 1,\n      \"last\": 1,\n      \"last_ok\": true,\n      \"last_tool_ok\": false,\n      \"ts\": 9,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 1,\n          \"ok\": 1,\n          \"tool_ok\": 1,\n          \"ema\": 0.6,\n          \"last\": 2.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 2.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 3.0, \"stats\": {\"m\": {\"n\": 9, \"ok\": 9, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 9, \"buckets\": {\"0\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.6, \"last\": 2.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 2.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 3,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "merge 键序",
+      "ops": [
+        {
+          "op": "externalWriteText",
+          "text": "{\"saved_at\": 1, \"stats\": {\"aaa\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}}}"
+        },
+        {
+          "op": "record",
+          "model": "zzz",
+          "seconds": 1,
+          "prompt": 0
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "externalWrite",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        }
+      ],
+      "file": "{\n  \"saved_at\": 3.0,\n  \"stats\": {\n    \"aaa\": {\n      \"n\": 1,\n      \"ok\": 1,\n      \"tool_ok\": 0,\n      \"ema\": 1,\n      \"last\": 1,\n      \"last_ok\": true,\n      \"last_tool_ok\": false,\n      \"ts\": 1,\n      \"buckets\": {}\n    },\n    \"zzz\": {\n      \"n\": 1,\n      \"ok\": 1,\n      \"tool_ok\": 1,\n      \"ema\": 0.3,\n      \"last\": 1.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 1.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 1,\n          \"ok\": 1,\n          \"tool_ok\": 1,\n          \"ema\": 0.3,\n          \"last\": 1.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 2.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 3.0, \"stats\": {\"aaa\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 1, \"buckets\": {}}, \"zzz\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.3, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 1.0, \"buckets\": {\"0\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.3, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 2.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 3,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "merge 逐桶",
+      "ops": [
+        {
+          "op": "externalWriteText",
+          "text": "{\"saved_at\": 1, \"stats\": {\"m\": {\"n\": 9, \"ok\": 9, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 9, \"buckets\": {\"0\": {\"n\": 9, \"ok\": 9, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 9, \"buckets\": {}}}}}}"
+        },
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": 1,
+          "prompt": 70000
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "externalWrite",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        }
+      ],
+      "file": "{\n  \"saved_at\": 3.0,\n  \"stats\": {\n    \"m\": {\n      \"n\": 9,\n      \"ok\": 9,\n      \"tool_ok\": 0,\n      \"ema\": 1,\n      \"last\": 1,\n      \"last_ok\": true,\n      \"last_tool_ok\": false,\n      \"ts\": 9,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 9,\n          \"ok\": 9,\n          \"tool_ok\": 0,\n          \"ema\": 1,\n          \"last\": 1,\n          \"last_ok\": true,\n          \"last_tool_ok\": false,\n          \"ts\": 9,\n          \"buckets\": {}\n        },\n        \"2\": {\n          \"n\": 1,\n          \"ok\": 1,\n          \"tool_ok\": 1,\n          \"ema\": 0.3,\n          \"last\": 1.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 2.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 3.0, \"stats\": {\"m\": {\"n\": 9, \"ok\": 9, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 9, \"buckets\": {\"0\": {\"n\": 9, \"ok\": 9, \"tool_ok\": 0, \"ema\": 1, \"last\": 1, \"last_ok\": true, \"last_tool_ok\": false, \"ts\": 9, \"buckets\": {}}, \"2\": {\"n\": 1, \"ok\": 1, \"tool_ok\": 1, \"ema\": 0.3, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 2.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 3,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "record 统计值非 dict",
+      "ops": [
+        {
+          "op": "injectStats",
+          "model": "m",
+          "value": "x"
+        },
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": 1,
+          "prompt": 0
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "injectStats",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": false,
+          "expect": null,
+          "pyName": "AttributeError",
+          "message": "object has no attribute 'get'"
+        }
+      ],
+      "file": null,
+      "parsedFile": null,
+      "callCounts": {
+        "now": 0,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "pickWith 开关关",
+      "ops": [
+        {
+          "op": "record",
+          "model": "b",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "b",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "b",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "pickWith",
+          "codes": [
+            "b",
+            "a"
+          ],
+          "static": [
+            "a",
+            "b"
+          ],
+          "env": {}
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "pickWith",
+          "ok": true,
+          "expect": "\"a\""
+        }
+      ],
+      "file": "{\n  \"saved_at\": 9.0,\n  \"stats\": {\n    \"b\": {\n      \"n\": 3,\n      \"ok\": 3,\n      \"tool_ok\": 3,\n      \"ema\": 0.657,\n      \"last\": 1.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 7.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 3,\n          \"ok\": 3,\n          \"tool_ok\": 3,\n          \"ema\": 0.657,\n          \"last\": 1.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 8.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 9.0, \"stats\": {\"b\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 7.0, \"buckets\": {\"0\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 8.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 9,
+        "random": 0,
+        "randint": []
+      }
+    },
+    {
+      "label": "pickWith 开关开",
+      "ops": [
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "record",
+          "model": "a",
+          "seconds": 1,
+          "prompt": 0
+        },
+        {
+          "op": "pickWith",
+          "codes": [
+            "b",
+            "a"
+          ],
+          "static": [
+            "a",
+            "b"
+          ],
+          "env": {
+            "POLYMAS_AUTO_SPEED": "1"
+          }
+        }
+      ],
+      "badMkdir": false,
+      "path": "/tmp/opencode/polymas-speed-vec/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        },
+        {
+          "op": "pickWith",
+          "ok": true,
+          "expect": "\"a\""
+        }
+      ],
+      "file": "{\n  \"saved_at\": 9.0,\n  \"stats\": {\n    \"a\": {\n      \"n\": 3,\n      \"ok\": 3,\n      \"tool_ok\": 3,\n      \"ema\": 0.657,\n      \"last\": 1.0,\n      \"last_ok\": true,\n      \"last_tool_ok\": true,\n      \"ts\": 7.0,\n      \"buckets\": {\n        \"0\": {\n          \"n\": 3,\n          \"ok\": 3,\n          \"tool_ok\": 3,\n          \"ema\": 0.657,\n          \"last\": 1.0,\n          \"last_ok\": true,\n          \"last_tool_ok\": true,\n          \"ts\": 8.0,\n          \"buckets\": {}\n        }\n      }\n    }\n  }\n}",
+      "parsedFile": "{\"saved_at\": 9.0, \"stats\": {\"a\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 7.0, \"buckets\": {\"0\": {\"n\": 3, \"ok\": 3, \"tool_ok\": 3, \"ema\": 0.657, \"last\": 1.0, \"last_ok\": true, \"last_tool_ok\": true, \"ts\": 8.0, \"buckets\": {}}}}}}",
+      "callCounts": {
+        "now": 9,
+        "random": 1,
+        "randint": []
+      }
+    },
+    {
+      "label": "save 失败吞掉",
+      "ops": [
+        {
+          "op": "record",
+          "model": "m",
+          "seconds": 1,
+          "prompt": 0
+        }
+      ],
+      "badMkdir": true,
+      "path": "/tmp/opencode/polymas-speed-vec/blocker/speed.json",
+      "results": [
+        {
+          "op": "record",
+          "ok": true,
+          "expect": "null"
+        }
+      ],
+      "file": null,
+      "parsedFile": null,
+      "callCounts": {
+        "now": 2,
+        "random": 0,
+        "randint": []
+      }
+    }
+  ]
+}

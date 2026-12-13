@@ -126,6 +126,8 @@ pub fn py_iter_strict(v: &PyVal) -> Result<Vec<PyVal>, CatalogPyError> {
     }
 }
 
+pub mod speed;
+
 // ── GB2312 拼音首字母（生成表见 `gb2312_table.rs`）────────────────────
 
 pub mod gb2312_table;

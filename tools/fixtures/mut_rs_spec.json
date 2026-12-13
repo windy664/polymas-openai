@@ -4792,6 +4792,246 @@
    "new": "                if st.loop_guard.scan(&t) {\n                    st.loop_cut = true;\n                }\n                let (out, n) = collapse_stray_closers(&pending);",
    "why": "熔断后不再停止读上游（统一流会挂住）",
    "test": "server_stream_vectors"
+  },
+  {
+   "label": "sp-bucket-edge",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "pub const BUCKET_EDGES: &[i64] = &[10000, 60000, 150000];",
+   "new": "pub const BUCKET_EDGES: &[i64] = &[1000, 60000, 150000];",
+   "why": "第一个分桶边界写错",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-bucket-catch",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "    let n = if truthy(prompt_chars) {\n        int_of(prompt_chars).unwrap_or(0)\n    } else {\n        0\n    };",
+   "new": "    let n = if truthy(prompt_chars) {\n        int_of(prompt_chars).unwrap_or(200000)\n    } else {\n        0\n    };",
+   "why": "非法 prompt_chars 落到 99 而不是 0",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-label-neg",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "        if i < 0 {\n            i += BUCKET_NAMES.len() as i64;\n        }",
+   "new": "        if i < 0 {\n            i += 1;\n        }",
+   "why": "负索引换算错误",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-default-strip",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "    let s = py_strip(&raw);\n    if !s.is_empty() {",
+   "new": "    let s = raw.as_str();\n    if !s.is_empty() {",
+   "why": "路径不再 strip",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-enabled-empty",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "    !s.is_empty() && s != \"0\"\n}",
+   "new": "    s != \"0\"\n}",
+   "why": "空开关值被当成开启",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-newstats-last",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "    d.set(\"last\", num_float(0.0));",
+   "new": "    d.set(\"last\", num_float(1.0));",
+   "why": "初始 last 写错",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-apply-first",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "        st.set(\"ema\", num_float(EMA_ALPHA * seconds));",
+   "new": "        st.set(\"ema\", num_float(EMA_ALPHA * seconds * 2.0));",
+   "why": "首样本 EMA 公式错",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-apply-alpha",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "            num_float(py_mul_float(1.0 - EMA_ALPHA, &prev)? + EMA_ALPHA * seconds),",
+   "new": "            num_float(py_mul_float(1.0, &prev)? + EMA_ALPHA * seconds),",
+   "why": "EMA 旧值权重写错",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-apply-missing",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "        if !st.has(\"ema\") {\n            return Err(PyNamedError::new(\"KeyError\", \"'ema'\"));\n        }",
+   "new": "        if false {\n            return Err(PyNamedError::new(\"KeyError\", \"'ema'\"));\n        }",
+   "why": "缺 ema 不再抛",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-apply-ok",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "    if ok {\n        st.set(\n            \"ok\",",
+   "new": "    if !ok {\n        st.set(\n            \"ok\",",
+   "why": "成功计数记反",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-apply-tool",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "    if tool_ok {\n        st.set(\n            \"tool_ok\",",
+   "new": "    if false {\n        st.set(\n            \"tool_ok\",",
+   "why": "工具成功计数不再累加",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-record-empty",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "        if m.is_empty() {\n            return Ok(());\n        }",
+   "new": "        if false {\n            return Ok(());\n        }",
+   "why": "空模型也记录",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-record-seconds",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "        let Ok(s) = float_of(seconds) else {\n            return Ok(());\n        };",
+   "new": "        let s = float_of(seconds).unwrap_or(0.0);",
+   "why": "坏秒数被当 0 记录",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-record-tooldefault",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "        let tk = if matches!(tool_ok, PyVal::None) {\n            truthy(ok)\n        } else {\n            truthy(tool_ok)\n        };",
+   "new": "        let tk = truthy(ok);",
+   "why": "显式 tool_ok 被忽略",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-record-notdict",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "            Some(_) => {\n                return Err(PyNamedError::new(\n                    \"AttributeError\",\n                    \"object has no attribute 'get'\",\n                ));\n            }",
+   "new": "            Some(_) => new_stats(),",
+   "why": "非 dict 统计被静默替换",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-merge-order",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "    let mut keys: Vec<String> = a.keys().cloned().collect();\n    for k in b.keys() {\n        if !a.has(k) {\n            keys.push(k.clone());\n        }\n    }",
+   "new": "    let mut keys: Vec<String> = b.keys().cloned().collect();\n    for k in a.keys() {\n        if !b.has(k) {\n            keys.push(k.clone());\n        }\n    }",
+   "why": "合并键序改成 b 优先",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-merge-tuple",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "        let mut merged = shallow_copy(if tuple_ge(kb, ka) { &rb } else { &ra });",
+   "new": "        let mut merged = shallow_copy(if tuple_ge(ka, kb) { &rb } else { &ra });",
+   "why": "(n,ts) 合并方向反了",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-merge-buckets",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "        merged.set(\"buckets\", PyVal::Dict(buckets));",
+   "new": "        let _ = buckets;",
+   "why": "逐桶合并不再写回",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-rank-incodes",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "            let in_codes = codes.iter().any(|c| py_str(c) == m);\n            if !m.is_empty() && in_codes && !cands.contains(&m) {",
+   "new": "            if !m.is_empty() && !cands.contains(&m) {",
+   "why": "static 里不在 codes 的模型也进候选",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-rank-dup",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "            if !m.is_empty() && in_codes && !cands.contains(&m) {",
+   "new": "            if !m.is_empty() && in_codes {",
+   "why": "候选不再去重",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-rank-minsamples",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "            if n >= self.min_samples {",
+   "new": "            if n > self.min_samples {",
+   "why": "最少样本门槛从 >= 变 >",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-rank-floor",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "            let good = rate >= self.success_floor;",
+   "new": "            let good = rate > self.success_floor;",
+   "why": "成功率门槛从 >= 变 >",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-rank-toolfloor",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "            let tbad = if self.tool_floor > 0.0 && trate < self.tool_floor {",
+   "new": "            let tbad = if false && trate < self.tool_floor {",
+   "why": "工具率门槛失效",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-pick-explore",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "        if io.random() < self.explore {",
+   "new": "        if false && io.random() < self.explore {",
+   "why": "探索永不触发",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-pick-randint",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "                let hi = std::cmp::min(2, unknown.len() as i64 - 1);",
+   "new": "                let hi = unknown.len() as i64 - 1;",
+   "why": "探索候选上界不再封顶 2",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-pick-toolfloor",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "        if let Some(tf) = tool_floor\n            && !matches!(tf, PyVal::None)\n        {\n            self.tool_floor = float_of(tf)?;\n        }",
+   "new": "        if false {\n            self.tool_floor = 0.0;\n        }",
+   "why": "pick 的 toolFloor 参数失效",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-save-now",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "            out.set(\"saved_at\", num_float(io.now()));",
+   "new": "            out.set(\"saved_at\", num_float(0.0));",
+   "why": "saved_at 写死 0",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-save-merge",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "            let merged = merge(&disk, &self.snapshot())?;",
+   "new": "            let merged = self.snapshot();",
+   "why": "save 不再与磁盘合并",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-pickwith-off",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "    if !enabled(env) {",
+   "new": "    if false {",
+   "why": "开关关闭时也走自适应",
+   "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "sp-pickwith-first",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "            if codes.iter().any(|c| py_str(c) == py_str(m)) {\n                return Ok(py_str(m));\n            }",
+   "new": "            let _ = m;\n            if !codes.is_empty() {\n                return Ok(py_str(&codes[0]));\n            }",
+   "why": "静态臂不再按 staticOrder 取第一个命中",
+   "test": "catalog_speed_vectors"
   }
  ]
 }
