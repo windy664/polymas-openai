@@ -1,0 +1,356 @@
+{
+  "tolerance": 1,
+  "iso": [
+    {
+      "ts": 0,
+      "expect": ""
+    },
+    {
+      "ts": -10,
+      "expect": "1969-12-31 23:59:50"
+    },
+    {
+      "ts": 1,
+      "expect": "1970-01-01 00:00:01"
+    },
+    {
+      "ts": 1700000000,
+      "expect": "2023-11-14 22:13:20"
+    },
+    {
+      "ts": 1700000000.75,
+      "expect": "2023-11-14 22:13:20"
+    },
+    {
+      "ts": 31536000,
+      "expect": "1971-01-01 00:00:00"
+    }
+  ],
+  "starts": [
+    {
+      "cfg": {},
+      "expect": 900
+    },
+    {
+      "cfg": {
+        "uptime": 100,
+        "now": 1000
+      },
+      "expect": 900
+    },
+    {
+      "cfg": {
+        "uptime": 0,
+        "now": 1000
+      },
+      "expect": 1000
+    },
+    {
+      "cfg": {
+        "uptime": -1
+      },
+      "expect": 0
+    },
+    {
+      "cfg": {
+        "uptime": 2000,
+        "now": 1000
+      },
+      "expect": 0
+    },
+    {
+      "cfg": {
+        "upThrow": true
+      },
+      "expect": 0
+    },
+    {
+      "cfg": {
+        "uptime": "Infinity"
+      },
+      "expect": 0
+    },
+    {
+      "cfg": {
+        "uptime": 100,
+        "now": 50
+      },
+      "expect": 0
+    }
+  ],
+  "times": [
+    {
+      "cfg": {
+        "files": []
+      },
+      "expect": []
+    },
+    {
+      "cfg": {
+        "files": [
+          "a.ts"
+        ],
+        "mtimes": {
+          "a.ts": 5
+        }
+      },
+      "expect": [
+        [
+          5,
+          "a.ts"
+        ]
+      ]
+    },
+    {
+      "cfg": {
+        "files": [
+          "a.ts",
+          "b.ts",
+          "c.ts"
+        ],
+        "mtimes": {
+          "a.ts": 5,
+          "b.ts": 5,
+          "c.ts": 7
+        }
+      },
+      "expect": [
+        [
+          7,
+          "c.ts"
+        ],
+        [
+          5,
+          "a.ts"
+        ],
+        [
+          5,
+          "b.ts"
+        ]
+      ]
+    },
+    {
+      "cfg": {
+        "files": [
+          "a.ts",
+          "b.ts"
+        ],
+        "mtimes": {
+          "a.ts": 2
+        }
+      },
+      "expect": [
+        [
+          2,
+          "a.ts"
+        ]
+      ]
+    },
+    {
+      "cfg": {
+        "files": [
+          "a.ts"
+        ]
+      },
+      "expect": []
+    }
+  ],
+  "fresh": [
+    {
+      "label": "无源码",
+      "cfg": {
+        "files": []
+      },
+      "expect": {
+        "started_at": 900,
+        "started_at_iso": "1970-01-01 00:15:00",
+        "source_newest": 0,
+        "source_newest_iso": "",
+        "source_newest_files": [],
+        "stale_files": [],
+        "fresh": true
+      }
+    },
+    {
+      "label": "新鲜",
+      "cfg": {
+        "now": 1000,
+        "uptime": 100,
+        "files": [
+          "a.ts",
+          "b.ts"
+        ],
+        "mtimes": {
+          "a.ts": 800,
+          "b.ts": 900
+        }
+      },
+      "expect": {
+        "started_at": 900,
+        "started_at_iso": "1970-01-01 00:15:00",
+        "source_newest": 900,
+        "source_newest_iso": "1970-01-01 00:15:00",
+        "source_newest_files": [
+          "b.ts"
+        ],
+        "stale_files": [],
+        "fresh": true
+      }
+    },
+    {
+      "label": "stale",
+      "cfg": {
+        "now": 1000,
+        "uptime": 100,
+        "files": [
+          "a.ts",
+          "b.ts"
+        ],
+        "mtimes": {
+          "a.ts": 905,
+          "b.ts": 800
+        }
+      },
+      "expect": {
+        "started_at": 900,
+        "started_at_iso": "1970-01-01 00:15:00",
+        "source_newest": 905,
+        "source_newest_iso": "1970-01-01 00:15:05",
+        "source_newest_files": [
+          "a.ts"
+        ],
+        "stale_files": [
+          "a.ts"
+        ],
+        "fresh": false
+      }
+    },
+    {
+      "label": "恰好容忍边界",
+      "cfg": {
+        "now": 1000,
+        "uptime": 100,
+        "files": [
+          "a.ts"
+        ],
+        "mtimes": {
+          "a.ts": 901
+        }
+      },
+      "expect": {
+        "started_at": 900,
+        "started_at_iso": "1970-01-01 00:15:00",
+        "source_newest": 901,
+        "source_newest_iso": "1970-01-01 00:15:01",
+        "source_newest_files": [
+          "a.ts"
+        ],
+        "stale_files": [],
+        "fresh": true
+      }
+    },
+    {
+      "label": "超出容忍",
+      "cfg": {
+        "now": 1000,
+        "uptime": 100,
+        "files": [
+          "a.ts"
+        ],
+        "mtimes": {
+          "a.ts": 901.5
+        }
+      },
+      "expect": {
+        "started_at": 900,
+        "started_at_iso": "1970-01-01 00:15:00",
+        "source_newest": 901.5,
+        "source_newest_iso": "1970-01-01 00:15:01",
+        "source_newest_files": [
+          "a.ts"
+        ],
+        "stale_files": [
+          "a.ts"
+        ],
+        "fresh": false
+      }
+    },
+    {
+      "label": "最新并列",
+      "cfg": {
+        "now": 1000,
+        "uptime": 100,
+        "files": [
+          "a.ts",
+          "b.ts",
+          "c.ts"
+        ],
+        "mtimes": {
+          "a.ts": 900,
+          "b.ts": 900.5,
+          "c.ts": 800
+        }
+      },
+      "expect": {
+        "started_at": 900,
+        "started_at_iso": "1970-01-01 00:15:00",
+        "source_newest": 900.5,
+        "source_newest_iso": "1970-01-01 00:15:00",
+        "source_newest_files": [
+          "b.ts",
+          "a.ts"
+        ],
+        "stale_files": [],
+        "fresh": true
+      }
+    },
+    {
+      "label": "拿不到启动",
+      "cfg": {
+        "upThrow": true,
+        "files": [
+          "a.ts"
+        ],
+        "mtimes": {
+          "a.ts": 900
+        }
+      },
+      "expect": {
+        "started_at": 0,
+        "started_at_iso": "",
+        "source_newest": 900,
+        "source_newest_iso": "1970-01-01 00:15:00",
+        "source_newest_files": [
+          "a.ts"
+        ],
+        "stale_files": [],
+        "fresh": null
+      }
+    },
+    {
+      "label": "mtime 拿不到",
+      "cfg": {
+        "now": 1000,
+        "uptime": 100,
+        "files": [
+          "a.ts",
+          "b.ts"
+        ],
+        "mtimes": {
+          "a.ts": 900
+        }
+      },
+      "expect": {
+        "started_at": 900,
+        "started_at_iso": "1970-01-01 00:15:00",
+        "source_newest": 900,
+        "source_newest_iso": "1970-01-01 00:15:00",
+        "source_newest_files": [
+          "a.ts"
+        ],
+        "stale_files": [],
+        "fresh": true
+      }
+    }
+  ]
+}

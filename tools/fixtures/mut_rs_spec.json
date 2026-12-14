@@ -5032,6 +5032,110 @@
    "new": "            let _ = m;\n            if !codes.is_empty() {\n                return Ok(py_str(&codes[0]));\n            }",
    "why": "静态臂不再按 staticOrder 取第一个命中",
    "test": "catalog_speed_vectors"
+  },
+  {
+   "label": "fr-iso-zero",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "    if ts == 0.0 {\n        return String::new();\n    }\n    let secs = (ts + offset_secs as f64) as libc::time_t;",
+   "new": "    let secs = (ts + offset_secs as f64) as libc::time_t;",
+   "why": "ts=0 也格式化（应空串）",
+   "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "fr-iso-pad",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "    if n < 10 {\n        format!(\"0{n}\")\n    } else {\n        n.to_string()\n    }",
+   "new": "    n.to_string()",
+   "why": "ISO 不再补零",
+   "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "fr-start-sub",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "    let started = io.now() - up;",
+   "new": "    let started = io.now() + up;",
+   "why": "启动时刻算成 now+uptime",
+   "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "fr-start-neg",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "    if !up.is_finite() || up < 0.0 {",
+   "new": "    if !up.is_finite() {",
+   "why": "负 uptime 也接受",
+   "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "fr-sort",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "        b.0.partial_cmp(&a.0)",
+   "new": "        a.0.partial_cmp(&b.0)",
+   "why": "源码时间排序反了",
+   "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "fr-sort-tie",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "            .then_with(|| a.1.cmp(&b.1))",
+   "new": "            .then_with(|| b.1.cmp(&a.1))",
+   "why": "同 mtime 的名字排序反了",
+   "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "fr-newest",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "    let newest = rows.first().map(|r| r.0).unwrap_or(0.0);",
+   "new": "    let newest = rows.last().map(|r| r.0).unwrap_or(0.0);",
+   "why": "最新时间取了最旧",
+   "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "fr-stale-tol",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "        .filter(|(mt, _)| started > 0.0 && *mt > started + TOLERANCE)",
+   "new": "        .filter(|(mt, _)| started > 0.0 && *mt > started)",
+   "why": "stale 容忍窗口被去掉",
+   "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "fr-stale-start",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "        .filter(|(mt, _)| started > 0.0 && *mt > started + TOLERANCE)",
+   "new": "        .filter(|(mt, _)| *mt > started + TOLERANCE)",
+   "why": "拿不到启动时间也判 stale",
+   "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "fr-newest-files",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "            .filter(|(mt, _)| *mt >= newest - TOLERANCE)",
+   "new": "            .filter(|(mt, _)| *mt == newest)",
+   "why": "并列最新文件只留一个",
+   "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "fr-fresh",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "        fresh: if started > 0.0 {\n            Some(stale.is_empty())\n        } else {\n            None\n        },",
+   "new": "        fresh: Some(stale.is_empty()),",
+   "why": "拿不到启动时间也报新鲜",
+   "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "fr-real-ext",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "        } else if ft.is_file() && p.extension().is_some_and(|x| x == \"ts\") {",
+   "new": "        } else if ft.is_file() && p.extension().is_some_and(|x| x == \"tsx\") {",
+   "why": "真实 IO 只认 .tsx",
+   "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "fr-real-dot",
+   "file": "rs/src/runtime/fresh.rs",
+   "old": "        if name.starts_with('.') {\n            continue;\n        }",
+   "new": "        if false {\n            continue;\n        }",
+   "why": "真实 IO 不再跳过隐藏文件",
+   "test": "runtime_fresh_vectors"
   }
  ]
 }

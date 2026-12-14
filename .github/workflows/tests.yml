@@ -230,6 +230,7 @@ jobs:
           node tools/gen_server_chat_vectors.mjs --check
           node tools/gen_server_stream_vectors.mjs --check
           node tools/gen_catalog_speed_vectors.mjs --check
+          node tools/gen_runtime_fresh_vectors.mjs --check
           node tools/gen_reasoning_gate_vectors.mjs --check
           node tools/gen_gateway_select_vectors.mjs --check
           node tools/gen_catalog_vectors.mjs --check

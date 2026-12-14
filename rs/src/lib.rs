@@ -14,5 +14,6 @@ pub mod openai;
 pub mod prompt;
 pub mod protocol;
 pub mod reasoning;
+pub mod runtime;
 pub mod server;
 pub mod upstream;
