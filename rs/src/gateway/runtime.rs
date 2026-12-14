@@ -386,20 +386,18 @@ pub fn note_stream_event(
     text: &PyVal,
 ) -> Result<(), CatalogPyError> {
     let tls = box_.tls.get_or_insert_with(Tls::default);
-    let raw = tls.stream_events.take();
-    let mut ev: Vec<PyVal> = match raw {
-        None => Vec::new(),
-        Some(PyVal::List(items)) => items,
+    // ⚠️ 不能先 take：TS 是在**校验 text 之后**才 push ⇒ 抛异常时原有事件必须保留。
+    match &tls.stream_events {
+        None => tls.stream_events = Some(PyVal::List(Vec::new())),
+        Some(PyVal::List(_)) => {}
         Some(other) => {
+            let name = py_type_name(other);
             return Err(CatalogPyError::new(
                 "AttributeError",
-                format!(
-                    "'{}' object has no attribute 'append'",
-                    py_type_name(&other)
-                ),
+                format!("'{name}' object has no attribute 'append'"),
             ));
         }
-    };
+    }
     let t = if truthy(text) {
         text.clone()
     } else {
@@ -416,8 +414,9 @@ pub fn note_stream_event(
         PyVal::Str(py_str(kind)),
         PyVal::Str(py_slice(&joined, 0, Some(80))),
     ]);
-    ev.push(pair);
-    tls.stream_events = Some(PyVal::List(ev));
+    if let Some(PyVal::List(ev)) = &mut tls.stream_events {
+        ev.push(pair);
+    }
     Ok(())
 }
 

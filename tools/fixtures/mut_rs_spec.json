@@ -6352,6 +6352,86 @@
    "new": "                        let dumped = summarize_body(&body, &LogEnv::new());",
    "why": "summarize 的环境被清空",
    "test": "cli_vectors"
+  },
+  {
+   "label": "rt-breaker-swap",
+   "file": "rs/src/cli.rs",
+   "old": "                                breaker_fail(\n                                    &mut br,\n                                    args.get(2).map(rt_num).unwrap_or(0.0),\n                                    args.first().unwrap_or(&PyVal::None),\n                                    args.get(1).unwrap_or(&PyVal::None),\n                                );",
+   "new": "                                breaker_fail(\n                                    &mut br,\n                                    args.get(2).map(rt_num).unwrap_or(0.0),\n                                    args.get(1).unwrap_or(&PyVal::None),\n                                    args.first().unwrap_or(&PyVal::None),\n                                );",
+   "why": "breaker_fail 的 timeout/soft 传反",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rt-fail-at-int",
+   "file": "rs/src/cli.rs",
+   "old": "                                    PyVal::Num(PyNum::new(crate::protocol::pyjson::py_float_repr(\n                                        br.up_fail_at,\n                                    ))),",
+   "new": "                                    num_out(br.up_fail_at),",
+   "why": "fail_at 用整数形状（0 而不是 0.0）",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rt-cfg-ret",
+   "file": "rs/src/cli.rs",
+   "old": "        if self.mode == \"ret\" {\n            return self.value.clone();\n        }",
+   "new": "        if self.mode == \"ret\" {\n            return PyVal::Num(PyNum::new(\"0\"));\n        }",
+   "why": "mode=ret 时 cfg_timeout_for 的值被换成 0",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rt-long-ctx",
+   "file": "rs/src/cli.rs",
+   "old": "                            \"long_ctx\" => PyVal::Bool(long_ctx(&cfg, &get(0))),",
+   "new": "                            \"long_ctx\" => PyVal::Bool(false),",
+   "why": "long_ctx 恒 false",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rt-forward-notcallable",
+   "file": "rs/src/cli.rs",
+   "old": "                                if setter == \"ok\" {",
+   "new": "                                if setter != \"missing\" {",
+   "why": "notcallable/raises 也当成可调用",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rt-take-clean",
+   "file": "rs/src/cli.rs",
+   "old": "                            \"take_clean_time\" => take_clean_time(&mut box_),",
+   "new": "                            \"take_clean_time\" => PyVal::Str(String::new()),",
+   "why": "take_clean_time 恒空",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rt-trace-off",
+   "file": "rs/src/cli.rs",
+   "old": "                                    trace_dir: PyVal::Str(if tr_dir.is_empty() {\n                                        String::new()\n                                    } else {\n                                        tr_root.clone()\n                                    }),",
+   "new": "                                    trace_dir: PyVal::Str(tr_root.clone()),",
+   "why": "trace 目录为空时仍写盘",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rt-trace-extra",
+   "file": "rs/src/cli.rs",
+   "old": "                                    extra: if args.len() > 3 {\n                                        args[3].clone()\n                                    } else {\n                                        PyVal::None\n                                    },",
+   "new": "                                    extra: PyVal::None,",
+   "why": "trace 的 extra 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rt-list-dir",
+   "file": "rs/src/cli.rs",
+   "old": "        if md.is_dir() {\n            out.set(n, PyVal::Str(\"!DIR\".to_owned()));\n            continue;\n        }",
+   "new": "        if md.is_dir() {\n            continue;\n        }",
+   "why": "目录不再列成 !DIR",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rt-note-take",
+   "file": "rs/src/gateway/runtime.rs",
+   "old": "    // ⚠️ 不能先 take：TS 是在**校验 text 之后**才 push ⇒ 抛异常时原有事件必须保留。\n    match &tls.stream_events {\n        None => tls.stream_events = Some(PyVal::List(Vec::new())),\n        Some(PyVal::List(_)) => {}\n        Some(other) => {",
+   "new": "    // ⚠️ 不能先 take：TS 是在**校验 text 之后**才 push ⇒ 抛异常时原有事件必须保留。\n    let _ = tls.stream_events.take();\n    match &tls.stream_events {\n        None => tls.stream_events = Some(PyVal::List(Vec::new())),\n        Some(PyVal::List(_)) => {}\n        Some(other) => {",
+   "why": "note_stream_event 又先 take（异常时丢事件）",
+   "test": "cli_vectors"
   }
  ]
 }

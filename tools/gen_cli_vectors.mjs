@@ -586,6 +586,17 @@ const logExpect = Object.fromEntries(
   Object.entries(logOut).map(([k, v]) => [k, dumpsObj(v)]),
 );
 
+// ── runtime（--runtime-cases，输出 dumpAscii 文本；真 tmp）───────────
+const RT_TMP = `${BASE}/runtime`;
+const runtimeText = runCliEnv(
+  ["--runtime-cases", "tools/fixtures/runtime_cases.json"],
+  { RUNTIME_DIFF_TMP: RT_TMP },
+).trimEnd();
+// ⚠️ 输出里有裸 NaN ⇒ 不能 JSON.parse；判据按整段文本比，跳过用例在两边各删掉该成员。
+//    孤立代理项：TS 的 encodeUtf8Strict 抛 ⇒ 什么都不写；Rust String 装不下 \ud800
+//    （pyLoads 已替换成 U+FFFD）⇒ 这条路径在 Rust 侧不可表达，显式跳过。
+const runtimeSkip = ["tr_lone_surrogate"];
+
 const doc = {
   runOne: runOneCases,
   parse: { text: "行1\r\n行2\r行3", expect: parseExpect },
@@ -610,6 +621,12 @@ const doc = {
     text: speedText,
   },
   log: { fixture: "tools/fixtures/log_cases.json", tmp: LOG_TMP, expect: logExpect },
+  runtime: {
+    fixture: "tools/fixtures/runtime_cases.json",
+    tmp: RT_TMP,
+    text: runtimeText,
+    skip: runtimeSkip,
+  },
 };
 const body = JSON.stringify(doc, null, 2) + "\n";
 if (doWrite) { writeFileSync(OUT, body, "utf8"); console.log("wrote " + OUT.pathname); }
@@ -628,4 +645,5 @@ console.error("runOne=" + runOneCases.length + " upstream=" + upstreamCases.leng
   " stream=" + Object.keys(streamExpect).length + "(skip " + streamSkip.length + ")" +
   " select=" + selectText.length + "B" +
   " speed=" + speedText.length + "B" +
-  " log=" + Object.keys(logExpect).length);
+  " log=" + Object.keys(logExpect).length +
+  " runtime=" + runtimeText.length + "B(skip " + runtimeSkip.length + ")");

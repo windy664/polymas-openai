@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use polymas::cli::{
     CLI_DEFAULT_ALLOWED, batch, chat_cases, deep_copy, dump_ascii, env_facts, frames_cases,
     http_cases, log_cases, parse_file, prompt_batch, py_dict_to_str_map, quote_ascii, read_text,
-    reasoning_cases, run_one, select_cases, speed_cases, stream_cases, tokens_cases,
+    reasoning_cases, run_one, runtime_cases, select_cases, speed_cases, stream_cases, tokens_cases,
     upstream_batch, upstream_cases,
 };
 use polymas::config::MapEnv;
@@ -455,6 +455,76 @@ fn log_cases_match_ts() {
         let got = d.get(id).unwrap_or_else(|| panic!("缺 {id}"));
         assert_dump_eq(&dumps(got), want.as_str().unwrap(), &format!("{id}（log）"));
     }
+}
+
+/// `--runtime-cases`：83 个运行时用例（输出 dumpAscii 文本；trace 用真 tmp）。
+#[test]
+fn runtime_cases_match_ts() {
+    let t = table();
+    let rt = &t["runtime"];
+    let raw = std::fs::read_to_string(format!("../{}", as_str(&rt["fixture"])))
+        .expect("读 runtime_cases");
+    let got = runtime_cases(&raw, as_str(&rt["tmp"])).expect("runtime_cases 不该失败");
+    let skip: Vec<&str> = rt["skip"]
+        .as_array()
+        .expect("runtime.skip")
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
+    let mut want = as_str(&rt["text"]).to_owned();
+    let mut got2 = got.clone();
+    for id in &skip {
+        want = strip_json_member(&want, id);
+        got2 = strip_json_member(&got2, id);
+    }
+    assert_dump_eq(&got2, &want, "runtime");
+}
+
+/// 从 dumpAscii 文本里删掉顶层成员 `"<id>": <value>`（用于跳过不可表达的用例）。
+fn strip_json_member(text: &str, id: &str) -> String {
+    let key = format!("\"{id}\": ");
+    let Some(k) = text.find(&key) else {
+        return text.to_owned();
+    };
+    let vstart = k + key.len();
+    let bytes = text.as_bytes();
+    let mut depth = 0i32;
+    let mut in_str = false;
+    let mut esc = false;
+    let mut end = vstart;
+    for (i, &b) in bytes.iter().enumerate().skip(vstart) {
+        let c = b as char;
+        if in_str {
+            if esc {
+                esc = false;
+            } else if c == '\\' {
+                esc = true;
+            } else if c == '"' {
+                in_str = false;
+            }
+            continue;
+        }
+        match c {
+            '"' => in_str = true,
+            '{' | '[' => depth += 1,
+            '}' | ']' => {
+                depth -= 1;
+                if depth == 0 {
+                    end = i + 1;
+                    break;
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut start = k;
+    let mut finish = end;
+    if text[finish..].starts_with(", ") {
+        finish += 2;
+    } else if k >= 2 && &text[k - 2..k] == ", " {
+        start = k - 2;
+    }
+    format!("{}{}", &text[..start], &text[finish..])
 }
 
 /// 纯助手：`quoteAscii` 的转义表（Python `json.dumps(ensure_ascii=True)`）。
