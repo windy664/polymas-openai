@@ -5256,6 +5256,126 @@
    "new": "        &err_obj(&format!(\"网关内部错误：{msg}\"), None),",
    "why": "500 错误体缺 type",
    "test": "app_vectors"
+  },
+  {
+   "label": "up-max-attach",
+   "file": "rs/src/upload/mod.rs",
+   "old": "pub const MAX_ATTACHMENTS: usize = 5;",
+   "new": "pub const MAX_ATTACHMENTS: usize = 6;",
+   "why": "附件上限从 5 变 6",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-normalize-order",
+   "file": "rs/src/upload/mod.rs",
+   "old": "    if let Some(id) = field_str(d, \"fileId\") {\n        return Some(id);\n    }\n    field_str(d, \"bizId\")",
+   "new": "    if let Some(id) = field_str(d, \"bizId\") {\n        return Some(id);\n    }\n    field_str(d, \"fileId\")",
+   "why": "ID 归一优先 bizId（应 fileId）",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-normalize-empty",
+   "file": "rs/src/upload/mod.rs",
+   "old": "    match d.get(k) {\n        Some(v) if py_truthy(v) => Some(py_str(v)),\n        _ => None,\n    }",
+   "new": "    match d.get(k) {\n        Some(v) => Some(py_str(v)),\n        _ => None,\n    }",
+   "why": "空串也当成有效 ID",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-fill-index",
+   "file": "rs/src/upload/mod.rs",
+   "old": "            None => return Err(UploadError::MissingFileId { index: i }),",
+   "new": "            None => return Err(UploadError::MissingFileId { index: 0 }),",
+   "why": "缺 ID 的索引恒 0",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-fill-count-check",
+   "file": "rs/src/upload/mod.rs",
+   "old": "    if files.len() > MAX_ATTACHMENTS {",
+   "new": "    if files.len() > MAX_ATTACHMENTS + 1 {",
+   "why": "数量校验放宽一档",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-multipart-field",
+   "file": "rs/src/upload/mod.rs",
+   "old": "            &format!(\"Content-Disposition: form-data; name=\\\"{k}\\\"\\r\\n\\r\\n{v}\\r\\n\"),",
+   "new": "            &format!(\"Content-Disposition: form-data; name=\\\"{k} \\\"\\r\\n\\r\\n{v}\\r\\n\"),",
+   "why": "字段名多了空格",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-multipart-filefield",
+   "file": "rs/src/upload/mod.rs",
+   "old": "\"Content-Disposition: form-data; name=\\\"file\\\"; filename=\\\"{}\\\"\\r\\n\",",
+   "new": "\"Content-Disposition: form-data; name=\\\"files\\\"; filename=\\\"{}\\\"\\r\\n\",",
+   "why": "文件字段名写成 files",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-multipart-end",
+   "file": "rs/src/upload/mod.rs",
+   "old": "    push(&mut out, &format!(\"--{boundary}--\\r\\n\"));",
+   "new": "    push(&mut out, &format!(\"--{boundary}--\"));",
+   "why": "结尾分隔符缺 CRLF",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-parse-order",
+   "file": "rs/src/upload/mod.rs",
+   "old": "    let id = match file_id.or_else(|| biz_id.clone()) {",
+   "new": "    let id = match biz_id.clone().or(file_id) {",
+   "why": "响应解析优先 bizId",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-parse-size",
+   "file": "rs/src/upload/mod.rs",
+   "old": "        size: d.get(\"size\").filter(|v| py_truthy(v)).cloned(),",
+   "new": "        size: d.get(\"size\").cloned(),",
+   "why": "size=0 不再视为缺失",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-client-max",
+   "file": "rs/src/upload/mod.rs",
+   "old": "        if file.bytes.len() > self.max_bytes {",
+   "new": "        if file.bytes.len() >= self.max_bytes {",
+   "why": "恰好等于上限也被拒",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-client-url",
+   "file": "rs/src/upload/mod.rs",
+   "old": "            u.push_str(&format!(\"?folderId={f}&hidden=false\"));",
+   "new": "            u.push_str(&format!(\"?folderId={f}&hidden=true\"));",
+   "why": "URL 的 hidden 参数写错",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-client-status",
+   "file": "rs/src/upload/mod.rs",
+   "old": "        if !(200..300).contains(&resp.status) {",
+   "new": "        if resp.status >= 400 {",
+   "why": "3xx 被当成成功",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-client-json",
+   "file": "rs/src/upload/mod.rs",
+   "old": "        let parsed = py_loads(&text).map_err(|e| UploadError::BadResponse(format!(\"{e:?}\")))?;",
+   "new": "        let parsed = py_loads(&text).map_err(|e| UploadError::Transport(format!(\"{e:?}\")))?;",
+   "why": "坏 JSON 的错误类名写错",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-contenttype",
+   "file": "rs/src/upload/mod.rs",
+   "old": "    format!(\"multipart/form-data; boundary={boundary}\")",
+   "new": "    format!(\"multipart/form-data; boundary:={boundary}\")",
+   "why": "Content-Type 的 boundary 写法错",
+   "test": "upload_vectors"
   }
  ]
 }

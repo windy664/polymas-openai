@@ -17,4 +17,5 @@ pub mod protocol;
 pub mod reasoning;
 pub mod runtime;
 pub mod server;
+pub mod upload;
 pub mod upstream;
