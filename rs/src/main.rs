@@ -260,7 +260,14 @@ fn write_resp(stream: &mut std::net::TcpStream, resp: &HResponse) -> std::io::Re
     for (k, v) in &resp.headers {
         out.push_str(&format!("{k}: {v}\r\n"));
     }
-    out.push_str(&format!("Content-Length: {}\r\n", resp.body.len()));
+    // ⚠️ json_response 自己已经带 Content-Length ⇒ 不能重复发（实测 curl 收到两条）
+    if !resp
+        .headers
+        .iter()
+        .any(|(k, _)| k.eq_ignore_ascii_case("content-length"))
+    {
+        out.push_str(&format!("Content-Length: {}\r\n", resp.body.len()));
+    }
     out.push_str("Connection: close\r\n\r\n");
     stream.write_all(out.as_bytes())?;
     stream.write_all(&resp.body)?;
