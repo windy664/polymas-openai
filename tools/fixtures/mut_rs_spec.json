@@ -5136,6 +5136,126 @@
    "new": "        if false {\n            continue;\n        }",
    "why": "真实 IO 不再跳过隐藏文件",
    "test": "runtime_fresh_vectors"
+  },
+  {
+   "label": "ap-env-hash",
+   "file": "rs/src/app.rs",
+   "old": "    for k in INT_KEYS {\n        let Some(v) = env.get(*k) else { continue };\n        if v.is_empty() {\n            continue;\n        }\n        if v.contains('#') {",
+   "new": "    for k in INT_KEYS {\n        let Some(v) = env.get(*k) else { continue };\n        if v.is_empty() {\n            continue;\n        }\n        if false {",
+   "why": "行内注释不再拦",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-env-trim",
+   "file": "rs/src/app.rs",
+   "old": "        if !is_py_int(v.trim()) {",
+   "new": "        if !is_py_int(v) {",
+   "why": "整数校验不再 trim",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-env-sign",
+   "file": "rs/src/app.rs",
+   "old": "    let body = s.strip_prefix(['+', '-']).unwrap_or(s);",
+   "new": "    let body = s;",
+   "why": "整数不再接受正负号",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-env-exp",
+   "file": "rs/src/app.rs",
+   "old": "    let (mant, exp) = match t.find(['e', 'E']) {\n        Some(i) => (&t[..i], Some(&t[i + 1..])),\n        None => (t, None),\n    };",
+   "new": "    let (mant, exp): (&str, Option<&str>) = (t, None);",
+   "why": "浮点不再接受指数",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-env-join",
+   "file": "rs/src/app.rs",
+   "old": "        Err(format!(\"invalid env: {}\", bad.join(\"; \")))",
+   "new": "        Err(format!(\"invalid env: {}\", bad.join(\", \")))",
+   "why": "多条错误的分隔符变了",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-endpoint-port",
+   "file": "rs/src/app.rs",
+   "old": "    let port = match port_opt {\n        Some(p) => p,\n        None => addr_port.parse::<i64>().unwrap_or(DEFAULT_SHADOW_PORT),\n    };",
+   "new": "    let port = addr_port.parse::<i64>().unwrap_or(DEFAULT_SHADOW_PORT);",
+   "why": "显式 port 被忽略",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-endpoint-host",
+   "file": "rs/src/app.rs",
+   "old": "    let host = match host_opt {\n        Some(h) => h.to_owned(),",
+   "new": "    let host = match host_opt {\n        Some(_) => addr_host.to_owned(),",
+   "why": "显式 host 被忽略",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-endpoint-prod",
+   "file": "rs/src/app.rs",
+   "old": "    if port == PROD_PORT && env.get(\"POLYMAS_ALLOW_PROD_PORT\").map(String::as_str) != Some(\"1\") {",
+   "new": "    if false {",
+   "why": "8402 端口守门失效",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-endpoint-allow",
+   "file": "rs/src/app.rs",
+   "old": "env.get(\"POLYMAS_ALLOW_PROD_PORT\").map(String::as_str) != Some(\"1\")",
+   "new": "env.get(\"POLYMAS_ALLOW_PROD_PORT\").map(String::as_str) == Some(\"1\")",
+   "why": "允许开关失效（永不阻止）",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-dispatch-get",
+   "file": "rs/src/app.rs",
+   "old": "    if req.method == \"GET\" {",
+   "new": "    if false {",
+   "why": "GET 不再走 handleGet",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-405-type",
+   "file": "rs/src/app.rs",
+   "old": "    if req.method != \"POST\" {\n        return json_response(405, &err_obj(\"method not allowed\", None));\n    }",
+   "new": "    if req.method != \"POST\" {\n        return json_response(405, &err_obj(\"method not allowed\", Some(\"server_error\")));\n    }",
+   "why": "405 的错误体多了 type",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-pre-early",
+   "file": "rs/src/app.rs",
+   "old": "    if let Some(resp) = pre.resp {\n        return resp;\n    }",
+   "new": "    if let Some(_resp) = pre.resp {\n        return json_response(405, &err_obj(\"method not allowed\", None));\n    }",
+   "why": "早退响应被换成 405",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-stream-header",
+   "file": "rs/src/app.rs",
+   "old": "    (\"Content-Type\", \"text/event-stream; charset=utf-8\"),",
+   "new": "    (\"Content-Type\", \"text/plain\"),",
+   "why": "流式 Content-Type 写错",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-stream-status",
+   "file": "rs/src/app.rs",
+   "old": "            Ok(None) => Response {\n                status: 200,",
+   "new": "            Ok(None) => Response {\n                status: 201,",
+   "why": "流式成功状态码写错",
+   "test": "app_vectors"
+  },
+  {
+   "label": "ap-500-type",
+   "file": "rs/src/app.rs",
+   "old": "        &err_obj(&format!(\"网关内部错误：{msg}\"), Some(\"server_error\")),",
+   "new": "        &err_obj(&format!(\"网关内部错误：{msg}\"), None),",
+   "why": "500 错误体缺 type",
+   "test": "app_vectors"
   }
  ]
 }

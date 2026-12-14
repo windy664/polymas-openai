@@ -1,0 +1,760 @@
+{
+  "dispatch": [
+    {
+      "label": "GET 404",
+      "method": "GET",
+      "path": "/nope",
+      "headers": {},
+      "body": [],
+      "gw": {},
+      "out": {
+        "status": 404,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "22"
+          ]
+        ],
+        "body": "{\"error\": \"not found\"}"
+      }
+    },
+    {
+      "label": "GET models",
+      "method": "GET",
+      "path": "/v1/models",
+      "headers": {},
+      "body": [],
+      "gw": {
+        "models": [
+          {
+            "modelCode": "glm-5.3",
+            "modelName": "GLM"
+          }
+        ]
+      },
+      "out": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "399"
+          ]
+        ],
+        "body": "{\"object\": \"list\", \"data\": [{\"id\": \"polymas\", \"object\": \"model\", \"owned_by\": \"polymas\", \"kind\": \"default\"}, {\"id\": \"glm-5.3\", \"object\": \"model\", \"owned_by\": \"polymas\", \"display_name\": \"GLM\", \"kind\": \"upstream\", \"limit\": {\"context\": 64000, \"input\": 56000, \"output\": 8192}, \"capabilities\": {\"tools\": true, \"multimodal\": false, \"reasoning\": {\"supported\": false, \"effort\": []}}}], \"polymas_courses\": []}"
+      }
+    },
+    {
+      "label": "POST 路径不对",
+      "method": "POST",
+      "path": "/v1/other",
+      "headers": {},
+      "body": [],
+      "gw": {},
+      "out": {
+        "status": 404,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "22"
+          ]
+        ],
+        "body": "{\"error\": \"not found\"}"
+      }
+    },
+    {
+      "label": "PUT 405",
+      "method": "PUT",
+      "path": "/v1/chat/completions",
+      "headers": {},
+      "body": [],
+      "gw": {},
+      "out": {
+        "status": 405,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "44"
+          ]
+        ],
+        "body": "{\"error\": {\"message\": \"method not allowed\"}}"
+      }
+    },
+    {
+      "label": "POST 坏 JSON",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "headers": {
+        "Content-Length": "5"
+      },
+      "body": [
+        123,
+        111,
+        111,
+        112,
+        115
+      ],
+      "gw": {},
+      "out": {
+        "status": 400,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "34"
+          ]
+        ],
+        "body": "{\"error\": {\"message\": \"bad json\"}}"
+      }
+    },
+    {
+      "label": "POST tools 非数组",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "headers": {
+        "Content-Length": "26"
+      },
+      "body": [
+        123,
+        34,
+        116,
+        111,
+        111,
+        108,
+        115,
+        34,
+        58,
+        123,
+        125,
+        44,
+        34,
+        115,
+        116,
+        114,
+        101,
+        97,
+        109,
+        34,
+        58,
+        116,
+        114,
+        117,
+        101,
+        125
+      ],
+      "gw": {},
+      "out": {
+        "status": 400,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "80"
+          ]
+        ],
+        "body": "{\"error\": {\"message\": \"tools 必须是数组\", \"type\": \"invalid_request_error\"}}"
+      }
+    },
+    {
+      "label": "非流式成功",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "headers": {
+        "Content-Length": "56"
+      },
+      "body": [
+        123,
+        34,
+        109,
+        111,
+        100,
+        101,
+        108,
+        34,
+        58,
+        34,
+        109,
+        34,
+        44,
+        34,
+        109,
+        101,
+        115,
+        115,
+        97,
+        103,
+        101,
+        115,
+        34,
+        58,
+        91,
+        123,
+        34,
+        114,
+        111,
+        108,
+        101,
+        34,
+        58,
+        34,
+        117,
+        115,
+        101,
+        114,
+        34,
+        44,
+        34,
+        99,
+        111,
+        110,
+        116,
+        101,
+        110,
+        116,
+        34,
+        58,
+        34,
+        113,
+        34,
+        125,
+        93,
+        125
+      ],
+      "gw": {
+        "asks": [
+          {
+            "answer": "答",
+            "reasoning": ""
+          }
+        ]
+      },
+      "out": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "264"
+          ]
+        ],
+        "body": "{\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion\", \"created\": 1004, \"model\": \"m\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"答\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 0, \"total_tokens\": 0}}"
+      }
+    },
+    {
+      "label": "流式成功",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "headers": {
+        "Content-Length": "70"
+      },
+      "body": [
+        123,
+        34,
+        109,
+        111,
+        100,
+        101,
+        108,
+        34,
+        58,
+        34,
+        109,
+        34,
+        44,
+        34,
+        115,
+        116,
+        114,
+        101,
+        97,
+        109,
+        34,
+        58,
+        116,
+        114,
+        117,
+        101,
+        44,
+        34,
+        109,
+        101,
+        115,
+        115,
+        97,
+        103,
+        101,
+        115,
+        34,
+        58,
+        91,
+        123,
+        34,
+        114,
+        111,
+        108,
+        101,
+        34,
+        58,
+        34,
+        117,
+        115,
+        101,
+        114,
+        34,
+        44,
+        34,
+        99,
+        111,
+        110,
+        116,
+        101,
+        110,
+        116,
+        34,
+        58,
+        34,
+        113,
+        34,
+        125,
+        93,
+        125
+      ],
+      "gw": {
+        "streams": [
+          [
+            [
+              "answer",
+              "答"
+            ],
+            [
+              "__events__",
+              []
+            ]
+          ]
+        ]
+      },
+      "out": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream; charset=utf-8"
+          ],
+          [
+            "Cache-Control",
+            "no-cache"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "data: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1002, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"答\"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1004, \"model\": \"polymas\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\ndata: {\"id\": \"chatcmpl-polymas\", \"object\": \"chat.completion.chunk\", \"created\": 1005, \"model\": \"polymas\", \"choices\": [], \"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 0, \"total_tokens\": 0}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "label": "流式早退",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "headers": {
+        "Content-Length": "70"
+      },
+      "body": [
+        123,
+        34,
+        109,
+        111,
+        100,
+        101,
+        108,
+        34,
+        58,
+        34,
+        109,
+        34,
+        44,
+        34,
+        115,
+        116,
+        114,
+        101,
+        97,
+        109,
+        34,
+        58,
+        116,
+        114,
+        117,
+        101,
+        44,
+        34,
+        109,
+        101,
+        115,
+        115,
+        97,
+        103,
+        101,
+        115,
+        34,
+        58,
+        91,
+        123,
+        34,
+        114,
+        111,
+        108,
+        101,
+        34,
+        58,
+        34,
+        117,
+        115,
+        101,
+        114,
+        34,
+        44,
+        34,
+        99,
+        111,
+        110,
+        116,
+        101,
+        110,
+        116,
+        34,
+        58,
+        34,
+        113,
+        34,
+        125,
+        93,
+        125
+      ],
+      "gw": {
+        "resolveErr": "拿不到课程"
+      },
+      "out": {
+        "status": 502,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "67"
+          ]
+        ],
+        "body": "{\"error\": {\"message\": \"拿不到课程\", \"type\": \"upstream_error\"}}"
+      }
+    },
+    {
+      "label": "非 dict 消息 500",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "headers": {
+        "Content-Length": "18"
+      },
+      "body": [
+        123,
+        34,
+        109,
+        101,
+        115,
+        115,
+        97,
+        103,
+        101,
+        115,
+        34,
+        58,
+        91,
+        34,
+        120,
+        34,
+        93,
+        125
+      ],
+      "gw": {},
+      "out": {
+        "status": 500,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "98"
+          ]
+        ],
+        "body": "{\"error\": {\"message\": \"网关内部错误：object has no attribute get\", \"type\": \"server_error\"}}"
+      }
+    },
+    {
+      "label": "非流式失败 502",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "headers": {
+        "Content-Length": "56"
+      },
+      "body": [
+        123,
+        34,
+        109,
+        111,
+        100,
+        101,
+        108,
+        34,
+        58,
+        34,
+        109,
+        34,
+        44,
+        34,
+        109,
+        101,
+        115,
+        115,
+        97,
+        103,
+        101,
+        115,
+        34,
+        58,
+        91,
+        123,
+        34,
+        114,
+        111,
+        108,
+        101,
+        34,
+        58,
+        34,
+        117,
+        115,
+        101,
+        114,
+        34,
+        44,
+        34,
+        99,
+        111,
+        110,
+        116,
+        101,
+        110,
+        116,
+        34,
+        58,
+        34,
+        113,
+        34,
+        125,
+        93,
+        125
+      ],
+      "gw": {
+        "asks": [
+          {
+            "throw": "net down"
+          }
+        ]
+      },
+      "out": {
+        "status": 502,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "60"
+          ]
+        ],
+        "body": "{\"error\": {\"message\": \"net down\", \"type\": \"upstream_error\"}}"
+      }
+    }
+  ],
+  "envChecks": [
+    {
+      "env": {
+        "POLYMAS_MAX_DESC_CHARS": "1 # x"
+      },
+      "out": {
+        "ok": false,
+        "message": "invalid env: POLYMAS_MAX_DESC_CHARS 值里含 #（行内注释不被支持）：\"1 # x\""
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_MAX_CONTEXT_CHARS": "abc"
+      },
+      "out": {
+        "ok": false,
+        "message": "invalid env: POLYMAS_MAX_CONTEXT_CHARS 不是整数：\"abc\""
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "x"
+      },
+      "out": {
+        "ok": false,
+        "message": "invalid env: POLYMAS_CONTEXT_HEAD_RATIO 不是数字：\"x\""
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "0.5"
+      },
+      "okPort": 0,
+      "out": {
+        "ok": true,
+        "port": 0,
+        "host": "127.0.0.1"
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_MAX_CONTEXT_CHARS": "200000"
+      },
+      "okPort": 0,
+      "out": {
+        "ok": true,
+        "port": 0,
+        "host": "127.0.0.1"
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_MAX_CONTEXT_CHARS": " 200000 "
+      },
+      "okPort": 0,
+      "out": {
+        "ok": true,
+        "port": 0,
+        "host": "127.0.0.1"
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_MAX_CONTEXT_CHARS": "+5"
+      },
+      "okPort": 0,
+      "out": {
+        "ok": true,
+        "port": 0,
+        "host": "127.0.0.1"
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_CONTEXT_HEAD_RATIO": "1e-1"
+      },
+      "okPort": 0,
+      "out": {
+        "ok": true,
+        "port": 0,
+        "host": "127.0.0.1"
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_MAX_CONTEXT_CHARS": "x",
+        "POLYMAS_DESC_BUDGET": "y"
+      },
+      "out": {
+        "ok": false,
+        "message": "invalid env: POLYMAS_MAX_CONTEXT_CHARS 不是整数：\"x\"; POLYMAS_DESC_BUDGET 不是整数：\"y\""
+      }
+    }
+  ],
+  "endpointChecks": [
+    {
+      "env": {
+        "POLYMAS_ADDR": "127.0.0.1:0"
+      },
+      "port": null,
+      "host": null,
+      "out": {
+        "ok": true,
+        "port": 0,
+        "host": "127.0.0.1"
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_ADDR": "0.0.0.0:0"
+      },
+      "port": null,
+      "host": "127.0.0.1",
+      "out": {
+        "ok": true,
+        "port": 0,
+        "host": "127.0.0.1"
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_ADDR": ":0"
+      },
+      "port": null,
+      "host": null,
+      "out": {
+        "ok": true,
+        "port": 0,
+        "host": "127.0.0.1"
+      }
+    },
+    {
+      "env": {},
+      "port": 0,
+      "host": null,
+      "out": {
+        "ok": true,
+        "port": 0,
+        "host": "127.0.0.1"
+      }
+    },
+    {
+      "env": {
+        "POLYMAS_ADDR": "127.0.0.1:8402"
+      },
+      "port": null,
+      "host": null,
+      "out": {
+        "ok": false,
+        "message": "⛔ 端口 8402 是生产端口；确认切流请显式设 POLYMAS_ALLOW_PROD_PORT=1"
+      }
+    }
+  ]
+}
