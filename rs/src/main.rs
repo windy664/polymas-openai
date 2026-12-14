@@ -1,7 +1,7 @@
 //! 装配与启动（TS `src/main.ts`，418 行的重写：装配 + 请求分派 + 极薄 HTTP 壳）。
 //!
-//! ⚠️ **HTTP 传输（reqwest）尚未接**：`NotWiredNet` 让所有上游请求直接 502。
-//!    这是刻意留的缺口（文档 §D：真发包随运行时那一刀），别把它当可切流版本。
+//! ✅ 上游传输已接：`gateway::net_http::HttpNet`（reqwest blocking）。
+//! ⚠️ 监听壳是 **std 阻塞 socket + 单线程串行**（先保证正确性；并发/真流式见 §9.5.68）。
 //! ⚠️ 默认**不监听**；要起 HTTP 壳必须显式 `POLYMAS_RUST_HTTP=1`（且 8402 需显式允许）。
 
 use std::collections::BTreeMap;
@@ -9,63 +9,48 @@ use std::collections::BTreeMap;
 use polymas::app::{HttpRequest, handle_http, resolve_endpoint, validate_env};
 use polymas::config::ProcessEnv;
 use polymas::gateway::gateway::{TsGateway, TsGatewayOptions};
+use polymas::gateway::net_http::HttpNet;
 use polymas::gateway::runtime::TraceIo;
-use polymas::gateway::upstreamclient::{
-    Net, NetResponse, NetStreamResponse, UpstreamClient, UpstreamError,
-};
-use polymas::prompt::switches::Arm;
+use polymas::gateway::upstreamclient::UpstreamClient;
 use polymas::protocol::pyjson::{PyDict, PyNum, PyVal, py_dumps};
 use polymas::server::chat::ChatDeps;
 use polymas::server::handler::{Deps, Freshness, env_int};
 use polymas::server::idle::IdleStore;
 use polymas::server::stream::StreamDeps;
 use polymas::upstream::config::UpstreamConfig;
-use polymas::upstream::http::PostRequest;
 use std::cell::RefCell;
 
-// ── 未接线的上游传输 ───────────────────────────────────────────────────
-struct NotWiredNet;
+/// 真实 trace 目录（`POLYMAS_TRACE_DIR` 才会用到）。
+struct RealTraceIo;
 
-impl Net for NotWiredNet {
-    fn post(&mut self, _req: &PostRequest) -> Result<NetResponse, UpstreamError> {
-        Err(UpstreamError::Transport(
-            "上游传输尚未接线（reqwest 在运行时那一刀）".into(),
-        ))
+impl TraceIo for RealTraceIo {
+    fn makedirs(&self, d: &str) -> Result<(), String> {
+        std::fs::create_dir_all(d).map_err(|e| e.to_string())
     }
-    fn get(
-        &mut self,
-        _url: &str,
-        _headers: &Vec<(String, String)>,
-        _timeout: i64,
-    ) -> Result<NetResponse, UpstreamError> {
-        Err(UpstreamError::Transport(
-            "上游传输尚未接线（reqwest 在运行时那一刀）".into(),
-        ))
+    fn exists(&self, p: &str) -> Result<bool, String> {
+        Ok(std::path::Path::new(p).exists())
     }
-    fn stream(&mut self, _req: &PostRequest) -> Result<NetStreamResponse, UpstreamError> {
-        Err(UpstreamError::Transport(
-            "上游传输尚未接线（reqwest 在运行时那一刀）".into(),
-        ))
+    fn getsize(&self, p: &str) -> Result<i64, String> {
+        std::fs::metadata(p)
+            .map(|m| m.len() as i64)
+            .map_err(|e| e.to_string())
     }
-}
-
-struct NoTraceIo;
-
-impl TraceIo for NoTraceIo {
-    fn makedirs(&self, _d: &str) -> Result<(), String> {
-        Err("no trace io".into())
+    fn replace(&self, a: &str, b: &str) -> Result<(), String> {
+        std::fs::rename(a, b).map_err(|e| e.to_string())
     }
-    fn exists(&self, _p: &str) -> Result<bool, String> {
-        Err("no trace io".into())
-    }
-    fn getsize(&self, _p: &str) -> Result<i64, String> {
-        Err("no trace io".into())
-    }
-    fn replace(&self, _a: &str, _b: &str) -> Result<(), String> {
-        Err("no trace io".into())
-    }
-    fn append_utf8(&self, _p: &str, _t: &str) -> Result<(), String> {
-        Err("no trace io".into())
+    fn append_utf8(&self, p: &str, t: &str) -> Result<(), String> {
+        use std::io::Write;
+        if let Some(parent) = std::path::Path::new(p).parent()
+            && !parent.as_os_str().is_empty()
+        {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        let mut f = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(p)
+            .map_err(|e| e.to_string())?;
+        f.write_all(t.as_bytes()).map_err(|e| e.to_string())
     }
 }
 
@@ -234,19 +219,19 @@ fn reason(status: i64) -> &'static str {
     }
 }
 
-async fn serve_once(
-    stream: &mut tokio::net::TcpStream,
+fn serve_once(
+    stream: &mut std::net::TcpStream,
     gw: &mut TsGateway,
     deps: &MainDeps,
 ) -> Result<(), std::io::Error> {
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use std::io::{Read, Write};
     let mut buf: Vec<u8> = Vec::new();
     let mut tmp = [0u8; 4096];
     let header_end = loop {
         if let Some(p) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
             break p;
         }
-        let n = stream.read(&mut tmp).await?;
+        let n = stream.read(&mut tmp)?;
         if n == 0 {
             return Ok(());
         }
@@ -270,7 +255,7 @@ async fn serve_once(
         .unwrap_or(0);
     let mut body: Vec<u8> = buf[header_end + 4..].to_vec();
     while body.len() < clen {
-        let n = stream.read(&mut tmp).await?;
+        let n = stream.read(&mut tmp)?;
         if n == 0 {
             break;
         }
@@ -290,14 +275,13 @@ async fn serve_once(
     }
     out.push_str(&format!("Content-Length: {}\r\n", resp.body.len()));
     out.push_str("Connection: close\r\n\r\n");
-    stream.write_all(out.as_bytes()).await?;
-    stream.write_all(&resp.body).await?;
-    stream.flush().await?;
+    stream.write_all(out.as_bytes())?;
+    stream.write_all(&resp.body)?;
+    stream.flush()?;
     Ok(())
 }
 
-#[tokio::main]
-async fn main() {
+fn main() {
     let env = env_map_from_process();
     if let Err(e) = validate_env(&env) {
         eprintln!("[polymas-rs] ⛔ {e}");
@@ -324,15 +308,22 @@ async fn main() {
             std::process::exit(1);
         }
     };
-    let up = UpstreamClient::new(cfg.clone(), Box::new(NotWiredNet), None);
+    let net = match HttpNet::new() {
+        Ok(n) => n,
+        Err(e) => {
+            eprintln!("[polymas-rs] ⛔ {e}");
+            std::process::exit(1);
+        }
+    };
+    let up = UpstreamClient::new(cfg.clone(), Box::new(net), None);
     let mut opts = TsGatewayOptions::new(env.clone());
-    opts.trace_io = Box::new(NoTraceIo);
+    opts.trace_io = Box::new(RealTraceIo);
     let mut gw = TsGateway::new(cfg, up, opts);
     if let Err(e) = gw.warmup() {
-        eprintln!("[polymas-rs] 预热失败（上游传输未接线？）：{e}");
+        eprintln!("[polymas-rs] 预热失败：{e}");
     }
     let deps = MainDeps::new(env, port, "env");
-    let listener = match tokio::net::TcpListener::bind((host.as_str(), port as u16)).await {
+    let listener = match std::net::TcpListener::bind((host.as_str(), port as u16)) {
         Ok(l) => l,
         Err(e) => {
             eprintln!("[polymas-rs] ⛔ listen {host}:{port}: {e}");
@@ -340,18 +331,14 @@ async fn main() {
         }
     };
     eprintln!("[polymas-rs] 已起： http://{host}:{port}");
-    loop {
-        let Ok((mut sock, _peer)) = listener.accept().await else {
-            continue;
-        };
-        if let Err(e) = serve_once(&mut sock, &mut gw, &deps).await {
-            eprintln!("[polymas-rs] 连接处理失败：{e}");
+    for sock in listener.incoming() {
+        match sock {
+            Ok(mut s) => {
+                if let Err(e) = serve_once(&mut s, &mut gw, &deps) {
+                    eprintln!("[polymas-rs] 连接处理失败：{e}");
+                }
+            }
+            Err(e) => eprintln!("[polymas-rs] accept 失败：{e}"),
         }
     }
-}
-
-// Arm 仅用于提醒：协议臂状态在 deps 之外（保留导入以便后续接线）。
-#[allow(dead_code)]
-fn _arm_probe() -> Arm {
-    Arm::Off
 }

@@ -50,7 +50,7 @@ cipher = { version = "0.4", features = ["alloc", "block-padding"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "io-util", "process", "sync"] }
 # 上游 HTTP / SSE：**不用 openssl**（避免 aixueban 那种 glibc / 动态库交付坑）
 # form 提交（CAS 登录）是 reqwest 内置能力，**不是 feature**
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json", "blocking"] }
 
 [dev-dependencies]
 # 只用于读判据期望表（tests/fixtures/*.json），不进 lib。

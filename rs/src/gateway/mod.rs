@@ -5,6 +5,7 @@
 pub mod badanswer;
 #[allow(clippy::module_inception)]
 pub mod gateway;
+pub mod net_http;
 pub mod presets;
 pub mod runtime;
 pub mod select;
