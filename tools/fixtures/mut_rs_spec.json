@@ -5856,6 +5856,134 @@
    "new": "            let Some(text) = files.get(file) else {\n                continue;\n            };\n            let parsed_rec =\n                py_loads(&read_text(text)).map_err(|e| CliError::Build(format!(\"{e:?}\")))?;\n            let PyVal::Dict(rec) = parsed_rec else {\n                return Err(CliError::Build(\"语料不是 dict\".to_owned()));\n            };",
    "why": "缺文件静默跳过",
    "test": "cli_vectors"
+  },
+  {
+   "label": "uc-sse-error",
+   "file": "rs/src/cli.rs",
+   "old": "            if let Some(e) = error {\n                r.set(\"error\", PyVal::Str(e));\n                return Ok(r);\n            }",
+   "new": "            if let Some(_e) = error {\n                return Ok(r);\n            }",
+   "why": "SSE 解析错误被吞",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-chat-events",
+   "file": "rs/src/cli.rs",
+   "old": "                r.set(\"events\", str_list(o.events));",
+   "new": "                r.set(\"events\", str_list(Vec::new()));",
+   "why": "chat_once 的 events 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-decode-bytes",
+   "file": "rs/src/cli.rs",
+   "old": "            let bytes = hex_to_bytes(&get_str(d, \"bytes_hex\").unwrap_or_default());",
+   "new": "            let bytes = Vec::new();",
+   "why": "decode 的字节被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-splitlines",
+   "file": "rs/src/cli.rs",
+   "old": "                str_list(py_splitlines(&get_str(d, \"text\").unwrap_or_default())),",
+   "new": "                str_list(\n                    get_str(d, \"text\")\n                        .unwrap_or_default()\n                        .split('\\n')\n                        .map(str::to_owned)\n                        .collect(),\n                ),",
+   "why": "splitlines 只按 \\n 切（\\r 残留）",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-unquote",
+   "file": "rs/src/cli.rs",
+   "old": "                PyVal::Str(py_unquote(&get_str(d, \"text\").unwrap_or_default())),",
+   "new": "                PyVal::Str(get_str(d, \"text\").unwrap_or_default()),",
+   "why": "unquote 不再解码",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-sysprompt",
+   "file": "rs/src/cli.rs",
+   "old": "                PyVal::Str(crate::upstream::body::system_prompt(env)),",
+   "new": "                PyVal::Str(String::new()),",
+   "why": "系统提示词变成空",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-timeout",
+   "file": "rs/src/cli.rs",
+   "old": "                        .map(|n| PyVal::Num(PyNum::new(cfg.timeout_for(Some(*n)).to_string())))",
+   "new": "                        .map(|_n| PyVal::Num(PyNum::new(cfg.timeout.to_string())))",
+   "why": "timeout_for 的边界失效",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-cookie-file",
+   "file": "rs/src/cli.rs",
+   "old": "            let path = format!(\"{tmp}/{name}\");",
+   "new": "            let path = name.clone();",
+   "why": "cookie 文件路径丢了 tmp 前缀",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-cookie-value",
+   "file": "rs/src/cli.rs",
+   "old": "                PyVal::Str(cookie_value(\n                    &get_str(d, \"cookie\").unwrap_or_default(),\n                    &get_str(d, \"name\").unwrap_or_default(),\n                )),",
+   "new": "                PyVal::Str(String::new()),",
+   "why": "cookie_value 恒空",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-jwt",
+   "file": "rs/src/cli.rs",
+   "old": "                PyVal::Str(jwt_field(\n                    &get_str(d, \"token\").unwrap_or_default(),\n                    &get_str(d, \"field\").unwrap_or_default(),\n                )),",
+   "new": "                PyVal::Str(String::new()),",
+   "why": "jwt_field 恒空",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-uinfo-nondict",
+   "file": "rs/src/cli.rs",
+   "old": "                Err(CredsError::NonDictPayload) => {\n                    r.set(\"error\", PyVal::Str(\"non_dict_payload\".to_owned()))\n                }",
+   "new": "                Err(CredsError::NonDictPayload) => {\n                    r.set(\"value\", PyVal::Str(String::new()))\n                }",
+   "why": "非 dict 载荷不再报错",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-auth",
+   "file": "rs/src/cli.rs",
+   "old": "                Ok(v) => r.set(\"expired\", PyVal::Bool(is_auth_expired(&v))),",
+   "new": "                Ok(_v) => r.set(\"expired\", PyVal::Bool(false)),",
+   "why": "过期判定恒 false",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-jos",
+   "file": "rs/src/cli.rs",
+   "old": "            let d2 = json_or_sse(raw.as_deref());",
+   "new": "            let d2 = json_or_sse(None);",
+   "why": "json_or_sse 的输入被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-post-refresh",
+   "file": "rs/src/cli.rs",
+   "old": "                Some(&mut refresh),",
+   "new": "                None,",
+   "why": "续期回调不再传（不重试）",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-creds-args",
+   "file": "rs/src/cli.rs",
+   "old": "                    r.set(\"sidecar_args\", str_list(args.borrow().clone()));",
+   "new": "                    r.set(\"sidecar_args\", str_list(Vec::new()));",
+   "why": "sidecar 参数没记录",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "uc-creds-kind",
+   "file": "rs/src/cli.rs",
+   "old": "                    r.set(\"error_kind\", PyVal::Str(\"credentials_missing\".to_owned()));",
+   "new": "                    r.set(\"error_kind\", PyVal::Str(String::new()));",
+   "why": "credentials_missing 标签写错",
+   "test": "cli_vectors"
   }
  ]
 }

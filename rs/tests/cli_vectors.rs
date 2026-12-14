@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use polymas::cli::{
     CLI_DEFAULT_ALLOWED, batch, deep_copy, dump_ascii, env_facts, frames_cases, http_cases,
     parse_file, prompt_batch, py_dict_to_str_map, quote_ascii, read_text, reasoning_cases, run_one,
-    tokens_cases, upstream_batch,
+    tokens_cases, upstream_batch, upstream_cases,
 };
 use polymas::config::MapEnv;
 use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
@@ -281,6 +281,58 @@ fn prompt_batch_matches_ts() {
         assert_eq!(dumps(got), as_str(&c["expect"]), "{id}（prompt）");
     }
     assert!(prompt_batch(&MapEnv::new(), index, &BTreeMap::new()).is_err());
+}
+
+/// `--upstream-cases`：16 种 kind；分组切换 env（env 凭证 / cookie 文件 / sidecar）。
+#[test]
+fn upstream_cases_match_ts() {
+    let t = table();
+    for g in arr(&t, "upstreamGroups") {
+        let tmp = as_str(&g["tmp"]);
+        // 素材写到与 TS 相同的固定临时目录（fixture 里的 tmp 是固定值，不是随机路径）
+        if let Some(files) = g["files"].as_object() {
+            for (rel, text) in files {
+                let p = format!("{tmp}/{rel}");
+                if let Some(dir) = std::path::Path::new(&p).parent() {
+                    std::fs::create_dir_all(dir).expect("建临时目录");
+                }
+                std::fs::write(&p, as_str(text)).expect("写临时素材");
+            }
+        }
+        let mut env = MapEnv::new();
+        for (k, v) in g["env"].as_object().unwrap() {
+            env = env.with(k, v.as_str().unwrap());
+        }
+        let cases = g["cases"].as_array().unwrap();
+        let input = json!({
+            "cases": cases.iter().map(|c| c["case"].clone()).collect::<Vec<_>>(),
+        })
+        .to_string();
+        let out = upstream_cases(&env, &input, tmp).expect("upstream_cases 不该失败");
+        let parsed = py_loads(&out).expect("输出应是 JSON");
+        let PyVal::Dict(d) = &parsed else {
+            panic!("输出不是 dict")
+        };
+        for c in cases {
+            let id = as_str(&c["id"]);
+            let got = d.get(id).unwrap_or_else(|| panic!("缺 {id}"));
+            assert_eq!(
+                dumps(got),
+                as_str(&c["expect"]),
+                "{id}（upstream / {}）",
+                g["name"]
+            );
+        }
+    }
+    // TS 的 runUpstreamCaseInner 抛出去 ⇒ 整批中止
+    assert!(
+        upstream_cases(
+            &MapEnv::new(),
+            r#"{"cases":[{"id":"x","kind":"nope"}]}"#,
+            ""
+        )
+        .is_err()
+    );
 }
 
 /// 纯助手：`quoteAscii` 的转义表（Python `json.dumps(ensure_ascii=True)`）。

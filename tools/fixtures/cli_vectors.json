@@ -736,5 +736,414 @@
         "expect": "{\"text\": \"<对话记录>\\n[用户] q\\n[助手] 调用工具 read，参数 {\\\"path\\\": \\\"a\\\"}\\n[工具结果] 结果\\n</对话记录>\\n当前任务：继续\"}"
       }
     ]
-  }
+  },
+  "upstreamGroups": [
+    {
+      "name": "up-env",
+      "env": {
+        "POLYMAS_COOKIE": "ck=1; aic-zhs-u=U",
+        "POLYMAS_TOKEN": "tk",
+        "POLYMAS_USER_NID": "u1",
+        "POLYMAS_ZHSUID": "z",
+        "POLYMAS_CAS_TOKEN": "cas",
+        "POLYMAS_SCHOOL_ID": "s1",
+        "POLYMAS_TIMEOUT": "30",
+        "POLYMAS_TIMEOUT_LONG": "60",
+        "POLYMAS_TIMEOUT_LONG_CHARS": "100",
+        "POLYMAS_COOKIE_FILE": "/tmp/opencode/cli-vec/up-env/cookies.json",
+        "POLYMAS_SIDECAR_SSH": "ssh-x",
+        "POLYMAS_SIDECAR_CONTAINER": "ctr-x"
+      },
+      "tmp": "/tmp/opencode/cli-vec",
+      "files": {
+        "cf_dict.json": "{\"ai-poly\": \"x\", \"n\": 1, \"ok\": \"y\"}"
+      },
+      "cases": [
+        {
+          "id": "body",
+          "case": {
+            "id": "body",
+            "kind": "body",
+            "app_code": "app",
+            "question": "你好",
+            "now": 1700000000,
+            "rand_full": "0001234567890123456789012"
+          },
+          "expect": "{\"body\": \"{\\\"appCode\\\": \\\"app\\\", \\\"userNid\\\": \\\"u1\\\", \\\"question\\\": \\\"你好\\\", \\\"metadata\\\": {\\\"fromUserNid\\\": \\\"app\\\", \\\"toUserNid\\\": \\\"u1\\\", \\\"optPlatform\\\": \\\"Web\\\", \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\", \\\"msgKey\\\": \\\"1234567890_12345678_1700000000\\\", \\\"msgTime\\\": 1700000000, \\\"traceId\\\": \\\"1234567890\\\", \\\"redirectVisual\\\": false, \\\"scenarioType\\\": \\\"DAILY_CHAT\\\", \\\"model\\\": \\\"deepseek-v4.1-flash\\\", \\\"prompt\\\": \\\"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\\\", \\\"webRetrieve\\\": 1, \\\"configMsg\\\": {\\\"webRetrieve\\\": 1, \\\"useTools\\\": 1, \\\"model\\\": \\\"deepseek-v4.1-flash\\\", \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"agentInstanceId\\\": \\\"\\\", \\\"useMcp\\\": 0, \\\"useAgent\\\": 0, \\\"mcpNidList\\\": []}, \\\"metadata\\\": {\\\"agentResults\\\": [], \\\"cleanDate\\\": \\\"\\\", \\\"originQuestion\\\": \\\"你好\\\", \\\"fileIds\\\": [], \\\"sourceQuestion\\\": \\\"你好\\\"}, \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"sourceOriginQuestion\\\": \\\"你好\\\"}, \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\"}\", \"stream_url\": \"https://cloudapi.polymas.com/chatim/v1/robot/chat\", \"stream_headers\": [[\"Cookie\", \"ck=1; aic-zhs-u=U\"], [\"Authorization\", \"tk\"], [\"Zhsuid\", \"z\"], [\"Content-Type\", \"application/json;charset=UTF-8\"], [\"accept\", \"text/event-stream\"], [\"Accept-Language\", \"zh-CN\"], [\"Origin\", \"https://hike-teaching-center.polymas.com\"], [\"Referer\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"route\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"User-Agent\", \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"]], \"stream_timeout\": 30, \"post_url\": \"https://cloudapi.polymas.com/chatim/v1/robot/chat\", \"post_method\": \"POST\", \"post_data\": \"{\\\"appCode\\\": \\\"app\\\", \\\"userNid\\\": \\\"u1\\\", \\\"question\\\": \\\"你好\\\", \\\"metadata\\\": {\\\"fromUserNid\\\": \\\"app\\\", \\\"toUserNid\\\": \\\"u1\\\", \\\"optPlatform\\\": \\\"Web\\\", \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\", \\\"msgKey\\\": \\\"1234567890_12345678_1700000000\\\", \\\"msgTime\\\": 1700000000, \\\"traceId\\\": \\\"1234567890\\\", \\\"redirectVisual\\\": false, \\\"scenarioType\\\": \\\"DAILY_CHAT\\\", \\\"model\\\": \\\"deepseek-v4.1-flash\\\", \\\"prompt\\\": \\\"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\\\", \\\"webRetrieve\\\": 1, \\\"configMsg\\\": {\\\"webRetrieve\\\": 1, \\\"useTools\\\": 1, \\\"model\\\": \\\"deepseek-v4.1-flash\\\", \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"agentInstanceId\\\": \\\"\\\", \\\"useMcp\\\": 0, \\\"useAgent\\\": 0, \\\"mcpNidList\\\": []}, \\\"metadata\\\": {\\\"agentResults\\\": [], \\\"cleanDate\\\": \\\"\\\", \\\"originQuestion\\\": \\\"你好\\\", \\\"fileIds\\\": [], \\\"sourceQuestion\\\": \\\"你好\\\"}, \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"sourceOriginQuestion\\\": \\\"你好\\\"}, \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\"}\", \"post_headers\": [[\"Cookie\", \"ck=1; aic-zhs-u=U\"], [\"Authorization\", \"tk\"], [\"Zhsuid\", \"z\"], [\"Content-type\", \"application/json;charset=UTF-8\"], [\"Accept\", \"application/json, text/plain, */*\"], [\"Accept-language\", \"zh-CN\"], [\"Origin\", \"https://hike-teaching-center.polymas.com\"], [\"Referer\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"Route\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"User-agent\", \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"]], \"post_timeout\": 30}"
+        },
+        {
+          "id": "body_timeout",
+          "case": {
+            "id": "body_timeout",
+            "kind": "body",
+            "app_code": "app",
+            "question": "q",
+            "now": 1700000000,
+            "rand_full": "1",
+            "timeout": 0
+          },
+          "expect": "{\"body\": \"{\\\"appCode\\\": \\\"app\\\", \\\"userNid\\\": \\\"u1\\\", \\\"question\\\": \\\"q\\\", \\\"metadata\\\": {\\\"fromUserNid\\\": \\\"app\\\", \\\"toUserNid\\\": \\\"u1\\\", \\\"optPlatform\\\": \\\"Web\\\", \\\"msgId\\\": \\\"1-1700000000-1\\\", \\\"msgKey\\\": \\\"1_1_1700000000\\\", \\\"msgTime\\\": 1700000000, \\\"traceId\\\": \\\"1\\\", \\\"redirectVisual\\\": false, \\\"scenarioType\\\": \\\"DAILY_CHAT\\\", \\\"model\\\": \\\"deepseek-v4.1-flash\\\", \\\"prompt\\\": \\\"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\\\", \\\"webRetrieve\\\": 1, \\\"configMsg\\\": {\\\"webRetrieve\\\": 1, \\\"useTools\\\": 1, \\\"model\\\": \\\"deepseek-v4.1-flash\\\", \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"agentInstanceId\\\": \\\"\\\", \\\"useMcp\\\": 0, \\\"useAgent\\\": 0, \\\"mcpNidList\\\": []}, \\\"metadata\\\": {\\\"agentResults\\\": [], \\\"cleanDate\\\": \\\"\\\", \\\"originQuestion\\\": \\\"q\\\", \\\"fileIds\\\": [], \\\"sourceQuestion\\\": \\\"q\\\"}, \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"sourceOriginQuestion\\\": \\\"q\\\"}, \\\"msgId\\\": \\\"1-1700000000-1\\\"}\", \"stream_url\": \"https://cloudapi.polymas.com/chatim/v1/robot/chat\", \"stream_headers\": [[\"Cookie\", \"ck=1; aic-zhs-u=U\"], [\"Authorization\", \"tk\"], [\"Zhsuid\", \"z\"], [\"Content-Type\", \"application/json;charset=UTF-8\"], [\"accept\", \"text/event-stream\"], [\"Accept-Language\", \"zh-CN\"], [\"Origin\", \"https://hike-teaching-center.polymas.com\"], [\"Referer\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"route\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"User-Agent\", \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"]], \"stream_timeout\": 30, \"post_url\": \"https://cloudapi.polymas.com/chatim/v1/robot/chat\", \"post_method\": \"POST\", \"post_data\": \"{\\\"appCode\\\": \\\"app\\\", \\\"userNid\\\": \\\"u1\\\", \\\"question\\\": \\\"q\\\", \\\"metadata\\\": {\\\"fromUserNid\\\": \\\"app\\\", \\\"toUserNid\\\": \\\"u1\\\", \\\"optPlatform\\\": \\\"Web\\\", \\\"msgId\\\": \\\"1-1700000000-1\\\", \\\"msgKey\\\": \\\"1_1_1700000000\\\", \\\"msgTime\\\": 1700000000, \\\"traceId\\\": \\\"1\\\", \\\"redirectVisual\\\": false, \\\"scenarioType\\\": \\\"DAILY_CHAT\\\", \\\"model\\\": \\\"deepseek-v4.1-flash\\\", \\\"prompt\\\": \\\"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\\\", \\\"webRetrieve\\\": 1, \\\"configMsg\\\": {\\\"webRetrieve\\\": 1, \\\"useTools\\\": 1, \\\"model\\\": \\\"deepseek-v4.1-flash\\\", \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"agentInstanceId\\\": \\\"\\\", \\\"useMcp\\\": 0, \\\"useAgent\\\": 0, \\\"mcpNidList\\\": []}, \\\"metadata\\\": {\\\"agentResults\\\": [], \\\"cleanDate\\\": \\\"\\\", \\\"originQuestion\\\": \\\"q\\\", \\\"fileIds\\\": [], \\\"sourceQuestion\\\": \\\"q\\\"}, \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"sourceOriginQuestion\\\": \\\"q\\\"}, \\\"msgId\\\": \\\"1-1700000000-1\\\"}\", \"post_headers\": [[\"Cookie\", \"ck=1; aic-zhs-u=U\"], [\"Authorization\", \"tk\"], [\"Zhsuid\", \"z\"], [\"Content-type\", \"application/json;charset=UTF-8\"], [\"Accept\", \"application/json, text/plain, */*\"], [\"Accept-language\", \"zh-CN\"], [\"Origin\", \"https://hike-teaching-center.polymas.com\"], [\"Referer\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"Route\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"User-agent\", \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"]], \"post_timeout\": 30}"
+        },
+        {
+          "id": "sse_ok",
+          "case": {
+            "id": "sse_ok",
+            "kind": "sse",
+            "chunks_hex": [
+              "6576656e743a414e535745520a646174613a7b2274657874223a226869227d0a0a"
+            ]
+          },
+          "expect": "{\"events\": [[\"answer\", \"hi\"]]}"
+        },
+        {
+          "id": "sse_reasoning",
+          "case": {
+            "id": "sse_reasoning",
+            "kind": "sse",
+            "chunks_hex": [
+              "6576656e743a524541534f4e494e470a646174613a7b2274657874223a227468696e6b227d0a0a",
+              "6576656e743a4f55545f434f4d504c4554450a646174613a7b2274657874223a2266756c6c227d0a0a"
+            ]
+          },
+          "expect": "{\"events\": [[\"reasoning\", \"think\"], [\"out_complete\", \"full\"]]}"
+        },
+        {
+          "id": "sse_bad",
+          "case": {
+            "id": "sse_bad",
+            "kind": "sse",
+            "chunks_hex": [
+              "6576656e743a414e535745520a646174613a5b312c325d0a0a"
+            ]
+          },
+          "expect": "{\"error\": \"non_dict_payload\"}"
+        },
+        {
+          "id": "chat_once",
+          "case": {
+            "id": "chat_once",
+            "kind": "chat_once",
+            "chunks_hex": [
+              "6576656e743a414e535745520a646174613a7b2274657874223a2261227d0a0a",
+              "6576656e743a524541534f4e494e470a646174613a7b2274657874223a227468696e6b227d0a0a",
+              "6576656e743a414e535745520a646174613a7b2274657874223a2262227d0a0a",
+              "6576656e743a4f55545f434f4d504c4554450a646174613a7b2274657874223a2266756c6c227d0a0a"
+            ]
+          },
+          "expect": "{\"answer\": \"ab\", \"reasoning\": \"think\", \"events\": [\"OUT_COMPLETE\"]}"
+        },
+        {
+          "id": "chat_once_bad",
+          "case": {
+            "id": "chat_once_bad",
+            "kind": "chat_once",
+            "chunks_hex": [
+              "6576656e743a414e535745520a646174613a7b2274657874223a2261227d0a0a",
+              "6576656e743a414e535745520a646174613a5b315d0a0a"
+            ]
+          },
+          "expect": "{\"error\": \"non_dict_payload\"}"
+        },
+        {
+          "id": "decode",
+          "case": {
+            "id": "decode",
+            "kind": "decode",
+            "bytes_hex": "ff41e4b8ad"
+          },
+          "expect": "{\"text\": \"�A中\"}"
+        },
+        {
+          "id": "splitlines",
+          "case": {
+            "id": "splitlines",
+            "kind": "splitlines",
+            "text": "a\nb\r\nc\rd"
+          },
+          "expect": "{\"lines\": [\"a\", \"b\", \"c\", \"d\"]}"
+        },
+        {
+          "id": "unquote",
+          "case": {
+            "id": "unquote",
+            "kind": "unquote",
+            "text": "%E4%B8%AD%20a+b%ZZ"
+          },
+          "expect": "{\"text\": \"中 a+b%ZZ\"}"
+        },
+        {
+          "id": "sysprompt",
+          "case": {
+            "id": "sysprompt",
+            "kind": "sysprompt"
+          },
+          "expect": "{\"text\": \"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\"}"
+        },
+        {
+          "id": "timeout",
+          "case": {
+            "id": "timeout",
+            "kind": "timeout",
+            "prompt_chars": [
+              0,
+              99,
+              100,
+              1000
+            ]
+          },
+          "expect": "{\"timeouts\": [30, 30, 60, 60]}"
+        },
+        {
+          "id": "cookie_file_dict",
+          "case": {
+            "id": "cookie_file_dict",
+            "kind": "cookie_file",
+            "cookie_file": "cf_dict.json"
+          },
+          "expect": "{\"mapping\": \"{\\\"ai-poly\\\": \\\"x\\\", \\\"ok\\\": \\\"y\\\"}\"}"
+        },
+        {
+          "id": "cookie_file_missing",
+          "case": {
+            "id": "cookie_file_missing",
+            "kind": "cookie_file",
+            "cookie_file": "cf_missing.json"
+          },
+          "expect": "{\"mapping\": \"{}\"}"
+        },
+        {
+          "id": "cookie_value",
+          "case": {
+            "id": "cookie_value",
+            "kind": "cookie_value",
+            "cookie": "a=1; b=2",
+            "name": "b"
+          },
+          "expect": "{\"value\": \"2\"}"
+        },
+        {
+          "id": "jwt_field",
+          "case": {
+            "id": "jwt_field",
+            "kind": "jwt_field",
+            "token": "x.eyJ1c2VyTmlkIjoidTkiLCJ6aHN1aWQiOiJaOSJ9.sig",
+            "field": "userNid"
+          },
+          "expect": "{\"value\": \"u9\"}"
+        },
+        {
+          "id": "jwt_bad",
+          "case": {
+            "id": "jwt_bad",
+            "kind": "jwt_field",
+            "token": "nope",
+            "field": "userNid"
+          },
+          "expect": "{\"value\": \"\"}"
+        },
+        {
+          "id": "uinfo_ok",
+          "case": {
+            "id": "uinfo_ok",
+            "kind": "uinfo_field",
+            "uinfo": "%7B%22userId%22%3A%22u77%22%2C%22nickName%22%3A%22%E5%B0%8F%E6%98%8E%22%7D",
+            "field": "nickName"
+          },
+          "expect": "{\"value\": \"小明\"}"
+        },
+        {
+          "id": "uinfo_non_dict",
+          "case": {
+            "id": "uinfo_non_dict",
+            "kind": "uinfo_field",
+            "uinfo": "%5B1%5D",
+            "field": "x"
+          },
+          "expect": "{\"error\": \"non_dict_payload\"}"
+        },
+        {
+          "id": "auth_yes",
+          "case": {
+            "id": "auth_yes",
+            "kind": "auth_expired",
+            "obj_json": "{\"code\": 401}"
+          },
+          "expect": "{\"expired\": true}"
+        },
+        {
+          "id": "auth_no",
+          "case": {
+            "id": "auth_no",
+            "kind": "auth_expired",
+            "obj_json": "{\"code\": 200, \"msg\": \"ok\"}"
+          },
+          "expect": "{\"expired\": false}"
+        },
+        {
+          "id": "auth_msg",
+          "case": {
+            "id": "auth_msg",
+            "kind": "auth_expired",
+            "obj_json": "{\"code\": 200, \"msg\": \"token已失效\"}"
+          },
+          "expect": "{\"expired\": true}"
+        },
+        {
+          "id": "auth_bad",
+          "case": {
+            "id": "auth_bad",
+            "kind": "auth_expired",
+            "obj_json": "not json"
+          },
+          "expect": "{\"error\": \"bad_json\"}"
+        },
+        {
+          "id": "jos_json",
+          "case": {
+            "id": "jos_json",
+            "kind": "json_or_sse",
+            "raw": "{\"a\": 1}"
+          },
+          "expect": "{\"obj\": \"{\\\"a\\\": 1}\"}"
+        },
+        {
+          "id": "jos_sse",
+          "case": {
+            "id": "jos_sse",
+            "kind": "json_or_sse",
+            "raw": "data: {\"b\": 2}\n\n"
+          },
+          "expect": "{\"obj\": \"{\\\"b\\\": 2}\"}"
+        },
+        {
+          "id": "jos_none",
+          "case": {
+            "id": "jos_none",
+            "kind": "json_or_sse",
+            "raw": null
+          },
+          "expect": "{\"obj\": \"{}\"}"
+        },
+        {
+          "id": "post_ok",
+          "case": {
+            "id": "post_ok",
+            "kind": "post_json",
+            "body_json": "{\"x\": 1}",
+            "path": "/p",
+            "responses": [
+              {
+                "status": 200,
+                "raw_hex": "7b226f6b223a20747275657d"
+              }
+            ]
+          },
+          "expect": "{\"result\": \"{\\\"ok\\\": true}\", \"calls\": 1, \"refresh_calls\": 0}"
+        },
+        {
+          "id": "post_retry",
+          "case": {
+            "id": "post_retry",
+            "kind": "post_json",
+            "body_json": "{\"x\": 1}",
+            "path": "/p",
+            "refresh": true,
+            "responses": [
+              {
+                "status": 401,
+                "raw_hex": "7b22636f6465223a203430312c20226d7367223a2022e69caae799bbe5bd95227d"
+              },
+              {
+                "status": 200,
+                "raw_hex": "7b226f6b223a20327d"
+              }
+            ]
+          },
+          "expect": "{\"result\": \"{\\\"ok\\\": 2}\", \"calls\": 2, \"refresh_calls\": 1}"
+        },
+        {
+          "id": "post_bad_body",
+          "case": {
+            "id": "post_bad_body",
+            "kind": "post_json",
+            "body_json": "[]",
+            "path": "/p"
+          },
+          "expect": "{\"error\": \"bad_body_json\"}"
+        },
+        {
+          "id": "creds_env",
+          "case": {
+            "id": "creds_env",
+            "kind": "creds"
+          },
+          "expect": "{\"message\": \"环境变量\", \"cred_source\": \"env\", \"cookie\": \"ck=1; aic-zhs-u=U\", \"token\": \"tk\", \"zhsuid\": \"z\", \"user_nid\": \"u1\", \"cas_token\": \"cas\", \"school_id\": \"s1\", \"sidecar_args\": []}"
+        }
+      ]
+    },
+    {
+      "name": "up-file",
+      "env": {
+        "POLYMAS_TIMEOUT": "30",
+        "POLYMAS_TIMEOUT_LONG": "60",
+        "POLYMAS_TIMEOUT_LONG_CHARS": "100",
+        "POLYMAS_COOKIE_FILE": "/tmp/opencode/cli-vec/up-file/cookies.json",
+        "POLYMAS_SIDECAR_SSH": "ssh-x",
+        "POLYMAS_SIDECAR_CONTAINER": "ctr-x"
+      },
+      "tmp": "/tmp/opencode/cli-vec",
+      "files": {
+        "up-file/cookies.json": "{\"ai-poly\": \"x.eyJ1c2VyTmlkIjoidTkiLCJ6aHN1aWQiOiJaOSJ9.sig\", \"zhsuid\": \"Z1\", \"_jwt\": \"tk1\"}"
+      },
+      "cases": [
+        {
+          "id": "creds_file",
+          "case": {
+            "id": "creds_file",
+            "kind": "creds",
+            "cookie_file": "up-file/cookies.json"
+          },
+          "expect": "{\"message\": \"cookie 文件 /tmp/opencode/cli-vec/up-file/cookies.json\", \"cred_source\": \"file:/tmp/opencode/cli-vec/up-file/cookies.json\", \"cookie\": \"ai-poly=x.eyJ1c2VyTmlkIjoidTkiLCJ6aHN1aWQiOiJaOSJ9.sig; zhsuid=Z1; _jwt=tk1\", \"token\": \"x.eyJ1c2VyTmlkIjoidTkiLCJ6aHN1aWQiOiJaOSJ9.sig\", \"zhsuid\": \"\", \"user_nid\": \"u9\", \"cas_token\": \"\", \"school_id\": \"\", \"sidecar_args\": []}"
+        }
+      ]
+    },
+    {
+      "name": "up-side",
+      "env": {
+        "POLYMAS_TIMEOUT": "30",
+        "POLYMAS_TIMEOUT_LONG": "60",
+        "POLYMAS_TIMEOUT_LONG_CHARS": "100",
+        "POLYMAS_COOKIE_FILE": "/tmp/opencode/cli-vec/up-side/cookies.json",
+        "POLYMAS_SIDECAR_SSH": "ssh-x",
+        "POLYMAS_SIDECAR_CONTAINER": "ctr-x"
+      },
+      "tmp": "/tmp/opencode/cli-vec",
+      "files": {},
+      "cases": [
+        {
+          "id": "creds_sidecar",
+          "case": {
+            "id": "creds_sidecar",
+            "kind": "creds",
+            "cookie_file": "up-side/cookies.json",
+            "sidecar": {
+              "ai-poly": "h.p.s",
+              "AI-POLY-UINFO": "%7B%22userId%22%3A%22u77%22%2C%22nickName%22%3A%22%E5%B0%8F%E6%98%8E%22%7D",
+              "zhsuid": "ZS"
+            }
+          },
+          "expect": "{\"message\": \"sidecar ssh-x（已缓存到 /tmp/opencode/cli-vec/up-side/cookies.json）\", \"cred_source\": \"sidecar:ssh-x\", \"cookie\": \"ai-poly=h.p.s; zhsuid=ZS\", \"token\": \"h.p.s\", \"zhsuid\": \"u77\", \"user_nid\": \"\", \"cas_token\": \"\", \"school_id\": \"\", \"sidecar_args\": [\"ssh-x\", \"ctr-x\"]}"
+        },
+        {
+          "id": "creds_fail",
+          "case": {
+            "id": "creds_fail",
+            "kind": "creds",
+            "cookie_file": "up-side/cookies.json"
+          },
+          "expect": "{\"error\": \"拿不到 polymas 凭证。三条路任选其一：\\n  1) 设环境变量 POLYMAS_COOKIE / POLYMAS_TOKEN / POLYMAS_ZHSUID\\n  2) 把 cookie 放到 /tmp/opencode/cli-vec/up-side/cookies.json\\n  3) 让上游平台 sidecar 在跑（ssh-x:ctr-x）\\n     —— 它每天自动登录上游平台，cookie 一直新鲜\", \"error_kind\": \"credentials_missing\"}"
+        }
+      ]
+    }
+  ]
 }

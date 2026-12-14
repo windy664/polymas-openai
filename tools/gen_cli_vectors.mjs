@@ -17,6 +17,15 @@ const text = (o) => JSON.stringify(o);
 const load = (o) => pyLoads(text(o)).value;
 const dumpsObj = (o) => pyDumps(load(o));
 
+function runCliEnv(args, env) {
+  // 显式环境（不继承宿主机 POLYMAS_*）
+  return execFileSync("node", ["src/cli.ts", ...args], {
+    cwd: new URL("..", import.meta.url).pathname,
+    env: { PATH: process.env.PATH ?? "/usr/bin:/bin", ...env },
+    encoding: "utf8",
+  });
+}
+
 function runCliClean(args) {
   // ⚠️ 期望表不许依赖宿主机环境：只留 PATH（node 需要），其它 POLYMAS_* 一律不传
   return execFileSync("node", ["src/cli.ts", ...args], {
@@ -355,6 +364,163 @@ const promptCases = PROMPT_RECS.map(({ id, rec }) => ({
   id, rec_json: JSON.stringify(rec), expect: dumpsObj(promptOut[id]),
 }));
 
+
+// ── upstream（--upstream-cases）────────────────────────────────────
+const UP_TMP = BASE;
+const hexUtf8 = (s) => Buffer.from(s, "utf8").toString("hex");
+const JWT = "x." + Buffer.from(JSON.stringify({ userNid: "u9", zhsuid: "Z9" })).toString("base64url") + ".sig";
+const UINFO = encodeURIComponent(JSON.stringify({ userId: "u77", nickName: "小明" }));
+
+const UP_BASE_ENV = {
+  POLYMAS_COOKIE: "ck=1; aic-zhs-u=U",
+  POLYMAS_TOKEN: "tk",
+  POLYMAS_USER_NID: "u1",
+  POLYMAS_ZHSUID: "z",
+  POLYMAS_CAS_TOKEN: "cas",
+  POLYMAS_SCHOOL_ID: "s1",
+  POLYMAS_TIMEOUT: "30",
+  POLYMAS_TIMEOUT_LONG: "60",
+  POLYMAS_TIMEOUT_LONG_CHARS: "100",
+  POLYMAS_COOKIE_FILE: join(UP_TMP, "up-file", "cookies.json"),
+  POLYMAS_SIDECAR_SSH: "ssh-x",
+  POLYMAS_SIDECAR_CONTAINER: "ctr-x",
+};
+const UP_UNSET_ENV = { ...UP_BASE_ENV };
+delete UP_UNSET_ENV.POLYMAS_COOKIE;
+delete UP_UNSET_ENV.POLYMAS_TOKEN;
+delete UP_UNSET_ENV.POLYMAS_ZHSUID;
+delete UP_UNSET_ENV.POLYMAS_USER_NID;
+delete UP_UNSET_ENV.POLYMAS_CAS_TOKEN;
+delete UP_UNSET_ENV.POLYMAS_SCHOOL_ID;
+
+const UP_ENV_CASES = [
+  { id: "body", kind: "body", app_code: "app", question: "你好", now: 1700000000, rand_full: "0001234567890123456789012" },
+  { id: "body_timeout", kind: "body", app_code: "app", question: "q", now: 1700000000, rand_full: "1", timeout: 0 },
+  {
+    id: "sse_ok",
+    kind: "sse",
+    chunks_hex: ["6576656e743a414e535745520a646174613a7b2274657874223a226869227d0a0a"],
+  },
+  {
+    id: "sse_reasoning",
+    kind: "sse",
+    chunks_hex: [
+      "6576656e743a524541534f4e494e470a646174613a7b2274657874223a227468696e6b227d0a0a",
+      "6576656e743a4f55545f434f4d504c4554450a646174613a7b2274657874223a2266756c6c227d0a0a",
+    ],
+  },
+  {
+    id: "sse_bad",
+    kind: "sse",
+    chunks_hex: ["6576656e743a414e535745520a646174613a5b312c325d0a0a"],
+  },
+  {
+    id: "chat_once",
+    kind: "chat_once",
+    chunks_hex: [
+      "6576656e743a414e535745520a646174613a7b2274657874223a2261227d0a0a",
+      "6576656e743a524541534f4e494e470a646174613a7b2274657874223a227468696e6b227d0a0a",
+      "6576656e743a414e535745520a646174613a7b2274657874223a2262227d0a0a",
+      "6576656e743a4f55545f434f4d504c4554450a646174613a7b2274657874223a2266756c6c227d0a0a",
+    ],
+  },
+  {
+    id: "chat_once_bad",
+    kind: "chat_once",
+    chunks_hex: [
+      "6576656e743a414e535745520a646174613a7b2274657874223a2261227d0a0a",
+      "6576656e743a414e535745520a646174613a5b315d0a0a",
+    ],
+  },
+  { id: "decode", kind: "decode", bytes_hex: "ff41e4b8ad" },
+  { id: "splitlines", kind: "splitlines", text: "a\nb\r\nc\rd" },
+  { id: "unquote", kind: "unquote", text: "%E4%B8%AD%20a+b%ZZ" },
+  { id: "sysprompt", kind: "sysprompt" },
+  { id: "timeout", kind: "timeout", prompt_chars: [0, 99, 100, 1000] },
+  { id: "cookie_file_dict", kind: "cookie_file", cookie_file: "cf_dict.json" },
+  { id: "cookie_file_missing", kind: "cookie_file", cookie_file: "cf_missing.json" },
+  { id: "cookie_value", kind: "cookie_value", cookie: "a=1; b=2", name: "b" },
+  { id: "jwt_field", kind: "jwt_field", token: JWT, field: "userNid" },
+  { id: "jwt_bad", kind: "jwt_field", token: "nope", field: "userNid" },
+  { id: "uinfo_ok", kind: "uinfo_field", uinfo: UINFO, field: "nickName" },
+  { id: "uinfo_non_dict", kind: "uinfo_field", uinfo: encodeURIComponent("[1]"), field: "x" },
+  { id: "auth_yes", kind: "auth_expired", obj_json: '{"code": 401}' },
+  { id: "auth_no", kind: "auth_expired", obj_json: '{"code": 200, "msg": "ok"}' },
+  { id: "auth_msg", kind: "auth_expired", obj_json: '{"code": 200, "msg": "token已失效"}' },
+  { id: "auth_bad", kind: "auth_expired", obj_json: "not json" },
+  { id: "jos_json", kind: "json_or_sse", raw: '{"a": 1}' },
+  { id: "jos_sse", kind: "json_or_sse", raw: 'data: {"b": 2}\n\n' },
+  { id: "jos_none", kind: "json_or_sse", raw: null },
+  {
+    id: "post_ok",
+    kind: "post_json",
+    body_json: '{"x": 1}',
+    path: "/p",
+    responses: [{ status: 200, raw_hex: hexUtf8('{"ok": true}') }],
+  },
+  {
+    id: "post_retry",
+    kind: "post_json",
+    body_json: '{"x": 1}',
+    path: "/p",
+    refresh: true,
+    responses: [
+      { status: 401, raw_hex: hexUtf8('{"code": 401, "msg": "未登录"}') },
+      { status: 200, raw_hex: hexUtf8('{"ok": 2}') },
+    ],
+  },
+  { id: "post_bad_body", kind: "post_json", body_json: "[]", path: "/p" },
+  { id: "creds_env", kind: "creds" },
+];
+
+const UP_FILE_CASES = [{ id: "creds_file", kind: "creds", cookie_file: "up-file/cookies.json" }];
+const UP_SIDE_CASES = [
+  {
+    id: "creds_sidecar",
+    kind: "creds",
+    cookie_file: "up-side/cookies.json",
+    sidecar: { "ai-poly": "h.p.s", "AI-POLY-UINFO": UINFO, zhsuid: "ZS" },
+  },
+  { id: "creds_fail", kind: "creds", cookie_file: "up-side/cookies.json" },
+];
+
+mkdirSync(join(UP_TMP, "up-file"), { recursive: true });
+mkdirSync(join(UP_TMP, "up-side"), { recursive: true });
+const UP_ENV_FILES = { "cf_dict.json": '{"ai-poly": "x", "n": 1, "ok": "y"}' };
+const UP_FILE_FILES = { "up-file/cookies.json": `{"ai-poly": "${JWT}", "zhsuid": "Z1", "_jwt": "tk1"}` };
+
+function upGroup(name, env, cases, files) {
+  for (const [rel, text] of Object.entries(files ?? {})) {
+    mkdirSync(join(UP_TMP, dirnameName(rel)), { recursive: true });
+    writeFileSync(join(UP_TMP, rel), text);
+  }
+  const path = join(UP_TMP, `${name}.json`);
+  writeFileSync(path, JSON.stringify({ cases }));
+  const out = JSON.parse(
+    runCliEnv(["--upstream-cases", path], { ...env, UPSTREAM_SYNTH_TMP: UP_TMP }),
+  );
+  return {
+    name,
+    env,
+    tmp: UP_TMP,
+    files: files ?? {},
+    cases: cases.map((c) => ({ id: c.id, case: c, expect: dumpsObj(out[c.id]) })),
+  };
+}
+
+function dirnameName(rel) {
+  const i = rel.lastIndexOf("/");
+  return i < 0 ? "." : rel.slice(0, i);
+}
+
+const withCookieFile = (env, rel) => ({ ...env, POLYMAS_COOKIE_FILE: join(UP_TMP, rel) });
+
+const upstreamGroups = [
+  upGroup("up-env", withCookieFile(UP_BASE_ENV, "up-env/cookies.json"), UP_ENV_CASES, UP_ENV_FILES),
+  upGroup("up-file", withCookieFile(UP_UNSET_ENV, "up-file/cookies.json"), UP_FILE_CASES, UP_FILE_FILES),
+  upGroup("up-side", withCookieFile(UP_UNSET_ENV, "up-side/cookies.json"), UP_SIDE_CASES, {}),
+];
+
 const doc = {
   runOne: runOneCases,
   parse: { text: "行1\r\n行2\r行3", expect: parseExpect },
@@ -365,6 +531,7 @@ const doc = {
   http: { fixture_json: JSON.stringify(HTTP_FX), cases: httpCases },
   reasoning: reasoningCases,
   prompt: { index_json: promptIndex, cases: promptCases },
+  upstreamGroups: upstreamGroups,
 };
 const body = JSON.stringify(doc, null, 2) + "\n";
 if (doWrite) { writeFileSync(OUT, body, "utf8"); console.log("wrote " + OUT.pathname); }
@@ -377,4 +544,5 @@ else if (doCheck) {
 console.error("runOne=" + runOneCases.length + " upstream=" + upstreamCases.length +
   " envFacts=" + envFactsCases.length + " tokens=" + tokenCases.length +
   " frames=" + frameCases.length + " http=" + httpCases.length +
-  " reasoning=" + reasoningCases.length + " prompt=" + promptCases.length);
+  " reasoning=" + reasoningCases.length + " prompt=" + promptCases.length +
+  " upstream=" + upstreamGroups.reduce((a, g) => a + g.cases.length, 0));
