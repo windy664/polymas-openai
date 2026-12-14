@@ -6477,7 +6477,7 @@
    "label": "uid-extract-input-image",
    "file": "rs/src/upload/mod.rs",
    "old": "                \"input_image\" => match pd.get(\"image_url\") {",
-   "new": "                \"input_image\" => None::<String>.map(|_| String::new()).map(|_| String::new()),",
+   "new": "                \"input_image_x\" => match pd.get(\"image_url\") {",
    "why": "input_image 不再识别",
    "test": "upload_vectors"
   },
@@ -6492,8 +6492,8 @@
   {
    "label": "uid-extract-order",
    "file": "rs/src/upload/mod.rs",
-   "old": "    for m in msgs {\n        let PyVal::Dict(md) = m else { continue };",
-   "new": "    for m in msgs.iter().rev() {\n        let PyVal::Dict(md) = m else { continue };",
+   "old": "        for part in parts {",
+   "new": "        for part in parts.iter().rev() {",
    "why": "图片抽取顺序反了",
    "test": "upload_vectors"
   },
