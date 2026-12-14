@@ -202,7 +202,7 @@
      "default": "0",
      "file": "src/server/chat.ts",
      "kind": "int",
-     "line": 116
+     "line": 117
     }
    ]
   },
@@ -274,7 +274,7 @@
      "default": null,
      "file": "src/server/chat.ts",
      "kind": "direct",
-     "line": 415
+     "line": 416
     }
    ]
   },
@@ -394,7 +394,7 @@
      "default": null,
      "file": "src/server/chat.ts",
      "kind": "direct",
-     "line": 102
+     "line": 103
     }
    ]
   },
@@ -497,7 +497,7 @@
      "default": null,
      "file": "src/server/chat.ts",
      "kind": "direct",
-     "line": 109
+     "line": 110
     }
    ]
   },
