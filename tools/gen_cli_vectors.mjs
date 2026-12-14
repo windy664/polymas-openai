@@ -574,6 +574,18 @@ const speedText = runCliEnv(
   { SPEED_DIFF_TMP: SPEED_TMP },
 ).trimEnd();
 
+// ── log（--log-cases，真文件系统 + TZ=UTC）────────────────────────────
+const LOG_TMP = `${BASE}/log`;
+const logOut = JSON.parse(
+  runCliEnv(["--log-cases", "tools/fixtures/log_cases.json"], {
+    TZ: "UTC",
+    LOG_DIFF_TMP: LOG_TMP,
+  }),
+);
+const logExpect = Object.fromEntries(
+  Object.entries(logOut).map(([k, v]) => [k, dumpsObj(v)]),
+);
+
 const doc = {
   runOne: runOneCases,
   parse: { text: "行1\r\n行2\r行3", expect: parseExpect },
@@ -597,6 +609,7 @@ const doc = {
     tmp: SPEED_TMP,
     text: speedText,
   },
+  log: { fixture: "tools/fixtures/log_cases.json", tmp: LOG_TMP, expect: logExpect },
 };
 const body = JSON.stringify(doc, null, 2) + "\n";
 if (doWrite) { writeFileSync(OUT, body, "utf8"); console.log("wrote " + OUT.pathname); }
@@ -614,4 +627,5 @@ console.error("runOne=" + runOneCases.length + " upstream=" + upstreamCases.leng
   " chat=" + Object.keys(chatExpect).length +
   " stream=" + Object.keys(streamExpect).length + "(skip " + streamSkip.length + ")" +
   " select=" + selectText.length + "B" +
-  " speed=" + speedText.length + "B");
+  " speed=" + speedText.length + "B" +
+  " log=" + Object.keys(logExpect).length);

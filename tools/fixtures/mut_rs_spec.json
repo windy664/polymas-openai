@@ -6272,6 +6272,86 @@
    "new": "        let bucket = prompt_chars.map(bucket_of);\n        let stats = self.snapshot();\n        let mut measured: Vec<String> = Vec::new();\n        for m in &cands {",
    "why": "prompt_chars=None 又变回 bucket 0",
    "test": "cli_vectors"
+  },
+  {
+   "label": "lg-dir",
+   "file": "rs/src/cli.rs",
+   "old": "        .map(|(k, v)| (k, v.replace(\"__DIR__\", dir)))",
+   "new": "        .map(|(k, v)| (k, v))",
+   "why": "__DIR__ 占位不展开",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "lg-cap",
+   "file": "rs/src/cli.rs",
+   "old": "            set_reasoning_cap_provider(Box::new(move || n));",
+   "new": "            let _ = n;",
+   "why": "human 的 cap provider 不生效",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "lg-hms",
+   "file": "rs/src/cli.rs",
+   "old": "            let hms = py_strftime_hms(now, 0);",
+   "new": "            let hms = py_strftime_hms(now, 3600);",
+   "why": "hms 时区偏 1 小时",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "lg-default-path",
+   "file": "rs/src/cli.rs",
+   "old": "                        r.set(\"path\", PyVal::Str(log_default_path(&env)));",
+   "new": "                        r.set(\"path\", PyVal::Str(String::new()));",
+   "why": "default_path 恒空",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "lg-content",
+   "file": "rs/src/cli.rs",
+   "old": "                        r.set(\"value\", PyVal::Bool(content_enabled(&env)));",
+   "new": "                        r.set(\"value\", PyVal::Bool(true));",
+   "why": "content_enabled 恒 true",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "lg-rotate-keep",
+   "file": "rs/src/cli.rs",
+   "old": "                        rotate(&format!(\"{dir}/{target}\"), max_bytes as u64, keep as u32);",
+   "new": "                        rotate(&format!(\"{dir}/{target}\"), max_bytes as u64, 1);",
+   "why": "rotate 的 keep 恒 1",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "lg-event-sink",
+   "file": "rs/src/cli.rs",
+   "old": "                            let mut sink = |l: &str| lines.push(l.to_owned());",
+   "new": "                            let mut sink = |_l: &str| {};",
+   "why": "event/request 的 stdout 行不再收集",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "lg-incoming-extra",
+   "file": "rs/src/cli.rs",
+   "old": "                        incoming(&ctx, Some(&body), extra.as_ref());",
+   "new": "                        incoming(&ctx, Some(&body), None);",
+   "why": "incoming 的 extra 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "lg-file-hex",
+   "file": "rs/src/cli.rs",
+   "old": "                                read_hex_if_exists(&p)",
+   "new": "                                PyVal::None",
+   "why": "event 的 file_hex 恒 null",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "lg-summarize-env",
+   "file": "rs/src/cli.rs",
+   "old": "                        let dumped = summarize_body(&body, &env);",
+   "new": "                        let dumped = summarize_body(&body, &LogEnv::new());",
+   "why": "summarize 的环境被清空",
+   "test": "cli_vectors"
   }
  ]
 }

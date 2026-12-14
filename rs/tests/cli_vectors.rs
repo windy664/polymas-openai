@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use polymas::cli::{
     CLI_DEFAULT_ALLOWED, batch, chat_cases, deep_copy, dump_ascii, env_facts, frames_cases,
-    http_cases, parse_file, prompt_batch, py_dict_to_str_map, quote_ascii, read_text,
+    http_cases, log_cases, parse_file, prompt_batch, py_dict_to_str_map, quote_ascii, read_text,
     reasoning_cases, run_one, select_cases, speed_cases, stream_cases, tokens_cases,
     upstream_batch, upstream_cases,
 };
@@ -435,6 +435,26 @@ fn speed_cases_match_ts() {
         std::fs::read_to_string(format!("../{}", as_str(&sp["fixture"]))).expect("读 speed_cases");
     let got = speed_cases(&raw, as_str(&sp["tmp"])).expect("speed_cases 不该失败");
     assert_dump_eq(&got, as_str(&sp["text"]), "speed");
+}
+
+/// `--log-cases`：54 个日志用例（真文件系统；TZ=UTC 对齐 human 的 hms）。
+#[test]
+fn log_cases_match_ts() {
+    let t = table();
+    let lg = &t["log"];
+    let raw =
+        std::fs::read_to_string(format!("../{}", as_str(&lg["fixture"]))).expect("读 log_cases");
+    let out = log_cases(&raw, as_str(&lg["tmp"])).expect("log_cases 不该失败");
+    let parsed = py_loads(&out).expect("输出应是 JSON");
+    let PyVal::Dict(d) = &parsed else {
+        panic!("输出不是 dict")
+    };
+    let expect = lg["expect"].as_object().expect("log.expect");
+    assert_eq!(expect.len(), 54, "用例数变了 ⇒ 同步更新文档");
+    for (id, want) in expect {
+        let got = d.get(id).unwrap_or_else(|| panic!("缺 {id}"));
+        assert_dump_eq(&dumps(got), want.as_str().unwrap(), &format!("{id}（log）"));
+    }
 }
 
 /// 纯助手：`quoteAscii` 的转义表（Python `json.dumps(ensure_ascii=True)`）。
