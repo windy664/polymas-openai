@@ -2892,8 +2892,8 @@
   {
    "label": "sl-umc-per",
    "file": "rs/src/gateway/select.rs",
-   "old": "            if !name.is_empty() {\n                per.entry(name.clone()).or_default().push(s);\n            }",
-   "new": "            if name == \"x\" {\n                per.entry(name.clone()).or_default().push(s);\n            }",
+   "old": "            if !name.is_empty() {\n                match per.iter_mut().find(|(k, _)| *k == name) {\n                    Some((_, arr)) => arr.push(s),\n                    None => per.push((name.clone(), vec![s])),\n                }\n            }",
+   "new": "            if name == \"x\" {\n                match per.iter_mut().find(|(k, _)| *k == name) {\n                    Some((_, arr)) => arr.push(s),\n                    None => per.push((name.clone(), vec![s])),\n                }\n            }",
    "why": "每课模型映射不再记录",
    "test": "gateway_select_vectors"
   },
@@ -3196,8 +3196,8 @@
   {
    "label": "sl-catassemble-now",
    "file": "rs/src/gateway/select.rs",
-   "old": "    cat.set(\"at\", PyVal::Num(PyNum::new(now.to_string())));",
-   "new": "    cat.set(\"at\", PyVal::Num(PyNum::new(\"0\".to_owned())));",
+   "old": "    cat.set(\"at\", PyVal::Num(PyNum::new(at)));",
+   "new": "    cat.set(\"at\", PyVal::Num(PyNum::new(\"0\")));\n    let _ = at;",
    "why": "装配时间戳写死 0",
    "test": "gateway_select_vectors"
   },
@@ -6127,6 +6127,70 @@
    "old": "                        match sink.head_status {\n                            Some(s) => PyVal::Num(PyNum::new(s.to_string())),\n                            None => PyVal::None,\n                        },",
    "new": "                        PyVal::None,",
    "why": "Ok(None) 分支的状态码丢失",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sl-cat-alias",
+   "file": "rs/src/cli.rs",
+   "old": "                    cr.get(\"aliases\")\n                        .cloned()\n                        .unwrap_or(PyVal::Dict(PyDict::new())),",
+   "new": "                    PyVal::Dict(PyDict::new()),",
+   "why": "catalog 的 aliases 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sl-agent-count",
+   "file": "rs/src/cli.rs",
+   "old": "        self.agent_calls.set(self.agent_calls.get() + 1);",
+   "new": "        self.agent_calls.set(self.agent_calls.get());",
+   "why": "agent_of_course 不计数",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sl-err-py",
+   "file": "rs/src/cli.rs",
+   "old": "fn catalog_err_of(e: &CatalogPyError) -> PyVal {\n    err_rec(&e.py_name, &e.message)\n}",
+   "new": "fn catalog_err_of(e: &CatalogPyError) -> PyVal {\n    err_rec(\"Error\", &e.message)\n}",
+   "why": "错误类型名被改成 Error",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sl-now",
+   "file": "rs/src/cli.rs",
+   "old": "            let now = world.get(\"now\").and_then(num_f64).unwrap_or(0.0);",
+   "new": "            let now = 0.0;",
+   "why": "catalog 的 at 恒 0",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sl-match-codes",
+   "file": "rs/src/cli.rs",
+   "old": "                                match_model_code(&a0, codes.as_ref())",
+   "new": "                                match_model_code(&a0, None)",
+   "why": "match_model_code 不再看 codes",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sl-catalog-codes",
+   "file": "rs/src/cli.rs",
+   "old": "                                PyVal::Dict(catalog_assemble(&courses, sorted.as_deref(), now))",
+   "new": "                                PyVal::Dict(catalog_assemble(&courses, None, now))",
+   "why": "catalog 的 codes 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sl-out-sort",
+   "file": "rs/src/cli.rs",
+   "old": "                                let mut sorted = r.out.clone();\n                                sorted.sort();",
+   "new": "                                let mut sorted = r.out.clone();",
+   "why": "upstream_model_codes 的 out 不再排序",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sl-per-order",
+   "file": "rs/src/cli.rs",
+   "old": "                                for (k, arr) in r.per.iter() {",
+   "new": "                                let mut ps = r.per.clone();\n                                ps.sort_by(|a, b| a.0.cmp(&b.0));\n                                for (k, arr) in ps.iter() {",
+   "why": "per 被按键排序",
    "test": "cli_vectors"
   }
  ]

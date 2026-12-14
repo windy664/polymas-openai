@@ -561,6 +561,12 @@ const streamExpect = Object.fromEntries(
   Object.entries(streamOut).map(([k, v]) => [k, dumpsObj(v)]),
 );
 
+// ── select（--select-cases，输出是 dumpAscii 文本）────────────────────
+const selectText = runCliEnv(
+  ["--select-cases", "tools/fixtures/select_cases.json"],
+  {},
+).trimEnd();
+
 const doc = {
   runOne: runOneCases,
   parse: { text: "行1\r\n行2\r行3", expect: parseExpect },
@@ -578,6 +584,7 @@ const doc = {
     expect: streamExpect,
     skip: streamSkip,
   },
+  select: { fixture: "tools/fixtures/select_cases.json", text: selectText },
 };
 const body = JSON.stringify(doc, null, 2) + "\n";
 if (doWrite) { writeFileSync(OUT, body, "utf8"); console.log("wrote " + OUT.pathname); }
@@ -593,4 +600,5 @@ console.error("runOne=" + runOneCases.length + " upstream=" + upstreamCases.leng
   " reasoning=" + reasoningCases.length + " prompt=" + promptCases.length +
   " upstream=" + upstreamGroups.reduce((a, g) => a + g.cases.length, 0) +
   " chat=" + Object.keys(chatExpect).length +
-  " stream=" + Object.keys(streamExpect).length + "(skip " + streamSkip.length + ")");
+  " stream=" + Object.keys(streamExpect).length + "(skip " + streamSkip.length + ")" +
+  " select=" + selectText.length + "B");

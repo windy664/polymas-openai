@@ -250,11 +250,11 @@ impl TsGateway {
             .map_err(catalog_err)?;
         self.codes_order = r.out.clone();
         self.codes = Some(r.out.iter().cloned().collect());
-        self.per_course = r.per;
+        self.per_course = r.per.into_iter().collect();
         let cat = catalog_assemble(
             &PyVal::List(self.course_list.clone()),
             Some(&r.out),
-            (self.now)() as i64,
+            (self.now)(),
         );
         self.cat_aliases = cat
             .get("aliases")

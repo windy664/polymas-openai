@@ -298,11 +298,12 @@ fn upstream_model_codes_matches_ts() {
                     .iter()
                     .map(|x| x.as_str().unwrap())
                     .collect();
-                assert_eq!(
-                    per.get(name).cloned().unwrap_or_default(),
-                    want_arr,
-                    "{ctx}（{name}）"
-                );
+                let got_arr = per
+                    .iter()
+                    .find(|(k, _)| k == name)
+                    .map(|(_, v)| v.clone())
+                    .unwrap_or_default();
+                assert_eq!(got_arr, want_arr, "{ctx}（{name}）");
             }
         } else {
             assert_err(got, c, &ctx);
@@ -342,7 +343,7 @@ fn catalog_assemble_matches_ts() {
         let codes: Option<Vec<String>> = c["codes"]
             .as_array()
             .map(|a| a.iter().map(|x| x.as_str().unwrap().to_owned()).collect());
-        let got = catalog_assemble(&courses, codes.as_deref(), 12345);
+        let got = catalog_assemble(&courses, codes.as_deref(), 12345.0);
         let ctx = format!("{} / {}", c["courses"], c["codes"]);
         if c["ok"].as_bool().unwrap() {
             assert_eq!(

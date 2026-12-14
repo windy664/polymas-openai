@@ -509,7 +509,7 @@ pub fn resolve_target(
 ///
 /// ⚠️ 两处 try/except 照搬：codes 排序失败 ⇒ []；`build_combined_aliases` 抛 ⇒ {}；
 ///    courses 本身**原样**进结果。
-pub fn catalog_assemble(courses: &PyVal, codes: Option<&[String]>, now: i64) -> PyDict {
+pub fn catalog_assemble(courses: &PyVal, codes: Option<&[String]>, now: f64) -> PyDict {
     let sorted: Vec<String> = match codes {
         Some(c) => {
             let mut v = c.to_vec();
@@ -526,7 +526,13 @@ pub fn catalog_assemble(courses: &PyVal, codes: Option<&[String]>, now: i64) -> 
     cat.set("aliases", aliases);
     cat.set("codes", codes_v);
     cat.set("courses", courses.clone());
-    cat.set("at", PyVal::Num(PyNum::new(now.to_string())));
+    // ⚠️ TS 的 `at` 是 **number**（可以带小数）：整数不带小数点，小数用 float repr
+    let at = if now.is_finite() && now.fract() == 0.0 && now.abs() < 9e15 {
+        format!("{}", now as i64)
+    } else {
+        crate::protocol::pyjson::py_float_repr(now)
+    };
+    cat.set("at", PyVal::Num(PyNum::new(at)));
     cat
 }
 
@@ -534,7 +540,8 @@ pub fn catalog_assemble(courses: &PyVal, codes: Option<&[String]>, now: i64) -> 
 pub struct UpstreamCodes {
     /// 并集（**插入序**有意义：期望表按数组对拍）
     pub out: Vec<String>,
-    pub per: BTreeMap<String, Vec<String>>,
+    /// ⚠️ **插入序**（TS 是 Map）⇒ 用 Vec，别用 BTreeMap（否则键会被排序）
+    pub per: Vec<(String, Vec<String>)>,
 }
 
 pub fn upstream_model_codes(
@@ -543,7 +550,7 @@ pub fn upstream_model_codes(
 ) -> Result<UpstreamCodes, CatalogPyError> {
     let mut out: Vec<String> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
-    let mut per: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut per: Vec<(String, Vec<String>)> = Vec::new();
     for c in py_iter(courses)? {
         let d = dict_of(&c)?;
         if py_eq(
@@ -569,7 +576,10 @@ pub fn upstream_model_codes(
                 out.push(s.clone());
             }
             if !name.is_empty() {
-                per.entry(name.clone()).or_default().push(s);
+                match per.iter_mut().find(|(k, _)| *k == name) {
+                    Some((_, arr)) => arr.push(s),
+                    None => per.push((name.clone(), vec![s])),
+                }
             }
         }
     }

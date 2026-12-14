@@ -8,7 +8,8 @@ use std::collections::BTreeMap;
 use polymas::cli::{
     CLI_DEFAULT_ALLOWED, batch, chat_cases, deep_copy, dump_ascii, env_facts, frames_cases,
     http_cases, parse_file, prompt_batch, py_dict_to_str_map, quote_ascii, read_text,
-    reasoning_cases, run_one, stream_cases, tokens_cases, upstream_batch, upstream_cases,
+    reasoning_cases, run_one, select_cases, stream_cases, tokens_cases, upstream_batch,
+    upstream_cases,
 };
 use polymas::config::MapEnv;
 use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
@@ -412,6 +413,17 @@ fn stream_cases_match_ts() {
         checked += 1;
     }
     assert_eq!(checked, 84 - skip.len(), "跳过数量与文档不符");
+}
+
+/// `--select-cases`：44 个纯选路用例（输出是 ensure_ascii 的 dumpAscii 文本）。
+#[test]
+fn select_cases_match_ts() {
+    let t = table();
+    let sel = &t["select"];
+    let raw = std::fs::read_to_string(format!("../{}", as_str(&sel["fixture"])))
+        .expect("读 select_cases");
+    let got = select_cases(&raw).expect("select_cases 不该失败");
+    assert_dump_eq(&got, as_str(&sel["text"]), "select");
 }
 
 /// 纯助手：`quoteAscii` 的转义表（Python `json.dumps(ensure_ascii=True)`）。
