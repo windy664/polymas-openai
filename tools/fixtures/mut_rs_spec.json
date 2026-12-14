@@ -5568,6 +5568,94 @@
    "new": "                    rec.set(\"error\", PyVal::Str(format!(\"Error: 未知 kind: {kind}\")));",
    "why": "未知 kind 的错误文案变了",
    "test": "cli_vectors"
+  },
+  {
+   "label": "fr-chunk-reasoning",
+   "file": "rs/src/cli.rs",
+   "old": "            let reasoning = matches!(d.get(\"reasoning\"), Some(PyVal::Bool(true)));",
+   "new": "            let reasoning = false;",
+   "why": "reasoning 标记被忽略",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "fr-tool-index",
+   "file": "rs/src/cli.rs",
+   "old": "            let index = d.get(\"index\").and_then(num_f64).unwrap_or(0.0) as i64;",
+   "new": "            let index = d.get(\"index\").and_then(num_f64).unwrap_or(0.0) as i64 + 1;",
+   "why": "tool_call 的 index 多 1",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "fr-tool-args",
+   "file": "rs/src/cli.rs",
+   "old": "            let args = get_str(d, \"arguments\").unwrap_or_default();",
+   "new": "            let args = String::new();",
+   "why": "arguments 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "fr-stream-chunk",
+   "file": "rs/src/cli.rs",
+   "old": "            let found = chunk_by_code_points(&answer, STREAM_CHUNK_CHARS);",
+   "new": "            let found = chunk_by_code_points(&answer, STREAM_CHUNK_CHARS + 1);",
+   "why": "切块宽度 40→41",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "fr-stream-empty",
+   "file": "rs/src/cli.rs",
+   "old": "                vec![answer.clone()]",
+   "new": "                Vec::new()",
+   "why": "空答案的补位被删",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "fr-gen-lines",
+   "file": "rs/src/cli.rs",
+   "old": "            Ok(format!(\"{line}{nl}\").repeat(count))",
+   "new": "            Ok(format!(\"{line}\").repeat(count))",
+   "why": "lines 生成器丢掉换行",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "fr-hb-on",
+   "file": "rs/src/cli.rs",
+   "old": "    let hb_on = !matches!(d.get(\"on_heartbeat\"), Some(PyVal::Bool(false)));",
+   "new": "    let hb_on = true;",
+   "why": "on_heartbeat=false 被忽略",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "fr-hb-poll",
+   "file": "rs/src/cli.rs",
+   "old": "    let poll = d.get(\"poll\").and_then(num_f64).unwrap_or(0.5);",
+   "new": "    let poll = 0.0;",
+   "why": "poll 被清零 ⇒ 时钟不推进",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "fr-hb-empties",
+   "file": "rs/src/cli.rs",
+   "old": "                s.1 = Some(*empties.get(s.0).unwrap_or(&0));",
+   "new": "                s.1 = Some(0);",
+   "why": "empties_before 被忽略 ⇒ 没有静默期",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "fr-hb-direct-raise",
+   "file": "rs/src/cli.rs",
+   "old": "            idx.set(i + 1);\n            if Some(i) == raise_at {\n                return Err(Box::new(CaseError::new(\"ValueError\", &raise_msg)));\n            }",
+   "new": "            idx.set(i + 1);\n            if false {\n                return Err(Box::new(CaseError::new(\"ValueError\", &raise_msg)));\n            }",
+   "why": "直通分支不再抛异常",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "fr-error-format",
+   "file": "rs/src/cli.rs",
+   "old": "                    r.set(\"error\", PyVal::Str(format!(\"{name}: {msg}\")));",
+   "new": "                    r.set(\"error\", PyVal::Str(format!(\"{name}:{msg}\")));",
+   "why": "用例错误的冒号后少了空格",
+   "test": "cli_vectors"
   }
  ]
 }

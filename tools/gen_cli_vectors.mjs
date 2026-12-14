@@ -110,12 +110,49 @@ const tokenCases = TOKEN_CASES.map((c) => ({
   id: c.id, case: c, expect: dumpsObj(tokensOut[c.id]),
 }));
 
+// ── frames（--frames-cases）───────────────────────────────────────
+const FRAME_CASES = [
+  { id: "chunk", kind: "chunk", piece: "你好" },
+  { id: "chunk_r", kind: "chunk", piece: "think", reasoning: true },
+  { id: "done", kind: "done" },
+  { id: "finish_stop", kind: "finish", reason: "stop" },
+  { id: "finish_len", kind: "finish", reason: "length" },
+  {
+    id: "usage",
+    kind: "usage",
+    value_json: '{"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}',
+  },
+  { id: "usage_bad", kind: "usage", value_json: "nope" },
+  { id: "tool_full", kind: "tool_call", index: 0, call_id: "c1", name: "read", arguments: '{"path": "a"}' },
+  { id: "tool_bare", kind: "tool_call", index: 2 },
+  { id: "stream_short", kind: "stream", answer: "abc" },
+  { id: "stream_long", kind: "stream", answer: "x".repeat(90) },
+  { id: "stream_empty", kind: "stream", answer: "" },
+  { id: "stream_gen", kind: "stream", gen: { kind: "repeat", unit: "ab", count: 25 } },
+  { id: "stream_gen_lines", kind: "stream", gen: { kind: "lines", line: "行", newline: "\n", count: 3 } },
+  { id: "gen_bad", kind: "stream", gen: { kind: "nope" } },
+  { id: "dump", kind: "dump", value_json: '{"b": [1, 2.5, "中"], "a": null}' },
+  { id: "encode", kind: "encode", text: "中\n😀" },
+  { id: "hb_direct", kind: "heartbeat", items: ["a", "b"], interval: 0 },
+  { id: "hb_hb", kind: "heartbeat", items: ["a", "b"], interval: 2, empties_before: [4, 4], poll: 0.5, t0: 1000 },
+  { id: "hb_raise", kind: "heartbeat", items: ["a", "b"], interval: 2, raise_at: 1, raise_msg: "炸了" },
+  { id: "hb_off", kind: "heartbeat", items: ["a"], interval: 5, empties_before: [10], on_heartbeat: false },
+  { id: "hb_direct_raise", kind: "heartbeat", items: ["a", "b"], interval: 0, raise_at: 0 },
+  { id: "bad_kind", kind: "nope" },
+];
+writeFileSync(join(BASE, "frames.json"), JSON.stringify({ now: 1700000000, cases: FRAME_CASES }));
+const framesOut = JSON.parse(runCli(["--frames-cases", join(BASE, "frames.json")]));
+const frameCases = FRAME_CASES.map((c) => ({
+  id: c.id, case: c, expect: dumpsObj(framesOut[c.id]),
+}));
+
 const doc = {
   runOne: runOneCases,
   parse: { text: "行1\r\n行2\r行3", expect: parseExpect },
   upstream: { env: ENV, cases: upstreamCases },
   envFacts: envFactsCases,
   tokens: tokenCases,
+  frames: { now: 1700000000, cases: frameCases },
 };
 const body = JSON.stringify(doc, null, 2) + "\n";
 if (doWrite) { writeFileSync(OUT, body, "utf8"); console.log("wrote " + OUT.pathname); }
@@ -126,4 +163,5 @@ else if (doCheck) {
   console.log("ok " + OUT.pathname);
 } else console.log(body);
 console.error("runOne=" + runOneCases.length + " upstream=" + upstreamCases.length +
-  " envFacts=" + envFactsCases.length + " tokens=" + tokenCases.length);
+  " envFacts=" + envFactsCases.length + " tokens=" + tokenCases.length +
+  " frames=" + frameCases.length);
