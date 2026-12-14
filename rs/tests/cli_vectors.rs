@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use polymas::cli::{
     CLI_DEFAULT_ALLOWED, batch, deep_copy, dump_ascii, env_facts, parse_file, py_dict_to_str_map,
-    quote_ascii, read_text, run_one, upstream_batch,
+    quote_ascii, read_text, run_one, tokens_cases, upstream_batch,
 };
 use polymas::config::MapEnv;
 use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
@@ -166,6 +166,26 @@ fn upstream_batch_matches_ts() {
     // 缺文件 ⇒ 报错
     let missing = json!({"items": [{"id": "x", "file": "nope.json"}]}).to_string();
     assert!(upstream_batch(&env, &missing, &files, "app", "m", "", 0, "1").is_err());
+}
+
+/// `--tokens-cases`：3 种 kind + 未知 kind ⇒ `Error: 未知用例 kind: …`。
+#[test]
+fn tokens_cases_match_ts() {
+    let t = table();
+    let cases = arr(&t, "tokens");
+    let input =
+        json!({"cases": cases.iter().map(|c| c["case"].clone()).collect::<Vec<_>>()}).to_string();
+    let out = tokens_cases(&input).expect("tokens_cases 不该失败");
+    let parsed = py_loads(&out).expect("输出应是 JSON");
+    let PyVal::Dict(d) = &parsed else {
+        panic!("输出不是 dict")
+    };
+    for c in cases {
+        let id = as_str(&c["id"]);
+        let got = d.get(id).unwrap_or_else(|| panic!("缺 {id}"));
+        assert_eq!(dumps(got), as_str(&c["expect"]), "{id}（tokens）");
+    }
+    assert!(tokens_cases("[]").is_err());
 }
 
 /// 纯助手：`quoteAscii` 的转义表（Python `json.dumps(ensure_ascii=True)`）。

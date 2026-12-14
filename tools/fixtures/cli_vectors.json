@@ -142,5 +142,111 @@
       "extra": "",
       "expect": "{\"text\": \"\\n\\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\\n- 当前工作目录：/p\\n\"}"
     }
+  ],
+  "tokens": [
+    {
+      "id": "null",
+      "case": {
+        "id": "null",
+        "kind": "estimate",
+        "text": null
+      },
+      "expect": "{\"value\": 0}"
+    },
+    {
+      "id": "empty",
+      "case": {
+        "id": "empty",
+        "kind": "estimate",
+        "text": ""
+      },
+      "expect": "{\"value\": 0}"
+    },
+    {
+      "id": "abcd",
+      "case": {
+        "id": "abcd",
+        "kind": "estimate",
+        "text": "abcd"
+      },
+      "expect": "{\"value\": 1}"
+    },
+    {
+      "id": "emoji3",
+      "case": {
+        "id": "emoji3",
+        "kind": "estimate",
+        "text": "😀😀😀"
+      },
+      "expect": "{\"value\": 1}"
+    },
+    {
+      "id": "six",
+      "case": {
+        "id": "six",
+        "kind": "estimate",
+        "text": "abcdef"
+      },
+      "expect": "{\"value\": 2}"
+    },
+    {
+      "id": "two",
+      "case": {
+        "id": "two",
+        "kind": "estimate",
+        "text": "ab"
+      },
+      "expect": "{\"value\": 0}"
+    },
+    {
+      "id": "of",
+      "case": {
+        "id": "of",
+        "kind": "estimate_of",
+        "parts": [
+          null,
+          "",
+          "abcd",
+          "abcdef"
+        ]
+      },
+      "expect": "{\"value\": 3}"
+    },
+    {
+      "id": "of_missing",
+      "case": {
+        "id": "of_missing",
+        "kind": "estimate_of"
+      },
+      "expect": "{\"value\": 0}"
+    },
+    {
+      "id": "usage",
+      "case": {
+        "id": "usage",
+        "kind": "usage_for",
+        "prompt": "abcdef",
+        "completion": "ab"
+      },
+      "expect": "{\"dumped\": \"{\\\"prompt_tokens\\\": 2, \\\"completion_tokens\\\": 0, \\\"total_tokens\\\": 2}\"}"
+    },
+    {
+      "id": "usage_null",
+      "case": {
+        "id": "usage_null",
+        "kind": "usage_for",
+        "prompt": null,
+        "completion": null
+      },
+      "expect": "{\"dumped\": \"{\\\"prompt_tokens\\\": 0, \\\"completion_tokens\\\": 0, \\\"total_tokens\\\": 0}\"}"
+    },
+    {
+      "id": "bad",
+      "case": {
+        "id": "bad",
+        "kind": "nope"
+      },
+      "expect": "{\"error\": \"Error: 未知用例 kind: nope\"}"
+    }
   ]
 }

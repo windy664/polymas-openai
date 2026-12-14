@@ -5536,6 +5536,38 @@
    "new": "                continue;\n            };\n            let parsed_rec =",
    "why": "缺语料静默跳过",
    "test": "cli_vectors"
+  },
+  {
+   "label": "tk-parts",
+   "file": "rs/src/cli.rs",
+   "old": "                        Some(PyVal::List(l)) => l.iter().map(|v| opt_str(Some(v))).collect(),",
+   "new": "                        Some(PyVal::List(l)) => l.iter().map(|_| Some(String::new())).collect(),",
+   "why": "parts 全当空串",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "tk-usage-order",
+   "file": "rs/src/cli.rs",
+   "old": "                    let dumped = py_dumps(&PyVal::Dict(usage_for(p.as_deref(), comp.as_deref())))",
+   "new": "                    let dumped = py_dumps(&PyVal::Dict(usage_for(comp.as_deref(), p.as_deref())))",
+   "why": "prompt/completion 传反",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "tk-id",
+   "file": "rs/src/cli.rs",
+   "old": "            let id = py_str(d.get(\"id\").unwrap_or(&PyVal::None));\n            let kind = opt_str(d.get(\"kind\")).unwrap_or_default();",
+   "new": "            let id = \"x\".to_owned();\n            let kind = opt_str(d.get(\"kind\")).unwrap_or_default();",
+   "why": "用例 id 全成 x",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "tk-kind-msg",
+   "file": "rs/src/cli.rs",
+   "old": "                    rec.set(\"error\", PyVal::Str(format!(\"Error: 未知用例 kind: {kind}\")));",
+   "new": "                    rec.set(\"error\", PyVal::Str(format!(\"Error: 未知 kind: {kind}\")));",
+   "why": "未知 kind 的错误文案变了",
+   "test": "cli_vectors"
   }
  ]
 }

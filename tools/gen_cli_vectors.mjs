@@ -90,11 +90,32 @@ const envFactsCases = FACT_CASES.map((c) => ({
   id: c.id, facts: c.facts, extra: c.extra, expect: dumpsObj(factsOut[c.id]),
 }));
 
+// ── tokens（--tokens-cases）───────────────────────────────────────
+const TOKEN_CASES = [
+  { id: "null", kind: "estimate", text: null },
+  { id: "empty", kind: "estimate", text: "" },
+  { id: "abcd", kind: "estimate", text: "abcd" },
+  { id: "emoji3", kind: "estimate", text: "😀😀😀" },
+  { id: "six", kind: "estimate", text: "abcdef" },
+  { id: "two", kind: "estimate", text: "ab" },
+  { id: "of", kind: "estimate_of", parts: [null, "", "abcd", "abcdef"] },
+  { id: "of_missing", kind: "estimate_of" },
+  { id: "usage", kind: "usage_for", prompt: "abcdef", completion: "ab" },
+  { id: "usage_null", kind: "usage_for", prompt: null, completion: null },
+  { id: "bad", kind: "nope" },
+];
+writeFileSync(join(BASE, "tokens.json"), JSON.stringify({ cases: TOKEN_CASES }));
+const tokensOut = JSON.parse(runCli(["--tokens-cases", join(BASE, "tokens.json")]));
+const tokenCases = TOKEN_CASES.map((c) => ({
+  id: c.id, case: c, expect: dumpsObj(tokensOut[c.id]),
+}));
+
 const doc = {
   runOne: runOneCases,
   parse: { text: "行1\r\n行2\r行3", expect: parseExpect },
   upstream: { env: ENV, cases: upstreamCases },
   envFacts: envFactsCases,
+  tokens: tokenCases,
 };
 const body = JSON.stringify(doc, null, 2) + "\n";
 if (doWrite) { writeFileSync(OUT, body, "utf8"); console.log("wrote " + OUT.pathname); }
@@ -105,4 +126,4 @@ else if (doCheck) {
   console.log("ok " + OUT.pathname);
 } else console.log(body);
 console.error("runOne=" + runOneCases.length + " upstream=" + upstreamCases.length +
-  " envFacts=" + envFactsCases.length);
+  " envFacts=" + envFactsCases.length + " tokens=" + tokenCases.length);
