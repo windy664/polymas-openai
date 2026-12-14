@@ -153,7 +153,7 @@ pub fn json_response(code: i64, obj: &PyVal) -> Response {
     }
 }
 
-fn err_obj(message: &str, type_: Option<&str>) -> PyVal {
+pub fn err_obj(message: &str, type_: Option<&str>) -> PyVal {
     let mut inner = PyDict::new();
     inner.set("message", PyVal::Str(message.to_owned()));
     if let Some(t) = type_ {

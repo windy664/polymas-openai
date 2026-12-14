@@ -6,17 +6,22 @@
 
 use std::collections::BTreeMap;
 
-use polymas::app::{HttpRequest, handle_http, resolve_endpoint, validate_env};
+use polymas::app::{HttpRequest, resolve_endpoint, validate_env};
 use polymas::config::ProcessEnv;
 use polymas::gateway::gateway::{TsGateway, TsGatewayOptions};
 use polymas::gateway::net_http::HttpNet;
 use polymas::gateway::runtime::TraceIo;
 use polymas::gateway::upstreamclient::UpstreamClient;
-use polymas::protocol::pyjson::{PyDict, PyNum, PyVal, py_dumps};
-use polymas::server::chat::ChatDeps;
+use polymas::protocol::pyjson::{PyDict, PyNum, PyVal, py_dumps, py_truthy};
+use polymas::server::chat::{ChatDeps, handle_chat_non_stream};
 use polymas::server::handler::{Deps, Freshness, env_int};
+use polymas::server::handler::{
+    Request as HRequest, Response as HResponse, err_obj, handle_get, handle_post_early,
+    json_response,
+};
 use polymas::server::idle::IdleStore;
 use polymas::server::stream::StreamDeps;
+use polymas::server::stream::{StreamSink, handle_chat_stream};
 use polymas::upstream::config::UpstreamConfig;
 use std::cell::RefCell;
 
@@ -219,12 +224,62 @@ fn reason(status: i64) -> &'static str {
     }
 }
 
+/// 真流式出口：SSE 直接写到 socket（无 Content-Length ⇒ connection-close 定界）。
+struct SocketSink<'a> {
+    out: &'a mut std::net::TcpStream,
+}
+
+impl StreamSink for SocketSink<'_> {
+    fn send_head(&mut self, status: i64, headers: &[(String, String)]) {
+        use std::io::Write;
+        let mut out = format!("HTTP/1.1 {status} {}\r\n", reason(status));
+        for (k, v) in headers {
+            out.push_str(&format!("{k}: {v}\r\n"));
+        }
+        out.push_str("Connection: close\r\n\r\n");
+        let _ = self.out.write_all(out.as_bytes());
+        let _ = self.out.flush();
+    }
+    fn write(&mut self, chunk: &[u8]) {
+        use std::io::Write;
+        let _ = self.out.write_all(chunk);
+    }
+    fn flush(&mut self) {
+        use std::io::Write;
+        let _ = self.out.flush();
+    }
+    fn close_connection(&mut self) {
+        use std::io::Write;
+        let _ = self.out.flush();
+    }
+}
+
+fn write_resp(stream: &mut std::net::TcpStream, resp: &HResponse) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut out = format!("HTTP/1.1 {} {}\r\n", resp.status, reason(resp.status));
+    for (k, v) in &resp.headers {
+        out.push_str(&format!("{k}: {v}\r\n"));
+    }
+    out.push_str(&format!("Content-Length: {}\r\n", resp.body.len()));
+    out.push_str("Connection: close\r\n\r\n");
+    stream.write_all(out.as_bytes())?;
+    stream.write_all(&resp.body)?;
+    stream.flush()
+}
+
+fn server_error(msg: &str) -> HResponse {
+    json_response(
+        500,
+        &err_obj(&format!("网关内部错误：{msg}"), Some("server_error")),
+    )
+}
+
 fn serve_once(
     stream: &mut std::net::TcpStream,
     gw: &mut TsGateway,
     deps: &MainDeps,
 ) -> Result<(), std::io::Error> {
-    use std::io::{Read, Write};
+    use std::io::Read;
     let mut buf: Vec<u8> = Vec::new();
     let mut tmp = [0u8; 4096];
     let header_end = loop {
@@ -268,17 +323,58 @@ fn serve_once(
         headers,
         body,
     };
-    let resp = handle_http(gw, &req, deps);
-    let mut out = format!("HTTP/1.1 {} {}\r\n", resp.status, reason(resp.status));
-    for (k, v) in &resp.headers {
-        out.push_str(&format!("{k}: {v}\r\n"));
+    let hreq = HRequest {
+        method: req.method.clone(),
+        path: req.path.clone(),
+        headers: req.headers.clone(),
+        body: req.body.clone(),
+    };
+    if req.method == "GET" {
+        let resp = handle_get(gw, &hreq, deps);
+        write_resp(stream, &resp)
+    } else if req.method != "POST" {
+        let resp = json_response(405, &err_obj("method not allowed", None));
+        write_resp(stream, &resp)
+    } else {
+        let pre = match handle_post_early(gw, &hreq) {
+            Ok(p) => p,
+            Err(msg) => {
+                let resp = server_error(&msg);
+                return write_resp(stream, &resp);
+            }
+        };
+        if let Some(resp) = pre.resp {
+            return write_resp(stream, &resp);
+        }
+        let Some(body) = pre.req else {
+            let resp = json_response(405, &err_obj("method not allowed", None));
+            return write_resp(stream, &resp);
+        };
+        if py_truthy(body.get("stream").unwrap_or(&PyVal::None)) {
+            let r = {
+                let mut sink = SocketSink { out: stream };
+                handle_chat_stream(gw, &body, deps, &mut sink)
+            };
+            match r {
+                Ok(Some(resp)) => write_resp(stream, &resp),
+                Ok(None) => Ok(()),
+                Err(e) => {
+                    // 头可能已发；只能尽量写一帧错误后断开（与"已交付"一致）
+                    let resp = server_error(e.message());
+                    let _ = write_resp(stream, &resp);
+                    Ok(())
+                }
+            }
+        } else {
+            match handle_chat_non_stream(gw, &body, deps) {
+                Ok(resp) => write_resp(stream, &resp),
+                Err(e) => {
+                    let resp = server_error(e.message());
+                    write_resp(stream, &resp)
+                }
+            }
+        }
     }
-    out.push_str(&format!("Content-Length: {}\r\n", resp.body.len()));
-    out.push_str("Connection: close\r\n\r\n");
-    stream.write_all(out.as_bytes())?;
-    stream.write_all(&resp.body)?;
-    stream.flush()?;
-    Ok(())
 }
 
 fn main() {
