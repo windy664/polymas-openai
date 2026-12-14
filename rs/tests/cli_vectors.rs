@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use polymas::cli::{
     CLI_DEFAULT_ALLOWED, batch, chat_cases, deep_copy, dump_ascii, env_facts, frames_cases,
     http_cases, parse_file, prompt_batch, py_dict_to_str_map, quote_ascii, read_text,
-    reasoning_cases, run_one, tokens_cases, upstream_batch, upstream_cases,
+    reasoning_cases, run_one, stream_cases, tokens_cases, upstream_batch, upstream_cases,
 };
 use polymas::config::MapEnv;
 use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
@@ -377,6 +377,41 @@ fn chat_cases_match_ts() {
             &format!("{id}（chat）"),
         );
     }
+}
+
+/// `--stream-cases`：84 个流式用例；跳过 9 个（sink 写异常 / 中途抛 / 心跳写入）。
+#[test]
+fn stream_cases_match_ts() {
+    let t = table();
+    let raw =
+        std::fs::read_to_string("../tools/fixtures/stream_cases.json").expect("读 stream_cases");
+    let out = stream_cases(&raw).expect("stream_cases 不该失败");
+    let parsed = py_loads(&out).expect("输出应是 JSON");
+    let PyVal::Dict(d) = &parsed else {
+        panic!("输出不是 dict")
+    };
+    let expect = t["stream"]["expect"].as_object().expect("stream.expect");
+    let skip: Vec<&str> = t["stream"]["skip"]
+        .as_array()
+        .expect("stream.skip")
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
+    assert_eq!(expect.len(), 84, "用例数变了 ⇒ 同步更新文档");
+    let mut checked = 0;
+    for (id, want) in expect {
+        if skip.contains(&id.as_str()) {
+            continue;
+        }
+        let got = d.get(id).unwrap_or_else(|| panic!("缺 {id}"));
+        assert_dump_eq(
+            &dumps(got),
+            want.as_str().unwrap(),
+            &format!("{id}（stream）"),
+        );
+        checked += 1;
+    }
+    assert_eq!(checked, 84 - skip.len(), "跳过数量与文档不符");
 }
 
 /// 纯助手：`quoteAscii` 的转义表（Python `json.dumps(ensure_ascii=True)`）。

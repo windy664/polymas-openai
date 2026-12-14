@@ -6064,6 +6064,70 @@
    "new": "        must(&self.spec, \"split_model\")\n            .map(|v| { let (a, b) = as_pair(&v); (b, a) })",
    "why": "split_model 的两段传反",
    "test": "cli_vectors"
+  },
+  {
+   "label": "st-sink-write",
+   "file": "rs/src/cli.rs",
+   "old": "        self.chunks.extend_from_slice(chunk);",
+   "new": "        let _ = chunk;",
+   "why": "sink 写不进字节",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "st-sink-flush",
+   "file": "rs/src/cli.rs",
+   "old": "        self.flushes += 1;",
+   "new": "        self.flushes += 0;",
+   "why": "flush 不计数",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "st-sink-close",
+   "file": "rs/src/cli.rs",
+   "old": "        self.closed = true;",
+   "new": "        self.closed = false;",
+   "why": "close 不置位",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "st-sink-head",
+   "file": "rs/src/cli.rs",
+   "old": "        self.head_status = Some(status);",
+   "new": "        self.head_status = None;",
+   "why": "响应头状态丢失",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "st-ask-record",
+   "file": "rs/src/cli.rs",
+   "old": "            PyVal::Str(model.to_owned()),\n        ]));\n        if let Some((py, msg)) = &self.ask_stream_err {",
+   "new": "            PyVal::Str(String::new()),\n        ]));\n        if let Some((py, msg)) = &self.ask_stream_err {",
+   "why": "ask_stream 记录的 model 恒空",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "st-gwc-ask-stream",
+   "file": "rs/src/cli.rs",
+   "old": "        d.set(\"ask_stream\", PyVal::List(cap.ask_stream.borrow().clone()));",
+   "new": "        d.set(\"ask_stream\", PyVal::List(Vec::new()));",
+   "why": "gw_calls.ask_stream 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "st-early-log",
+   "file": "rs/src/cli.rs",
+   "old": "                    let (lf, inc, sp, tr, gwc, ec, hb) = cap_snapshot_stream(&cap, &deps.hb_calls);\n                    if is_early {",
+   "new": "                    let (lf, inc, sp, tr, gwc, ec, hb) = cap_snapshot_stream(&cap, &deps.hb_calls);\n                    if false {",
+   "why": "流式早退的 pe.logFields 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "st-head-status",
+   "file": "rs/src/cli.rs",
+   "old": "                        match sink.head_status {\n                            Some(s) => PyVal::Num(PyNum::new(s.to_string())),\n                            None => PyVal::None,\n                        },",
+   "new": "                        PyVal::None,",
+   "why": "Ok(None) 分支的状态码丢失",
+   "test": "cli_vectors"
   }
  ]
 }

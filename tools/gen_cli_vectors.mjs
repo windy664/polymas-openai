@@ -533,6 +533,34 @@ const chatExpect = Object.fromEntries(
   Object.entries(chatOut).map(([k, v]) => [k, dumpsObj(v)]),
 );
 
+// ── stream（--stream-cases，复用既有 stream_cases.json）──────────────
+// ⚠️ Rust 同步传输没有「sink 写异常」与「中途抛」这两条路径；心跳包装也只留直通
+//    ⇒ 这三类用例显式跳过（判据里断言跳过数量，不许静默）。
+const streamFixture = JSON.parse(
+  readFileSync(new URL("../tools/fixtures/stream_cases.json", import.meta.url), "utf8"),
+);
+const streamOut = JSON.parse(
+  runCliEnv(["--stream-cases", "tools/fixtures/stream_cases.json"], { TZ: "UTC" }),
+);
+const hbInt = (c) => {
+  const raw = (c.env || {}).POLYMAS_HEARTBEAT ?? "";
+  const n = parseInt(String(raw).trim(), 10);
+  return Number.isFinite(n) ? n : 0;
+};
+const streamSkip = streamFixture.cases
+  .filter(
+    (c) =>
+      c.break_at_write ||
+      (c.ask_stream_raise_at !== undefined &&
+        c.ask_stream_raise_at !== null &&
+        c.ask_stream_raise_at > 0) ||
+      (hbInt(c) > 0 && (c.heartbeats_after || []).length > 0),
+  )
+  .map((c) => c.id);
+const streamExpect = Object.fromEntries(
+  Object.entries(streamOut).map(([k, v]) => [k, dumpsObj(v)]),
+);
+
 const doc = {
   runOne: runOneCases,
   parse: { text: "行1\r\n行2\r行3", expect: parseExpect },
@@ -545,6 +573,11 @@ const doc = {
   prompt: { index_json: promptIndex, cases: promptCases },
   upstreamGroups: upstreamGroups,
   chat: { fixture: "tools/fixtures/chat_cases.json", expect: chatExpect },
+  stream: {
+    fixture: "tools/fixtures/stream_cases.json",
+    expect: streamExpect,
+    skip: streamSkip,
+  },
 };
 const body = JSON.stringify(doc, null, 2) + "\n";
 if (doWrite) { writeFileSync(OUT, body, "utf8"); console.log("wrote " + OUT.pathname); }
@@ -559,4 +592,5 @@ console.error("runOne=" + runOneCases.length + " upstream=" + upstreamCases.leng
   " frames=" + frameCases.length + " http=" + httpCases.length +
   " reasoning=" + reasoningCases.length + " prompt=" + promptCases.length +
   " upstream=" + upstreamGroups.reduce((a, g) => a + g.cases.length, 0) +
-  " chat=" + Object.keys(chatExpect).length);
+  " chat=" + Object.keys(chatExpect).length +
+  " stream=" + Object.keys(streamExpect).length + "(skip " + streamSkip.length + ")");
