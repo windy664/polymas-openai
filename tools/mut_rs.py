@@ -53,11 +53,21 @@ def sha(path: str) -> str:
     return hashlib.sha256(io.open(path, "rb").read()).hexdigest()
 
 
+# ⚠️ 单个变异最多等这么久（默认 120s）。以前是 1800s ⇒ 某条变异把测试拖成死循环时，
+#    整个分片会挂到 30 分钟 job timeout 被 cancel，且日志不落盘 ⇒ 查不出是哪一条。
+JUDGE_TIMEOUT = int(os.environ.get("POLYMAS_MUT_TIMEOUT", "120"))
+
+
 def run_judge(test: str):
-    proc = subprocess.run(
-        ["cargo", "test", "--test", test],
-        capture_output=True, cwd=RS, timeout=1800,
-    )
+    try:
+        proc = subprocess.run(
+            ["cargo", "test", "--test", test],
+            capture_output=True, cwd=RS, timeout=JUDGE_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired as e:
+        out = (e.stdout or b"").decode("utf-8", "replace")
+        err = (e.stderr or b"").decode("utf-8", "replace")
+        return -9, out, err + "\n[mut_rs] 测试超时（%ds）" % JUDGE_TIMEOUT
     out = (proc.stdout or b"").decode("utf-8", "replace")
     err = (proc.stderr or b"").decode("utf-8", "replace")
     return proc.returncode, out, err
@@ -178,6 +188,10 @@ def main(argv) -> int:
         elif "test result: ok." in out and rc == 0:
             escaped += 1
             verdict = "**逃逸** ✗"
+        elif rc == -9:
+            crashed += 1
+            verdict = "崩溃(测试超时 %ds) ✗" % JUDGE_TIMEOUT
+            print("    ↳ 变异后测试没跑完（死循环？）⇒ 调 POLYMAS_MUT_TIMEOUT 或修测试")
         else:
             crashed += 1
             verdict = "崩溃(无结论行, rc=%s) ✗" % rc
