@@ -30,6 +30,8 @@
    python3 tools/mut_rs.py                      # 全部跑
    python3 tools/mut_rs.py --only=fixed1-half-up,frame-id
    python3 tools/mut_rs.py --test=log_vectors   # 只跑某个套件
+   python3 tools/mut_rs.py --shard=3/8          # 分片（CI 并行：0/8 … 7/8）
+   python3 tools/mut_rs.py --shard=3/8 --list   # 只打印本片标签（不跑 cargo）
 """
 from __future__ import annotations
 
@@ -90,11 +92,22 @@ def main(argv) -> int:
     muts = spec["mutations"]
     only = None
     want_test = None
+    shard = None
+    do_list = False
     for a in argv:
         if a.startswith("--only="):
             only = set(x for x in a[len("--only="):].split(",") if x)
         elif a.startswith("--test="):
             want_test = a[len("--test="):]
+        elif a.startswith("--shard="):
+            try:
+                k_s, n_s = a[len("--shard="):].split("/")
+                shard = (int(k_s), int(n_s))
+            except Exception:
+                print("✗ --shard 用法: --shard=K/N（如 --shard=3/8）")
+                return 2
+        elif a == "--list":
+            do_list = True
     if only is not None:
         miss = sorted(only - set(m["label"] for m in muts))
         if miss:
@@ -103,6 +116,19 @@ def main(argv) -> int:
         muts = [m for m in muts if m["label"] in only]
     if want_test is not None:
         muts = [m for m in muts if m["test"] == want_test]
+    if shard is not None:
+        k, n = shard
+        if n <= 0 or not (0 <= k < n):
+            print("✗ --shard 越界: %d/%d" % (k, n))
+            return 2
+        # 分片按**过滤后的顺序**取模 ⇒ 8 片并集 = 全集、两两不交
+        muts = [m for i, m in enumerate(muts) if i % n == k]
+
+    if do_list:
+        for m in muts:
+            print(m["label"])
+        print("本片 %d 个" % len(muts), file=sys.stderr)
+        return 0
 
     restore_stale(muts)
 
