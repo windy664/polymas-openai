@@ -139,7 +139,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::protocol::pyjson::{PyDict, PyNum, py_lower, py_strip};
+use crate::protocol::pyjson::{PyDict, py_lower, py_strip};
 
 /// 单字符的 GB2312 区位码（不在表里 ⇒ None）。
 pub fn gb_code(ch: char) -> Option<u32> {
@@ -162,7 +162,10 @@ pub fn gb_code(ch: char) -> Option<u32> {
 }
 
 /// Python `_gb_code(s)`：编码后恰好 2 字节 ⇒ 区位码，否则 None。
-pub fn gb_code_str(s: &str) -> Option<u32> {
+///
+/// ⚠️ 返回 **i64**：两个 ASCII 字符也凑满 2 字节，JS 侧 `(b0-0xa0)*100+(b1-0xa0)`
+///    是**负数**（如 "ab" ⇒ -6362）；旧代码用 u32 相减会 overflow panic。
+pub fn gb_code_str(s: &str) -> Option<i64> {
     let mut bytes: Vec<u8> = Vec::new();
     for ch in s.chars() {
         let cp = ch as u32;
@@ -178,7 +181,7 @@ pub fn gb_code_str(s: &str) -> Option<u32> {
     if bytes.len() != 2 {
         return None;
     }
-    Some((bytes[0] as u32 - 0xa0) * 100 + (bytes[1] as u32 - 0xa0))
+    Some((bytes[0] as i64 - 0xa0) * 100 + (bytes[1] as i64 - 0xa0))
 }
 
 /// 判据用：整张表按区位码升序。
@@ -1077,7 +1080,7 @@ pub fn pick_model(model_codes: &PyVal, priority: Option<&PyVal>) -> Result<PyVal
     if !truthy(model_codes) {
         return Ok(PyVal::Str(String::new()));
     }
-    Ok(PyVal::Str(str_of(&py_index0(model_codes))))
+    Ok(PyVal::Str(str_of(&py_index0(model_codes)?)))
 }
 
 /// 候选里有没有**旗舰**（质量最高）⇒ 有就返回它。
@@ -1098,15 +1101,28 @@ pub fn pick_flagship(model_codes: &PyVal) -> Result<PyVal, CatalogPyError> {
 }
 
 /// Python `x[0]`（x 已确认为真值）。
-fn py_index0(v: &PyVal) -> PyVal {
+/// Python `v[0]`（list / str / dict 三种；其余 TypeError，缺失 IndexError/KeyError）。
+fn py_index0(v: &PyVal) -> Result<PyVal, CatalogPyError> {
     match v {
-        PyVal::List(items) => items.first().cloned().unwrap_or(PyVal::None),
+        PyVal::List(items) => items
+            .first()
+            .cloned()
+            .ok_or_else(|| CatalogPyError::new("IndexError", "list index out of range")),
         PyVal::Str(s) => s
             .chars()
             .next()
             .map(|c| PyVal::Str(c.to_string()))
-            .unwrap_or(PyVal::None),
-        PyVal::Dict(_) => PyVal::Num(PyNum::new("0")), // `.get(0)` 在 Python 侧 KeyError；本模块不触发
-        _ => PyVal::None,
+            .ok_or_else(|| CatalogPyError::new("IndexError", "string index out of range")),
+        PyVal::Dict(d) => d
+            .get("0")
+            .cloned()
+            .ok_or_else(|| CatalogPyError::new("KeyError", "0")),
+        other => Err(CatalogPyError::new(
+            "TypeError",
+            format!(
+                "'{}' object is not subscriptable",
+                crate::gateway::runtime::py_type_name(other)
+            ),
+        )),
     }
 }

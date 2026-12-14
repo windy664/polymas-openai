@@ -6432,6 +6432,78 @@
    "new": "    // ⚠️ 不能先 take：TS 是在**校验 text 之后**才 push ⇒ 抛异常时原有事件必须保留。\n    let _ = tls.stream_events.take();\n    match &tls.stream_events {\n        None => tls.stream_events = Some(PyVal::List(Vec::new())),\n        Some(PyVal::List(_)) => {}\n        Some(other) => {",
    "why": "note_stream_event 又先 take（异常时丢事件）",
    "test": "cli_vectors"
+  },
+  {
+   "label": "ct-gb-signed",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "    Some((bytes[0] as i64 - 0xa0) * 100 + (bytes[1] as i64 - 0xa0))",
+   "new": "    Some((bytes[0] as i64) * 100 + (bytes[1] as i64 - 0xa0))",
+   "why": "gb_code 不再减 0xa0",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ct-pinyin-ascii",
+   "file": "rs/src/cli.rs",
+   "old": "                                        s.to_ascii_uppercase()",
+   "new": "                                        s.clone()",
+   "why": "ASCII 首字母不再大写",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ct-bool-nan",
+   "file": "rs/src/cli.rs",
+   "old": "                                PyVal::Bool(n != 0.0)",
+   "new": "                                PyVal::Bool(n != 0.0 && !n.is_nan())",
+   "why": "NaN 又变 falsy",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ct-index0",
+   "file": "rs/src/catalog/mod.rs",
+   "old": "        PyVal::Dict(d) => d\n            .get(\"0\")\n            .cloned()\n            .ok_or_else(|| CatalogPyError::new(\"KeyError\", \"0\")),",
+   "new": "        PyVal::Dict(d) => Ok(d\n            .get(\"0\")\n            .cloned()\n            .unwrap_or_else(|| PyVal::Num(crate::protocol::pyjson::PyNum::new(\"0\")))),",
+   "why": "dict 的 [0] 又退化成 0（不抛 KeyError）",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ct-vfs-mtime",
+   "file": "rs/src/cli.rs",
+   "old": "            Some((m, _)) => Ok(*m),",
+   "new": "            Some((_m, _)) => Ok(0.0),",
+   "why": "VFS 的 mtime 恒 0",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ct-env-tmp",
+   "file": "rs/src/cli.rs",
+   "old": "                    env.insert(k.clone(), py_str(v).replace(\"$TMP\", tmp));",
+   "new": "                    env.insert(k.clone(), py_str(v));",
+   "why": "$TMP 占位不展开",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ct-out-escape",
+   "file": "rs/src/cli.rs",
+   "old": "            res.set(\n                \"tier_swallowed\",\n                PyVal::Num(PyNum::new(cache.swallowed.to_string())),\n            );\n            out.set(id, PyVal::Dict(res));\n        }\n    }\n    Ok(dump_ascii(&PyVal::Dict(out)))\n}\n",
+   "new": "            res.set(\n                \"tier_swallowed\",\n                PyVal::Num(PyNum::new(cache.swallowed.to_string())),\n            );\n            out.set(id, PyVal::Dict(res));\n        }\n    }\n    Ok(py_dumps(&PyVal::Dict(out)).unwrap_or_default())\n}\n",
+   "why": "catalog 输出不用 ensure_ascii",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ct-tier-env",
+   "file": "rs/src/cli.rs",
+   "old": "                            \"tier_file_path\" => PyVal::Str(tier_file_path(&menv)),",
+   "new": "                            \"tier_file_path\" => PyVal::Str(String::new()),",
+   "why": "tier_file_path 恒空",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ct-gbscan",
+   "file": "rs/src/cli.rs",
+   "old": "                                for cp in from..to {",
+   "new": "                                for cp in from..=to {",
+   "why": "gb_scan 上界改成闭区间",
+   "test": "cli_vectors"
   }
  ]
 }

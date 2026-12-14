@@ -597,6 +597,15 @@ const runtimeText = runCliEnv(
 //    （pyLoads 已替换成 U+FFFD）⇒ 这条路径在 Rust 侧不可表达，显式跳过。
 const runtimeSkip = ["tr_lone_surrogate"];
 
+// ── catalog（--catalog-cases，输出 dumpAscii 文本；VFS + $TMP）────────
+const CAT_TMP = `${BASE}/catalog`;
+const catalogText = runCliEnv(
+  ["--catalog-cases", "tools/fixtures/catalog_cases.json"],
+  { CATALOG_DIFF_TMP: CAT_TMP },
+).trimEnd();
+// ⚠️ 3 个用例用 $uN 拼孤立代理项：Rust String 装不下 ⇒ 显式跳过（两边各删该成员）。
+const catalogSkip = ["gb_code_multi", "strip_units", "csk_units"];
+
 const doc = {
   runOne: runOneCases,
   parse: { text: "行1\r\n行2\r行3", expect: parseExpect },
@@ -627,6 +636,12 @@ const doc = {
     text: runtimeText,
     skip: runtimeSkip,
   },
+  catalog: {
+    fixture: "tools/fixtures/catalog_cases.json",
+    tmp: CAT_TMP,
+    text: catalogText,
+    skip: catalogSkip,
+  },
 };
 const body = JSON.stringify(doc, null, 2) + "\n";
 if (doWrite) { writeFileSync(OUT, body, "utf8"); console.log("wrote " + OUT.pathname); }
@@ -646,4 +661,5 @@ console.error("runOne=" + runOneCases.length + " upstream=" + upstreamCases.leng
   " select=" + selectText.length + "B" +
   " speed=" + speedText.length + "B" +
   " log=" + Object.keys(logExpect).length +
-  " runtime=" + runtimeText.length + "B(skip " + runtimeSkip.length + ")");
+  " runtime=" + runtimeText.length + "B(skip " + runtimeSkip.length + ")" +
+  " catalog=" + catalogText.length + "B(skip " + catalogSkip.length + ")");

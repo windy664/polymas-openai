@@ -6,10 +6,10 @@
 use std::collections::BTreeMap;
 
 use polymas::cli::{
-    CLI_DEFAULT_ALLOWED, batch, chat_cases, deep_copy, dump_ascii, env_facts, frames_cases,
-    http_cases, log_cases, parse_file, prompt_batch, py_dict_to_str_map, quote_ascii, read_text,
-    reasoning_cases, run_one, runtime_cases, select_cases, speed_cases, stream_cases, tokens_cases,
-    upstream_batch, upstream_cases,
+    CLI_DEFAULT_ALLOWED, batch, catalog_cases, chat_cases, deep_copy, dump_ascii, env_facts,
+    frames_cases, http_cases, log_cases, parse_file, prompt_batch, py_dict_to_str_map, quote_ascii,
+    read_text, reasoning_cases, run_one, runtime_cases, select_cases, speed_cases, stream_cases,
+    tokens_cases, upstream_batch, upstream_cases,
 };
 use polymas::config::MapEnv;
 use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
@@ -525,6 +525,29 @@ fn strip_json_member(text: &str, id: &str) -> String {
         start = k - 2;
     }
     format!("{}{}", &text[..start], &text[finish..])
+}
+
+/// `--catalog-cases`：72 个目录/档位用例（跳过 3 个孤立代理项用例）。
+#[test]
+fn catalog_cases_match_ts() {
+    let t = table();
+    let cat = &t["catalog"];
+    let raw = std::fs::read_to_string(format!("../{}", as_str(&cat["fixture"])))
+        .expect("读 catalog_cases");
+    let got = catalog_cases(&raw, as_str(&cat["tmp"])).expect("catalog_cases 不该失败");
+    let skip: Vec<&str> = cat["skip"]
+        .as_array()
+        .expect("catalog.skip")
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
+    let mut want = as_str(&cat["text"]).to_owned();
+    let mut got2 = got.clone();
+    for id in &skip {
+        want = strip_json_member(&want, id);
+        got2 = strip_json_member(&got2, id);
+    }
+    assert_dump_eq(&got2, &want, "catalog");
 }
 
 /// 纯助手：`quoteAscii` 的转义表（Python `json.dumps(ensure_ascii=True)`）。
