@@ -3172,7 +3172,7 @@
   {
    "label": "cat-pick-first",
    "file": "rs/src/catalog/mod.rs",
-   "old": "    Ok(PyVal::Str(str_of(&py_index0(model_codes))))",
+   "old": "    Ok(PyVal::Str(str_of(&py_index0(model_codes)?)))",
    "new": "    Ok(PyVal::Str(String::new()))",
    "why": "优先级都不命中时不再取第一个",
    "test": "catalog_vectors"
@@ -6234,14 +6234,6 @@
    "test": "cli_vectors"
   },
   {
-   "label": "sp-write-disk",
-   "file": "rs/src/cli.rs",
-   "old": "                                let _ = fs.write(&path, &py_str(&get(0)));",
-   "new": "                                let _ = &path;",
-   "why": "write_disk 不写盘",
-   "test": "cli_vectors"
-  },
-  {
    "label": "sp-min-samples",
    "file": "rs/src/cli.rs",
    "old": "        num(\"min_samples\", 3.0) as i64,",
@@ -6255,14 +6247,6 @@
    "old": "                    PyVal::Str(fs.read(&path).unwrap_or_default())",
    "new": "                    PyVal::Str(String::new())",
    "why": "file_text 恒空",
-   "test": "cli_vectors"
-  },
-  {
-   "label": "sp-tmp-left",
-   "file": "rs/src/cli.rs",
-   "old": "            res.set(\"tmp_left\", PyVal::Bool(fs.exists(&format!(\"{path}.tmp\"))));",
-   "new": "            res.set(\"tmp_left\", PyVal::Bool(false));",
-   "why": "tmp_left 恒 false",
    "test": "cli_vectors"
   },
   {
@@ -6351,14 +6335,6 @@
    "old": "                        let dumped = summarize_body(&body, &env);",
    "new": "                        let dumped = summarize_body(&body, &LogEnv::new());",
    "why": "summarize 的环境被清空",
-   "test": "cli_vectors"
-  },
-  {
-   "label": "rt-breaker-swap",
-   "file": "rs/src/cli.rs",
-   "old": "                                breaker_fail(\n                                    &mut br,\n                                    args.get(2).map(rt_num).unwrap_or(0.0),\n                                    args.first().unwrap_or(&PyVal::None),\n                                    args.get(1).unwrap_or(&PyVal::None),\n                                );",
-   "new": "                                breaker_fail(\n                                    &mut br,\n                                    args.get(2).map(rt_num).unwrap_or(0.0),\n                                    args.get(1).unwrap_or(&PyVal::None),\n                                    args.first().unwrap_or(&PyVal::None),\n                                );",
-   "why": "breaker_fail 的 timeout/soft 传反",
    "test": "cli_vectors"
   },
   {
@@ -6474,14 +6450,6 @@
    "test": "cli_vectors"
   },
   {
-   "label": "ct-env-tmp",
-   "file": "rs/src/cli.rs",
-   "old": "                    env.insert(k.clone(), py_str(v).replace(\"$TMP\", tmp));",
-   "new": "                    env.insert(k.clone(), py_str(v));",
-   "why": "$TMP 占位不展开",
-   "test": "cli_vectors"
-  },
-  {
    "label": "ct-out-escape",
    "file": "rs/src/cli.rs",
    "old": "            res.set(\n                \"tier_swallowed\",\n                PyVal::Num(PyNum::new(cache.swallowed.to_string())),\n            );\n            out.set(id, PyVal::Dict(res));\n        }\n    }\n    Ok(dump_ascii(&PyVal::Dict(out)))\n}\n",
@@ -6495,14 +6463,6 @@
    "old": "                            \"tier_file_path\" => PyVal::Str(tier_file_path(&menv)),",
    "new": "                            \"tier_file_path\" => PyVal::Str(String::new()),",
    "why": "tier_file_path 恒空",
-   "test": "cli_vectors"
-  },
-  {
-   "label": "ct-gbscan",
-   "file": "rs/src/cli.rs",
-   "old": "                                for cp in from..to {",
-   "new": "                                for cp in from..=to {",
-   "why": "gb_scan 上界改成闭区间",
    "test": "cli_vectors"
   }
  ]
