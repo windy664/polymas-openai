@@ -5376,6 +5376,166 @@
    "new": "    format!(\"multipart/form-data; boundary:={boundary}\")",
    "why": "Content-Type 的 boundary 写法错",
    "test": "upload_vectors"
+  },
+  {
+   "label": "cli-read-crlf",
+   "file": "rs/src/cli.rs",
+   "old": "    raw.replace(\"\\r\\n\", \"\\n\").replace('\\r', \"\\n\")",
+   "new": "    raw.replace('\\r', \"\\n\")",
+   "why": "CRLF 变成两个换行",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-read-cr",
+   "file": "rs/src/cli.rs",
+   "old": "    raw.replace(\"\\r\\n\", \"\\n\").replace('\\r', \"\\n\")",
+   "new": "    raw.replace(\"\\r\\n\", \"\\n\")",
+   "why": "孤立 CR 不转 LF",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-quote-nl",
+   "file": "rs/src/cli.rs",
+   "old": "            0x0a => out.push_str(\"\\\\n\"),",
+   "new": "            0x0a => out.push_str(\"\\\\r\"),",
+   "why": "换行转义成 \\\\r",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-quote-bmp",
+   "file": "rs/src/cli.rs",
+   "old": "            _ => out.push_str(&format!(\"\\\\u{u:04x}\")),",
+   "new": "            _ => out.push_str(&format!(\"\\\\u{u:04X}\")),",
+   "why": "\\\\u 十六进制改成大写",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-quote-del",
+   "file": "rs/src/cli.rs",
+   "old": "            0x20..=0x7e => out.push(char::from_u32(u as u32).unwrap()),",
+   "new": "            0x20..=0x7f => out.push(char::from_u32(u as u32).unwrap()),",
+   "why": "DEL 原样输出",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-quote-backslash",
+   "file": "rs/src/cli.rs",
+   "old": "            0x5c => out.push_str(\"\\\\\\\\\"),",
+   "new": "            0x5c => out.push_str(\"/\"),",
+   "why": "反斜杠不转义",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-dump-dict-sep",
+   "file": "rs/src/cli.rs",
+   "old": "            format!(\"{{{}}}\", parts.join(\", \"))",
+   "new": "            format!(\"{{{}}}\", parts.join(\",\"))",
+   "why": "dict 分隔符少了空格",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-dump-list-sep",
+   "file": "rs/src/cli.rs",
+   "old": "            format!(\"[{}]\", parts.join(\", \"))",
+   "new": "            format!(\"[{}]\", parts.join(\",\"))",
+   "why": "list 分隔符少了空格",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-dump-key",
+   "file": "rs/src/cli.rs",
+   "old": "                .map(|(k, v)| format!(\"{}: {}\", quote_ascii(k), dump_ascii(v)))",
+   "new": "                .map(|(k, v)| format!(\"{}: {}\", k, dump_ascii(v)))",
+   "why": "键没加引号",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-rand-strip",
+   "file": "rs/src/cli.rs",
+   "old": "    let trimmed = digits.trim_start_matches('0');",
+   "new": "    let trimmed = digits.as_str();",
+   "why": "前导零没去掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-rand-take",
+   "file": "rs/src/cli.rs",
+   "old": "    s.chars().take(10).collect()",
+   "new": "    s.chars().take(11).collect()",
+   "why": "取 11 位",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-batch-allowed",
+   "file": "rs/src/cli.rs",
+   "old": "        Some(PyVal::List(l)) => l.iter().map(py_str).collect(),\n        _ => Vec::new(),\n    };\n    let mut out = PyDict::new();",
+   "new": "        Some(PyVal::List(_l)) => Vec::new(),\n        _ => Vec::new(),\n    };\n    let mut out = PyDict::new();",
+   "why": "白名单读成空",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-batch-readtext",
+   "file": "rs/src/cli.rs",
+   "old": "            out.set(id, PyVal::Dict(run_one(&read_text(text), &allowed)));",
+   "new": "            out.set(id, PyVal::Dict(run_one(text, &allowed)));",
+   "why": "batch 不做换行归一",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-dict-order",
+   "file": "rs/src/cli.rs",
+   "old": "    let mut m = IndexMap::new();\n    for (k, v) in d.iter() {",
+   "new": "    let mut m = IndexMap::new();\n    let mut vv: Vec<(&String, &PyVal)> = d.iter().collect();\n    vv.sort_by(|a, b| a.0.cmp(b.0));\n    for (k, v) in vv {",
+   "why": "facts 键序变成字典序",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-envfacts-extra",
+   "file": "rs/src/cli.rs",
+   "old": "            let extra = match d.get(\"extra\") {\n                Some(PyVal::Str(s)) => s.clone(),\n                _ => String::new(),\n            };",
+   "new": "            let extra = match d.get(\"extra\") {\n                Some(PyVal::Str(_s)) => String::new(),\n                _ => String::new(),\n            };",
+   "why": "extra 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-upstream-question",
+   "file": "rs/src/cli.rs",
+   "old": "                Some(v) => py_str(v),\n                None => String::new(),",
+   "new": "                Some(_v) => String::new(),\n                None => String::new(),",
+   "why": "非字符串 want 落成空串",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-upstream-timeout",
+   "file": "rs/src/cli.rs",
+   "old": "        timeout.filter(|t| *t != 0).unwrap_or(cfg.timeout),",
+   "new": "        timeout.filter(|t| *t != 0).unwrap_or(0),",
+   "why": "流式超时没走 cfg",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-post-method",
+   "file": "rs/src/cli.rs",
+   "old": "    d.set(\"post_method\", PyVal::Str(\"POST\".to_owned()));",
+   "new": "    d.set(\"post_method\", PyVal::Str(\"GET\".to_owned()));",
+   "why": "post_method 写错",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-batch-missing",
+   "file": "rs/src/cli.rs",
+   "old": "                // TS 是 readText(join(base, file)) ⇒ 缺文件会抛；这里同样报错，不静默跳过\n                return Err(CliError::Io(format!(\"缺少文件 {file}\")));\n            };\n            out.set(id, PyVal::Dict(run_one(&read_text(text), &allowed)));",
+   "new": "                continue;\n            };\n            out.set(id, PyVal::Dict(run_one(&read_text(text), &allowed)));",
+   "why": "缺文件静默跳过",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "cli-upstream-missing",
+   "file": "rs/src/cli.rs",
+   "old": "                // TS 是 readText(join(base, file)) ⇒ 缺文件会抛；这里同样报错，不静默跳过\n                return Err(CliError::Io(format!(\"缺少文件 {file}\")));\n            };\n            let parsed_rec =",
+   "new": "                continue;\n            };\n            let parsed_rec =",
+   "why": "缺语料静默跳过",
+   "test": "cli_vectors"
   }
  ]
 }

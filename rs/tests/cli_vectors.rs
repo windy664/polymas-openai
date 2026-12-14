@@ -1,0 +1,230 @@
+//! 判据：`cli.ts` 第一刀（纯助手 + `--parse` / `--batch` / `--env-facts` /
+//! `--upstream-batch`）必须与 TS 实现逐字一致。
+//!
+//! 期望表由 `tools/gen_cli_vectors.mjs` **真跑 TS CLI** 产出（不是复刻实现）。
+
+use std::collections::BTreeMap;
+
+use polymas::cli::{
+    CLI_DEFAULT_ALLOWED, batch, deep_copy, dump_ascii, env_facts, parse_file, py_dict_to_str_map,
+    quote_ascii, read_text, run_one, upstream_batch,
+};
+use polymas::config::MapEnv;
+use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
+use serde_json::{Value, json};
+
+const TABLE: &str = "../tools/fixtures/cli_vectors.json";
+
+fn table() -> Value {
+    let raw = std::fs::read_to_string(TABLE).unwrap_or_else(|e| {
+        panic!("读不到 {TABLE}：{e}（跑 node tools/gen_cli_vectors.mjs --write）")
+    });
+    serde_json::from_str(&raw).expect("期望表不是合法 JSON")
+}
+
+fn arr<'a>(t: &'a Value, key: &str) -> &'a Vec<Value> {
+    t[key]
+        .as_array()
+        .unwrap_or_else(|| panic!("期望表缺 {key}"))
+}
+
+fn dumps(v: &PyVal) -> String {
+    py_dumps(v).expect("dumps 不该失败")
+}
+
+fn as_str(v: &Value) -> &str {
+    v.as_str().expect("期望值应是字符串")
+}
+
+fn allowed_of(c: &Value) -> Vec<String> {
+    c["allowed"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|x| x.as_str().unwrap().to_owned())
+        .collect()
+}
+
+/// `--parse` / 单条：`runOne(readText(text), allowed)` 的 JSON 文本。
+#[test]
+fn run_one_matches_ts() {
+    let t = table();
+    for c in arr(&t, "runOne") {
+        let got = dumps(&PyVal::Dict(run_one(
+            &read_text(as_str(&c["text"])),
+            &allowed_of(c),
+        )));
+        assert_eq!(got, as_str(&c["expect"]), "{}（runOne）", c["id"]);
+    }
+
+    let p = &t["parse"];
+    let got = parse_file(as_str(&p["text"]));
+    assert_eq!(got, as_str(&p["expect"]), "parse_file");
+    // 默认白名单就是 TS 里那份 13 个工具
+    assert_eq!(CLI_DEFAULT_ALLOWED.len(), 13);
+    assert_eq!(CLI_DEFAULT_ALLOWED[0], "edit");
+}
+
+/// `--batch`：index + 文件集合 ⇒ `{id: runOne}`；`file: null` 跳过。
+#[test]
+fn batch_matches_ts() {
+    let t = table();
+    let cases = arr(&t, "runOne");
+    let mut files: BTreeMap<String, String> = BTreeMap::new();
+    let mut items: Vec<Value> = Vec::new();
+    for c in cases {
+        let name = format!("{}.txt", as_str(&c["id"]));
+        files.insert(name.clone(), as_str(&c["text"]).to_owned());
+        items.push(json!({"id": as_str(&c["id"]), "file": name}));
+    }
+    items.push(json!({"id": "nofile", "file": null}));
+    let index = json!({"allowed": cases[0]["allowed"], "items": items}).to_string();
+
+    let out = batch(&index, &files).expect("batch 不该失败");
+    let parsed = py_loads(&out).expect("batch 输出应是 JSON");
+    let PyVal::Dict(d) = &parsed else {
+        panic!("batch 输出不是 dict")
+    };
+    assert!(d.get("nofile").is_none(), "file=null 应被跳过");
+    for c in cases {
+        let id = as_str(&c["id"]);
+        let got = d.get(id).unwrap_or_else(|| panic!("缺 {id}"));
+        assert_eq!(dumps(got), as_str(&c["expect"]), "{id}（batch）");
+    }
+    // 索引不是 dict ⇒ 报错
+    assert!(batch("[]", &files).is_err());
+    // 文件缺失 ⇒ 报错（不是静默跳过）
+    let missing =
+        json!({"allowed": ["read"], "items": [{"id": "x", "file": "nope.txt"}]}).to_string();
+    assert!(batch(&missing, &files).is_err());
+}
+
+/// `--env-facts`：facts 键序必须保住（insertion order，不是字典序）。
+#[test]
+fn env_facts_matches_ts() {
+    let t = table();
+    let cases = arr(&t, "envFacts");
+    let input = json!({"cases": cases.iter().map(|c| {
+        json!({"id": as_str(&c["id"]), "facts": c["facts"], "extra": as_str(&c["extra"])})
+    }).collect::<Vec<_>>()})
+    .to_string();
+    let out = env_facts(&input).expect("env_facts 不该失败");
+    let parsed = py_loads(&out).expect("输出应是 JSON");
+    let PyVal::Dict(d) = &parsed else {
+        panic!("输出不是 dict")
+    };
+    for c in cases {
+        let id = as_str(&c["id"]);
+        let got = d.get(id).unwrap_or_else(|| panic!("缺 {id}"));
+        assert_eq!(dumps(got), as_str(&c["expect"]), "{id}（env-facts）");
+    }
+    assert!(env_facts("[]").is_err());
+}
+
+fn env_of(v: &Value) -> MapEnv {
+    let mut env = MapEnv::new();
+    for (k, x) in v.as_object().unwrap() {
+        env = env.with(k, x.as_str().unwrap());
+    }
+    env
+}
+
+/// `--upstream-batch`：requestShape 的十个字段逐字一致。
+#[test]
+fn upstream_batch_matches_ts() {
+    let t = table();
+    let up = &t["upstream"];
+    let env = env_of(&up["env"]);
+    let mut files: BTreeMap<String, String> = BTreeMap::new();
+    let mut items: Vec<Value> = Vec::new();
+    for c in arr(up, "cases") {
+        let name = format!("{}.json", as_str(&c["id"]));
+        files.insert(name.clone(), json!({"want": c["want"]}).to_string());
+        items.push(json!({"id": as_str(&c["id"]), "file": name}));
+    }
+    let index = json!({"items": items}).to_string();
+    let out = upstream_batch(
+        &env,
+        &index,
+        &files,
+        "app",
+        "m",
+        "",
+        1_700_000_000,
+        "0001234567890123456789012",
+    )
+    .expect("upstream_batch 不该失败");
+    let parsed = py_loads(&out).expect("输出应是 JSON");
+    let PyVal::Dict(d) = &parsed else {
+        panic!("输出不是 dict")
+    };
+    for c in arr(up, "cases") {
+        let id = as_str(&c["id"]);
+        let got = d.get(id).unwrap_or_else(|| panic!("缺 {id}"));
+        assert_eq!(dumps(got), as_str(&c["expect"]), "{id}（upstream）");
+    }
+    // 缺文件 ⇒ 报错
+    let missing = json!({"items": [{"id": "x", "file": "nope.json"}]}).to_string();
+    assert!(upstream_batch(&env, &missing, &files, "app", "m", "", 0, "1").is_err());
+}
+
+/// 纯助手：`quoteAscii` 的转义表（Python `json.dumps(ensure_ascii=True)`）。
+#[test]
+fn quote_ascii_escapes() {
+    assert_eq!(quote_ascii("a\"b\\c"), r#""a\"b\\c""#);
+    assert_eq!(quote_ascii("\n\r\t\x08\x0c"), r#""\n\r\t\b\f""#);
+    assert_eq!(quote_ascii("中"), r#""\u4e2d""#);
+    assert_eq!(quote_ascii("\u{7f}"), r#""\u007f""#);
+    // 非 BMP 走代理对（与 Python 的 \uXXXX\uXXXX 一致）
+    assert_eq!(quote_ascii("😀"), r#""\ud83d\ude00""#);
+}
+
+/// `dumpAscii`：Python `json.dumps(ensure_ascii=True)` 的容器形状
+/// （键加引号、分隔符 `", "` / `": "`、保插入序）。
+#[test]
+fn dump_ascii_shapes() {
+    let v = py_loads(r#"{"b": [1, "x"], "a": {"n": null, "t": true}}"#).unwrap();
+    assert_eq!(
+        dump_ascii(&v),
+        r#"{"b": [1, "x"], "a": {"n": null, "t": true}}"#
+    );
+    assert_eq!(dump_ascii(&py_loads("[]").unwrap()), "[]");
+    assert_eq!(dump_ascii(&py_loads("{}").unwrap()), "{}");
+    assert_eq!(dump_ascii(&py_loads(r#""中""#).unwrap()), r#""\u4e2d""#);
+}
+
+/// `pyDictToStrMap` 保插入序且非字符串值按 `str()` 落串。
+#[test]
+fn dict_to_str_map_order_and_str() {
+    let mut d = PyDict::new();
+    d.set("b", PyVal::Num(polymas::protocol::pyjson::PyNum::new("1")));
+    d.set("a", PyVal::Str("x".to_owned()));
+    d.set("c", PyVal::Bool(true));
+    let m = py_dict_to_str_map(&d);
+    let keys: Vec<&String> = m.keys().collect();
+    assert_eq!(keys, vec!["b", "a", "c"]);
+    assert_eq!(m["b"], "1");
+    assert_eq!(m["c"], "True");
+}
+
+/// `deepCopy`：深拷贝后改原值不影响副本（数字保留原始字面量）。
+#[test]
+fn deep_copy_is_independent() {
+    let mut v = py_loads(r#"{"a": [1, {"b": 2.50}]}"#).unwrap();
+    let c = deep_copy(&v);
+    if let PyVal::Dict(d) = &mut v {
+        d.set("a", PyVal::Num(polymas::protocol::pyjson::PyNum::new("9")));
+    }
+    assert_eq!(
+        dumps(&c),
+        dumps(&py_loads(r#"{"a": [1, {"b": 2.50}]}"#).unwrap())
+    );
+    assert_eq!(dumps(&v), r#"{"a": 9}"#);
+}
+
+/// `readText`：universal newlines（CRLF / CR ⇒ LF），不碰单独的 LF。
+#[test]
+fn read_text_newlines() {
+    assert_eq!(read_text("a\r\nb\rc\nd"), "a\nb\nc\nd");
+    assert_eq!(read_text("a\nb"), "a\nb");
+}

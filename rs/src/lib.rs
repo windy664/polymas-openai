@@ -8,6 +8,7 @@
 pub mod app;
 pub mod cas;
 pub mod catalog;
+pub mod cli;
 pub mod config;
 pub mod gateway;
 pub mod log;

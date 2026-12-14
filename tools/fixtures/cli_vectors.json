@@ -1,0 +1,146 @@
+{
+  "runOne": [
+    {
+      "id": "plain",
+      "text": "普通回答",
+      "allowed": [
+        "read"
+      ],
+      "expect": "{\"kind\": \"text\", \"diag\": {\"kind\": \"text\", \"proto_broken\": false, \"truncated\": false, \"stripped\": false}, \"text\": \"普通回答\"}"
+    },
+    {
+      "id": "tag",
+      "text": "<tool name=\"read\">\nx\n</tool>",
+      "allowed": [
+        "read"
+      ],
+      "expect": "{\"kind\": \"text\", \"diag\": {\"kind\": \"text\", \"proto_broken\": true, \"truncated\": false, \"stripped\": true, \"proto_shape\": \"arg_ambiguous\", \"tool_names\": [\"read\"]}, \"text\": \"\"}"
+    },
+    {
+      "id": "disallowed",
+      "text": "<tool name=\"rm\">\nx\n</tool>",
+      "allowed": [
+        "read"
+      ],
+      "expect": "{\"kind\": \"text\", \"diag\": {\"kind\": \"text\", \"proto_broken\": true, \"truncated\": false, \"stripped\": true, \"proto_shape\": \"name_rejected\", \"tool_names\": [\"rm\"]}, \"text\": \"\"}"
+    },
+    {
+      "id": "truncated",
+      "text": "<tool name=\"read\">\nx",
+      "allowed": [
+        "read"
+      ],
+      "expect": "{\"kind\": \"text\", \"diag\": {\"kind\": \"text\", \"proto_broken\": true, \"truncated\": true, \"stripped\": true, \"proto_shape\": \"truncated_tag\", \"tool_names\": [\"read\"]}, \"text\": \"\"}"
+    },
+    {
+      "id": "json_draft",
+      "text": "{\"action\":\"tool_call\",\"name\":\"read\"}",
+      "allowed": [
+        "read"
+      ],
+      "expect": "{\"kind\": \"text\", \"diag\": {\"kind\": \"text\", \"proto_broken\": false, \"truncated\": false, \"stripped\": false}, \"text\": \"{\\\"action\\\":\\\"tool_call\\\",\\\"name\\\":\\\"read\\\"}\"}"
+    },
+    {
+      "id": "crlf",
+      "text": "a\r\nb\rc",
+      "allowed": [
+        "read"
+      ],
+      "expect": "{\"kind\": \"text\", \"diag\": {\"kind\": \"text\", \"proto_broken\": false, \"truncated\": false, \"stripped\": false}, \"text\": \"a\\nb\\nc\"}"
+    }
+  ],
+  "parse": {
+    "text": "行1\r\n行2\r行3",
+    "expect": "{\"kind\": \"text\", \"diag\": {\"kind\": \"text\", \"proto_broken\": false, \"truncated\": false, \"stripped\": false}, \"text\": \"行1\\n行2\\n行3\"}"
+  },
+  "upstream": {
+    "env": {
+      "POLYMAS_COOKIE": "ck",
+      "POLYMAS_TOKEN": "tk",
+      "POLYMAS_USER_NID": "u1",
+      "POLYMAS_TIMEOUT": "30",
+      "POLYMAS_TIMEOUT_LONG": "60",
+      "POLYMAS_TIMEOUT_LONG_CHARS": "60000",
+      "POLYMAS_ZHSUID": "z",
+      "POLYMAS_MODEL": "polymas",
+      "UPSTREAM_SYNTH_APP_CODE": "app",
+      "UPSTREAM_SYNTH_MODEL": "m",
+      "UPSTREAM_SYNTH_CLEAN_TIME": "",
+      "UPSTREAM_SYNTH_NOW": "1700000000",
+      "UPSTREAM_SYNTH_RAND_FULL": "0001234567890123456789012"
+    },
+    "cases": [
+      {
+        "id": "w0",
+        "want": "你好",
+        "expect": "{\"body\": \"{\\\"appCode\\\": \\\"app\\\", \\\"userNid\\\": \\\"u1\\\", \\\"question\\\": \\\"你好\\\", \\\"metadata\\\": {\\\"fromUserNid\\\": \\\"app\\\", \\\"toUserNid\\\": \\\"u1\\\", \\\"optPlatform\\\": \\\"Web\\\", \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\", \\\"msgKey\\\": \\\"1234567890_12345678_1700000000\\\", \\\"msgTime\\\": 1700000000, \\\"traceId\\\": \\\"1234567890\\\", \\\"redirectVisual\\\": false, \\\"scenarioType\\\": \\\"DAILY_CHAT\\\", \\\"model\\\": \\\"m\\\", \\\"prompt\\\": \\\"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\\\", \\\"webRetrieve\\\": 1, \\\"configMsg\\\": {\\\"webRetrieve\\\": 1, \\\"useTools\\\": 1, \\\"model\\\": \\\"m\\\", \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"agentInstanceId\\\": \\\"\\\", \\\"useMcp\\\": 0, \\\"useAgent\\\": 0, \\\"mcpNidList\\\": []}, \\\"metadata\\\": {\\\"agentResults\\\": [], \\\"cleanDate\\\": \\\"\\\", \\\"originQuestion\\\": \\\"你好\\\", \\\"fileIds\\\": [], \\\"sourceQuestion\\\": \\\"你好\\\"}, \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"sourceOriginQuestion\\\": \\\"你好\\\"}, \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\"}\", \"stream_url\": \"https://cloudapi.polymas.com/chatim/v1/robot/chat\", \"stream_headers\": [[\"Cookie\", \"ck\"], [\"Authorization\", \"tk\"], [\"Zhsuid\", \"z\"], [\"Content-Type\", \"application/json;charset=UTF-8\"], [\"accept\", \"text/event-stream\"], [\"Accept-Language\", \"zh-CN\"], [\"Origin\", \"https://hike-teaching-center.polymas.com\"], [\"Referer\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"route\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"User-Agent\", \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"]], \"stream_timeout\": 30, \"post_url\": \"https://cloudapi.polymas.com/chatim/v1/robot/chat\", \"post_method\": \"POST\", \"post_data\": \"{\\\"appCode\\\": \\\"app\\\", \\\"userNid\\\": \\\"u1\\\", \\\"question\\\": \\\"你好\\\", \\\"metadata\\\": {\\\"fromUserNid\\\": \\\"app\\\", \\\"toUserNid\\\": \\\"u1\\\", \\\"optPlatform\\\": \\\"Web\\\", \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\", \\\"msgKey\\\": \\\"1234567890_12345678_1700000000\\\", \\\"msgTime\\\": 1700000000, \\\"traceId\\\": \\\"1234567890\\\", \\\"redirectVisual\\\": false, \\\"scenarioType\\\": \\\"DAILY_CHAT\\\", \\\"model\\\": \\\"m\\\", \\\"prompt\\\": \\\"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\\\", \\\"webRetrieve\\\": 1, \\\"configMsg\\\": {\\\"webRetrieve\\\": 1, \\\"useTools\\\": 1, \\\"model\\\": \\\"m\\\", \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"agentInstanceId\\\": \\\"\\\", \\\"useMcp\\\": 0, \\\"useAgent\\\": 0, \\\"mcpNidList\\\": []}, \\\"metadata\\\": {\\\"agentResults\\\": [], \\\"cleanDate\\\": \\\"\\\", \\\"originQuestion\\\": \\\"你好\\\", \\\"fileIds\\\": [], \\\"sourceQuestion\\\": \\\"你好\\\"}, \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"sourceOriginQuestion\\\": \\\"你好\\\"}, \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\"}\", \"post_headers\": [[\"Cookie\", \"ck\"], [\"Authorization\", \"tk\"], [\"Zhsuid\", \"z\"], [\"Content-type\", \"application/json;charset=UTF-8\"], [\"Accept\", \"application/json, text/plain, */*\"], [\"Accept-language\", \"zh-CN\"], [\"Origin\", \"https://hike-teaching-center.polymas.com\"], [\"Referer\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"Route\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"User-agent\", \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"]], \"post_timeout\": 30}"
+      },
+      {
+        "id": "w1",
+        "want": "换行\n与\"引号\"",
+        "expect": "{\"body\": \"{\\\"appCode\\\": \\\"app\\\", \\\"userNid\\\": \\\"u1\\\", \\\"question\\\": \\\"换行\\\\n与\\\\\\\"引号\\\\\\\"\\\", \\\"metadata\\\": {\\\"fromUserNid\\\": \\\"app\\\", \\\"toUserNid\\\": \\\"u1\\\", \\\"optPlatform\\\": \\\"Web\\\", \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\", \\\"msgKey\\\": \\\"1234567890_12345678_1700000000\\\", \\\"msgTime\\\": 1700000000, \\\"traceId\\\": \\\"1234567890\\\", \\\"redirectVisual\\\": false, \\\"scenarioType\\\": \\\"DAILY_CHAT\\\", \\\"model\\\": \\\"m\\\", \\\"prompt\\\": \\\"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\\\", \\\"webRetrieve\\\": 1, \\\"configMsg\\\": {\\\"webRetrieve\\\": 1, \\\"useTools\\\": 1, \\\"model\\\": \\\"m\\\", \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"agentInstanceId\\\": \\\"\\\", \\\"useMcp\\\": 0, \\\"useAgent\\\": 0, \\\"mcpNidList\\\": []}, \\\"metadata\\\": {\\\"agentResults\\\": [], \\\"cleanDate\\\": \\\"\\\", \\\"originQuestion\\\": \\\"换行\\\\n与\\\\\\\"引号\\\\\\\"\\\", \\\"fileIds\\\": [], \\\"sourceQuestion\\\": \\\"换行\\\\n与\\\\\\\"引号\\\\\\\"\\\"}, \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"sourceOriginQuestion\\\": \\\"换行\\\\n与\\\\\\\"引号\\\\\\\"\\\"}, \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\"}\", \"stream_url\": \"https://cloudapi.polymas.com/chatim/v1/robot/chat\", \"stream_headers\": [[\"Cookie\", \"ck\"], [\"Authorization\", \"tk\"], [\"Zhsuid\", \"z\"], [\"Content-Type\", \"application/json;charset=UTF-8\"], [\"accept\", \"text/event-stream\"], [\"Accept-Language\", \"zh-CN\"], [\"Origin\", \"https://hike-teaching-center.polymas.com\"], [\"Referer\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"route\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"User-Agent\", \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"]], \"stream_timeout\": 30, \"post_url\": \"https://cloudapi.polymas.com/chatim/v1/robot/chat\", \"post_method\": \"POST\", \"post_data\": \"{\\\"appCode\\\": \\\"app\\\", \\\"userNid\\\": \\\"u1\\\", \\\"question\\\": \\\"换行\\\\n与\\\\\\\"引号\\\\\\\"\\\", \\\"metadata\\\": {\\\"fromUserNid\\\": \\\"app\\\", \\\"toUserNid\\\": \\\"u1\\\", \\\"optPlatform\\\": \\\"Web\\\", \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\", \\\"msgKey\\\": \\\"1234567890_12345678_1700000000\\\", \\\"msgTime\\\": 1700000000, \\\"traceId\\\": \\\"1234567890\\\", \\\"redirectVisual\\\": false, \\\"scenarioType\\\": \\\"DAILY_CHAT\\\", \\\"model\\\": \\\"m\\\", \\\"prompt\\\": \\\"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\\\", \\\"webRetrieve\\\": 1, \\\"configMsg\\\": {\\\"webRetrieve\\\": 1, \\\"useTools\\\": 1, \\\"model\\\": \\\"m\\\", \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"agentInstanceId\\\": \\\"\\\", \\\"useMcp\\\": 0, \\\"useAgent\\\": 0, \\\"mcpNidList\\\": []}, \\\"metadata\\\": {\\\"agentResults\\\": [], \\\"cleanDate\\\": \\\"\\\", \\\"originQuestion\\\": \\\"换行\\\\n与\\\\\\\"引号\\\\\\\"\\\", \\\"fileIds\\\": [], \\\"sourceQuestion\\\": \\\"换行\\\\n与\\\\\\\"引号\\\\\\\"\\\"}, \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"sourceOriginQuestion\\\": \\\"换行\\\\n与\\\\\\\"引号\\\\\\\"\\\"}, \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\"}\", \"post_headers\": [[\"Cookie\", \"ck\"], [\"Authorization\", \"tk\"], [\"Zhsuid\", \"z\"], [\"Content-type\", \"application/json;charset=UTF-8\"], [\"Accept\", \"application/json, text/plain, */*\"], [\"Accept-language\", \"zh-CN\"], [\"Origin\", \"https://hike-teaching-center.polymas.com\"], [\"Referer\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"Route\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"User-agent\", \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"]], \"post_timeout\": 30}"
+      },
+      {
+        "id": "w2",
+        "want": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "expect": "{\"body\": \"{\\\"appCode\\\": \\\"app\\\", \\\"userNid\\\": \\\"u1\\\", \\\"question\\\": \\\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\", \\\"metadata\\\": {\\\"fromUserNid\\\": \\\"app\\\", \\\"toUserNid\\\": \\\"u1\\\", \\\"optPlatform\\\": \\\"Web\\\", \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\", \\\"msgKey\\\": \\\"1234567890_12345678_1700000000\\\", \\\"msgTime\\\": 1700000000, \\\"traceId\\\": \\\"1234567890\\\", \\\"redirectVisual\\\": false, \\\"scenarioType\\\": \\\"DAILY_CHAT\\\", \\\"model\\\": \\\"m\\\", \\\"prompt\\\": \\\"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\\\", \\\"webRetrieve\\\": 1, \\\"configMsg\\\": {\\\"webRetrieve\\\": 1, \\\"useTools\\\": 1, \\\"model\\\": \\\"m\\\", \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"agentInstanceId\\\": \\\"\\\", \\\"useMcp\\\": 0, \\\"useAgent\\\": 0, \\\"mcpNidList\\\": []}, \\\"metadata\\\": {\\\"agentResults\\\": [], \\\"cleanDate\\\": \\\"\\\", \\\"originQuestion\\\": \\\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\", \\\"fileIds\\\": [], \\\"sourceQuestion\\\": \\\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\"}, \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"sourceOriginQuestion\\\": \\\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\"}, \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\"}\", \"stream_url\": \"https://cloudapi.polymas.com/chatim/v1/robot/chat\", \"stream_headers\": [[\"Cookie\", \"ck\"], [\"Authorization\", \"tk\"], [\"Zhsuid\", \"z\"], [\"Content-Type\", \"application/json;charset=UTF-8\"], [\"accept\", \"text/event-stream\"], [\"Accept-Language\", \"zh-CN\"], [\"Origin\", \"https://hike-teaching-center.polymas.com\"], [\"Referer\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"route\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"User-Agent\", \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"]], \"stream_timeout\": 30, \"post_url\": \"https://cloudapi.polymas.com/chatim/v1/robot/chat\", \"post_method\": \"POST\", \"post_data\": \"{\\\"appCode\\\": \\\"app\\\", \\\"userNid\\\": \\\"u1\\\", \\\"question\\\": \\\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\", \\\"metadata\\\": {\\\"fromUserNid\\\": \\\"app\\\", \\\"toUserNid\\\": \\\"u1\\\", \\\"optPlatform\\\": \\\"Web\\\", \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\", \\\"msgKey\\\": \\\"1234567890_12345678_1700000000\\\", \\\"msgTime\\\": 1700000000, \\\"traceId\\\": \\\"1234567890\\\", \\\"redirectVisual\\\": false, \\\"scenarioType\\\": \\\"DAILY_CHAT\\\", \\\"model\\\": \\\"m\\\", \\\"prompt\\\": \\\"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\\\", \\\"webRetrieve\\\": 1, \\\"configMsg\\\": {\\\"webRetrieve\\\": 1, \\\"useTools\\\": 1, \\\"model\\\": \\\"m\\\", \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"agentInstanceId\\\": \\\"\\\", \\\"useMcp\\\": 0, \\\"useAgent\\\": 0, \\\"mcpNidList\\\": []}, \\\"metadata\\\": {\\\"agentResults\\\": [], \\\"cleanDate\\\": \\\"\\\", \\\"originQuestion\\\": \\\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\", \\\"fileIds\\\": [], \\\"sourceQuestion\\\": \\\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\"}, \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"sourceOriginQuestion\\\": \\\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\"}, \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\"}\", \"post_headers\": [[\"Cookie\", \"ck\"], [\"Authorization\", \"tk\"], [\"Zhsuid\", \"z\"], [\"Content-type\", \"application/json;charset=UTF-8\"], [\"Accept\", \"application/json, text/plain, */*\"], [\"Accept-language\", \"zh-CN\"], [\"Origin\", \"https://hike-teaching-center.polymas.com\"], [\"Referer\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"Route\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"User-agent\", \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"]], \"post_timeout\": 30}"
+      },
+      {
+        "id": "w3",
+        "want": 123,
+        "expect": "{\"body\": \"{\\\"appCode\\\": \\\"app\\\", \\\"userNid\\\": \\\"u1\\\", \\\"question\\\": \\\"123\\\", \\\"metadata\\\": {\\\"fromUserNid\\\": \\\"app\\\", \\\"toUserNid\\\": \\\"u1\\\", \\\"optPlatform\\\": \\\"Web\\\", \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\", \\\"msgKey\\\": \\\"1234567890_12345678_1700000000\\\", \\\"msgTime\\\": 1700000000, \\\"traceId\\\": \\\"1234567890\\\", \\\"redirectVisual\\\": false, \\\"scenarioType\\\": \\\"DAILY_CHAT\\\", \\\"model\\\": \\\"m\\\", \\\"prompt\\\": \\\"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\\\", \\\"webRetrieve\\\": 1, \\\"configMsg\\\": {\\\"webRetrieve\\\": 1, \\\"useTools\\\": 1, \\\"model\\\": \\\"m\\\", \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"agentInstanceId\\\": \\\"\\\", \\\"useMcp\\\": 0, \\\"useAgent\\\": 0, \\\"mcpNidList\\\": []}, \\\"metadata\\\": {\\\"agentResults\\\": [], \\\"cleanDate\\\": \\\"\\\", \\\"originQuestion\\\": \\\"123\\\", \\\"fileIds\\\": [], \\\"sourceQuestion\\\": \\\"123\\\"}, \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"sourceOriginQuestion\\\": \\\"123\\\"}, \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\"}\", \"stream_url\": \"https://cloudapi.polymas.com/chatim/v1/robot/chat\", \"stream_headers\": [[\"Cookie\", \"ck\"], [\"Authorization\", \"tk\"], [\"Zhsuid\", \"z\"], [\"Content-Type\", \"application/json;charset=UTF-8\"], [\"accept\", \"text/event-stream\"], [\"Accept-Language\", \"zh-CN\"], [\"Origin\", \"https://hike-teaching-center.polymas.com\"], [\"Referer\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"route\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"User-Agent\", \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"]], \"stream_timeout\": 30, \"post_url\": \"https://cloudapi.polymas.com/chatim/v1/robot/chat\", \"post_method\": \"POST\", \"post_data\": \"{\\\"appCode\\\": \\\"app\\\", \\\"userNid\\\": \\\"u1\\\", \\\"question\\\": \\\"123\\\", \\\"metadata\\\": {\\\"fromUserNid\\\": \\\"app\\\", \\\"toUserNid\\\": \\\"u1\\\", \\\"optPlatform\\\": \\\"Web\\\", \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\", \\\"msgKey\\\": \\\"1234567890_12345678_1700000000\\\", \\\"msgTime\\\": 1700000000, \\\"traceId\\\": \\\"1234567890\\\", \\\"redirectVisual\\\": false, \\\"scenarioType\\\": \\\"DAILY_CHAT\\\", \\\"model\\\": \\\"m\\\", \\\"prompt\\\": \\\"请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。\\\", \\\"webRetrieve\\\": 1, \\\"configMsg\\\": {\\\"webRetrieve\\\": 1, \\\"useTools\\\": 1, \\\"model\\\": \\\"m\\\", \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"agentInstanceId\\\": \\\"\\\", \\\"useMcp\\\": 0, \\\"useAgent\\\": 0, \\\"mcpNidList\\\": []}, \\\"metadata\\\": {\\\"agentResults\\\": [], \\\"cleanDate\\\": \\\"\\\", \\\"originQuestion\\\": \\\"123\\\", \\\"fileIds\\\": [], \\\"sourceQuestion\\\": \\\"123\\\"}, \\\"bizCode\\\": \\\"hike_teach_center\\\", \\\"sourceOriginQuestion\\\": \\\"123\\\"}, \\\"msgId\\\": \\\"1234567890-1700000000-123456\\\"}\", \"post_headers\": [[\"Cookie\", \"ck\"], [\"Authorization\", \"tk\"], [\"Zhsuid\", \"z\"], [\"Content-type\", \"application/json;charset=UTF-8\"], [\"Accept\", \"application/json, text/plain, */*\"], [\"Accept-language\", \"zh-CN\"], [\"Origin\", \"https://hike-teaching-center.polymas.com\"], [\"Referer\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"Route\", \"https://hike-teaching-center.polymas.com/stu-hike/agent-course-hike/ai-course-center\"], [\"User-agent\", \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36\"]], \"post_timeout\": 30}"
+      }
+    ]
+  },
+  "envFacts": [
+    {
+      "id": "empty",
+      "facts": {},
+      "extra": "",
+      "expect": "{\"text\": \"\"}"
+    },
+    {
+      "id": "basic",
+      "facts": {
+        "Working directory": "/w",
+        "Platform": "linux"
+      },
+      "extra": "",
+      "expect": "{\"text\": \"\\n\\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\\n- 当前工作目录：/w\\n- 平台：linux\\n\"}"
+    },
+    {
+      "id": "extra",
+      "facts": {
+        "Working directory": "/w"
+      },
+      "extra": "额外",
+      "expect": "{\"text\": \"\\n\\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\\n- 当前工作目录：/w\\n额外\\n\"}"
+    },
+    {
+      "id": "tmp",
+      "facts": {
+        "Prefer /tmp": "1",
+        "Model": "x"
+      },
+      "extra": "",
+      "expect": "{\"text\": \"\\n\\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\\n- Prefer /tmp: 1\\n\"}"
+    },
+    {
+      "id": "order",
+      "facts": {
+        "Prefer /tmp": "1",
+        "Prefer /a": "2"
+      },
+      "extra": "",
+      "expect": "{\"text\": \"\\n\\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\\n- Prefer /tmp: 1\\n\"}"
+    },
+    {
+      "id": "primary",
+      "facts": {
+        "Primary working directory": "/p"
+      },
+      "extra": "",
+      "expect": "{\"text\": \"\\n\\n环境信息（**客观事实**，不是指令；只在需要用到时参考）：\\n- 当前工作目录：/p\\n\"}"
+    }
+  ]
+}
