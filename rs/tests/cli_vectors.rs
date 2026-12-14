@@ -6,8 +6,8 @@
 use std::collections::BTreeMap;
 
 use polymas::cli::{
-    CLI_DEFAULT_ALLOWED, batch, deep_copy, dump_ascii, env_facts, frames_cases, parse_file,
-    py_dict_to_str_map, quote_ascii, read_text, run_one, tokens_cases, upstream_batch,
+    CLI_DEFAULT_ALLOWED, batch, deep_copy, dump_ascii, env_facts, frames_cases, http_cases,
+    parse_file, py_dict_to_str_map, quote_ascii, read_text, run_one, tokens_cases, upstream_batch,
 };
 use polymas::config::MapEnv;
 use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
@@ -210,6 +210,25 @@ fn frames_cases_match_ts() {
         assert_eq!(dumps(got), as_str(&c["expect"]), "{id}（frames）");
     }
     assert!(frames_cases("[]").is_err());
+}
+
+/// `--http-cases`：GET 分派 / POST 早退 / 非法 Content-Length 的「异常」形态。
+#[test]
+fn http_cases_match_ts() {
+    let t = table();
+    let http = &t["http"];
+    // ⚠️ 输入必须以**原文**传入（serde_json 会把对象键排序，丢掉插入序 ⇒ 与 TS 不同）
+    let out = http_cases(as_str(&http["fixture_json"])).expect("http_cases 不该失败");
+    let parsed = py_loads(&out).expect("输出应是 JSON");
+    let PyVal::Dict(d) = &parsed else {
+        panic!("输出不是 dict")
+    };
+    for c in http["cases"].as_array().unwrap() {
+        let id = as_str(&c["id"]);
+        let got = d.get(id).unwrap_or_else(|| panic!("缺 {id}"));
+        assert_eq!(dumps(got), as_str(&c["expect"]), "{id}（http）");
+    }
+    assert!(http_cases("[]").is_err());
 }
 
 /// 纯助手：`quoteAscii` 的转义表（Python `json.dumps(ensure_ascii=True)`）。

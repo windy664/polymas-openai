@@ -505,5 +505,74 @@
         "expect": "{\"error\": \"Error: 未知用例 kind: nope\"}"
       }
     ]
+  },
+  "http": {
+    "fixture_json": "{\"api_key\":\"k1\",\"models\":[{\"id\":\"glm-5.3\"},{\"id\":\"qwen3.7-max\"}],\"freshness\":{\"fresh\":true,\"started_at_iso\":\"S\",\"source_newest_iso\":\"N\",\"stale_files\":[\"a.rs\",\"b.rs\"]},\"env_report\":{\"runtime\":\"stub\",\"port\":8403},\"cases\":[{\"id\":\"health\",\"method\":\"GET\",\"path\":\"/health\",\"env\":{\"POLYMAS_AGENT_LANE_MODEL\":\"1\",\"POLYMAS_CLEAN_TIME\":\"agent\",\"POLYMAS_IDLE_RESET_MINUTES\":\"7\",\"POLYMAS_KIMI_NATIVE_HISTORY\":\"1\",\"POLYMAS_BROKEN_RETRY\":\"1\",\"POLYMAS_PROTO_REPAIR\":\"1\"}},{\"id\":\"models_ok\",\"method\":\"GET\",\"path\":\"/v1/models\",\"headers\":{\"Authorization\":\"Bearer k1\"}},{\"id\":\"models_unauth\",\"method\":\"GET\",\"path\":\"/v1/models\"},{\"id\":\"models_throw\",\"method\":\"GET\",\"path\":\"/v1/models\",\"headers\":{\"Authorization\":\"Bearer k1\"},\"throw_models\":true,\"throw_models_msg\":\"boom-models\"},{\"id\":\"get_404\",\"method\":\"GET\",\"path\":\"/nope?x=1\"},{\"id\":\"env_report\",\"method\":\"GET\",\"path\":\"/polymas/env\"},{\"id\":\"env_throw\",\"method\":\"GET\",\"path\":\"/polymas/env\",\"throw_env\":true,\"throw_env_msg\":\"env boom\"},{\"id\":\"post_wrong_path\",\"method\":\"POST\",\"path\":\"/x\",\"body\":\"{}\"},{\"id\":\"post_unauth\",\"method\":\"POST\",\"path\":\"/v1/chat/completions\",\"body\":\"{}\"},{\"id\":\"post_bad_cl\",\"method\":\"POST\",\"path\":\"/v1/chat/completions\",\"headers\":{\"Authorization\":\"Bearer k1\",\"Content-Length\":\"abc\"},\"body\":\"{}\"},{\"id\":\"post_tools_bad\",\"method\":\"POST\",\"path\":\"/v1/chat/completions\",\"headers\":{\"Authorization\":\"Bearer k1\",\"Content-Length\":\"28\"},\"body\":\"{\\\"tools\\\": 1, \\\"stream\\\": true}\"},{\"id\":\"post_bad_json\",\"method\":\"POST\",\"path\":\"/v1/chat/completions\",\"headers\":{\"Authorization\":\"Bearer k1\",\"Content-Length\":\"1\"},\"body\":\"{\"},{\"id\":\"post_ok\",\"method\":\"POST\",\"path\":\"/v1/chat/completions\",\"headers\":{\"Authorization\":\"Bearer k1\",\"Content-Length\":\"27\"},\"body\":\"{\\\"model\\\": \\\"m\\\", \\\"stream\\\": 1}\"},{\"id\":\"post_body_hex\",\"method\":\"POST\",\"path\":\"/v1/chat/completions\",\"headers\":{\"Authorization\":\"Bearer k1\"},\"body_hex\":\"7b226d6f64656c223a20226d227d\"},{\"id\":\"post_hex_bad\",\"method\":\"POST\",\"path\":\"/v1/chat/completions\",\"headers\":{\"Authorization\":\"Bearer k1\",\"Content-Length\":\"1\"},\"body_hex\":\"7b\"},{\"id\":\"post_cl_short\",\"method\":\"POST\",\"path\":\"/v1/chat/completions\",\"headers\":{\"Authorization\":\"Bearer k1\",\"Content-Length\":\"2\"},\"body\":\"{\\\"model\\\": \\\"m\\\"}\"}]}",
+    "cases": [
+      {
+        "id": "health",
+        "expect": "{\"raised\": false, \"status\": 200, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"271\"]], \"body_hex\": \"7b22737461747573223a20226f6b222c2022636f64655f6672657368223a20747275652c2022737461727465645f6174223a202253222c2022736f757263655f6e6577657374223a20224e222c20227374616c655f66696c6573223a205b22612e7273222c2022622e7273225d2c20226167656e745f6c616e655f6d6f6465223a2022746f6f6c2d686973746f7279222c2022636c65616e5f74696d655f6d6f6465223a20226167656e74222c202269646c655f72657365745f6d696e75746573223a20372c20226b696d695f6e61746976655f686973746f7279223a20226f6e222c202262726f6b656e5f7265747279223a20226f6e222c202270726f746f5f726570616972223a20226f6e227d\", \"log_fields\": null}"
+      },
+      {
+        "id": "models_ok",
+        "expect": "{\"raised\": false, \"status\": 200, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"131\"]], \"body_hex\": \"7b226f626a656374223a20226c697374222c202264617461223a205b7b226964223a2022706f6c796d6173222c20226f626a656374223a20226d6f64656c222c20226f776e65645f6279223a2022706f6c796d6173222c20226b696e64223a202264656661756c74227d5d2c2022706f6c796d61735f636f7572736573223a205b5d7d\", \"log_fields\": null}"
+      },
+      {
+        "id": "models_unauth",
+        "expect": "{\"raised\": false, \"status\": 401, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"76\"]], \"body_hex\": \"7b226572726f72223a207b226d657373616765223a2022e697a0e69588e79a8420415049206b6579222c202274797065223a2022696e76616c69645f726571756573745f6572726f72227d7d\", \"log_fields\": null}"
+      },
+      {
+        "id": "models_throw",
+        "expect": "{\"raised\": false, \"status\": 200, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"131\"]], \"body_hex\": \"7b226f626a656374223a20226c697374222c202264617461223a205b7b226964223a2022706f6c796d6173222c20226f626a656374223a20226d6f64656c222c20226f776e65645f6279223a2022706f6c796d6173222c20226b696e64223a202264656661756c74227d5d2c2022706f6c796d61735f636f7572736573223a205b5d7d\", \"log_fields\": null}"
+      },
+      {
+        "id": "get_404",
+        "expect": "{\"raised\": false, \"status\": 404, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"22\"]], \"body_hex\": \"7b226572726f72223a20226e6f7420666f756e64227d\", \"log_fields\": null}"
+      },
+      {
+        "id": "env_report",
+        "expect": "{\"raised\": false, \"status\": 200, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"33\"]], \"body_hex\": \"7b2272756e74696d65223a202273747562222c2022706f7274223a20383430337d\", \"log_fields\": null}"
+      },
+      {
+        "id": "env_throw",
+        "expect": "{\"raised\": false, \"status\": 500, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"34\"]], \"body_hex\": \"7b226572726f72223a207b226d657373616765223a2022656e7620626f6f6d227d7d\", \"log_fields\": null}"
+      },
+      {
+        "id": "post_wrong_path",
+        "expect": "{\"raised\": false, \"status\": 404, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"22\"]], \"body_hex\": \"7b226572726f72223a20226e6f7420666f756e64227d\", \"log_fields\": null}"
+      },
+      {
+        "id": "post_unauth",
+        "expect": "{\"raised\": false, \"status\": 401, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"76\"]], \"body_hex\": \"7b226572726f72223a207b226d657373616765223a2022e697a0e69588e79a8420415049206b6579222c202274797065223a2022696e76616c69645f726571756573745f6572726f72227d7d\", \"log_fields\": null}"
+      },
+      {
+        "id": "post_bad_cl",
+        "expect": "{\"raised\": true, \"status\": null, \"headers\": [], \"body_hex\": \"\", \"log_fields\": null}"
+      },
+      {
+        "id": "post_tools_bad",
+        "expect": "{\"raised\": false, \"status\": 400, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"80\"]], \"body_hex\": \"7b226572726f72223a207b226d657373616765223a2022746f6f6c7320e5bf85e9a1bbe698afe695b0e7bb84222c202274797065223a2022696e76616c69645f726571756573745f6572726f72227d7d\", \"log_fields\": {\"status\": 400, \"ok\": 0, \"error\": \"tools 必须是数组\", \"stream\": 1}}"
+      },
+      {
+        "id": "post_bad_json",
+        "expect": "{\"raised\": false, \"status\": 400, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"34\"]], \"body_hex\": \"7b226572726f72223a207b226d657373616765223a2022626164206a736f6e227d7d\", \"log_fields\": null}"
+      },
+      {
+        "id": "post_ok",
+        "expect": "{\"raised\": false, \"status\": null, \"headers\": [], \"body_hex\": \"\", \"log_fields\": null}"
+      },
+      {
+        "id": "post_body_hex",
+        "expect": "{\"raised\": false, \"status\": null, \"headers\": [], \"body_hex\": \"\", \"log_fields\": null}"
+      },
+      {
+        "id": "post_hex_bad",
+        "expect": "{\"raised\": false, \"status\": 400, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"34\"]], \"body_hex\": \"7b226572726f72223a207b226d657373616765223a2022626164206a736f6e227d7d\", \"log_fields\": null}"
+      },
+      {
+        "id": "post_cl_short",
+        "expect": "{\"raised\": false, \"status\": 400, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"34\"]], \"body_hex\": \"7b226572726f72223a207b226d657373616765223a2022626164206a736f6e227d7d\", \"log_fields\": null}"
+      }
+    ]
   }
 }

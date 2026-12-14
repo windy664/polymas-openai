@@ -204,7 +204,10 @@ where
     if req.method != "POST" {
         return json_response(405, &err_obj("method not allowed", None));
     }
-    let pre = handle_post_early(gw, &to_handler_request(req));
+    let pre = match handle_post_early(gw, &to_handler_request(req)) {
+        Ok(p) => p,
+        Err(msg) => return server_error(&msg),
+    };
     if let Some(resp) = pre.resp {
         return resp;
     }

@@ -146,6 +146,96 @@ const frameCases = FRAME_CASES.map((c) => ({
   id: c.id, case: c, expect: dumpsObj(framesOut[c.id]),
 }));
 
+// ── http（--http-cases）───────────────────────────────────────────
+const HTTP_FX = {
+  api_key: "k1",
+  models: [{ id: "glm-5.3" }, { id: "qwen3.7-max" }],
+  freshness: { fresh: true, started_at_iso: "S", source_newest_iso: "N", stale_files: ["a.rs", "b.rs"] },
+  env_report: { runtime: "stub", port: 8403 },
+  cases: [
+    {
+      id: "health",
+      method: "GET",
+      path: "/health",
+      env: {
+        POLYMAS_AGENT_LANE_MODEL: "1",
+        POLYMAS_CLEAN_TIME: "agent",
+        POLYMAS_IDLE_RESET_MINUTES: "7",
+        POLYMAS_KIMI_NATIVE_HISTORY: "1",
+        POLYMAS_BROKEN_RETRY: "1",
+        POLYMAS_PROTO_REPAIR: "1",
+      },
+    },
+    { id: "models_ok", method: "GET", path: "/v1/models", headers: { Authorization: "Bearer k1" } },
+    { id: "models_unauth", method: "GET", path: "/v1/models" },
+    {
+      id: "models_throw",
+      method: "GET",
+      path: "/v1/models",
+      headers: { Authorization: "Bearer k1" },
+      throw_models: true,
+      throw_models_msg: "boom-models",
+    },
+    { id: "get_404", method: "GET", path: "/nope?x=1" },
+    { id: "env_report", method: "GET", path: "/polymas/env" },
+    { id: "env_throw", method: "GET", path: "/polymas/env", throw_env: true, throw_env_msg: "env boom" },
+    { id: "post_wrong_path", method: "POST", path: "/x", body: "{}" },
+    { id: "post_unauth", method: "POST", path: "/v1/chat/completions", body: "{}" },
+    {
+      id: "post_bad_cl",
+      method: "POST",
+      path: "/v1/chat/completions",
+      headers: { Authorization: "Bearer k1", "Content-Length": "abc" },
+      body: "{}",
+    },
+    {
+      id: "post_tools_bad",
+      method: "POST",
+      path: "/v1/chat/completions",
+      headers: { Authorization: "Bearer k1", "Content-Length": String(Buffer.byteLength('{"tools": 1, "stream": true}')) },
+      body: '{"tools": 1, "stream": true}',
+    },
+    {
+      id: "post_bad_json",
+      method: "POST",
+      path: "/v1/chat/completions",
+      headers: { Authorization: "Bearer k1", "Content-Length": "1" },
+      body: "{",
+    },
+    {
+      id: "post_ok",
+      method: "POST",
+      path: "/v1/chat/completions",
+      headers: { Authorization: "Bearer k1", "Content-Length": String(Buffer.byteLength('{"model": "m", "stream": 1}')) },
+      body: '{"model": "m", "stream": 1}',
+    },
+    {
+      id: "post_body_hex",
+      method: "POST",
+      path: "/v1/chat/completions",
+      headers: { Authorization: "Bearer k1" },
+      body_hex: Buffer.from('{"model": "m"}').toString("hex"),
+    },
+    {
+      id: "post_hex_bad",
+      method: "POST",
+      path: "/v1/chat/completions",
+      headers: { Authorization: "Bearer k1", "Content-Length": "1" },
+      body_hex: Buffer.from("{").toString("hex"),
+    },
+    {
+      id: "post_cl_short",
+      method: "POST",
+      path: "/v1/chat/completions",
+      headers: { Authorization: "Bearer k1", "Content-Length": "2" },
+      body: '{"model": "m"}',
+    },
+  ],
+};
+writeFileSync(join(BASE, "http.json"), JSON.stringify(HTTP_FX));
+const httpOut = JSON.parse(runCli(["--http-cases", join(BASE, "http.json")]));
+const httpCases = HTTP_FX.cases.map((c) => ({ id: c.id, expect: dumpsObj(httpOut[c.id]) }));
+
 const doc = {
   runOne: runOneCases,
   parse: { text: "行1\r\n行2\r行3", expect: parseExpect },
@@ -153,6 +243,7 @@ const doc = {
   envFacts: envFactsCases,
   tokens: tokenCases,
   frames: { now: 1700000000, cases: frameCases },
+  http: { fixture_json: JSON.stringify(HTTP_FX), cases: httpCases },
 };
 const body = JSON.stringify(doc, null, 2) + "\n";
 if (doWrite) { writeFileSync(OUT, body, "utf8"); console.log("wrote " + OUT.pathname); }
@@ -164,4 +255,4 @@ else if (doCheck) {
 } else console.log(body);
 console.error("runOne=" + runOneCases.length + " upstream=" + upstreamCases.length +
   " envFacts=" + envFactsCases.length + " tokens=" + tokenCases.length +
-  " frames=" + frameCases.length);
+  " frames=" + frameCases.length + " http=" + httpCases.length);

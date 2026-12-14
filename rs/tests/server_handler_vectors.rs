@@ -351,7 +351,7 @@ fn handle_post_early_matches_ts() {
             headers: headers_of(&c["headers"]),
             body: body_of(&c["body"]),
         };
-        let out = handle_post_early(&gw, &req);
+        let out = handle_post_early(&gw, &req).expect("这份 fixture 不含非法 Content-Length");
         let want = &c["expect"];
         match want["resp"].as_object() {
             None => assert!(out.resp.is_none(), "{}", c["label"]),

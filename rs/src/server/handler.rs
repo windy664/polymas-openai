@@ -613,33 +613,29 @@ pub struct PostEarly {
     pub log_fields: Option<PyDict>,
 }
 
-pub fn handle_post_early(gw: &dyn HandlerGateway, req: &Request) -> PostEarly {
+pub fn handle_post_early(gw: &dyn HandlerGateway, req: &Request) -> Result<PostEarly, String> {
     if req.path != "/v1/chat/completions" {
-        return PostEarly {
+        return Ok(PostEarly {
             resp: Some(json_response(404, &not_found())),
             req: None,
             log_fields: None,
-        };
+        });
     }
     if let Some(resp) = check_auth(gw, req) {
-        return PostEarly {
+        return Ok(PostEarly {
             resp: Some(resp),
             req: None,
             log_fields: None,
-        };
+        });
     }
     let n = if header_has(&req.headers, "Content-Length") {
         match py_int_strict(&header_of(&req.headers, "Content-Length")) {
             Ok(v) => v as i64,
             Err(_) => {
-                return PostEarly {
-                    resp: Some(json_response(
-                        400,
-                        &err_obj("invalid Content-Length", Some("invalid_request_error")),
-                    )),
-                    req: None,
-                    log_fields: None,
-                };
+                // ⚠️ 与 TS 一致：`pyIntStrict` **抛异常**（不是 400）⇒ main 的 catch 回 500
+                //    `网关内部错误：invalid literal for int(): "<值>"`
+                let raw = header_of(&req.headers, "Content-Length");
+                return Err(format!("invalid literal for int(): {raw:?}"));
             }
         }
     } else {
@@ -654,29 +650,29 @@ pub fn handle_post_early(gw: &dyn HandlerGateway, req: &Request) -> PostEarly {
     let text = match std::str::from_utf8(slice) {
         Ok(t) => t.to_owned(),
         Err(_) => {
-            return PostEarly {
+            return Ok(PostEarly {
                 resp: Some(json_response(400, &err_obj("bad json", None))),
                 req: None,
                 log_fields: None,
-            };
+            });
         }
     };
     let parsed = match py_loads(if text.is_empty() { "{}" } else { &text }) {
         Ok(v) => v,
         Err(_) => {
-            return PostEarly {
+            return Ok(PostEarly {
                 resp: Some(json_response(400, &err_obj("bad json", None))),
                 req: None,
                 log_fields: None,
-            };
+            });
         }
     };
     let PyVal::Dict(parsed) = parsed else {
-        return PostEarly {
+        return Ok(PostEarly {
             resp: Some(json_response(400, &err_obj("bad json", None))),
             req: None,
             log_fields: None,
-        };
+        });
     };
     let raw_tools = parsed.get("tools").cloned();
     if let Some(v) = &raw_tools
@@ -696,18 +692,18 @@ pub fn handle_post_early(gw: &dyn HandlerGateway, req: &Request) -> PostEarly {
                 },
             )),
         );
-        return PostEarly {
+        return Ok(PostEarly {
             resp: Some(json_response(
                 400,
                 &err_obj("tools 必须是数组", Some("invalid_request_error")),
             )),
             req: None,
             log_fields: Some(lf),
-        };
+        });
     }
-    PostEarly {
+    Ok(PostEarly {
         resp: None,
         req: Some(parsed),
         log_fields: None,
-    }
+    })
 }

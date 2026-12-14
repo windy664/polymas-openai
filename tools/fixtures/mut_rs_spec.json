@@ -4212,8 +4212,8 @@
   {
    "label": "hd-post-nondict",
    "file": "rs/src/server/handler.rs",
-   "old": "    let PyVal::Dict(parsed) = parsed else {\n        return PostEarly {\n            resp: Some(json_response(400, &err_obj(\"bad json\", None))),",
-   "new": "    let PyVal::Dict(parsed) = parsed else {\n        return PostEarly {\n            resp: Some(json_response(422, &err_obj(\"bad json\", None))),",
+   "old": "    let PyVal::Dict(parsed) = parsed else {\n        return Ok(PostEarly {\n            resp: Some(json_response(400, &err_obj(\"bad json\", None))),",
+   "new": "    let PyVal::Dict(parsed) = parsed else {\n        return Ok(PostEarly {\n            resp: Some(json_response(422, &err_obj(\"bad json\", None))),",
    "why": "非 dict JSON 的状态码变了",
    "test": "server_handler_vectors"
   },
@@ -5655,6 +5655,94 @@
    "old": "                    r.set(\"error\", PyVal::Str(format!(\"{name}: {msg}\")));",
    "new": "                    r.set(\"error\", PyVal::Str(format!(\"{name}:{msg}\")));",
    "why": "用例错误的冒号后少了空格",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ht-method-get",
+   "file": "rs/src/cli.rs",
+   "old": "                if req.method == \"GET\" {",
+   "new": "                if req.method == \"GET \" {",
+   "why": "GET 不再分派到 handle_get",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ht-api-key",
+   "file": "rs/src/cli.rs",
+   "old": "            let api_key = get_str(d, \"api_key\").unwrap_or_else(|| fx_api_key.clone());",
+   "new": "            let api_key = String::new();",
+   "why": "client 指定的 api_key 被忽略（鉴权恒失败）",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ht-throw-env",
+   "file": "rs/src/cli.rs",
+   "old": "                throw_env: if throw_env {\n                    Some(fx_env_msg.clone())\n                } else {\n                    None\n                },",
+   "new": "                throw_env: None,",
+   "why": "envReport 的异常不再抛",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ht-fresh",
+   "file": "rs/src/cli.rs",
+   "old": "            Some(PyVal::Bool(b)) => Some(*b),",
+   "new": "            Some(PyVal::Bool(_b)) => Some(false),",
+   "why": "freshness.fresh 被写成 false",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ht-hex-body",
+   "file": "rs/src/cli.rs",
+   "old": "                Some(h) => hex_to_bytes(&h),",
+   "new": "                Some(_h) => Vec::new(),",
+   "why": "body_hex 被忽略",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ht-log-fields",
+   "file": "rs/src/cli.rs",
+   "old": "                        match log_fields {\n                            Some(d) => PyVal::Dict(d),\n                            None => PyVal::None,\n                        },",
+   "new": "                        PyVal::None,",
+   "why": "早退的 log_fields 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ht-status",
+   "file": "rs/src/cli.rs",
+   "old": "                        Some(r) => PyVal::Num(PyNum::new(r.status.to_string())),",
+   "new": "                        Some(_r) => PyVal::None,",
+   "why": "响应状态码不再输出",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ht-headers",
+   "file": "rs/src/cli.rs",
+   "old": "                        resp.as_ref()\n                            .map(|r| headers_py(&r.headers))\n                            .unwrap_or_else(|| PyVal::List(Vec::new())),",
+   "new": "                        PyVal::List(Vec::new()),",
+   "why": "响应头被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ht-raised",
+   "file": "rs/src/cli.rs",
+   "old": "                    rec.set(\"raised\", PyVal::Bool(true));",
+   "new": "                    rec.set(\"raised\", PyVal::Bool(false));",
+   "why": "异常被记成没抛",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ht-env-lower",
+   "file": "rs/src/cli.rs",
+   "old": "            out.insert(k.clone(), py_str(val));",
+   "new": "            out.insert(k.to_lowercase(), py_str(val));",
+   "why": "env 键被小写化",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ht-bad-cl",
+   "file": "rs/src/server/handler.rs",
+   "old": "                let raw = header_of(&req.headers, \"Content-Length\");\n                return Err(format!(\"invalid literal for int(): {raw:?}\"));",
+   "new": "                return Ok(PostEarly {\n                    resp: Some(json_response(\n                        400,\n                        &err_obj(\"invalid Content-Length\", Some(\"invalid_request_error\")),\n                    )),\n                    req: None,\n                    log_fields: None,\n                });",
+   "why": "非法 CL 回 400（旧行为）而不是抛",
    "test": "cli_vectors"
   }
  ]
