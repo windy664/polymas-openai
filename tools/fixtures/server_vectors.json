@@ -22,8 +22,8 @@
   },
   {
    "id": "chinese",
-   "inputHex": "e699bae685a7e6a091e7bd9120c2b720e7bd91e7bb9ce7a9bae997b4e5ae89e585a8e5afbce8aeba",
-   "expectHex": "17cbeee72407e73430460194194037dc78d34e41"
+   "inputHex": "e7a4bae4be8be5b9b3e58fb020c2b720e7a4bae4be8be8afbee7a88b",
+   "expectHex": "38a19790c70a87c4982b96b38322d7e4eca83bd4"
   },
   {
    "id": "nul-sep",

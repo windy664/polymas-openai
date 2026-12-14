@@ -29,7 +29,7 @@ const SHA1_INPUTS = [
   { id: "empty", text: "" },
   { id: "abc", text: "abc" },
   { id: "quick-brown", text: "The quick brown fox jumps over the lazy dog" },
-  { id: "chinese", text: "智慧树网 · 网络空间安全导论" },
+  { id: "chinese", text: "示例平台 · 示例课程" },
   { id: "nul-sep", text: "a\u0000b\u0000c" },
   // 55/56/64 是消息填充的边界：55 刚好塞满「55 + 0x80 + 8 字节长度」
   { id: "len-55", text: "a".repeat(55) },

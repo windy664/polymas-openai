@@ -86,9 +86,11 @@ on:
         required: false
         default: ""
 
-# ⭐ 最小权限：这个 workflow 只读仓库，不需要写权限
+# ⭐ 权限：只读仓库内容；`actions: write` 仅用于 concurrency 真正取消旧 run
+#   （没有它，`cancel-in-progress` 只建组、不杀旧 run —— 实测 2026-12-14）。
 permissions:
   contents: read
+  actions: write
 
 # ⭐⭐ 2026-12-14：push 允许**顶掉同一分支上还在跑的旧 run**
 #   （以前每次 push 都新建一条 46~58 分钟的 run，旧的继续跑 ⇒ 机器与等待都翻倍）
