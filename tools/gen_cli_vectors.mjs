@@ -368,7 +368,9 @@ const promptCases = PROMPT_RECS.map(({ id, rec }) => ({
 // ── upstream（--upstream-cases）────────────────────────────────────
 const UP_TMP = BASE;
 const hexUtf8 = (s) => Buffer.from(s, "utf8").toString("hex");
-const JWT = "x." + Buffer.from(JSON.stringify({ userNid: "u9", zhsuid: "Z9" })).toString("base64url") + ".sig";
+// ⚠️ 不提交 JWT 形状的串（Content check 隐私闸门会拦）：成功路径只在本地验，
+//    提交的 fixture 只保留「非 JWT / 坏 b64」这些失败形态（与 upstream_synth_cases 的
+//    <REDACTED> 约定一致）。
 const UINFO = encodeURIComponent(JSON.stringify({ userId: "u77", nickName: "小明" }));
 
 const UP_BASE_ENV = {
@@ -440,8 +442,9 @@ const UP_ENV_CASES = [
   { id: "cookie_file_dict", kind: "cookie_file", cookie_file: "cf_dict.json" },
   { id: "cookie_file_missing", kind: "cookie_file", cookie_file: "cf_missing.json" },
   { id: "cookie_value", kind: "cookie_value", cookie: "a=1; b=2", name: "b" },
-  { id: "jwt_field", kind: "jwt_field", token: JWT, field: "userNid" },
-  { id: "jwt_bad", kind: "jwt_field", token: "nope", field: "userNid" },
+  { id: "jwt_field", kind: "jwt_field", token: "nope", field: "userNid" },
+  { id: "jwt_bad", kind: "jwt_field", token: "h.!!!.s", field: "userNid" },
+  { id: "jwt_three", kind: "jwt_field", token: "a.b.c.d", field: "userNid" },
   { id: "uinfo_ok", kind: "uinfo_field", uinfo: UINFO, field: "nickName" },
   { id: "uinfo_non_dict", kind: "uinfo_field", uinfo: encodeURIComponent("[1]"), field: "x" },
   { id: "auth_yes", kind: "auth_expired", obj_json: '{"code": 401}' },
@@ -487,7 +490,7 @@ const UP_SIDE_CASES = [
 mkdirSync(join(UP_TMP, "up-file"), { recursive: true });
 mkdirSync(join(UP_TMP, "up-side"), { recursive: true });
 const UP_ENV_FILES = { "cf_dict.json": '{"ai-poly": "x", "n": 1, "ok": "y"}' };
-const UP_FILE_FILES = { "up-file/cookies.json": `{"ai-poly": "${JWT}", "zhsuid": "Z1", "_jwt": "tk1"}` };
+const UP_FILE_FILES = { "up-file/cookies.json": '{"ai-poly": "file-token", "zhsuid": "Z1", "_jwt": "tk1"}' };
 
 function upGroup(name, env, cases, files) {
   for (const [rel, text] of Object.entries(files ?? {})) {

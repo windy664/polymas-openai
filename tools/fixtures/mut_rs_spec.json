@@ -5930,14 +5930,6 @@
    "test": "cli_vectors"
   },
   {
-   "label": "uc-jwt",
-   "file": "rs/src/cli.rs",
-   "old": "                PyVal::Str(jwt_field(\n                    &get_str(d, \"token\").unwrap_or_default(),\n                    &get_str(d, \"field\").unwrap_or_default(),\n                )),",
-   "new": "                PyVal::Str(String::new()),",
-   "why": "jwt_field 恒空",
-   "test": "cli_vectors"
-  },
-  {
    "label": "uc-uinfo-nondict",
    "file": "rs/src/cli.rs",
    "old": "                Err(CredsError::NonDictPayload) => {\n                    r.set(\"error\", PyVal::Str(\"non_dict_payload\".to_owned()))\n                }",

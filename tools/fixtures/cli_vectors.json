@@ -926,17 +926,27 @@
           "case": {
             "id": "jwt_field",
             "kind": "jwt_field",
-            "token": "x.eyJ1c2VyTmlkIjoidTkiLCJ6aHN1aWQiOiJaOSJ9.sig",
+            "token": "nope",
             "field": "userNid"
           },
-          "expect": "{\"value\": \"u9\"}"
+          "expect": "{\"value\": \"\"}"
         },
         {
           "id": "jwt_bad",
           "case": {
             "id": "jwt_bad",
             "kind": "jwt_field",
-            "token": "nope",
+            "token": "h.!!!.s",
+            "field": "userNid"
+          },
+          "expect": "{\"value\": \"\"}"
+        },
+        {
+          "id": "jwt_three",
+          "case": {
+            "id": "jwt_three",
+            "kind": "jwt_field",
+            "token": "a.b.c.d",
             "field": "userNid"
           },
           "expect": "{\"value\": \"\"}"
@@ -1093,7 +1103,7 @@
       },
       "tmp": "/tmp/opencode/cli-vec",
       "files": {
-        "up-file/cookies.json": "{\"ai-poly\": \"x.eyJ1c2VyTmlkIjoidTkiLCJ6aHN1aWQiOiJaOSJ9.sig\", \"zhsuid\": \"Z1\", \"_jwt\": \"tk1\"}"
+        "up-file/cookies.json": "{\"ai-poly\": \"file-token\", \"zhsuid\": \"Z1\", \"_jwt\": \"tk1\"}"
       },
       "cases": [
         {
@@ -1103,7 +1113,7 @@
             "kind": "creds",
             "cookie_file": "up-file/cookies.json"
           },
-          "expect": "{\"message\": \"cookie 文件 /tmp/opencode/cli-vec/up-file/cookies.json\", \"cred_source\": \"file:/tmp/opencode/cli-vec/up-file/cookies.json\", \"cookie\": \"ai-poly=x.eyJ1c2VyTmlkIjoidTkiLCJ6aHN1aWQiOiJaOSJ9.sig; zhsuid=Z1; _jwt=tk1\", \"token\": \"x.eyJ1c2VyTmlkIjoidTkiLCJ6aHN1aWQiOiJaOSJ9.sig\", \"zhsuid\": \"\", \"user_nid\": \"u9\", \"cas_token\": \"\", \"school_id\": \"\", \"sidecar_args\": []}"
+          "expect": "{\"message\": \"cookie 文件 /tmp/opencode/cli-vec/up-file/cookies.json\", \"cred_source\": \"file:/tmp/opencode/cli-vec/up-file/cookies.json\", \"cookie\": \"ai-poly=file-token; zhsuid=Z1; _jwt=tk1\", \"token\": \"file-token\", \"zhsuid\": \"\", \"user_nid\": \"\", \"cas_token\": \"\", \"school_id\": \"\", \"sidecar_args\": []}"
         }
       ]
     },
