@@ -17,6 +17,15 @@ const text = (o) => JSON.stringify(o);
 const load = (o) => pyLoads(text(o)).value;
 const dumpsObj = (o) => pyDumps(load(o));
 
+function runCliClean(args) {
+  // ⚠️ 期望表不许依赖宿主机环境：只留 PATH（node 需要），其它 POLYMAS_* 一律不传
+  return execFileSync("node", ["src/cli.ts", ...args], {
+    cwd: new URL("..", import.meta.url).pathname,
+    env: { PATH: process.env.PATH ?? "/usr/bin:/bin" },
+    encoding: "utf8",
+  });
+}
+
 function runCli(args, env = {}) {
   return execFileSync("node", ["src/cli.ts", ...args], {
     cwd: new URL("..", import.meta.url).pathname,
@@ -236,6 +245,116 @@ writeFileSync(join(BASE, "http.json"), JSON.stringify(HTTP_FX));
 const httpOut = JSON.parse(runCli(["--http-cases", join(BASE, "http.json")]));
 const httpCases = HTTP_FX.cases.map((c) => ({ id: c.id, expect: dumpsObj(httpOut[c.id]) }));
 
+// ── reasoning（--reasoning-cases）──────────────────────────────────
+const REASONING_CASES = [
+  { id: "strip_plain", kind: "strip", text: "abc" },
+  { id: "strip_draft", kind: "strip", text: 'alpha <tool name="read">\n{"path": "a"}\n</tool> omega' },
+  { id: "strip_unclosed", kind: "strip", text: 'alpha <tool name="read"> 半截' },
+  { id: "sanitize_plain", kind: "sanitize", text: "abc" },
+  { id: "sanitize_info", kind: "sanitize", text: "abcdefgh", cap: 3, want_info: true },
+  { id: "sanitize_null_cap", kind: "sanitize", text: "abcdefgh", cap: null },
+  { id: "gate_basic", kind: "gate", chunks: ["ab", "cd"] },
+  { id: "gate_draft", kind: "gate", chunks: ['a<tool na', 'me="read">x</tool>b'] },
+  { id: "gate_cut", kind: "gate", cap: 2, chunks: ["abcdefgh"] },
+  { id: "gate_total", kind: "gate", chunks: ["ab", "cd"], total: 100 },
+  {
+    id: "tool_calls",
+    kind: "tool_calls",
+    calls: [
+      ["read", '{"path": "a"}'],
+      ["shell", "ls"],
+    ],
+    stamp: "S",
+  },
+];
+writeFileSync(join(BASE, "reasoning.json"), JSON.stringify({ cases: REASONING_CASES }));
+const reasoningOut = JSON.parse(runCli(["--reasoning-cases", join(BASE, "reasoning.json")]));
+const reasoningCases = REASONING_CASES.map((c) => ({
+  id: c.id, case: c, expect: dumpsObj(reasoningOut[c.id]),
+}));
+
+// ── prompt-batch ────────────────────────────────────────────────────
+mkdirSync(join(BASE, "prompts"), { recursive: true });
+const PROMPT_RECS = [
+  { id: "simple", rec: { messages: [{ role: "user", content: "你好" }] } },
+  {
+    id: "plain_compact",
+    rec: {
+      compact_lite: true,
+      messages: [{ role: "user", content: "你好" }],
+      tools: [{ type: "function", function: { name: "read", description: "读取", parameters: { type: "object" } } }],
+    },
+  },
+  {
+    id: "forward_sys",
+    rec: {
+      forward_system: true,
+      messages: [
+        { role: "system", content: "SYS" },
+        { role: "user", content: "问" },
+      ],
+    },
+  },
+  {
+    id: "with_tools",
+    rec: {
+      messages: [{ role: "user", content: "读文件" }],
+      tools: [
+        {
+          type: "function",
+          function: {
+            name: "read",
+            description: "读取",
+            parameters: {
+              type: "object",
+              properties: { path: { type: "string" } },
+              required: ["path"],
+            },
+          },
+        },
+      ],
+    },
+  },
+  {
+    id: "multi_user",
+    rec: {
+      messages: [
+        { role: "user", content: "第一个" },
+        { role: "assistant", content: "答" },
+        { role: "user", content: "最新问题" },
+      ],
+    },
+  },
+  {
+    id: "tool_trace",
+    rec: {
+      messages: [
+        { role: "user", content: "q" },
+        {
+          role: "assistant",
+          content: "",
+          tool_calls: [
+            { id: "c1", type: "function", function: { name: "read", arguments: '{"path": "a"}' } },
+          ],
+        },
+        { role: "tool", tool_call_id: "c1", content: "结果" },
+        { role: "user", content: "继续" },
+      ],
+    },
+  },
+];
+const promptItems = PROMPT_RECS.map(({ id }) => ({ id, file: id + ".json" }));
+for (const { id, rec } of PROMPT_RECS) {
+  writeFileSync(join(BASE, "prompts", id + ".json"), JSON.stringify(rec));
+}
+const promptIndex = JSON.stringify({ items: promptItems });
+writeFileSync(join(BASE, "prompts", "index.json"), promptIndex);
+// ⚠️ 用干净环境跑：期望值不能跟着开发机的 POLYMAS_* 漂
+const promptOut = JSON.parse(runCliClean(["--prompt-batch", join(BASE, "prompts", "index.json")]));
+const promptCases = PROMPT_RECS.map(({ id, rec }) => ({
+  id, rec_json: JSON.stringify(rec), expect: dumpsObj(promptOut[id]),
+}));
+
 const doc = {
   runOne: runOneCases,
   parse: { text: "行1\r\n行2\r行3", expect: parseExpect },
@@ -244,6 +363,8 @@ const doc = {
   tokens: tokenCases,
   frames: { now: 1700000000, cases: frameCases },
   http: { fixture_json: JSON.stringify(HTTP_FX), cases: httpCases },
+  reasoning: reasoningCases,
+  prompt: { index_json: promptIndex, cases: promptCases },
 };
 const body = JSON.stringify(doc, null, 2) + "\n";
 if (doWrite) { writeFileSync(OUT, body, "utf8"); console.log("wrote " + OUT.pathname); }
@@ -255,4 +376,5 @@ else if (doCheck) {
 } else console.log(body);
 console.error("runOne=" + runOneCases.length + " upstream=" + upstreamCases.length +
   " envFacts=" + envFactsCases.length + " tokens=" + tokenCases.length +
-  " frames=" + frameCases.length + " http=" + httpCases.length);
+  " frames=" + frameCases.length + " http=" + httpCases.length +
+  " reasoning=" + reasoningCases.length + " prompt=" + promptCases.length);

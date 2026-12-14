@@ -5744,6 +5744,118 @@
    "new": "                return Ok(PostEarly {\n                    resp: Some(json_response(\n                        400,\n                        &err_obj(\"invalid Content-Length\", Some(\"invalid_request_error\")),\n                    )),\n                    req: None,\n                    log_fields: None,\n                });",
    "why": "非法 CL 回 400（旧行为）而不是抛",
    "test": "cli_vectors"
+  },
+  {
+   "label": "rs-strip-n",
+   "file": "rs/src/cli.rs",
+   "old": "                    r.set(\"n\", PyVal::Num(PyNum::new(n.to_string())));",
+   "new": "                    r.set(\"n\", PyVal::Num(PyNum::new(\"0\")));",
+   "why": "草稿计数恒 0",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rs-sanitize-cap",
+   "file": "rs/src/cli.rs",
+   "old": "                    let o =\n                        sanitize_reasoning(&text, cap, if want { Some(&mut info) } else { None });",
+   "new": "                    let o =\n                        sanitize_reasoning(&text, None, if want { Some(&mut info) } else { None });",
+   "why": "sanitize 的 cap 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rs-sanitize-info",
+   "file": "rs/src/cli.rs",
+   "old": "                    r.set(\"info\", if want { PyVal::Dict(info) } else { PyVal::None });",
+   "new": "                    r.set(\"info\", PyVal::None);",
+   "why": "want_info 的 info 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rs-gate-total",
+   "file": "rs/src/cli.rs",
+   "old": "                    let (cut, shown, total) = g.cut_info(cap_of(d.get(\"total\")));",
+   "new": "                    let (cut, shown, total) = g.cut_info(None);",
+   "why": "cut_info 的 total 被忽略",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rs-gate-shown",
+   "file": "rs/src/cli.rs",
+   "old": "                    ci.set(\"shown\", PyVal::Num(PyNum::new(shown.to_string())));",
+   "new": "                    ci.set(\"shown\", PyVal::Num(PyNum::new((shown + 1).to_string())));",
+   "why": "shown 多 1",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rs-gate-outs",
+   "file": "rs/src/cli.rs",
+   "old": "                    r.set(\"outs\", str_list(outs));",
+   "new": "                    r.set(\"outs\", str_list(Vec::new()));",
+   "why": "feed 的输出被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rs-gate-drafts",
+   "file": "rs/src/cli.rs",
+   "old": "                    r.set(\"drafts\", PyVal::Num(PyNum::new(g.drafts.to_string())));",
+   "new": "                    r.set(\"drafts\", PyVal::Num(PyNum::new(\"0\")));",
+   "why": "gate 的 drafts 恒 0",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rs-tool-stamp",
+   "file": "rs/src/cli.rs",
+   "old": "                    let stamp = get_str(d, \"stamp\").unwrap_or_default();",
+   "new": "                    let stamp = String::new();",
+   "why": "tool_calls 的 stamp 被忽略",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "rs-kind-abort",
+   "file": "rs/src/cli.rs",
+   "old": "                _ => return Err(CliError::Build(format!(\"Error: 未知用例 kind: {kind}\"))),",
+   "new": "                _ => {\n                    let mut r = PyDict::new();\n                    r.set(\"error\", PyVal::Str(format!(\"Error: 未知用例 kind: {kind}\")));\n                    r\n                }",
+   "why": "未知 kind 改回「每条记 error」而不是整批中止",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "pb-quest",
+   "file": "rs/src/cli.rs",
+   "old": "            let (_, quest) = pick_quest(env, &messages, \"\");",
+   "new": "            let (_, quest) = pick_quest(env, &messages, \"\");\n            let quest = String::new();",
+   "why": "当前任务丢失",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "pb-compact",
+   "file": "rs/src/cli.rs",
+   "old": "            let compact = matches!(rec.get(\"compact_lite\"), Some(PyVal::Bool(true)));",
+   "new": "            let compact = false;",
+   "why": "compact_lite 被忽略",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "pb-forward",
+   "file": "rs/src/cli.rs",
+   "old": "            let forward_system = matches!(rec.get(\"forward_system\"), Some(PyVal::Bool(true)));",
+   "new": "            let forward_system = false;",
+   "why": "forward_system 被忽略",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "pb-tools",
+   "file": "rs/src/cli.rs",
+   "old": "            let tools = rec.get(\"tools\").cloned().unwrap_or(PyVal::None);",
+   "new": "            let tools = PyVal::None;",
+   "why": "工具清单被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "pb-missing-file",
+   "file": "rs/src/cli.rs",
+   "old": "            let Some(text) = files.get(file) else {\n                // TS 是 readText(join(base, file)) ⇒ 缺文件会抛；这里同样报错\n                return Err(CliError::Io(format!(\"缺少文件 {file}\")));\n            };\n            let parsed_rec =\n                py_loads(&read_text(text)).map_err(|e| CliError::Build(format!(\"{e:?}\")))?;\n            let PyVal::Dict(rec) = parsed_rec else {\n                return Err(CliError::Build(\"语料不是 dict\".to_owned()));\n            };",
+   "new": "            let Some(text) = files.get(file) else {\n                continue;\n            };\n            let parsed_rec =\n                py_loads(&read_text(text)).map_err(|e| CliError::Build(format!(\"{e:?}\")))?;\n            let PyVal::Dict(rec) = parsed_rec else {\n                return Err(CliError::Build(\"语料不是 dict\".to_owned()));\n            };",
+   "why": "缺文件静默跳过",
+   "test": "cli_vectors"
   }
  ]
 }

@@ -7,7 +7,8 @@ use std::collections::BTreeMap;
 
 use polymas::cli::{
     CLI_DEFAULT_ALLOWED, batch, deep_copy, dump_ascii, env_facts, frames_cases, http_cases,
-    parse_file, py_dict_to_str_map, quote_ascii, read_text, run_one, tokens_cases, upstream_batch,
+    parse_file, prompt_batch, py_dict_to_str_map, quote_ascii, read_text, reasoning_cases, run_one,
+    tokens_cases, upstream_batch,
 };
 use polymas::config::MapEnv;
 use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
@@ -229,6 +230,57 @@ fn http_cases_match_ts() {
         assert_eq!(dumps(got), as_str(&c["expect"]), "{id}（http）");
     }
     assert!(http_cases("[]").is_err());
+}
+
+/// `--reasoning-cases`：strip / sanitize / gate / tool_calls；未知 kind 让整批中止。
+#[test]
+fn reasoning_cases_match_ts() {
+    let t = table();
+    let cases = arr(&t, "reasoning");
+    let input = json!({
+        "cases": cases.iter().map(|c| c["case"].clone()).collect::<Vec<_>>(),
+    })
+    .to_string();
+    let out = reasoning_cases(&input).expect("reasoning_cases 不该失败");
+    let parsed = py_loads(&out).expect("输出应是 JSON");
+    let PyVal::Dict(d) = &parsed else {
+        panic!("输出不是 dict")
+    };
+    for c in cases {
+        let id = as_str(&c["id"]);
+        let got = d.get(id).unwrap_or_else(|| panic!("缺 {id}"));
+        assert_eq!(dumps(got), as_str(&c["expect"]), "{id}（reasoning）");
+    }
+    // TS 的 runReasoningCase 不 catch ⇒ 未知 kind 直接让进程非零退出
+    assert!(reasoning_cases(r#"{"cases":[{"id":"x","kind":"nope"}]}"#).is_err());
+}
+
+/// `--prompt-batch`：compact / forward_system / tools / 多轮 / 工具轨迹；缺文件报错。
+#[test]
+fn prompt_batch_matches_ts() {
+    let t = table();
+    let p = &t["prompt"];
+    let index = as_str(&p["index_json"]);
+    let cases = arr(p, "cases");
+    let mut files = BTreeMap::new();
+    for c in cases {
+        files.insert(
+            format!("{}.json", as_str(&c["id"])),
+            as_str(&c["rec_json"]).to_owned(),
+        );
+    }
+    // ⚠️ 干净环境：生成器用只带 PATH 的 env 跑 TS ⇒ Rust 用空 MapEnv 对齐
+    let out = prompt_batch(&MapEnv::new(), index, &files).expect("prompt_batch 不该失败");
+    let parsed = py_loads(&out).expect("输出应是 JSON");
+    let PyVal::Dict(d) = &parsed else {
+        panic!("输出不是 dict")
+    };
+    for c in cases {
+        let id = as_str(&c["id"]);
+        let got = d.get(id).unwrap_or_else(|| panic!("缺 {id}"));
+        assert_eq!(dumps(got), as_str(&c["expect"]), "{id}（prompt）");
+    }
+    assert!(prompt_batch(&MapEnv::new(), index, &BTreeMap::new()).is_err());
 }
 
 /// 纯助手：`quoteAscii` 的转义表（Python `json.dumps(ensure_ascii=True)`）。

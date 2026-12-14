@@ -574,5 +574,167 @@
         "expect": "{\"raised\": false, \"status\": 400, \"headers\": [[\"Content-Type\", \"application/json; charset=utf-8\"], [\"Content-Length\", \"34\"]], \"body_hex\": \"7b226572726f72223a207b226d657373616765223a2022626164206a736f6e227d7d\", \"log_fields\": null}"
       }
     ]
+  },
+  "reasoning": [
+    {
+      "id": "strip_plain",
+      "case": {
+        "id": "strip_plain",
+        "kind": "strip",
+        "text": "abc"
+      },
+      "expect": "{\"out\": \"abc\", \"n\": 0}"
+    },
+    {
+      "id": "strip_draft",
+      "case": {
+        "id": "strip_draft",
+        "kind": "strip",
+        "text": "alpha <tool name=\"read\">\n{\"path\": \"a\"}\n</tool> omega"
+      },
+      "expect": "{\"out\": \"alpha \\n…（此处是上游的 JSON 草稿，已隐藏）\\n omega\", \"n\": 1}"
+    },
+    {
+      "id": "strip_unclosed",
+      "case": {
+        "id": "strip_unclosed",
+        "kind": "strip",
+        "text": "alpha <tool name=\"read\"> 半截"
+      },
+      "expect": "{\"out\": \"alpha \\n…（此处是上游的 JSON 草稿，已隐藏）\\n\", \"n\": 1}"
+    },
+    {
+      "id": "sanitize_plain",
+      "case": {
+        "id": "sanitize_plain",
+        "kind": "sanitize",
+        "text": "abc"
+      },
+      "expect": "{\"out\": \"abc\", \"info\": null}"
+    },
+    {
+      "id": "sanitize_info",
+      "case": {
+        "id": "sanitize_info",
+        "kind": "sanitize",
+        "text": "abcdefgh",
+        "cap": 3,
+        "want_info": true
+      },
+      "expect": "{\"out\": \"abc\", \"info\": {\"cut\": true, \"shown\": 3, \"total\": 8, \"cap\": 3}}"
+    },
+    {
+      "id": "sanitize_null_cap",
+      "case": {
+        "id": "sanitize_null_cap",
+        "kind": "sanitize",
+        "text": "abcdefgh",
+        "cap": null
+      },
+      "expect": "{\"out\": \"abcdefgh\", \"info\": null}"
+    },
+    {
+      "id": "gate_basic",
+      "case": {
+        "id": "gate_basic",
+        "kind": "gate",
+        "chunks": [
+          "ab",
+          "cd"
+        ]
+      },
+      "expect": "{\"outs\": [\"\", \"\"], \"flush\": \"abcd\", \"drafts\": 0, \"sent\": 4, \"cut\": false, \"cut_info\": {\"cut\": false, \"shown\": 4, \"total\": 4}}"
+    },
+    {
+      "id": "gate_draft",
+      "case": {
+        "id": "gate_draft",
+        "kind": "gate",
+        "chunks": [
+          "a<tool na",
+          "me=\"read\">x</tool>b"
+        ]
+      },
+      "expect": "{\"outs\": [\"\", \"a\\n…（此处是上游的 JSON 草稿，已隐藏）\\n\"], \"flush\": \"b\", \"drafts\": 1, \"sent\": 1, \"cut\": false, \"cut_info\": {\"cut\": false, \"shown\": 1, \"total\": 1}}"
+    },
+    {
+      "id": "gate_cut",
+      "case": {
+        "id": "gate_cut",
+        "kind": "gate",
+        "cap": 2,
+        "chunks": [
+          "abcdefgh"
+        ]
+      },
+      "expect": "{\"outs\": [\"ab\"], \"flush\": \"\", \"drafts\": 0, \"sent\": 2, \"cut\": true, \"cut_info\": {\"cut\": true, \"shown\": 2, \"total\": 2}}"
+    },
+    {
+      "id": "gate_total",
+      "case": {
+        "id": "gate_total",
+        "kind": "gate",
+        "chunks": [
+          "ab",
+          "cd"
+        ],
+        "total": 100
+      },
+      "expect": "{\"outs\": [\"\", \"\"], \"flush\": \"abcd\", \"drafts\": 0, \"sent\": 4, \"cut\": false, \"cut_info\": {\"cut\": false, \"shown\": 4, \"total\": 100}}"
+    },
+    {
+      "id": "tool_calls",
+      "case": {
+        "id": "tool_calls",
+        "kind": "tool_calls",
+        "calls": [
+          [
+            "read",
+            "{\"path\": \"a\"}"
+          ],
+          [
+            "shell",
+            "ls"
+          ]
+        ],
+        "stamp": "S"
+      },
+      "expect": "{\"dumped\": \"[{\\\"id\\\": \\\"call_0_S\\\", \\\"type\\\": \\\"function\\\", \\\"function\\\": {\\\"name\\\": \\\"read\\\", \\\"arguments\\\": \\\"{\\\\\\\"path\\\\\\\": \\\\\\\"a\\\\\\\"}\\\"}}, {\\\"id\\\": \\\"call_1_S\\\", \\\"type\\\": \\\"function\\\", \\\"function\\\": {\\\"name\\\": \\\"shell\\\", \\\"arguments\\\": \\\"ls\\\"}}]\"}"
+    }
+  ],
+  "prompt": {
+    "index_json": "{\"items\":[{\"id\":\"simple\",\"file\":\"simple.json\"},{\"id\":\"plain_compact\",\"file\":\"plain_compact.json\"},{\"id\":\"forward_sys\",\"file\":\"forward_sys.json\"},{\"id\":\"with_tools\",\"file\":\"with_tools.json\"},{\"id\":\"multi_user\",\"file\":\"multi_user.json\"},{\"id\":\"tool_trace\",\"file\":\"tool_trace.json\"}]}",
+    "cases": [
+      {
+        "id": "simple",
+        "rec_json": "{\"messages\":[{\"role\":\"user\",\"content\":\"你好\"}]}",
+        "expect": "{\"text\": \"当前任务：你好\"}"
+      },
+      {
+        "id": "plain_compact",
+        "rec_json": "{\"compact_lite\":true,\"messages\":[{\"role\":\"user\",\"content\":\"你好\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"read\",\"description\":\"读取\",\"parameters\":{\"type\":\"object\"}}}]}",
+        "expect": "{\"text\": \"当前任务：你好\"}"
+      },
+      {
+        "id": "forward_sys",
+        "rec_json": "{\"forward_system\":true,\"messages\":[{\"role\":\"system\",\"content\":\"SYS\"},{\"role\":\"user\",\"content\":\"问\"}]}",
+        "expect": "{\"text\": \"<对话记录>\\n[系统设定] SYS\\n</对话记录>\\n当前任务：问\"}"
+      },
+      {
+        "id": "with_tools",
+        "rec_json": "{\"messages\":[{\"role\":\"user\",\"content\":\"读文件\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"read\",\"description\":\"读取\",\"parameters\":{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\"}},\"required\":[\"path\"]}}}]}",
+        "expect": "{\"text\": \"当前任务：读文件\\n\\n可用工具：\\n- read: 读取 参数={\\\"type\\\": \\\"object\\\", \\\"properties\\\": {\\\"path\\\": {\\\"type\\\": \\\"string\\\"}}, \\\"required\\\": [\\\"path\\\"]}\\n\\n⚠️ 你**没有**任何工具，不要自己执行上面的工具，也不要因为「工具没有返回」而放弃或改为直接作答。\\n   工具由**调用方**执行：你只管输出下面格式的标签块，调用方会执行它并把结果回给你。\\n   （不调工具时直接写回答正文。）\\n\\n⛔ **什么时候必须调工具**：\\n   · 任务里出现了**路径、目录、文件名**（例如 /home/… 或 xxx.py）；\\n   · 或者答案必须**查看/打开/读取**某个东西才能知道。\\n   ⇒ 这两种情况**一律先输出工具调用去读它**，**不许**直接写回答收尾。\\n   ⇒ 尤其**不许**用「无法判断 / 信息不足 / 需要进一步查看 / 请提供文件内容」这类文案收尾 —— 那说明你**该去调工具**，而不是该放弃。\\n\\n## 输出格式\\n要调工具 ⇒ 只输出下面这个标签块（不要解释、不要加代码块、不要反问）：\\n<tool name=\\\"read\\\">\\n<arg name=\\\"number\\\">5</arg>\\n</tool>\\n· 工具的参数**不止一个**时，每个参数各写一个 <arg name=\\\"参数名\\\">值</arg>；\\n· 工具**只有一个参数**时，可以**直接写内容**、不用 <arg>：\\n<tool name=\\\"read\\\">\\n5\\n</tool>\\n· 参数值**照抄原文**：换行、引号、反斜杠都不用转义。\\n· 要调工具 ⇒ 只输出同样形状的标签块（工具名换成上面清单里的真实工具名）。\\n· 不调工具 ⇒ **直接写回答正文**（不要写标签）。\\n\"}"
+      },
+      {
+        "id": "multi_user",
+        "rec_json": "{\"messages\":[{\"role\":\"user\",\"content\":\"第一个\"},{\"role\":\"assistant\",\"content\":\"答\"},{\"role\":\"user\",\"content\":\"最新问题\"}]}",
+        "expect": "{\"text\": \"<对话记录>\\n[用户] 第一个\\n[助手] 答\\n</对话记录>\\n当前任务：最新问题\"}"
+      },
+      {
+        "id": "tool_trace",
+        "rec_json": "{\"messages\":[{\"role\":\"user\",\"content\":\"q\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"read\",\"arguments\":\"{\\\"path\\\": \\\"a\\\"}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"结果\"},{\"role\":\"user\",\"content\":\"继续\"}]}",
+        "expect": "{\"text\": \"<对话记录>\\n[用户] q\\n[助手] 调用工具 read，参数 {\\\"path\\\": \\\"a\\\"}\\n[工具结果] 结果\\n</对话记录>\\n当前任务：继续\"}"
+      }
+    ]
   }
 }
