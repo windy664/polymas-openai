@@ -702,7 +702,11 @@ impl SpeedRegistry {
         if cands.is_empty() {
             return Ok(cands);
         }
-        let bucket = prompt_chars.map(bucket_of);
+        // ⚠️ TS 是 `promptChars === null || undefined ? null : bucketOf(...)` ⇒
+        //    `PyVal::None` 必须当 null（不是 bucket 0）。2026-12-14 由 speed 对拍抓到。
+        let bucket = prompt_chars
+            .filter(|v| !matches!(v, PyVal::None))
+            .map(bucket_of);
         let stats = self.snapshot();
         let mut measured: Vec<String> = Vec::new();
         for m in &cands {
@@ -787,7 +791,11 @@ impl SpeedRegistry {
         if ranked.len() == 1 || self.explore <= 0.0 {
             return Ok(ranked[0].clone());
         }
-        let bucket = prompt_chars.map(bucket_of);
+        // ⚠️ TS 是 `promptChars === null || undefined ? null : bucketOf(...)` ⇒
+        //    `PyVal::None` 必须当 null（不是 bucket 0）。2026-12-14 由 speed 对拍抓到。
+        let bucket = prompt_chars
+            .filter(|v| !matches!(v, PyVal::None))
+            .map(bucket_of);
         let stats = self.snapshot();
         let mut measured: Vec<String> = Vec::new();
         for m in &ranked {

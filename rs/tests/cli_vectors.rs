@@ -8,8 +8,8 @@ use std::collections::BTreeMap;
 use polymas::cli::{
     CLI_DEFAULT_ALLOWED, batch, chat_cases, deep_copy, dump_ascii, env_facts, frames_cases,
     http_cases, parse_file, prompt_batch, py_dict_to_str_map, quote_ascii, read_text,
-    reasoning_cases, run_one, select_cases, stream_cases, tokens_cases, upstream_batch,
-    upstream_cases,
+    reasoning_cases, run_one, select_cases, speed_cases, stream_cases, tokens_cases,
+    upstream_batch, upstream_cases,
 };
 use polymas::config::MapEnv;
 use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
@@ -424,6 +424,17 @@ fn select_cases_match_ts() {
         .expect("读 select_cases");
     let got = select_cases(&raw).expect("select_cases 不该失败");
     assert_dump_eq(&got, as_str(&sel["text"]), "select");
+}
+
+/// `--speed-cases`：整段 pyDump 文本（含 NaN/Infinity）逐字对拍；文件系统用固定 tmp。
+#[test]
+fn speed_cases_match_ts() {
+    let t = table();
+    let sp = &t["speed"];
+    let raw =
+        std::fs::read_to_string(format!("../{}", as_str(&sp["fixture"]))).expect("读 speed_cases");
+    let got = speed_cases(&raw, as_str(&sp["tmp"])).expect("speed_cases 不该失败");
+    assert_dump_eq(&got, as_str(&sp["text"]), "speed");
 }
 
 /// 纯助手：`quoteAscii` 的转义表（Python `json.dumps(ensure_ascii=True)`）。

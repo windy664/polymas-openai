@@ -6192,6 +6192,86 @@
    "new": "                                let mut ps = r.per.clone();\n                                ps.sort_by(|a, b| a.0.cmp(&b.0));\n                                for (k, arr) in ps.iter() {",
    "why": "per 被按键排序",
    "test": "cli_vectors"
+  },
+  {
+   "label": "sp-seq-first",
+   "file": "rs/src/cli.rs",
+   "old": "    seq[idx.min(seq.len() - 1)]",
+   "new": "    let _ = idx;\n    seq[0]",
+   "why": "时钟/随机序列恒取第一项",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sp-randint-mod",
+   "file": "rs/src/cli.rs",
+   "old": "        lo + (((raw % m) + m) % m)",
+   "new": "        raw",
+   "why": "randint 不再折叠到 [lo,hi]",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sp-randint-record",
+   "file": "rs/src/cli.rs",
+   "old": "            PyVal::Num(PyNum::new(hi.to_string())),",
+   "new": "            PyVal::Num(PyNum::new(lo.to_string())),",
+   "why": "randint_calls 的第二个参数记成 lo",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sp-random-count",
+   "file": "rs/src/cli.rs",
+   "old": "        self.random_calls.set(self.random_calls.get() + 1);",
+   "new": "        self.random_calls.set(self.random_calls.get());",
+   "why": "random() 不计数",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sp-home",
+   "file": "rs/src/cli.rs",
+   "old": "            env.insert(\"HOME\".to_owned(), dir.clone());",
+   "new": "            let _ = &dir;",
+   "why": "default_path 不再指向用例目录",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sp-write-disk",
+   "file": "rs/src/cli.rs",
+   "old": "                                let _ = fs.write(&path, &py_str(&get(0)));",
+   "new": "                                let _ = &path;",
+   "why": "write_disk 不写盘",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sp-min-samples",
+   "file": "rs/src/cli.rs",
+   "old": "        num(\"min_samples\", 3.0) as i64,",
+   "new": "        0,",
+   "why": "构造函数 min_samples 恒 0",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sp-file-text",
+   "file": "rs/src/cli.rs",
+   "old": "                    PyVal::Str(fs.read(&path).unwrap_or_default())",
+   "new": "                    PyVal::Str(String::new())",
+   "why": "file_text 恒空",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sp-tmp-left",
+   "file": "rs/src/cli.rs",
+   "old": "            res.set(\"tmp_left\", PyVal::Bool(fs.exists(&format!(\"{path}.tmp\"))));",
+   "new": "            res.set(\"tmp_left\", PyVal::Bool(false));",
+   "why": "tmp_left 恒 false",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "sp-bucket-none",
+   "file": "rs/src/catalog/speed.rs",
+   "old": "        let bucket = prompt_chars\n            .filter(|v| !matches!(v, PyVal::None))\n            .map(bucket_of);\n        let stats = self.snapshot();\n        let mut measured: Vec<String> = Vec::new();\n        for m in &cands {",
+   "new": "        let bucket = prompt_chars.map(bucket_of);\n        let stats = self.snapshot();\n        let mut measured: Vec<String> = Vec::new();\n        for m in &cands {",
+   "why": "prompt_chars=None 又变回 bucket 0",
+   "test": "cli_vectors"
   }
  ]
 }

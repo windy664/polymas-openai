@@ -567,6 +567,13 @@ const selectText = runCliEnv(
   {},
 ).trimEnd();
 
+// ── speed（--speed-cases，输出是 pyDump 文本：含 NaN/Infinity）────────
+const SPEED_TMP = `${BASE}/speed`;
+const speedText = runCliEnv(
+  ["--speed-cases", "tools/fixtures/speed_cases.json"],
+  { SPEED_DIFF_TMP: SPEED_TMP },
+).trimEnd();
+
 const doc = {
   runOne: runOneCases,
   parse: { text: "行1\r\n行2\r行3", expect: parseExpect },
@@ -585,6 +592,11 @@ const doc = {
     skip: streamSkip,
   },
   select: { fixture: "tools/fixtures/select_cases.json", text: selectText },
+  speed: {
+    fixture: "tools/fixtures/speed_cases.json",
+    tmp: SPEED_TMP,
+    text: speedText,
+  },
 };
 const body = JSON.stringify(doc, null, 2) + "\n";
 if (doWrite) { writeFileSync(OUT, body, "utf8"); console.log("wrote " + OUT.pathname); }
@@ -601,4 +613,5 @@ console.error("runOne=" + runOneCases.length + " upstream=" + upstreamCases.leng
   " upstream=" + upstreamGroups.reduce((a, g) => a + g.cases.length, 0) +
   " chat=" + Object.keys(chatExpect).length +
   " stream=" + Object.keys(streamExpect).length + "(skip " + streamSkip.length + ")" +
-  " select=" + selectText.length + "B");
+  " select=" + selectText.length + "B" +
+  " speed=" + speedText.length + "B");
