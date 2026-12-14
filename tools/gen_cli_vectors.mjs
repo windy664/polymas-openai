@@ -524,6 +524,15 @@ const upstreamGroups = [
   upGroup("up-side", withCookieFile(UP_UNSET_ENV, "up-side/cookies.json"), UP_SIDE_CASES, {}),
 ];
 
+// ── chat（--chat-cases，复用既有 chat_cases.json）────────────────────
+// ⚠️ TZ=UTC：nowStamp 用本地时区 ⇒ 判据侧固定 stamp_with_offset(now, 0)
+const chatOut = JSON.parse(
+  runCliEnv(["--chat-cases", "tools/fixtures/chat_cases.json"], { TZ: "UTC" }),
+);
+const chatExpect = Object.fromEntries(
+  Object.entries(chatOut).map(([k, v]) => [k, dumpsObj(v)]),
+);
+
 const doc = {
   runOne: runOneCases,
   parse: { text: "行1\r\n行2\r行3", expect: parseExpect },
@@ -535,6 +544,7 @@ const doc = {
   reasoning: reasoningCases,
   prompt: { index_json: promptIndex, cases: promptCases },
   upstreamGroups: upstreamGroups,
+  chat: { fixture: "tools/fixtures/chat_cases.json", expect: chatExpect },
 };
 const body = JSON.stringify(doc, null, 2) + "\n";
 if (doWrite) { writeFileSync(OUT, body, "utf8"); console.log("wrote " + OUT.pathname); }
@@ -548,4 +558,5 @@ console.error("runOne=" + runOneCases.length + " upstream=" + upstreamCases.leng
   " envFacts=" + envFactsCases.length + " tokens=" + tokenCases.length +
   " frames=" + frameCases.length + " http=" + httpCases.length +
   " reasoning=" + reasoningCases.length + " prompt=" + promptCases.length +
-  " upstream=" + upstreamGroups.reduce((a, g) => a + g.cases.length, 0));
+  " upstream=" + upstreamGroups.reduce((a, g) => a + g.cases.length, 0) +
+  " chat=" + Object.keys(chatExpect).length);

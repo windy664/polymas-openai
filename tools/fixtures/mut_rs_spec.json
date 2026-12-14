@@ -4476,8 +4476,8 @@
   {
    "label": "ch-model-default",
    "file": "rs/src/server/chat.rs",
-   "old": "        _ => \"polymas\".to_owned(),\n    };\n    let (mut course, mut up_model)",
-   "new": "        _ => \"x\".to_owned(),\n    };\n    let (mut course, mut up_model)",
+   "old": "        None => \"polymas\".to_owned(),\n    };\n    let (mut course, mut up_model)",
+   "new": "        None => \"x\".to_owned(),\n    };\n    let (mut course, mut up_model)",
    "why": "缺省 model 名写错",
    "test": "server_chat_vectors"
   },
@@ -5724,8 +5724,8 @@
   {
    "label": "ht-raised",
    "file": "rs/src/cli.rs",
-   "old": "                    rec.set(\"raised\", PyVal::Bool(true));",
-   "new": "                    rec.set(\"raised\", PyVal::Bool(false));",
+   "old": "                Err(_) => {\n                    // Python 侧异常冒出去 ⇒ 连接被重置（runHttpCase 记 raised）\n                    rec.set(\"raised\", PyVal::Bool(true));",
+   "new": "                Err(_) => {\n                    // Python 侧异常冒出去 ⇒ 连接被重置（runHttpCase 记 raised）\n                    rec.set(\"raised\", PyVal::Bool(false));",
    "why": "异常被记成没抛",
    "test": "cli_vectors"
   },
@@ -5975,6 +5975,94 @@
    "old": "                    r.set(\"error_kind\", PyVal::Str(\"credentials_missing\".to_owned()));",
    "new": "                    r.set(\"error_kind\", PyVal::Str(String::new()));",
    "why": "credentials_missing 标签写错",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ch-model-null",
+   "file": "rs/src/server/chat.rs",
+   "old": "    let model = match body.get(\"model\") {\n        Some(v) => py_str(v),\n        None => \"polymas\".to_owned(),\n    };",
+   "new": "    let model = match body.get(\"model\") {\n        Some(v) if !matches!(v, PyVal::None) => py_str(v),\n        _ => \"polymas\".to_owned(),\n    };",
+   "why": "显式 model:null 又变回 polymas",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ch-trace-nonlist",
+   "file": "rs/src/server/chat.rs",
+   "old": "        if let Some(v) = body.get(\"messages\")\n            && py_truthy(v)\n            && !matches!(v, PyVal::List(_))\n        {\n            return Err(UpstreamError::Named(\n                \"TypeError\".into(),\n                \"not iterable\".into(),\n            ));\n        }\n",
+   "new": "",
+   "why": "messages 非 list 时仍写 incoming trace",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ch-now-first",
+   "file": "rs/src/cli.rs",
+   "old": "            .get(i.min(self.seq.len().saturating_sub(1)))",
+   "new": "            .get(0)",
+   "why": "时钟恒取第一项",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ch-speed-toolok",
+   "file": "rs/src/cli.rs",
+   "old": "                Some(b) => PyVal::Bool(b),",
+   "new": "                Some(_b) => PyVal::Bool(true),",
+   "why": "tool_ok 恒 true",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ch-log-entry",
+   "file": "rs/src/cli.rs",
+   "old": "            .map(|(k, v)| PyVal::List(vec![PyVal::Str(k.clone()), v.clone()]))",
+   "new": "            .map(|(k, _v)| PyVal::List(vec![PyVal::Str(k.clone())]))",
+   "why": "请求日志的键值对丢了值",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ch-early-log",
+   "file": "rs/src/cli.rs",
+   "old": "                    let (lf, inc, sp, tr, gwc, ec) = cap_snapshot(&cap);\n                    if is_early {",
+   "new": "                    let (lf, inc, sp, tr, gwc, ec) = cap_snapshot(&cap);\n                    if false {",
+   "why": "早退的 pe.logFields 被丢掉",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ch-ask-record",
+   "file": "rs/src/cli.rs",
+   "old": "            PyVal::Str(question.to_owned()),\n            PyVal::Str(model.to_owned()),\n        ]));\n        must(&self.spec, \"ask\")",
+   "new": "            PyVal::Str(question.to_owned()),\n            PyVal::Str(String::new()),\n        ]));\n        must(&self.spec, \"ask\")",
+   "why": "ask 记录的 model 恒空",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ch-clean-record",
+   "file": "rs/src/cli.rs",
+   "old": "        self.cap.clean.borrow_mut().push(PyVal::Str(ct.to_owned()));",
+   "new": "        let _ = ct;",
+   "why": "setCleanTime 不再记录",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ch-must-raise",
+   "file": "rs/src/cli.rs",
+   "old": "        Some(PyVal::Dict(d)) if d.get(\"raise\").is_some() => Err(py_str(d.get(\"raise\").unwrap())),",
+   "new": "        Some(PyVal::Dict(d)) if false => Err(py_str(d.get(\"raise\").unwrap())),",
+   "why": "脚本化 raise 被忽略",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ch-is-auto",
+   "file": "rs/src/cli.rs",
+   "old": "        must(&self.spec, \"is_auto\")\n            .map(|v| py_truthy(&v))\n            .unwrap_or(false)",
+   "new": "        must(&self.spec, \"is_auto\")\n            .map(|_v| false)\n            .unwrap_or(false)",
+   "why": "is_auto 恒 false",
+   "test": "cli_vectors"
+  },
+  {
+   "label": "ch-split-pair",
+   "file": "rs/src/cli.rs",
+   "old": "        must(&self.spec, \"split_model\")\n            .map(|v| as_pair(&v))",
+   "new": "        must(&self.spec, \"split_model\")\n            .map(|v| { let (a, b) = as_pair(&v); (b, a) })",
+   "why": "split_model 的两段传反",
    "test": "cli_vectors"
   }
  ]

@@ -6,9 +6,9 @@
 use std::collections::BTreeMap;
 
 use polymas::cli::{
-    CLI_DEFAULT_ALLOWED, batch, deep_copy, dump_ascii, env_facts, frames_cases, http_cases,
-    parse_file, prompt_batch, py_dict_to_str_map, quote_ascii, read_text, reasoning_cases, run_one,
-    tokens_cases, upstream_batch, upstream_cases,
+    CLI_DEFAULT_ALLOWED, batch, chat_cases, deep_copy, dump_ascii, env_facts, frames_cases,
+    http_cases, parse_file, prompt_batch, py_dict_to_str_map, quote_ascii, read_text,
+    reasoning_cases, run_one, tokens_cases, upstream_batch, upstream_cases,
 };
 use polymas::config::MapEnv;
 use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
@@ -35,6 +35,28 @@ fn dumps(v: &PyVal) -> String {
 
 fn as_str(v: &Value) -> &str {
     v.as_str().expect("期望值应是字符串")
+}
+
+/// 逐字对拍；不一致时只打印**第一处差异**的上下文（大 JSON 里好定位）。
+fn assert_dump_eq(got: &str, want: &str, ctx: &str) {
+    if got == want {
+        return;
+    }
+    let mut i = 0;
+    for (a, b) in got.chars().zip(want.chars()) {
+        if a != b {
+            break;
+        }
+        i += a.len_utf8();
+    }
+    let lo = i.saturating_sub(120);
+    let hi_g = (i + 120).min(got.len());
+    let hi_w = (i + 120).min(want.len());
+    panic!(
+        "{ctx} 第一处差异在第 {i} 字节\n  got: …{}\n want: …{}",
+        &got[lo..hi_g],
+        &want[lo..hi_w]
+    );
 }
 
 fn allowed_of(c: &Value) -> Vec<String> {
@@ -333,6 +355,28 @@ fn upstream_cases_match_ts() {
         )
         .is_err()
     );
+}
+
+/// `--chat-cases`：114 个非流式全链用例（复用 `tools/fixtures/chat_cases.json`）。
+#[test]
+fn chat_cases_match_ts() {
+    let t = table();
+    let raw = std::fs::read_to_string("../tools/fixtures/chat_cases.json").expect("读 chat_cases");
+    let out = chat_cases(&raw).expect("chat_cases 不该失败");
+    let parsed = py_loads(&out).expect("输出应是 JSON");
+    let PyVal::Dict(d) = &parsed else {
+        panic!("输出不是 dict")
+    };
+    let expect = t["chat"]["expect"].as_object().expect("chat.expect");
+    assert_eq!(expect.len(), 114, "用例数变了 ⇒ 同步更新文档");
+    for (id, want) in expect {
+        let got = d.get(id).unwrap_or_else(|| panic!("缺 {id}"));
+        assert_dump_eq(
+            &dumps(got),
+            want.as_str().unwrap(),
+            &format!("{id}（chat）"),
+        );
+    }
 }
 
 /// 纯助手：`quoteAscii` 的转义表（Python `json.dumps(ensure_ascii=True)`）。

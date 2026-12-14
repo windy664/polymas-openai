@@ -305,9 +305,10 @@ pub fn prepare_chat(
     let env = MapEnv::new(deps);
     let env_map = deps.env();
     let idle_key = {
+        // ⚠️ TS 是 `body.has("model") ? pyStr(...) : "polymas"` ⇒ **显式 null ⇒ "None"**
         let model_s = match body.get("model") {
-            Some(v) if !matches!(v, PyVal::None) => py_str(v),
-            _ => "polymas".to_owned(),
+            Some(v) => py_str(v),
+            None => "polymas".to_owned(),
         };
         match gw.split_model(&model_s) {
             Ok((c0, m0)) => session_key_of(Some(&c0), Some(&m0), Some(&first_user)),
@@ -337,6 +338,18 @@ pub fn prepare_chat(
 
     // ⭐ 入站留证（整块 try：任何一条消息不是 dict ⇒ 整块跳过）
     let _ = (|| -> Result<(), UpstreamError> {
+        // ⚠️ TS 的 rawMsgs 直接是 `pyTruthy(messages) ? messages : []` ⇒
+        //    messages 是**非空但非 list**（dict/str/数字）时 `for…of` 抛 TypeError
+        //    ⇒ 整块 trace 被 catch 跳过。这里显式复刻（否则会多写一条 trace）。
+        if let Some(v) = body.get("messages")
+            && py_truthy(v)
+            && !matches!(v, PyVal::List(_))
+        {
+            return Err(UpstreamError::Named(
+                "TypeError".into(),
+                "not iterable".into(),
+            ));
+        }
         let mut roles: Vec<PyVal> = Vec::new();
         let mut by_role = PyDict::new();
         for m in &raw_msgs {
@@ -485,9 +498,10 @@ pub fn prepare_chat(
             }
         }
         let mut fam_model = String::new();
+        // ⚠️ TS 是 `body.has("model") ? pyStr(...) : "polymas"` ⇒ **显式 null ⇒ "None"**
         let model_s = match body.get("model") {
-            Some(v) if !matches!(v, PyVal::None) => py_str(v),
-            _ => "polymas".to_owned(),
+            Some(v) => py_str(v),
+            None => "polymas".to_owned(),
         };
         if let Ok((_, m0)) = gw.split_model(&model_s) {
             fam_model = m0;
@@ -547,9 +561,10 @@ pub fn prepare_chat(
         gw.trace("question", &question, Some(&ex));
     }
 
+    // ⚠️ TS 是 `body.has("model") ? pyStr(...) : "polymas"` ⇒ **显式 null ⇒ "None"**
     let model = match body.get("model") {
-        Some(v) if !matches!(v, PyVal::None) => py_str(v),
-        _ => "polymas".to_owned(),
+        Some(v) => py_str(v),
+        None => "polymas".to_owned(),
     };
     let (mut course, mut up_model) = gw
         .split_model(&model)
