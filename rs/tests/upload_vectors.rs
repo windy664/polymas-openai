@@ -5,12 +5,15 @@
 
 use std::cell::RefCell;
 
+use polymas::config::MapEnv;
 use polymas::protocol::pyjson::{PyNum, PyVal, py_loads};
+use polymas::upload::extract_inline_images;
 use polymas::upload::{
     DEFAULT_MAX_BYTES, MAX_ATTACHMENTS, MultipartRequest, MultipartResponse, UploadClient,
     UploadError, UploadFile, UploadTransport, build_multipart, fill_file_ids,
     multipart_content_type, normalize_file_id, parse_upload_response,
 };
+use polymas::upstream::body::{ChatBodyInput, build_chat_body};
 
 fn load(s: &str) -> PyVal {
     py_loads(s).unwrap()
@@ -289,4 +292,57 @@ fn client_limits_and_errors() {
         client.upload(&f, &[]),
         Err(UploadError::BadResponse(_))
     ));
+}
+
+#[test]
+fn extracts_only_real_image_payloads() {
+    let msgs = load(
+        r#"[{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": "data:image/png;base64,AA=="}},
+            {"type": "input_image", "image_url": "data:image/jpeg;base64,BB=="},
+            {"type": "image", "image": {"base64": "CC"}},
+            {"type": "image_url", "image_url": {"url": ""}},
+            {"type": "text", "text": "x"}
+        ]}]"#,
+    );
+    assert_eq!(
+        extract_inline_images(&msgs),
+        vec![
+            "data:image/png;base64,AA==".to_owned(),
+            "data:image/jpeg;base64,BB==".to_owned(),
+            "CC".to_owned()
+        ]
+    );
+    assert!(extract_inline_images(&load("{}")).is_empty());
+}
+
+#[test]
+fn file_ids_land_in_metadata_metadata_file_ids() {
+    let input = ChatBodyInput {
+        app_code: "app".to_owned(),
+        question: "q".to_owned(),
+        model: "m".to_owned(),
+        user_nid: "u".to_owned(),
+        clean_time: None,
+        now: 1700000000,
+        rand: "1".to_owned(),
+        file_ids: vec!["F1".to_owned(), "F2".to_owned()],
+    };
+    let env = MapEnv::new();
+    let r = build_chat_body(&input, &env);
+    let v = py_loads(&r.json).expect("body JSON");
+    let PyVal::Dict(d) = &v else { panic!("body") };
+    let PyVal::Dict(md) = d.get("metadata").unwrap() else {
+        panic!("metadata")
+    };
+    let PyVal::Dict(inner) = md.get("metadata").unwrap() else {
+        panic!("inner")
+    };
+    let PyVal::List(ids) = inner.get("fileIds").unwrap() else {
+        panic!("fileIds")
+    };
+    assert_eq!(
+        ids,
+        &vec![PyVal::Str("F1".to_owned()), PyVal::Str("F2".to_owned())]
+    );
 }

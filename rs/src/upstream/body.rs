@@ -56,6 +56,8 @@ pub struct ChatBodyInput {
     pub now: i64,
     /// `str(uuid.uuid4().int)[:10]`
     pub rand: String,
+    /// 图片上传换来的 ID（§7.5.1：落 `metadata.metadata.fileIds`；空 = 现状）
+    pub file_ids: Vec<String>,
 }
 
 pub struct ChatBodyResult {
@@ -75,7 +77,10 @@ pub fn build_chat_body(i: &ChatBodyInput, env: &dyn Env) -> ChatBodyResult {
     inner.set("agentResults", PyVal::List(Vec::new()));
     inner.set("cleanDate", PyVal::Str(String::new()));
     inner.set("originQuestion", PyVal::Str(i.question.clone()));
-    inner.set("fileIds", PyVal::List(Vec::new()));
+    inner.set(
+        "fileIds",
+        PyVal::List(i.file_ids.iter().map(|x| PyVal::Str(x.clone())).collect()),
+    );
     inner.set("sourceQuestion", PyVal::Str(i.question.clone()));
 
     let mut config_msg = PyDict::new();

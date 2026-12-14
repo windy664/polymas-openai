@@ -179,6 +179,8 @@ pub struct TsGateway {
     alias_tbl: PyDict,
     cat_aliases: PyVal,
     warmed: bool,
+    /// 本轮图片 ID（§7.5.1）：`ChatGateway::set_file_ids` 写入，`ask/ask_stream` 取走即清
+    file_ids: Vec<String>,
 }
 
 impl TsGateway {
@@ -208,6 +210,7 @@ impl TsGateway {
             alias_tbl: build_static_aliases(),
             cat_aliases: PyVal::Dict(PyDict::new()),
             warmed: false,
+            file_ids: Vec::new(),
         }
     }
 
@@ -395,6 +398,10 @@ impl TsGateway {
         .map_err(catalog_err)
     }
 
+    pub fn set_file_ids(&mut self, ids: Vec<String>) {
+        self.file_ids = ids;
+    }
+
     pub fn set_clean_time(&mut self, ct: &str) {
         set_clean_time(&mut self.tls, &PyVal::Str(ct.to_owned()));
     }
@@ -419,7 +426,14 @@ impl TsGateway {
 
     // ── 内部 ────────────────────────────────────────────────────────────
 
-    fn chat_body(&self, target: &PyDict, question: &str, model: &str, clean_time: &str) -> PyDict {
+    fn chat_body(
+        &self,
+        target: &PyDict,
+        question: &str,
+        model: &str,
+        clean_time: &str,
+        file_ids: &[String],
+    ) -> PyDict {
         let env = MapEnv(&self.env);
         build_chat_body(
             &ChatBodyInput {
@@ -434,6 +448,7 @@ impl TsGateway {
                 clean_time: Some(clean_time.to_owned()),
                 now: (self.now)() as i64,
                 rand: (self.rand)(),
+                file_ids: file_ids.to_vec(),
             },
             &env,
         )
@@ -503,6 +518,7 @@ impl TsGateway {
     ) -> Result<(String, String), UpstreamError> {
         let ct = take_clean_time(&mut self.tls);
         self.forward_ct(&ct);
+        let file_ids = std::mem::take(&mut self.file_ids);
         let target = self.resolve(course)?;
         let PyVal::Dict(td) = target else {
             return Err(UpstreamError::Named(
@@ -516,7 +532,7 @@ impl TsGateway {
         let mut last = String::new();
         // Python: for _ in range(max(1, retries + 1))，retries 默认 1 ⇒ 最多两次
         for _ in 0..2 {
-            let body = self.chat_body(&td, question, model, &clean_str);
+            let body = self.chat_body(&td, question, model, &clean_str, &file_ids);
             let timeout = self.timeout_sec(question);
             let r: ChatOnceResult = match self.up.chat_once(&body, timeout) {
                 Ok(v) => v,
@@ -562,7 +578,8 @@ impl TsGateway {
         };
         self.guard_kind(&td, course)?;
         self.breaker_guard()?;
-        let body = self.chat_body(&td, question, model, &py_str(&ct));
+        let file_ids = std::mem::take(&mut self.file_ids);
+        let body = self.chat_body(&td, question, model, &py_str(&ct), &file_ids);
         let timeout = self.timeout_sec(question);
 
         let mut ans: Vec<String> = Vec::new();

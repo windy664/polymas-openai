@@ -63,6 +63,10 @@ pub trait ChatDeps {
         prompt_chars: Option<i64>,
     );
     fn extract_client_facts(&self, sys_text: &str) -> PyVal;
+    /// 入站图片上传（§7.5.1）：默认「未接线」（None）；生产实现在 main.rs。
+    fn upload_inline_image(&self, _payload: &str) -> Result<Option<String>, String> {
+        Ok(None)
+    }
     fn render_env(&self, facts: &PyVal, caps: &PyVal) -> String;
     fn detect_env(&self) -> PyVal;
     /// 空闲计时器（TS 是模块级 `idleStore`；Rust 交给 deps 持有，判据各自隔离）
@@ -289,6 +293,28 @@ pub fn prepare_chat(
     let (msgs, old_proto_stripped, native_stripped) = strip_old_protocol_messages(&raw_msgs);
     let raw_tools = body.get("tools").cloned().unwrap_or(PyVal::None);
     let agent_mode = matches!(&raw_tools, PyVal::List(v) if !v.is_empty());
+
+    // ⭐ §7.5.1：入站图片先上传换 ID，再随本轮请求带给上游（默认桩返回 None ⇒ 报错不静默）
+    let images = crate::upload::extract_inline_images(&PyVal::List(raw_msgs.clone()));
+    if images.is_empty() {
+        gw.set_file_ids(Vec::new());
+    } else {
+        let mut ids: Vec<String> = Vec::new();
+        for (i, payload) in images.iter().enumerate() {
+            match deps.upload_inline_image(payload) {
+                Ok(Some(id)) => ids.push(id),
+                // ⚠️ 与 TS 现状一致：没有上传能力（默认桩）时**忽略**图片，不改变原有行为
+                Ok(None) => {}
+                Err(e) => {
+                    return Err(UpstreamError::Named(
+                        "RuntimeError".into(),
+                        format!("第 {} 张图片上传失败：{e}", i + 1),
+                    ));
+                }
+            }
+        }
+        gw.set_file_ids(ids);
+    }
 
     // ⭐ 空闲清历史
     let mut first_user = String::new();

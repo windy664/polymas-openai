@@ -50,6 +50,8 @@ pub trait ChatGateway {
         model: &str,
     ) -> Result<(String, String), UpstreamError>;
     fn set_clean_time(&mut self, ct: &str);
+    /// 本轮图片 ID（§7.5.1）；默认 no-op（判据桩不必实现）
+    fn set_file_ids(&mut self, _ids: Vec<String>) {}
     fn trace(&self, kind: &str, text: &str, extra: Option<&PyDict>);
 }
 

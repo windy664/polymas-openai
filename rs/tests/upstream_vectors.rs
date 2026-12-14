@@ -86,6 +86,7 @@ fn bodies_match_ts() {
                 .map(|s| s.to_owned()),
             now: i["now"].as_i64().unwrap(),
             rand: i["rand"].as_str().unwrap().to_owned(),
+            file_ids: Vec::new(),
         };
         let got = build_chat_body(&input, &env);
         assert_eq!(

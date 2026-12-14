@@ -11,7 +11,7 @@ use polymas::server::ChatGateway;
 use polymas::server::chat::{ChatDeps, ChatPrepResult, handle_chat_non_stream, prepare_chat};
 use polymas::server::handler::Response;
 use polymas::server::idle::IdleStore;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 const TABLE: &str = "../tools/fixtures/server_chat_vectors.json";
 
@@ -53,6 +53,7 @@ struct StubGw {
     asks: RefCell<VecDeque<AskReply>>,
     autos: RefCell<VecDeque<AutoResult>>,
     trace: RefCell<Vec<Value>>,
+    file_ids: RefCell<Vec<Vec<String>>>,
 }
 
 impl StubGw {
@@ -124,6 +125,7 @@ impl StubGw {
             asks: RefCell::new(asks),
             autos: RefCell::new(autos),
             trace: RefCell::new(Vec::new()),
+            file_ids: RefCell::new(Vec::new()),
         }
     }
 }
@@ -202,6 +204,9 @@ impl ChatGateway for StubGw {
             .borrow_mut()
             .push(serde_json::json!(["setCleanTime", ct]));
     }
+    fn set_file_ids(&mut self, ids: Vec<String>) {
+        self.file_ids.borrow_mut().push(ids);
+    }
     fn trace(&self, kind: &str, text: &str, extra: Option<&PyDict>) {
         let ex = match extra {
             Some(d) => Value::String(dumps(&PyVal::Dict(d.clone()))),
@@ -229,6 +234,8 @@ struct StubDeps {
     incoming: RefCell<Vec<Value>>,
     speed: RefCell<Vec<SpeedRec>>,
     idle: RefCell<IdleStore>,
+    upload_mode: String,
+    uploads: RefCell<Vec<String>>,
 }
 
 impl StubDeps {
@@ -248,6 +255,8 @@ impl StubDeps {
             incoming: RefCell::new(Vec::new()),
             speed: RefCell::new(Vec::new()),
             idle: RefCell::new(IdleStore::new()),
+            upload_mode: cfg["upload"].as_str().unwrap_or("none").to_owned(),
+            uploads: RefCell::new(Vec::new()),
         }
     }
 }
@@ -288,6 +297,14 @@ impl ChatDeps for StubDeps {
             tool_ok,
             prompt: prompt_chars,
         });
+    }
+    fn upload_inline_image(&self, payload: &str) -> Result<Option<String>, String> {
+        self.uploads.borrow_mut().push(payload.to_owned());
+        match self.upload_mode.as_str() {
+            "ok" => Ok(Some("F1".to_owned())),
+            "err" => Err("boom".to_owned()),
+            _ => Ok(None),
+        }
     }
     fn extract_client_facts(&self, sys_text: &str) -> PyVal {
         let mut d = PyDict::new();
@@ -553,4 +570,55 @@ fn non_stream_matches_ts() {
         resp_eq(&got.unwrap(), &c["out"], label);
         check_common(label, &gw, &md, c);
     }
+}
+
+#[test]
+fn image_parts_are_uploaded_and_ids_passed_to_gateway() {
+    let mut gw = StubGw::of(&json!({
+        "splitDefault": ["", ""],
+        "asks": [{"answer": "ok"}],
+    }));
+    let deps = StubDeps::of(&json!({"env": {}, "upload": "ok"}));
+    let body = load(
+        r#"{"model": "m", "messages": [{"role": "user", "content": [
+            {"type": "text", "text": "看图"},
+            {"type": "image_url", "image_url": {"url": "data:image/png;base64,AA=="}}
+        ]}]}"#,
+    );
+    let PyVal::Dict(d) = body else { panic!("body") };
+    let resp = handle_chat_non_stream(&mut gw, &d, &deps).expect("应成功");
+    assert_eq!(resp.status, 200);
+    assert_eq!(deps.uploads.borrow().len(), 1, "应上传一张图");
+    assert_eq!(
+        gw.file_ids.borrow().clone(),
+        vec![vec!["F1".to_owned()]],
+        "file_ids 应传给网关一次"
+    );
+}
+
+#[test]
+fn image_upload_error_is_not_silent() {
+    let mut gw = StubGw::of(&json!({
+        "splitDefault": ["", ""],
+        "asks": [{"answer": "ok"}],
+    }));
+    let deps = StubDeps::of(&json!({"env": {}, "upload": "err"}));
+    let body = load(
+        r#"{"model": "m", "messages": [{"role": "user", "content": [
+            {"type": "input_image", "image_url": "data:image/png;base64,AA=="}
+        ]}]}"#,
+    );
+    let PyVal::Dict(d) = body else { panic!("body") };
+    let e = handle_chat_non_stream(&mut gw, &d, &deps).expect_err("应报错");
+    assert_eq!(e.py_name(), "RuntimeError");
+
+    // 没有上传能力（None）则保持 TS 现状：忽略图片、正常回答
+    let mut gw2 = StubGw::of(&json!({
+        "splitDefault": ["", ""],
+        "asks": [{"answer": "ok"}],
+    }));
+    let deps2 = StubDeps::of(&json!({"env": {}, "upload": "none"}));
+    let resp2 = handle_chat_non_stream(&mut gw2, &d, &deps2).expect("None 不报错");
+    assert_eq!(resp2.status, 200);
+    assert_eq!(gw2.file_ids.borrow().clone(), vec![Vec::<String>::new()]);
 }

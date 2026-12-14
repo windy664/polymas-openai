@@ -233,3 +233,61 @@ impl UploadClient<'_> {
         parse_upload_response(&parsed)
     }
 }
+
+// ── 入站图片抽取（§7.5.1 四.3）────────────────────────────────────────
+
+/// 从 OpenAI 消息里抽 **带真实载荷**的图片（`image_url` / `image` / `input_image`）。
+///
+/// 只认三种 part 形状；没有载荷（只有 `type` 标记）的不算。
+pub fn extract_inline_images(messages: &PyVal) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let PyVal::List(msgs) = messages else {
+        return out;
+    };
+    for m in msgs {
+        let PyVal::Dict(md) = m else { continue };
+        let Some(c) = md.get("content") else { continue };
+        let PyVal::List(parts) = c else { continue };
+        for part in parts {
+            let PyVal::Dict(pd) = part else { continue };
+            let Some(PyVal::Str(kind)) = pd.get("type") else {
+                continue;
+            };
+            let payload = match kind.as_str() {
+                "image_url" => match pd.get("image_url") {
+                    Some(PyVal::Str(s)) => Some(s.clone()),
+                    Some(PyVal::Dict(d)) => match d.get("url") {
+                        Some(PyVal::Str(s)) => Some(s.clone()),
+                        _ => None,
+                    },
+                    _ => None,
+                },
+                "input_image" => match pd.get("image_url") {
+                    Some(PyVal::Str(s)) => Some(s.clone()),
+                    Some(PyVal::Dict(d)) => match d.get("url") {
+                        Some(PyVal::Str(s)) => Some(s.clone()),
+                        _ => None,
+                    },
+                    _ => None,
+                },
+                "image" => match pd.get("image") {
+                    Some(PyVal::Str(s)) => Some(s.clone()),
+                    Some(PyVal::Dict(d)) => ["url", "data", "base64"].iter().find_map(|k| match d
+                        .get(k)
+                    {
+                        Some(PyVal::Str(s)) if !s.is_empty() => Some(s.clone()),
+                        _ => None,
+                    }),
+                    _ => None,
+                },
+                _ => None,
+            };
+            if let Some(p) = payload
+                && !p.is_empty()
+            {
+                out.push(p);
+            }
+        }
+    }
+    out
+}

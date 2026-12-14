@@ -6464,6 +6464,46 @@
    "new": "                            \"tier_file_path\" => PyVal::Str(String::new()),",
    "why": "tier_file_path 恒空",
    "test": "cli_vectors"
+  },
+  {
+   "label": "uid-body-empty",
+   "file": "rs/src/upstream/body.rs",
+   "old": "    inner.set(\n        \"fileIds\",\n        PyVal::List(i.file_ids.iter().map(|x| PyVal::Str(x.clone())).collect()),\n    );",
+   "new": "    inner.set(\"fileIds\", PyVal::List(Vec::new()));",
+   "why": "fileIds 又恒空",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "uid-extract-input-image",
+   "file": "rs/src/upload/mod.rs",
+   "old": "                \"input_image\" => match pd.get(\"image_url\") {",
+   "new": "                \"input_image\" => None::<String>.map(|_| String::new()).map(|_| String::new()),",
+   "why": "input_image 不再识别",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "uid-extract-empty",
+   "file": "rs/src/upload/mod.rs",
+   "old": "            if let Some(p) = payload\n                && !p.is_empty()\n            {",
+   "new": "            if let Some(p) = payload {",
+   "why": "空载荷也算图片",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "uid-extract-order",
+   "file": "rs/src/upload/mod.rs",
+   "old": "    for m in msgs {\n        let PyVal::Dict(md) = m else { continue };",
+   "new": "    for m in msgs.iter().rev() {\n        let PyVal::Dict(md) = m else { continue };",
+   "why": "图片抽取顺序反了",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "uid-chat-err-swallow",
+   "file": "rs/src/server/chat.rs",
+   "old": "                Err(e) => {\n                    return Err(UpstreamError::Named(\n                        \"RuntimeError\".into(),\n                        format!(\"第 {} 张图片上传失败：{e}\", i + 1),\n                    ));\n                }",
+   "new": "                Err(_e) => {}",
+   "why": "上传失败被静默吞掉",
+   "test": "server_chat_vectors"
   }
  ]
 }

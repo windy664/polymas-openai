@@ -263,6 +263,7 @@ pub fn request_shape(
             clean_time: Some(clean_time.to_owned()),
             now,
             rand,
+            file_ids: Vec::new(),
         },
         env,
     );

@@ -22,7 +22,12 @@ use polymas::server::handler::{
 use polymas::server::idle::IdleStore;
 use polymas::server::stream::StreamDeps;
 use polymas::server::stream::{StreamSink, handle_chat_stream};
+use polymas::upload::{
+    MultipartRequest, MultipartResponse, UploadClient, UploadError, UploadFile, UploadTransport,
+    multipart_content_type,
+};
 use polymas::upstream::config::UpstreamConfig;
+use polymas::upstream::consts::CLOUD_API;
 use std::cell::RefCell;
 
 /// 真实 trace 目录（`POLYMAS_TRACE_DIR` 才会用到）。
@@ -60,8 +65,36 @@ impl TraceIo for RealTraceIo {
 }
 
 // ── 运行时 deps（同一个对象实现三套 trait）──────────────────────────────
+/// 上传用的 reqwest 传输（multipart 已由 upload 模块拼好，这里只发字节）。
+struct MpTransport {
+    client: reqwest::blocking::Client,
+}
+
+impl UploadTransport for MpTransport {
+    fn post_multipart(&mut self, req: &MultipartRequest) -> Result<MultipartResponse, UploadError> {
+        let mut rb = self
+            .client
+            .post(&req.url)
+            .timeout(std::time::Duration::from_secs(req.timeout.max(1) as u64));
+        for (k, v) in &req.headers {
+            rb = rb.header(k.as_str(), v.as_str());
+        }
+        let resp = rb
+            .body(req.body.clone())
+            .send()
+            .map_err(|e| UploadError::Transport(e.to_string()))?;
+        let status = resp.status().as_u16() as i64;
+        let body = resp
+            .bytes()
+            .map_err(|e| UploadError::Transport(e.to_string()))?
+            .to_vec();
+        Ok(MultipartResponse { status, body })
+    }
+}
+
 struct MainDeps {
     env: BTreeMap<String, String>,
+    cfg: UpstreamConfig,
     idle: RefCell<IdleStore>,
     fresh_io: polymas::runtime::fresh::RealFreshIo,
     port: i64,
@@ -69,9 +102,15 @@ struct MainDeps {
 }
 
 impl MainDeps {
-    fn new(env: BTreeMap<String, String>, port: i64, cred_source: &str) -> Self {
+    fn new(
+        env: BTreeMap<String, String>,
+        cfg: UpstreamConfig,
+        port: i64,
+        cred_source: &str,
+    ) -> Self {
         Self {
             env,
+            cfg,
             idle: RefCell::new(IdleStore::new()),
             fresh_io: polymas::runtime::fresh::RealFreshIo::new(concat!(
                 env!("CARGO_MANIFEST_DIR"),
@@ -161,6 +200,53 @@ impl ChatDeps for MainDeps {
             &PyVal::Num(PyNum::new(prompt_chars.unwrap_or(0).to_string())),
         );
     }
+    fn upload_inline_image(&self, payload: &str) -> Result<Option<String>, String> {
+        use base64::Engine as _;
+        // ⚠️ 目前只认 data: URL（本地字节）；http(s) URL 需要先下载 ⇒ 明确报错，不静默
+        let Some(rest) = payload.strip_prefix("data:") else {
+            return Err("仅支持 data: URL 的入站图片".to_owned());
+        };
+        let Some((meta, b64)) = rest.split_once(',') else {
+            return Err("data URL 缺逗号".to_owned());
+        };
+        let mime = meta.split(';').next().unwrap_or("image/png").to_owned();
+        let bytes = base64::engine::general_purpose::STANDARD
+            .decode(b64)
+            .map_err(|e| format!("base64 解码失败：{e}"))?;
+        let ext = mime.rsplit('/').next().unwrap_or("bin").to_owned();
+        let boundary = format!(
+            "----polymas{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        );
+        let file = UploadFile {
+            name: format!("image.{ext}"),
+            mime: mime.clone(),
+            bytes,
+        };
+        let mut transport = MpTransport {
+            client: reqwest::blocking::Client::new(),
+        };
+        let headers = vec![
+            ("Cookie".to_owned(), self.cfg.cookie.clone()),
+            ("Authorization".to_owned(), self.cfg.token.clone()),
+            ("Content-Type".to_owned(), multipart_content_type(&boundary)),
+        ];
+        let mut client = UploadClient {
+            base_url: CLOUD_API.to_owned(),
+            boundary,
+            timeout: self.cfg.timeout.max(10),
+            max_bytes: 20 * 1024 * 1024,
+            folder_id: None,
+            headers,
+            transport: &mut transport,
+        };
+        let r = client.upload(&file, &[]).map_err(|e| e.to_string())?;
+        Ok(Some(r.file_id))
+    }
+
     fn extract_client_facts(&self, _sys: &str) -> PyVal {
         PyVal::Dict(PyDict::new())
     }
@@ -411,21 +497,6 @@ fn main() {
             std::process::exit(1);
         }
     };
-    let net = match HttpNet::new() {
-        Ok(n) => n,
-        Err(e) => {
-            eprintln!("[polymas-rs] ⛔ {e}");
-            std::process::exit(1);
-        }
-    };
-    let up = UpstreamClient::new(cfg.clone(), Box::new(net), None);
-    let mut opts = TsGatewayOptions::new(env.clone());
-    opts.trace_io = Box::new(RealTraceIo);
-    let mut gw = TsGateway::new(cfg, up, opts);
-    if let Err(e) = gw.warmup() {
-        eprintln!("[polymas-rs] 预热失败：{e}");
-    }
-    let deps = MainDeps::new(env, port, "env");
     let listener = match std::net::TcpListener::bind((host.as_str(), port as u16)) {
         Ok(l) => l,
         Err(e) => {
@@ -433,15 +504,52 @@ fn main() {
             std::process::exit(1);
         }
     };
-    eprintln!("[polymas-rs] 已起： http://{host}:{port}");
-    for sock in listener.incoming() {
-        match sock {
-            Ok(mut s) => {
-                if let Err(e) = serve_once(&mut s, &mut gw, &deps) {
-                    eprintln!("[polymas-rs] 连接处理失败：{e}");
+    let listener = std::sync::Arc::new(listener);
+    // ⭐ 并发：每个 worker **自己**建一份 TsGateway（含独立契约缓存）⇒ 不需要把
+    //    Box<dyn Net>/TraceIo 变成 Send；默认 1 ⇒ 行为与之前完全一致。
+    let workers = env
+        .get("POLYMAS_RUST_WORKERS")
+        .and_then(|s| s.trim().parse::<usize>().ok())
+        .unwrap_or(1)
+        .clamp(1, 16);
+    eprintln!("[polymas-rs] 已起： http://{host}:{port}（workers={workers}）");
+    let mut handles = Vec::new();
+    for wid in 0..workers {
+        let l = listener.clone();
+        let cfg = cfg.clone();
+        let env_w = env.clone();
+        handles.push(std::thread::spawn(move || {
+            let net = match HttpNet::new() {
+                Ok(n) => n,
+                Err(e) => {
+                    eprintln!("[polymas-rs] worker {wid} ⛔ {e}");
+                    return;
+                }
+            };
+            let mut opts = TsGatewayOptions::new(env_w.clone());
+            opts.trace_io = Box::new(RealTraceIo);
+            let deps = MainDeps::new(env_w, cfg.clone(), port, "env");
+            let mut gw = TsGateway::new(
+                cfg.clone(),
+                UpstreamClient::new(cfg, Box::new(net), None),
+                opts,
+            );
+            if let Err(e) = gw.warmup() {
+                eprintln!("[polymas-rs] worker {wid} 预热失败：{e}");
+            }
+            for sock in l.incoming() {
+                match sock {
+                    Ok(mut s) => {
+                        if let Err(e) = serve_once(&mut s, &mut gw, &deps) {
+                            eprintln!("[polymas-rs] worker {wid} 连接处理失败：{e}");
+                        }
+                    }
+                    Err(e) => eprintln!("[polymas-rs] worker {wid} accept 失败：{e}"),
                 }
             }
-            Err(e) => eprintln!("[polymas-rs] accept 失败：{e}"),
-        }
+        }));
+    }
+    for h in handles {
+        let _ = h.join();
     }
 }
