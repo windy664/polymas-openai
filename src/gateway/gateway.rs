@@ -417,6 +417,12 @@ impl TsGateway {
     }
 
     pub fn resolve(&mut self, course: &str) -> Result<PyVal, UpstreamError> {
+        // ⭐ 2026-12-15 生产事故：启动时凭证还没被 sidecar 刷新 ⇒ warmup 拿到空课程列表，
+        //    而 warmed=true ⇒ 之后每个请求都报「拿不到课程列表」，直到手动重启。
+        //    ⇒ 目录为空（或没热身成功）就**每次请求补一次**预热（有目录时不走）。
+        if needs_rewarm(self.warmed, self.course_list.is_empty()) {
+            let _ = self.warmup();
+        }
         if !self.warmed {
             return Err(UpstreamError::Named(
                 "Error".into(),
@@ -1168,4 +1174,12 @@ impl StreamGateway for TsGateway {
 
 fn kg_err(e: crate::upstream::kgcrypto::KgError) -> UpstreamError {
     UpstreamError::Named("Error".into(), e.to_string())
+}
+
+/// 是否需要补一次预热（凭证可能「启动时过期、后来被 sidecar 刷新」）。
+///
+/// ⚠️ **只在「热身过、但目录是空的」时为真** —— 这正是 2026-12-15 事故的形状；
+///    「还没热身过」保持旧行为（TS 对拍判据钉着它），正常运行时零额外请求。
+pub fn needs_rewarm(warmed: bool, courses_empty: bool) -> bool {
+    warmed && courses_empty
 }

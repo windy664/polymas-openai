@@ -6624,6 +6624,22 @@
    "new": "            if false {",
    "why": "非 JSON 的类型化参数不再拦截（半坏参数被派发）",
    "test": "native_repair_20261215"
+  },
+  {
+   "label": "rw-off",
+   "file": "src/gateway/gateway.rs",
+   "old": "    warmed && courses_empty",
+   "new": "    false",
+   "why": "目录空也不再补预热（事故会永久化）",
+   "test": "gateway_rewarm"
+  },
+  {
+   "label": "rw-always",
+   "file": "src/gateway/gateway.rs",
+   "old": "    warmed && courses_empty",
+   "new": "    true",
+   "why": "每个请求都重新预热",
+   "test": "gateway_rewarm"
   }
  ]
 }
