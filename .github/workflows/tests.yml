@@ -1,187 +1,26 @@
 name: Tests
 run-name: Tests
 
-# ═══════════════════════════════════════════════════════════════════════
-# 七个 job，一个 job 一件事。
-# ⭐ job / step 标题一律用英文：GitHub 侧栏按标题宽度排版，中文更宽容易错行、看起来乱。
-#
-#   changes      Detect changes      判断这次改动要不要跑真上游冒烟（省账号会话）
-#   offline      Offline checks      离线判据（不联网）               每次 push / PR 都跑
-#   rust         Rust checks         cargo fmt / clippy / test         每次 push / PR 都跑（影子期）
-#   mutation     Mutation tests      TS 侧变异（把实现改坏，看判据会不会红）
-#   mutation_rust Mutation rust N/8  Rust 变异**分 8 片并行**（696 个，单片约 3~5 分钟）
-#   smoke        Live smoke + score  真上游冒烟 + agent 能力评分       改了代码才跑
-#   proto_matrix Protocol matrix     各模型协议转换冒烟（真上游）
-#
-# ⚠️ 真上游冒烟每次都在课代表账号留**删不掉**的会话：
-#    · push 只跑 fast（约 5 条会话，只验机械判据 A1–A8 + H）
-#    · full（opencode 6 任务 + 顾问评分，几十条会话）只在每晚 cron 与手动跑
-#    · 只改文档的 push 不跑冒烟（由 changes job 判断）
-#
-# 📌 tier 的取值规则（全文件只有这一处定义，下面 3 处引用同一个表达式）：
-#    手动 / cron ⇒ 用输入的 tier（默认 full）；push ⇒ 固定 fast。
-#    ${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}
-#
-# ⛔ 2026-12-06 踩过的坑：**GitHub 表达式里的字符串必须用单引号**
-#    （写成双引号 ⇒ 整份 workflow 被判无效 ⇒ 0 个 job、run 名退回成文件路径）
-# ═══════════════════════════════════════════════════════════════════════
+# Rust 单栈（2026-12-15）：TS 代码已归档到 refactor/ts 分支，本仓库只剩 Rust。
+#   rust          fmt / clippy / cargo test（含 314 条判据）
+#   mutation_rust 变异测试分 8 片并行（813 个变异）
+# ⚠️ 真上游冒烟（原 Live smoke / Protocol matrix）依赖已删除的 TS 网关装置
+#    ⇒ 本 workflow 不再跑；影子期验收走 8403（见 docs §零·五）。
 
 on:
   push:
-    branches: [master, refactor/ts, refactor2/rs]
+    branches: [refactor2/rs]
   pull_request:
-  schedule:
-    - cron: "30 19 * * *"   # 每晚 03:30（北京时间）跑一次 full
-
-  # ── 手动跑（workflow_dispatch）──────────────────────────────────────
   workflow_dispatch:
-    inputs:
-      # ① 跑哪一层
-      tier:
-        description: "fast = 只验机械判据（5 条会话）；full = 加 opencode 6 任务 + 顾问评分"
-        required: false
-        default: "full"
-      matrix:
-        description: "1 = 跑模型支持矩阵（每个模型 A1+A4，只报告不设门槛；约 2 条会话/模型）"
-        required: false
-        default: "0"
-      skip_opencode:
-        description: "1 = 跳过真跑 opencode"
-        required: false
-        default: "0"
 
-      # ② 测哪门课 / 哪个模型
-      course:
-        description: "指定课程（永远排除「网络空间安全导论」）"
-        required: false
-        default: "国家安全教育"
-      model:
-        description: "上游模型码"
-        required: false
-        default: "kimi-k3.1-pro"
-      min_score:
-        description: "能力分阈值（留空 = 按 tier 自动：fast 70 / full 60）"
-        required: false
-        default: ""
-      proto_models:
-        description: "协议转换冒烟跑哪些模型（逗号分隔；留空 = 该课全部模型）"
-        required: false
-        default: ""
-
-      # ③ A/B 对照开关（留空 = 生产现状）
-      arm:
-        description: "prod = 生产在用的开关；default = 只关掉 POLYMAS_PLAIN_FINAL"
-        required: false
-        default: "prod"
-      scaffold:
-        description: "POLYMAS_TOOL_SCAFFOLD：on = 现状；off = 不写「你没有工具」那段"
-        required: false
-        default: "on"
-      block_at:
-        description: "协议块位置：head = 放提问最前面（openclaw 的做法）；留空 = 放尾部（现状）"
-        required: false
-        default: ""
-      hist_tool_chars:
-        description: "历史里每条工具结果的截断字数（留空 = 不截断 = 现状）"
-        required: false
-        default: ""
-
-# ⭐ 权限：只读仓库内容；`actions: write` 仅用于 concurrency 真正取消旧 run
-#   （没有它，`cancel-in-progress` 只建组、不杀旧 run —— 实测 2026-12-14）。
 permissions:
   contents: read
-  actions: write
 
-# ⭐⭐ 2026-12-14：push 允许**顶掉同一分支上还在跑的旧 run**
-#   （以前每次 push 都新建一条 46~58 分钟的 run，旧的继续跑 ⇒ 机器与等待都翻倍）
-#   PR / 定时 / 手动不取消：那是刻意发起的完整验证。
 concurrency:
   group: tests-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
-  # ─────────────────────────────────────────────────────────────────────
-  # ① 要不要跑真上游冒烟（省账号会话：只改文档就别打上游）
-  # ─────────────────────────────────────────────────────────────────────
-  changes:
-    name: Detect changes
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      smoke: ${{ steps.f.outputs.smoke }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - id: f
-        name: Check changed files
-        run: |
-          # 不是 push（PR / 手动 / cron）⇒ 一律跑冒烟
-          if [ "${{ github.event_name }}" != "push" ]; then
-            echo "不是 push（${{ github.event_name }}）⇒ 跑冒烟"
-            echo "smoke=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # 拿不到上一个 commit（首次推送 / 强推）⇒ 保守跑冒烟
-          base="${{ github.event.before }}"
-          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
-            echo "拿不到上一个 commit ⇒ 保守跑冒烟"
-            echo "smoke=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          files="$(git diff --name-only "$base" "${{ github.sha }}" || true)"
-          echo "这次改动的文件："
-          printf "%s\n" "$files" | head -60
-          if printf "%s\n" "$files" | grep -qE "^(src/.+|tools/.+|\.github/workflows/tests\.yml)$"; then
-            echo "改了网关 / 判据 ⇒ 跑冒烟"
-            echo "smoke=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "只改了文档之类 ⇒ 这次不跑真上游冒烟（省会话）"
-            echo "smoke=false" >> "$GITHUB_OUTPUT"
-          fi
-
-  # ─────────────────────────────────────────────────────────────────────
-  # ② 离线判据（不联网）—— 清单与中文名都在 tools/ci_offline.py
-  # ─────────────────────────────────────────────────────────────────────
-  offline:
-    name: Offline checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      # ⭐ tools/check_undeclared.py（静态闸门：未声明标识符 TS2304）要 deno；
-      #    没装就装 —— 判据自己在缺 deno 时会**明确失败**，不许静默跳过。
-      - name: Setup Deno
-        uses: denoland/setup-deno@v1
-        with:
-          # ⭐ 钉死小版本：不钉的话 v2 任意小版本改行为，这条闸门会在没改代码时突然变红
-          deno-version: v2.9.8
-      - name: Content check
-        env:
-          PATTERNS: ${{ secrets.CONTENT_PATTERNS }}
-        run: |
-          if [ -z "$PATTERNS" ]; then echo "no patterns configured, skip"; exit 0; fi
-          if git -c core.quotepath=false grep -InP "$PATTERNS" -- . ; then
-            echo "::error::content check failed (see lines above)"
-            exit 1
-          fi
-          echo OK
-      - name: Run offline checks
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            python3 -u tools/ci_offline.py --list core
-          else
-            python3 -u tools/ci_offline.py --list full
-          fi
-
-  # ─────────────────────────────────────────────────────────────────────
-  # ⑥ Rust 判据（L1 单元 / L2 对拍 / L3 端到端，一次 cargo test 全跑）
-  #    工具链版本由 rs/rust-toolchain.toml 决定（rustup 会自动装），不需要第三方 action。
-  #    ⚠️ 与 offline job 是**并行**关系、不是替代：offline 验 TS（生产还在跑），
-  #        rust 验 Rust（影子期）。两条都绿才叫「等价」。
-  #    ⚠️ 不给它加 paths 过滤：被路径过滤跳过的 workflow 会让关联检查一直挂起。
-  # ─────────────────────────────────────────────────────────────────────
   rust:
     name: Rust checks
     runs-on: ubuntu-latest
@@ -194,182 +33,15 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            rs/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('rs/Cargo.lock') }}
-      # 期望表守门：表必须**由生成器产出**（人不许手改期望值）。
-      # 手改表会让「期望」与「独立实现」脱钩 ⇒ 这里 --check 直接判漂移。
-      # ⭐ tags 的期望表由 **TS 实现**产出（搬迁契约就是「在跑的那份」）⇒ 需要 node。
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "26"
-      - name: Vectors tables up to date
-        run: |
-          python3 tools/gen_cas_vectors.py --check
-          python3 tools/gen_pyjson_vectors.py --check
-          node tools/gen_tag_vectors.mjs --check
-          node tools/gen_native_vectors.mjs --check
-          node tools/gen_bare_vectors.mjs --check
-          node tools/gen_index_vectors.mjs --check
-          node tools/gen_upstream_vectors.mjs --check
-          node tools/gen_pytext_vectors.mjs --check
-          node tools/gen_kgcrypto_vectors.mjs --check
-          node tools/gen_upstream2_vectors.mjs --check
-          node tools/gen_refresh_vectors.mjs --check
-          node tools/gen_openai_vectors.mjs --check
-          node tools/gen_log_vectors.mjs --check
-          node tools/gen_log_io_vectors.mjs --check
-          node tools/gen_server_vectors.mjs --check
-          node tools/gen_prompt_switches_vectors.mjs --check
-          node tools/gen_prompt_pystr_vectors.mjs --check
-          node tools/gen_prompt_retry_vectors.mjs --check
-          node tools/gen_prompt_family_vectors.mjs --check
-          node tools/gen_prompt_schema_vectors.mjs --check
-          node tools/gen_prompt_desc_vectors.mjs --check
-          node tools/gen_prompt_instructions_vectors.mjs --check
-          node tools/gen_protocol_degeneration_vectors.mjs --check
-          node tools/gen_prompt_oldproto_vectors.mjs --check
-          node tools/gen_prompt_kimixtml_vectors.mjs --check
-          node tools/gen_prompt_history_vectors.mjs --check
-          node tools/gen_prompt_build_vectors.mjs --check
-          node tools/gen_gateway_presets_vectors.mjs --check
-          node tools/gen_gateway_badanswer_vectors.mjs --check
-          node tools/gen_gateway_runtime_vectors.mjs --check
-          node tools/gen_gateway_upstreamclient_vectors.mjs --check
-          node tools/gen_gateway_tsgateway_vectors.mjs --check
-          node tools/gen_server_handler_vectors.mjs --check
-          node tools/gen_server_chat_vectors.mjs --check
-          node tools/gen_server_stream_vectors.mjs --check
-          node tools/gen_catalog_speed_vectors.mjs --check
-          node tools/gen_runtime_fresh_vectors.mjs --check
-          node tools/gen_app_vectors.mjs --check
-          node tools/gen_cli_vectors.mjs --check
-          node tools/gen_reasoning_gate_vectors.mjs --check
-          node tools/gen_gateway_select_vectors.mjs --check
-          node tools/gen_catalog_vectors.mjs --check
-          node tools/gen_rs_gb2312.mjs --check
-      # 格式守门：fmt 单独跑不会失败，必须 --check 才把「格式不一致」当错误退出
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
       - name: Format check
-        working-directory: rs
         run: cargo fmt --all -- --check
-      # 警告即失败：任何 clippy warning 都拦住，别让坏味道混进主干
       - name: Clippy
-        working-directory: rs
         run: cargo clippy --all-targets -- -D warnings
-      # L1 + L2 + L3 一次跑完（测试不在 release 模式编译）
       - name: Unit + parity + e2e
-        working-directory: rs
         run: cargo test --all-targets
 
-  # ─────────────────────────────────────────────────────────────────────
-  # ③ 变异测试（纪律⑧：每写一条判据，先确认它能红）
-  #    ✅ **绿勾 == 通过**（2026-12-12 起）：每个套件 step 仍 continue-on-error（只为把 7 个
-  #       套件都跑完、都进汇总），但末尾 "Summarize mutation results" 一步统一裁定：
-  #       任一套件日志里没有「结果: PASS」⇒ ::error + exit 1 ⇒ workflow 红。
-  #    ⚠️ **数字必须看汇总表**：红/抓住 = 总数、逃逸 0、崩溃 0、还原不一致 0 才算数。
-  #    📊 2026-12-13 实测：**8 个套件 / 375 个变异**
-  #       bareargs 5 · family_prompt 8 · hist_oldproto 8 · kimi_hist 8 ·
-  #       native_proto 15 · smoke_tier 8 · ts_gateway 11 · rust_all 312
-  #       rust_all 拆分：openai 24 · log 25 · log_io 11 · server_idle 9 · prompt_switches 17 · prompt_pystr 13
-  #       （数字来自 tools/fixtures/*_spec.json，改 spec 就同步改这里）
-  #    ⭐ openai_rs 是唯一的 **Rust** 套件（cargo test --test openai_vectors）：
-  #       它验的是「客户端看得见的字节」，改坏任何一处都必须红。
-  #    ⭐ 用户要求「所有测试都在 workflow 里跑，不在本机跑」⇒ 原先手工验的变异全部搬进来。
-  # ─────────────────────────────────────────────────────────────────────
-  mutation:
-    name: Mutation tests
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      - name: "Mutation: smoke_tier"
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_smoke_tier.py 2>&1 | tee mut_smoke_tier.log
-      - name: "Mutation: ts_gateway"
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_ts_gateway.py 2>&1 | tee mut_ts_gateway.log
-      - name: "Mutation: hist_oldproto"
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_hist_oldproto.py 2>&1 | tee mut_hist_oldproto.log
-      - name: "Mutation: native_proto"
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_native_proto.py 2>&1 | tee mut_native_proto.log
-      - name: "Mutation: kimi_hist"
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_kimi_hist.py 2>&1 | tee mut_kimi_hist.log
-      - name: "Mutation: family_prompt"
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_family_prompt.py 2>&1 | tee mut_family_prompt.log
-      - name: "Mutation: bareargs"
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python3 -u tools/mut_bareargs.py 2>&1 | tee mut_bareargs.log
-      # ⭐ Rust 变异已拆到 `mutation_rust`（8 片并行）—— 那一步曾经独占 46~58 分钟。
-      - name: Summarize mutation results
-        if: always()
-        run: |
-          {
-            echo "## 变异测试数字（绿勾 ≠ 通过）"
-            echo ""
-            echo "> 每个套件 continue-on-error ⇒ **workflow 绿不代表套件内部通过**。"
-            echo "> 期望：红/抓住 = 总数、逃逸 0、崩溃 0、还原不一致 0；结论 = PASS。"
-            echo ""
-            echo "| 套件 | 结论 | 数字 |"
-            echo "|---|---|---|"
-            for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist family_prompt bareargs; do
-              f="mut_$s.log"
-              if [ ! -e "$f" ]; then
-                echo "| $s | **没跑** | 日志不存在（step 没启动 / 被取消） |"
-                continue
-              fi
-              num=$(grep -a "^变异 " "$f" | tail -1)
-              res=$(grep -a "^结果:" "$f" | tail -1 | sed "s/^结果:[[:space:]]*//")
-              [ -z "$num" ] && num="（没跑到汇总行 ⇒ 套件崩了，尾部：$(tail -1 "$f")）"
-              [ -z "$res" ] && res="无结论"
-              echo "| $s | $res | $num |"
-            done
-          } >> "$GITHUB_STEP_SUMMARY"
-
-          # ⭐ 绿勾必须等于通过：任一套件没跑到「结果: PASS」就让这一步失败。
-          #    上面三个变异 step 仍是 continue-on-error（要跑完所有套件、都要汇总），
-          #    由这里统一裁定 —— 以前没有这一步 ⇒ workflow 永远绿，"是否通过"只能靠人肉看数字。
-          rc=0
-          for s in smoke_tier ts_gateway hist_oldproto native_proto kimi_hist family_prompt bareargs; do
-            f="mut_$s.log"
-            if [ ! -e "$f" ]; then
-              echo "::error title=变异测试没跑::$s 的日志不存在（step 没启动 / 被取消）"
-              rc=1
-              continue
-            fi
-            if ! grep -aq "^结果:[[:space:]]*PASS" "$f"; then
-              echo "::error title=变异测试未通过::$s"
-              rc=1
-            fi
-          done
-          exit $rc
-
-
-  # ─────────────────────────────────────────────────────────────────────
-  # ③b Rust 变异：**8 片并行**（2026-12-14）
-  #    以前一整条 `mut_rs.py` 在单 job 里跑 696 个变异 ⇒ 实测 46~58 分钟，
-  #    是整条流水线唯一的长尾（其它 job 全部 ≤1.5 分钟）。
-  #    分片按过滤后顺序取模，8 片并集=全集、两两不交（`--shard=K/8 --list` 可核）。
-  #    mut_rs.py 自身退出码 = 是否 PASS ⇒ 每片自己的红/逃逸/崩溃都会让 job 红。
-  # ─────────────────────────────────────────────────────────────────────
   mutation_rust:
     name: Mutation rust ${{ matrix.shard }}/8
     if: github.event_name != 'pull_request'
@@ -387,8 +59,8 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            rs/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('rs/Cargo.lock') }}
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
       - name: "Mutation: rust shard ${{ matrix.shard }}/8"
         run: |
           set -o pipefail
@@ -404,127 +76,3 @@ jobs:
             echo "- 结论：${res:-（没跑到汇总行）}"
             echo "- 数字：${num:-（无）}"
           } >> "$GITHUB_STEP_SUMMARY"
-
-  # ─────────────────────────────────────────────────────────────────────
-  # ④ 真上游冒烟 —— 唯一能验真上游行为的闸门
-  #    被测对象 = src/main.ts（生产在跑的那份）；2026-12-06 起只有这一条路
-  # ─────────────────────────────────────────────────────────────────────
-  smoke:
-    name: Live smoke
-    needs: changes
-    if: github.event_name != 'pull_request' && (github.event_name != 'push' || needs.changes.outputs.smoke == 'true')
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    concurrency:
-      # fast / full 分开排队；fast 允许被新 push 顶掉（它只是冒烟），full 不取消
-      group: smoke-${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}
-      cancel-in-progress: ${{ github.event_name == 'push' }}
-    env:
-      # 闸门 + 凭证（值不打印）
-      POLYMAS_LIVE: "1"
-      POLYMAS_COOKIE: ${{ secrets.POLYMAS_COOKIE }}
-      POLYMAS_TOKEN: ${{ secrets.POLYMAS_TOKEN }}
-      POLYMAS_ZHSUID: ${{ secrets.POLYMAS_ZHSUID }}
-      # 被测配置
-      CI_SMOKE_OUT: ${{ github.workspace }}/ci-smoke-out
-      CI_SMOKE_TIER: ${{ github.event.inputs.tier || (github.event_name == 'push' && 'fast' || 'full') }}
-      CI_SMOKE_GATEWAY: ts
-      CI_SMOKE_COURSE: ${{ github.event.inputs.course || '国家安全教育' }}
-      CI_SMOKE_MODEL: ${{ github.event.inputs.model || 'kimi-k3.1-pro' }}
-      CI_SMOKE_MIN_SCORE: ${{ github.event.inputs.min_score }}
-      CI_SKIP_OPENCODE: ${{ github.event.inputs.skip_opencode }}
-      # A/B 对照开关（留空 = 生产现状）
-      POLYMAS_PLAIN_FINAL: ${{ github.event.inputs.arm == 'default' && '0' || '1' }}
-      POLYMAS_TOOL_SCAFFOLD: ${{ github.event.inputs.scaffold == 'off' && '0' || '1' }}
-      POLYMAS_TOOL_BLOCK_AT: ${{ github.event.inputs.block_at }}
-      POLYMAS_HIST_TOOL_CHARS: ${{ github.event.inputs.hist_tool_chars }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      - name: Verify secrets
-        run: |
-          if [ -z "${POLYMAS_COOKIE:-}" ] || [ -z "${POLYMAS_TOKEN:-}" ] || [ -z "${POLYMAS_ZHSUID:-}" ]; then
-            echo "::error title=缺 secret（不是代码坏了）::缺 POLYMAS_COOKIE / POLYMAS_TOKEN / POLYMAS_ZHSUID ⇒ 在开发机上跑 tools/ci_set_secrets.sh"
-            exit 1
-          fi
-          echo "三个 secret 都在（值不打印）"
-      - name: Print test configuration
-        run: |
-          echo "被测网关：${CI_SMOKE_GATEWAY}（src/main.ts = 生产在跑的那份）"
-          echo "课程：${CI_SMOKE_COURSE}（永远排除 网络空间安全导论）"
-          echo "模型：${CI_SMOKE_MODEL}"
-          echo "层：${CI_SMOKE_TIER}；PLAIN_FINAL=${POLYMAS_PLAIN_FINAL} TOOL_SCAFFOLD=${POLYMAS_TOOL_SCAFFOLD} BLOCK_AT=${POLYMAS_TOOL_BLOCK_AT:-尾部} HIST_TOOL_CHARS=${POLYMAS_HIST_TOOL_CHARS:-不截断}"
-      - name: Run live smoke + agent score
-        run: |
-          if [ "${{ github.event.inputs.matrix }}" = "1" ]; then
-            python3 -u tools/ci_smoke.py --matrix
-          else
-            python3 -u tools/ci_smoke.py
-          fi
-      - name: Upload smoke artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ci-smoke-report
-          if-no-files-found: warn
-          path: |
-            ci-smoke-out/report.json
-            ci-smoke-out/report.md
-            ci-smoke-out/gw.log
-            # 网关自己写的请求日志（tool_calls 计数 / 状态 / 耗时）
-            ci-smoke-out/requests.jsonl
-            # **入站**日志（含 tools_names）⇒ 能自证「模型到底拿到了哪些工具」
-            ci-smoke-out/requests_in.jsonl
-            # 每轮模型的上游原文（answer/reasoning，截断）⇒ 判据红的时候能查「为什么」
-            ci-smoke-out/oc_evidence.jsonl
-            ci-smoke-out/matrix.json
-            ci-smoke-out/matrix.md
-
-  # ─────────────────────────────────────────────────────────────────────
-  # ⑤ 各模型协议转换冒烟（2026-12-07 用户拍板单独立项）
-  #    离线判据只能验「解析器认不认得各家原生信封」，验不了「这家模型听不听话」
-  #    ⇒ 这道真上游闸门逐个模型确认：教的信封 → 模型照做 → 网关派发成 tool_calls。
-  #    ⚠️ 每个模型一条**删不掉**的会话 ⇒ push 只跑 5 个家族代表；cron / 手动跑全部。
-  # ─────────────────────────────────────────────────────────────────────
-  proto_matrix:
-    name: Protocol matrix
-    needs: changes
-    if: github.event_name != 'pull_request' && (github.event_name != 'push' || needs.changes.outputs.smoke == 'true')
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    concurrency:
-      group: proto-matrix
-      cancel-in-progress: false
-    env:
-      POLYMAS_LIVE: "1"
-      POLYMAS_COOKIE: ${{ secrets.POLYMAS_COOKIE }}
-      POLYMAS_TOKEN: ${{ secrets.POLYMAS_TOKEN }}
-      POLYMAS_ZHSUID: ${{ secrets.POLYMAS_ZHSUID }}
-      # ⭐ 隔离：speed / requests / reqlog / trace 全写进这个目录，绝不碰生产文件
-      CI_SMOKE_OUT: ${{ github.workspace }}/ci-proto-out
-      CI_PROTO_PORT: "8404"
-      CI_PROTO_COURSE: ${{ github.event.inputs.course || '国家安全教育' }}
-      CI_PROTO_MODELS: ${{ github.event.inputs.proto_models || (github.event_name == 'push' && 'deepseek-v4.1-flash,kimi-k3.1-pro,glm-5.3,qwen3.8-max,Doubao-Seed-2.1-pro' || '') }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      - name: Verify secrets
-        run: |
-          if [ -z "${POLYMAS_COOKIE:-}" ] || [ -z "${POLYMAS_TOKEN:-}" ] || [ -z "${POLYMAS_ZHSUID:-}" ]; then
-            echo "::error title=缺 secret（不是代码坏了）::缺 POLYMAS_COOKIE / POLYMAS_TOKEN / POLYMAS_ZHSUID"
-            exit 1
-          fi
-          echo "三个 secret 都在（值不打印）"
-      - name: Run protocol matrix
-        run: python3 -u tools/ci_proto_matrix.py
-      - name: Upload protocol-matrix artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ci-proto-matrix
-          if-no-files-found: warn
-          path: |
-            ci-proto-out/proto_matrix.json
-            ci-proto-out/proto_matrix.md
-            ci-proto-out/gw.log
-            ci-proto-out/requests.jsonl

@@ -5,7 +5,7 @@
 变异点清单：tools/fixtures/mut_rs_spec.json
    每条形如 {label, file, old, new, why, test}；`test` 是 cargo 测试目标
    （`openai_vectors` / `log_vectors` / `log_io_vectors` …）。
-   判据文件：rs/tests/<test>.rs。
+   判据文件：tests/<test>.rs。
 
 ⭐ 为什么要有这一套：
    这些判据验的是**客户端看得见的东西**（响应帧字节、日志行、隐私摘要）。
@@ -45,7 +45,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(REPO, "tools", "fixtures", "mut_rs_spec.json")
-RS = os.path.join(REPO, "rs")
+RS = REPO
 BAK = ".mutbak"
 
 

@@ -1,8 +1,8 @@
 {
  "captcha": {
   "count": 40,
-  "labels_file": "rs/tests/fixtures/cas_captcha/labels.json",
-  "samples_dir": "rs/tests/fixtures/cas_captcha"
+  "labels_file": "tests/fixtures/cas_captcha/labels.json",
+  "samples_dir": "tests/fixtures/cas_captcha"
  },
  "evaluate": [
   {
