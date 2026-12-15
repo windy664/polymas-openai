@@ -36,6 +36,8 @@ pub enum KgError {
     BadKeyLen(usize),
     /// 序列化失败（理论上不会发生）
     Dump(String),
+    /// `has` 接口（labc(6) 拿密钥包）失败
+    Has(String),
 }
 
 impl std::fmt::Display for KgError {
@@ -44,6 +46,7 @@ impl std::fmt::Display for KgError {
             Self::BadBlob(m) => write!(f, "kgcrypto: {m}"),
             Self::BadKeyLen(n) => write!(f, "AES key 长度非法: {n}"),
             Self::Dump(m) => write!(f, "kgcrypto 序列化失败: {m}"),
+            Self::Has(m) => write!(f, "kgcrypto has 接口失败: {m}"),
         }
     }
 }
@@ -176,6 +179,70 @@ pub fn rsa_public_op_bytes(blob: &[u8]) -> Option<Vec<u8>> {
 // ── 取 cKey ────────────────────────────────────────────────────────────
 
 /// 从 sl（RSA 密文）里取出 AES 密钥 `cKey`
+/// JSEncrypt 的默认模式：**RSA/ECB/PKCS1-v1_5 加密** → base64。
+///
+/// ⚠️ 与 `rsa_public_op`（解密方向：c^e mod n）不同，这里走的是标准加密方向：
+///   填充 `00 02 <随机非零> 00 <msg>` 后做 `m^e mod n`，长度必须正好 k 字节。
+pub fn rsa_encrypt_b64(text: &str) -> Option<String> {
+    let der = base64::engine::general_purpose::STANDARD
+        .decode(RSA_PUBLIC_KEY_B64)
+        .ok()?;
+    let (n, e) = der_rsa_public(&der)?;
+    let k = n.to_bytes_be().len();
+    let msg = text.as_bytes();
+    if msg.len() + 11 > k {
+        return None;
+    }
+    let mut block: Vec<u8> = Vec::with_capacity(k);
+    block.push(0x00);
+    block.push(0x02);
+    let pad_len = k - 3 - msg.len();
+    // PS 必须非零（RFC 8017）；用时间无关的确定性序列也安全（不用于保密）
+    for i in 0..pad_len {
+        block.push(((i % 254) + 1) as u8);
+    }
+    block.push(0x00);
+    block.extend_from_slice(msg);
+    let m = BigUint::from_bytes_be(&block);
+    let c = m.modpow(&e, &n);
+    let mut out = c.to_bytes_be();
+    if out.len() < k {
+        let mut pad = vec![0u8; k - out.len()];
+        pad.extend_from_slice(&out);
+        out = pad;
+    }
+    Some(base64::engine::general_purpose::STANDARD.encode(out))
+}
+
+/// `labc(6)`：调 appcomm-user 的 `has` 接口拿「加密密钥包」（`rt.sl`）。
+///
+/// `get` 注入是为了判据零触网（生产传 HttpNet 的 GET）。
+pub fn fetch_enc_blob(
+    get: &mut dyn FnMut(&str) -> Result<Vec<u8>, String>,
+    module: u32,
+) -> Result<String, KgError> {
+    let payload = format!("{{\"module\":{module}}}");
+    let uid = rsa_encrypt_b64(&payload).ok_or_else(|| KgError::Has("RSA 加密失败".into()))?;
+    let url = format!("{}?uid={}", KEY_URL_HAS, uid);
+    let raw = get(&url).map_err(KgError::Has)?;
+    let text = String::from_utf8_lossy(&raw).into_owned();
+    let obj = py_loads(&text).map_err(|e| KgError::Has(format!("has 返回不是 JSON: {e:?}")))?;
+    let PyVal::Dict(d) = obj else {
+        return Err(KgError::Has("has 返回不是 dict".into()));
+    };
+    let sl = match d.get("rt") {
+        Some(PyVal::Dict(rt)) => match rt.get("sl") {
+            Some(PyVal::Str(s)) if !s.is_empty() => s.clone(),
+            _ => String::new(),
+        },
+        _ => String::new(),
+    };
+    if sl.is_empty() {
+        return Err(KgError::Has("has 没返回 rt.sl".into()));
+    }
+    Ok(sl)
+}
+
 pub fn aes_key_from_blob(blob_b64: &str) -> Result<String, KgError> {
     let plain = String::from_utf8_lossy(
         &rsa_public_op(blob_b64).ok_or_else(|| KgError::BadBlob("RSA 去填充失败".into()))?,

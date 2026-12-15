@@ -3,10 +3,11 @@
 //! ⚠️ 密文/密钥包一律用**十六进制**存放在表里：长 base64 会被仓库隐私闸门误当凭证
 //! （2026-12-12 已经因此红过三次）。
 
+use base64::Engine as _;
 use polymas::protocol::pyjson::{py_dumps_compact, py_loads};
 use polymas::upstream::kgcrypto::{
-    KgError, SELF_TEST_BLOB_HEX, SELF_TEST_WANT_HEX, aes_key_from_blob_bytes, hex_decode,
-    hex_encode, rsa_public_op_bytes, self_test, yxyz_with_key,
+    KgError, SELF_TEST_BLOB_HEX, SELF_TEST_WANT_HEX, aes_key_from_blob_bytes, fetch_enc_blob,
+    hex_decode, hex_encode, rsa_encrypt_b64, rsa_public_op_bytes, self_test, yxyz_with_key,
 };
 use serde_json::Value;
 
@@ -130,4 +131,43 @@ fn table_has_no_raw_key() {
         !raw.contains(&hex_encode(key.as_bytes())),
         "表里出现了密钥的十六进制"
     );
+}
+
+#[test]
+fn rsa_encrypt_b64_shape_and_determinism() {
+    // 密文是模幂结果（看不出 PKCS 头）⇒ 只能验：模长 128 字节、同一明文确定、不同明文不同。
+    let a = rsa_encrypt_b64("{\"module\":6}").expect("应能加密");
+    let b = rsa_encrypt_b64("{\"module\":6}").expect("应能加密");
+    let c = rsa_encrypt_b64("{\"module\":7}").expect("应能加密");
+    assert_eq!(a, b, "PS 是确定性填充 ⇒ 同明文同密文");
+    assert_ne!(a, c);
+    for x in [&a, &c] {
+        let raw = base64::engine::general_purpose::STANDARD
+            .decode(x)
+            .expect("base64");
+        assert_eq!(raw.len(), 128, "1024-bit 模长 ⇒ 128 字节（含前导 0）");
+        assert!(raw.iter().any(|b| *b != 0));
+    }
+    // 超过 (128-11) 字节必须拒绝，而不是悄悄截断
+    assert!(rsa_encrypt_b64(&"x".repeat(118)).is_none());
+}
+
+#[test]
+fn fetch_enc_blob_parses_rt_sl_and_errors_clearly() {
+    let mut get =
+        |url: &str| {
+            assert!(url.starts_with(
+                "https://appcomm-user.upstream.example.com/app-commserv-user/c/has?uid="
+            ));
+            Ok(b"{\"rt\":{\"sl\":\"BLOB123\"}}".to_vec())
+        };
+    assert_eq!(fetch_enc_blob(&mut get, 6).unwrap(), "BLOB123");
+
+    let mut missing = |_u: &str| Ok(b"{\"rt\":{}}".to_vec());
+    assert!(matches!(
+        fetch_enc_blob(&mut missing, 6),
+        Err(KgError::Has(_))
+    ));
+    let mut bad = |_u: &str| Ok(b"not json".to_vec());
+    assert!(matches!(fetch_enc_blob(&mut bad, 6), Err(KgError::Has(_))));
 }
