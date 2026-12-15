@@ -369,7 +369,14 @@ impl StreamSink for SocketSink<'_> {
         for (k, v) in headers {
             out.push_str(&format!("{k}: {v}\r\n"));
         }
-        out.push_str("Connection: close\r\n\r\n");
+        // ⚠️ handle_chat_stream 自己已经带 Connection: close ⇒ 别再发一条
+        if !headers
+            .iter()
+            .any(|(k, _)| k.eq_ignore_ascii_case("connection"))
+        {
+            out.push_str("Connection: close\r\n");
+        }
+        out.push_str("\r\n");
         let _ = self.out.write_all(out.as_bytes());
         let _ = self.out.flush();
     }
@@ -619,7 +626,14 @@ fn main() {
                 match sock {
                     Ok(mut s) => {
                         if let Err(e) = serve_once(&mut s, &mut gw, &deps) {
-                            eprintln!("[polymas-rs] worker {wid} 连接处理失败：{e}");
+                            // 客户端在响应交付后正常关闭（curl/浏览器常见）⇒ 不算失败
+                            if !matches!(
+                                e.kind(),
+                                std::io::ErrorKind::BrokenPipe
+                                    | std::io::ErrorKind::ConnectionReset
+                            ) {
+                                eprintln!("[polymas-rs] worker {wid} 连接处理失败：{e}");
+                            }
                         }
                     }
                     Err(e) => eprintln!("[polymas-rs] worker {wid} accept 失败：{e}"),
