@@ -18,7 +18,11 @@ fn main() {
         }
     };
     match fetch_enc_blob(&mut get, 6) {
-        Ok(sl) => println!("OK sl_len={} sl_prefix={}", sl.len(), &sl[..sl.len().min(12)]),
+        Ok(sl) => println!(
+            "OK sl_len={} sl_prefix={}",
+            sl.len(),
+            &sl[..sl.len().min(12)]
+        ),
         Err(e) => println!("ERR {e}"),
     }
 }
