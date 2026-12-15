@@ -3754,14 +3754,6 @@
    "test": "gateway_upstreamclient_vectors"
   },
   {
-   "label": "uc-mapinfo",
-   "file": "src/gateway/upstreamclient.rs",
-   "old": "        Err(UpstreamError::not_implemented(\"图谱课 MapCourse 客户端\"))",
-   "new": "        Err(UpstreamError::Transport(\"图谱课 MapCourse 客户端\".into()))",
-   "why": "mapInfo 的错误类名写错",
-   "test": "gateway_upstreamclient_vectors"
-  },
-  {
    "label": "gw-warmup-modelcache",
    "file": "src/gateway/gateway.rs",
    "old": "            if !self.models_by_app.contains_key(&app_code) {",
