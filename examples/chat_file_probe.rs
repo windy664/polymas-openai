@@ -27,6 +27,9 @@ fn main() {
     let shape = std::env::args()
         .nth(3)
         .unwrap_or_else(|| "fileIds".to_owned());
+    let question = std::env::args()
+        .nth(4)
+        .unwrap_or_else(|| "这张图是什么颜色？只回答颜色名。".to_owned());
     let user_nid = cfg.user_nid.clone();
     let cookie = cfg.cookie.clone();
     let token = cfg.token.clone();
@@ -38,9 +41,10 @@ fn main() {
     let app_code = py_str(td.get("appCode").unwrap_or(&PyVal::None));
     let model = "deepseek-v4.1-flash".to_owned();
     println!("app_code={app_code} default_model={model:?} shape={shape}");
-    let question = "这张图是什么颜色？只回答颜色名。";
 
-    let mut body = build_body(&app_code, &user_nid, question, &model, &[]);
+    // 干净会话：上游按 (账号,课程) 维持默认会话 ⇒ 不给游标会串上旧任务
+    let clean = std::env::args().nth(5).unwrap_or_default();
+    let mut body = build_body(&app_code, &user_nid, &question, &model, &[], &clean);
     apply_shape(&mut body, &file_id, &shape);
     // 原始 POST：打印状态码与正文前缀（诊断用；凭据只在本进程内）
     let json = polymas::protocol::pyjson::py_dumps(&PyVal::Dict(body.clone())).unwrap();
@@ -62,6 +66,7 @@ fn main() {
             let st = r.status();
             let txt = r.text().unwrap_or_default();
             println!("status={st} len={}", txt.len());
+            let _ = std::fs::write("/tmp/opencode/probe_raw.txt", &txt);
             let tail: String = txt
                 .chars()
                 .rev()
@@ -82,6 +87,7 @@ fn build_body(
     question: &str,
     model: &str,
     file_ids: &[String],
+    clean_time: &str,
 ) -> PyDict {
     use polymas::upstream::body::{ChatBodyInput, build_chat_body};
     struct E;
@@ -100,7 +106,7 @@ fn build_body(
                 model.to_owned()
             },
             user_nid: user_nid.to_owned(),
-            clean_time: Some(String::new()),
+            clean_time: Some(clean_time.to_owned()),
             now: 1797320000,
             rand: "1234567890".to_owned(),
             file_ids: file_ids.to_vec(),

@@ -6584,6 +6584,46 @@
    "new": "    if false {",
    "why": "success=false 被静默忽略",
    "test": "upload_vectors"
+  },
+  {
+   "label": "nr-glued-close",
+   "file": "src/protocol/repair.rs",
+   "old": "        let glued =\n            matches!(prev, Some(c) if !c.is_whitespace() && c != '<' && c != '/' && c != '>');",
+   "new": "        let glued = false;",
+   "why": "黏在值后面的残缺收尾不再补 `</`（值里混进标签碎片）",
+   "test": "native_repair_20261215"
+  },
+  {
+   "label": "nr-param-attr-name",
+   "file": "src/protocol/native.rs",
+   "old": "    let n = attr_of(attrs, \"name\");\n    if !n.is_empty() {\n        return n;\n    }",
+   "new": "    let n = attr_of(attrs, \"name\");\n    if true {\n        return n;\n    }",
+   "why": "不认 `=\"名字\"` 形态的参数名",
+   "test": "native_repair_20261215"
+  },
+  {
+   "label": "nr-close-as-open",
+   "file": "src/protocol/native.rs",
+   "old": "            } else if !k.is_empty() {",
+   "new": "            } else if false {",
+   "why": "把开标签写成闭合形状时不认（整块丢弃）",
+   "test": "native_repair_20261215"
+  },
+  {
+   "label": "nr-malformed-open",
+   "file": "src/protocol/native.rs",
+   "old": "            && attrs.trim_start().starts_with('\"')",
+   "new": "            && false",
+   "why": "吞掉 `parameter name=` 的畸形开标签不再兜底",
+   "test": "native_repair_20261215"
+  },
+  {
+   "label": "nr-typed-block",
+   "file": "src/protocol/native.rs",
+   "old": "            if matches!(\n                t.as_str(),\n                \"integer\" | \"number\" | \"boolean\" | \"object\" | \"array\"\n            ) {",
+   "new": "            if false {",
+   "why": "非 JSON 的类型化参数不再拦截（半坏参数被派发）",
+   "test": "native_repair_20261215"
   }
  ]
 }

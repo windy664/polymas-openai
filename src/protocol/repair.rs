@@ -102,6 +102,46 @@ pub fn normalize_proto_tokens(text: &str) -> NormalizeResult {
     NormalizeResult { text: out, n }
 }
 
+/// C 类（字符级、有证据）：上游把**收尾**写成 `｜DSML｜>`——丢了 `</`。
+///
+/// 生产实证（2026-12-15）：`block_until_ms ...>60000｜DSML｜>` ⇒ 值里混进标签碎片，
+/// 客户端拿到 `"60000｜DSML｜>"` 直接 `Failed to parse arguments`。
+///
+/// 判据（三条同时成立，宁少修不乱修）：
+/// ① 碎片前面**紧贴**一个非空白、非 `<`、非 `/`、非 `>` 的字符（= 黏在参数值后面）；
+/// ② 碎片本身只有分隔符、**没有标签名**，且后面紧跟 `>`；
+/// ③ 不是正常收尾 `</…>`（靠排除前面的 `/` 保证）。
+pub fn fix_glued_close(text: &str) -> (String, usize) {
+    let mut out = String::with_capacity(text.len() + 8);
+    let mut n = 0usize;
+    let mut pos = 0usize;
+    for m in dsml_sep_re().find_iter(text) {
+        let (s, e) = (m.start(), m.end());
+        if s < pos {
+            continue;
+        }
+        let prev = text[..s].chars().next_back();
+        let after = text[e..].trim_start();
+        // 碎片后面允许跟标签名（实证：`90000｜DSML｜parameter>` —— `<` 和 `/` 一起丢了）
+        let named = ["parameter", "invoke", "calls"].iter().any(|n| {
+            after
+                .strip_prefix(n)
+                .is_some_and(|r| r.trim_start().starts_with('>'))
+        });
+        let glued =
+            matches!(prev, Some(c) if !c.is_whitespace() && c != '<' && c != '/' && c != '>');
+        if !glued || !(after.starts_with('>') || named) {
+            continue;
+        }
+        out.push_str(&text[pos..s]);
+        out.push_str("</");
+        pos = s;
+        n += 1;
+    }
+    out.push_str(&text[pos..]);
+    (out, n)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RepairBlockResult {
     pub text: String,
@@ -244,19 +284,21 @@ pub struct RepairResult {
 /// 总入口：归一化总是做；补收尾由开关控制
 pub fn repair_answer(text: &str, allow_close: bool) -> RepairResult {
     let norm = normalize_proto_tokens(text);
+    let (norm_text, glued) = fix_glued_close(&norm.text);
+    let normalized = norm.n + glued;
     if !allow_close {
         return RepairResult {
-            text: norm.text,
-            normalized: norm.n,
+            text: norm_text,
+            normalized,
             fixed_tags: 0,
             closed_args: 0,
             closed_blocks: 0,
         };
     }
-    let rep = repair_trailing_block(&norm.text);
+    let rep = repair_trailing_block(&norm_text);
     RepairResult {
         text: rep.text,
-        normalized: norm.n,
+        normalized,
         fixed_tags: rep.fixed_tags,
         closed_args: rep.closed_args,
         closed_blocks: rep.closed_blocks,

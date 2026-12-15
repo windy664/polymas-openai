@@ -90,6 +90,30 @@ fn unquote(v: &str) -> String {
     curly_re().replace_all(v, "").into_owned()
 }
 
+/// 参数名：正常是 `name="x"`；模型写坏时也可能只有 `="x"`（生产实证：
+/// `</｜DSML｜ parameter="command">` / `<｜DSML｜ parameter="command">`）。
+fn param_name_of(attrs: &str) -> String {
+    let n = attr_of(attrs, "name");
+    if !n.is_empty() {
+        return n;
+    }
+    let Some(rest) = attrs.trim_start().strip_prefix('=') else {
+        return String::new();
+    };
+    let rest = rest.trim_start();
+    for q in ['"', '\''] {
+        if let Some(r) = rest.strip_prefix(q)
+            && let Some(end) = r.find(q)
+        {
+            return r[..end].to_owned();
+        }
+    }
+    let end = rest
+        .find(|c: char| c.is_whitespace() || c == '>')
+        .unwrap_or(rest.len());
+    rest[..end].to_owned()
+}
+
 fn attr_of(s: &str, key: &str) -> String {
     for cap in attr_re().captures_iter(s) {
         if cap.get(1).map(|m| m.as_str()) == Some(key) {
@@ -161,6 +185,7 @@ fn scan_dsml(src: &str, out: &mut Scan, bare: bool) {
         }
         seen = true;
         let closing = cap.get(1).map(|m| m.as_str()).unwrap_or("") == "/";
+
         let tag = cap
             .get(2)
             .map(|m| m.as_str().to_lowercase())
@@ -247,7 +272,27 @@ fn scan_dsml(src: &str, out: &mut Scan, bare: bool) {
             continue;
         }
 
+        // ⭐ 上游吞掉 `parameter name=`（生产实证 `<｜DSML｜ command" string="true">`）
+        //    ⇒ 名字后面**直接跟引号**时按参数开标签认。
+        if !closing
+            && tag != "parameter"
+            && tag != "calls"
+            && tag != "function_calls"
+            && tag != "invoke"
+            && tag != "function_call"
+            && p_open.is_none()
+            && inv.is_some()
+            && attrs.trim_start().starts_with('"')
+        {
+            let k = tag.clone();
+            let synth = format!("name=\"{k}\" {}", attrs.trim_start());
+            p_open = Some((k, attr_of(&synth, "string"), tag_end));
+            continue;
+        }
+
         if tag == "parameter" {
+            let k = param_name_of(attrs);
+            let str_flag = attr_of(attrs, "string");
             if !closing {
                 // ⭐ invoke 整行丢了 ⇒ 建隐式块，工具名留空（由唯一匹配反推）
                 if inv.is_none() && !bare {
@@ -256,15 +301,26 @@ fn scan_dsml(src: &str, out: &mut Scan, bare: bool) {
                 if inv.is_none() {
                     continue;
                 }
-                p_open = Some((attr_of(attrs, "name"), attr_of(attrs, "string"), tag_end));
-            } else if let (Some((k, str_flag, start)), Some(inv_cur)) =
-                (p_open.take(), inv.as_mut())
-            {
-                inv_cur.2.push((
-                    k,
-                    trim_tag_value(&src[start..whole.start()]).to_owned(),
-                    str_flag,
-                ));
+                p_open = Some((k, str_flag, tag_end));
+            } else if p_open.is_some() {
+                if let (Some((k, str_flag, start)), Some(inv_cur)) = (p_open.take(), inv.as_mut()) {
+                    inv_cur.2.push((
+                        k,
+                        trim_tag_value(&src[start..whole.start()]).to_owned(),
+                        str_flag,
+                    ));
+                }
+            } else if !k.is_empty() {
+                // ⭐ 模型把**开**标签写成闭合形状 `</｜DSML｜ parameter="command">`
+                //    （多一个 `/`）⇒ 当成开标签：值从 tag_end 起，等下一个收尾。
+                //    连 invoke 都丢了 ⇒ 建隐式块，工具名由「必填参数唯一匹配」反推。
+                if inv.is_none() && !bare {
+                    inv = Some((String::new(), whole.start(), Vec::new()));
+                }
+                if inv.is_none() {
+                    continue;
+                }
+                p_open = Some((k, str_flag, tag_end));
             }
             continue;
         }
@@ -707,6 +763,26 @@ pub struct NativeParse {
     pub families: Vec<String>,
 }
 
+/// `string="false"` 的值必须是合法 JSON：解析不了就**不许**原样当字符串派发
+/// （客户端按 schema 校验 ⇒ `Failed to parse arguments`，用户只看到乱码）。
+/// 返回 None ⇒ 该块不可派发（交给 blocked + retry）。
+fn typed_value(raw: &str, ty: &str) -> Option<PyVal> {
+    match py_loads(py_strip(raw)) {
+        Ok(v) => Some(v),
+        Err(_) => {
+            let t = ty.to_ascii_lowercase();
+            if matches!(
+                t.as_str(),
+                "integer" | "number" | "boolean" | "object" | "array"
+            ) {
+                None
+            } else {
+                Some(PyVal::Str(raw.to_owned()))
+            }
+        }
+    }
+}
+
 /// 把认出来的原生信封变成可派发的调用。
 /// 认出来却派发不了 ⇒ `blocked`（调用方必须记 proto_broken，不许静默当正文）。
 pub fn extract_native_calls(
@@ -761,11 +837,14 @@ pub fn extract_native_calls(
                             break;
                         }
                         if flag == "false" {
-                            let v = match py_loads(py_strip(raw)) {
-                                Ok(v) => v,
-                                Err(_) => PyVal::Str(raw.clone()),
-                            };
-                            args.set(k.clone(), v);
+                            let ty = sp.prop_type(k).unwrap_or("any");
+                            match typed_value(raw, ty) {
+                                Some(v) => args.set(k.clone(), v),
+                                None => {
+                                    bad = true;
+                                    break;
+                                }
+                            }
                         } else {
                             let ty = sp.prop_type(k).unwrap_or("any").to_owned();
                             let where_ = format!("{nm}.{k}");
@@ -827,6 +906,7 @@ pub fn extract_native_calls(
         }
 
         let spec = specs.get(&b.name).unwrap_or(&empty_spec);
+        let mut bad_typed = false;
         let mut args = PyDict::new();
         if let Some(a) = &b.args {
             args = a.clone();
@@ -841,17 +921,31 @@ pub fn extract_native_calls(
                     break;
                 }
                 if flag == "false" {
-                    let v = match py_loads(py_strip(&raw)) {
-                        Ok(v) => v,
-                        Err(_) => PyVal::Str(raw.clone()),
-                    };
-                    args.set(k, v);
+                    let ty = spec.prop_type(&k).unwrap_or("any");
+                    match typed_value(&raw, ty) {
+                        Some(v) => args.set(k, v),
+                        None => {
+                            // ⛔ 不派发半坏参数：客户端会报「Failed to parse arguments」，
+                            //    用户只看到乱码 ⇒ 交给 blocked + retry 让上游重发。
+                            out.blocked.push(Blocked {
+                                name: b.name.clone(),
+                                reason: "native_bad_typed_value".into(),
+                            });
+                            args = PyDict::new();
+                            bad_typed = true;
+                            break;
+                        }
+                    }
                 } else {
                     let ty = spec.prop_type(&k).unwrap_or("any").to_owned();
                     let where_ = format!("{}.{k}", b.name);
                     args.set(k.clone(), coerce(&raw, &ty, diag, &where_));
                 }
             }
+        }
+
+        if bad_typed {
+            continue;
         }
 
         // ⭐⭐ 生产事故 50113：块是完整的，只缺 description 这类展示用必填参数
