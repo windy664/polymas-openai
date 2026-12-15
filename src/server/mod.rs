@@ -55,7 +55,30 @@ pub trait ChatGateway {
     fn trace(&self, kind: &str, text: &str, extra: Option<&PyDict>);
 }
 
+/// 流式回调信号：一条事件 / 一次上游静默（该发 keepalive）。
+pub enum StreamSignal {
+    Event(StreamEvent),
+    Idle,
+}
+
 pub trait StreamGateway: ChatGateway {
+    /// 增量消费（默认实现 = 先收集再回放 ⇒ 判据桩行为不变）。
+    fn ask_stream_cb(
+        &mut self,
+        course: &str,
+        question: &str,
+        model: &str,
+        _read_timeout: i64,
+        on: &mut dyn FnMut(StreamSignal) -> Result<bool, UpstreamError>,
+    ) -> Result<(), UpstreamError> {
+        for e in self.ask_stream(course, question, model)? {
+            if !on(StreamSignal::Event(e))? {
+                break;
+            }
+        }
+        Ok(())
+    }
+
     fn ask_stream(
         &mut self,
         course: &str,

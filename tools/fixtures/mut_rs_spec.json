@@ -6504,6 +6504,22 @@
    "new": "                Err(_e) => {}",
    "why": "上传失败被静默吞掉",
    "test": "server_chat_vectors"
+  },
+  {
+   "label": "inc-buffer",
+   "file": "src/gateway/upstreamclient.rs",
+   "old": "                Ok(Some(chunk)) => {\n                    parser.feed(&chunk)?;\n                    for ev in parser.drain() {\n                        if !on(StreamItem::Event(ev))? {\n                            return Ok(());\n                        }\n                    }\n                }",
+   "new": "                Ok(Some(chunk)) => {\n                    parser.feed(&chunk)?;\n                }",
+   "why": "又变成整段收完才回调（不增量）",
+   "test": "stream_incremental"
+  },
+  {
+   "label": "inc-ignore-stop",
+   "file": "src/gateway/upstreamclient.rs",
+   "old": "                Ok(Some(chunk)) => {\n                    parser.feed(&chunk)?;\n                    for ev in parser.drain() {\n                        if !on(StreamItem::Event(ev))? {\n                            return Ok(());\n                        }\n                    }\n                }",
+   "new": "                Ok(Some(chunk)) => {\n                    parser.feed(&chunk)?;\n                    for ev in parser.drain() {\n                        on(StreamItem::Event(ev))?;\n                    }\n                }",
+   "why": "回调说停却继续读",
+   "test": "stream_incremental"
   }
  ]
 }

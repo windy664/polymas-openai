@@ -110,6 +110,34 @@ pub struct NetStreamResponse {
     pub chunks: Vec<Vec<u8>>,
 }
 
+/// 增量读：每次返回下一块字节；`Ok(None)` = EOF。
+pub trait StreamReader {
+    fn next_chunk(&mut self) -> Result<Option<Vec<u8>>, UpstreamError>;
+}
+
+/// 流式响应的开头（status/headers）+ 一个增量 reader。
+pub struct StreamStart {
+    pub status: i64,
+    pub headers: HeaderList,
+    pub reader: Box<dyn StreamReader>,
+}
+
+/// 流式回调的两种信号：一条 SSE 事件 / 上游静默（该发心跳了）。
+pub enum StreamItem {
+    Event(SseEvent),
+    Idle,
+}
+
+pub struct VecChunkReader {
+    it: std::vec::IntoIter<Vec<u8>>,
+}
+
+impl StreamReader for VecChunkReader {
+    fn next_chunk(&mut self) -> Result<Option<Vec<u8>>, UpstreamError> {
+        Ok(self.it.next())
+    }
+}
+
 /// 注入的传输层（生产是 reqwest；判据是脚本化桩）。
 pub trait Net {
     fn post(&mut self, req: &PostRequest) -> Result<NetResponse, UpstreamError>;
@@ -120,6 +148,22 @@ pub trait Net {
         timeout: i64,
     ) -> Result<NetResponse, UpstreamError>;
     fn stream(&mut self, req: &PostRequest) -> Result<NetStreamResponse, UpstreamError>;
+
+    /// **增量**读（判据桩默认走 `stream()` 再一次性喂 ⇒ 行为与旧路径一致）。
+    fn stream_reader(
+        &mut self,
+        req: &PostRequest,
+        _read_timeout: i64,
+    ) -> Result<StreamStart, UpstreamError> {
+        let r = self.stream(req)?;
+        Ok(StreamStart {
+            status: r.status,
+            headers: r.headers,
+            reader: Box::new(VecChunkReader {
+                it: r.chunks.into_iter(),
+            }),
+        })
+    }
 }
 
 fn dict_or_empty(v: Option<&PyVal>) -> PyDict {
@@ -390,6 +434,52 @@ impl UpstreamClient {
         parser.flush()?;
         out.extend(parser.drain());
         Ok(out)
+    }
+
+    /// 流式：**边读边回调**（`Idle` = 一次读超时，调用方发心跳后继续）。
+    ///
+    /// 返回 `Ok(())`；回调返回 `false` ⇒ 提前停止（关掉上游连接）。
+    pub fn chat_events_stream(
+        &mut self,
+        body: &PyDict,
+        timeout: i64,
+        read_timeout: i64,
+        on: &mut dyn FnMut(StreamItem) -> Result<bool, UpstreamError>,
+    ) -> Result<(), UpstreamError> {
+        let req = build_stream_request(
+            &format!("{CLOUD_API}{CHAT_PATH}"),
+            body,
+            &build_headers(&self.cfg, true),
+            timeout,
+        );
+        let mut start = self.net.stream_reader(&req, read_timeout)?;
+        let mut parser = SseParser::new();
+        loop {
+            match start.reader.next_chunk() {
+                Ok(Some(chunk)) => {
+                    parser.feed(&chunk)?;
+                    for ev in parser.drain() {
+                        if !on(StreamItem::Event(ev))? {
+                            return Ok(());
+                        }
+                    }
+                }
+                Ok(None) => break,
+                Err(UpstreamError::Timeout(_)) => {
+                    if !on(StreamItem::Idle)? {
+                        return Ok(());
+                    }
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        parser.flush()?;
+        for ev in parser.drain() {
+            if !on(StreamItem::Event(ev))? {
+                return Ok(());
+            }
+        }
+        Ok(())
     }
 
     /// Python `Upstream._chat_once`。

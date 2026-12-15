@@ -21,7 +21,7 @@ curl -s http://127.0.0.1:8403/health
 ```bash
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
-cargo test --all-targets          # 314 条判据
+cargo test --all-targets          # 316 条判据
 python3 tools/mut_rs.py --shard=0/8   # 变异（CI 分 8 片跑）
 ```
 

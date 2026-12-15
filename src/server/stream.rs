@@ -27,7 +27,7 @@ use crate::protocol::pyjson::{
 use crate::reasoning::gate::ReasoningGate;
 use crate::server::chat::{ChatDeps, ChatPrep, ChatPrepResult, err_str, prepare_chat, py_int};
 use crate::server::handler::{Response, fmt_stream_events, stream_empty_guard_on};
-use crate::server::{StreamEvent, StreamGateway};
+use crate::server::{StreamEvent, StreamGateway, StreamSignal};
 
 /// 往客户端写字节的出口（判据注入假实现 ⇒ 零网络、不占端口）。
 pub trait StreamSink {
@@ -208,59 +208,73 @@ impl StreamState {
     ) -> Result<(String, Option<Vec<StreamEvent>>), UpstreamError> {
         let mut buf: Vec<String> = Vec::new();
         let mut gate = ReasoningGate::new(None);
-        let mut events = gw.ask_stream(&self.p.course, question, &self.p.up)?;
-        let hb = deps.heartbeat_interval();
-        if hb > 0 {
-            events = deps.with_heartbeat(events, hb);
-        }
         let mut up_events: Option<Vec<StreamEvent>> = None;
-        for (kind, text) in events {
-            if kind == "__events__" {
-                up_events = match text {
-                    PyVal::List(items) => Some(
-                        items
-                            .into_iter()
-                            .filter_map(|it| match it {
-                                PyVal::List(pair) if pair.len() == 2 => {
-                                    Some((py_str_of(&pair[0]), pair[1].clone()))
-                                }
+        let mut stop = false;
+        let course = self.p.course.clone();
+        let up = self.p.up.clone();
+        let read_timeout = deps.heartbeat_interval();
+        {
+            let mut on = |sig: StreamSignal| -> Result<bool, UpstreamError> {
+                match sig {
+                    StreamSignal::Idle => {
+                        sink.write(b": keep-alive\n\n");
+                        sink.flush();
+                        Ok(true)
+                    }
+                    StreamSignal::Event((kind, text)) => {
+                        if kind == "__events__" {
+                            up_events = match text {
+                                PyVal::List(items) => Some(
+                                    items
+                                        .into_iter()
+                                        .filter_map(|it| match it {
+                                            PyVal::List(pair) if pair.len() == 2 => {
+                                                Some((py_str_of(&pair[0]), pair[1].clone()))
+                                            }
+                                            _ => None,
+                                        })
+                                        .collect(),
+                                ),
                                 _ => None,
-                            })
-                            .collect(),
-                    ),
-                    _ => None,
-                };
-                continue;
-            }
-            if !py_truthy(&text) {
-                continue;
-            }
-            if kind == "reasoning" {
-                let t = py_str_of(&text);
-                self.raw_reasoning.push(t.clone());
-                let safe = self.drain_reasoning(&t);
-                if self.loop_guard.tripped {
-                    self.loop_cut = true;
-                    break;
+                            };
+                            return Ok(!stop);
+                        }
+                        if !py_truthy(&text) {
+                            return Ok(!stop);
+                        }
+                        if kind == "reasoning" {
+                            let t = py_str_of(&text);
+                            self.raw_reasoning.push(t.clone());
+                            let safe = self.drain_reasoning(&t);
+                            if self.loop_guard.tripped {
+                                self.loop_cut = true;
+                                stop = true;
+                                return Ok(false);
+                            }
+                            let keep = if safe.is_empty() {
+                                String::new()
+                            } else {
+                                gate.feed(&strip_provider_decoration(&safe))
+                            };
+                            if !keep.is_empty() {
+                                sink.write(&openai_chunk(&keep, true, deps.now()));
+                                sink.flush();
+                                self.note_reasoning_visible(deps);
+                            }
+                        } else {
+                            let t = py_str_of(&text);
+                            buf.push(t.clone());
+                            if self.loop_guard.scan(&t) {
+                                self.loop_cut = true;
+                                stop = true;
+                                return Ok(false);
+                            }
+                        }
+                        Ok(!stop)
+                    }
                 }
-                let keep = if safe.is_empty() {
-                    String::new()
-                } else {
-                    gate.feed(&strip_provider_decoration(&safe))
-                };
-                if !keep.is_empty() {
-                    sink.write(&openai_chunk(&keep, true, deps.now()));
-                    sink.flush();
-                    self.note_reasoning_visible(deps);
-                }
-            } else {
-                let t = py_str_of(&text);
-                buf.push(t.clone());
-                if self.loop_guard.scan(&t) {
-                    self.loop_cut = true;
-                    break;
-                }
-            }
+            };
+            gw.ask_stream_cb(&course, question, &up, read_timeout, &mut on)?;
         }
         let r_tail = self.take_reasoning_tail();
         if !r_tail.is_empty() {
@@ -455,75 +469,90 @@ pub fn handle_chat_stream(
         } else {
             // ★ 真流式：上游吐一段就转一段（尾巴留 64 码点再发）。
             let mut pending = String::new();
-            let mut events = gw.ask_stream(&st.p.course, &st.p.question, &st.p.up)?;
-            let hb = deps.heartbeat_interval();
-            if hb > 0 {
-                events = deps.with_heartbeat(events, hb);
-            }
             let mut up_events: Option<Vec<StreamEvent>> = None;
-            for (kind, text) in events {
-                if kind == "__events__" {
-                    up_events = match text {
-                        PyVal::List(items) => Some(
-                            items
-                                .into_iter()
-                                .filter_map(|it| match it {
-                                    PyVal::List(pair) if pair.len() == 2 => {
-                                        Some((py_str_of(&pair[0]), pair[1].clone()))
-                                    }
+            let mut stop = false;
+            let course = st.p.course.clone();
+            let question = st.p.question.clone();
+            let up = st.p.up.clone();
+            let read_timeout = deps.heartbeat_interval();
+            {
+                let mut on = |sig: StreamSignal| -> Result<bool, UpstreamError> {
+                    match sig {
+                        StreamSignal::Idle => {
+                            sink.write(b": keep-alive\n\n");
+                            sink.flush();
+                            Ok(true)
+                        }
+                        StreamSignal::Event((kind, text)) => {
+                            if kind == "__events__" {
+                                up_events = match text {
+                                    PyVal::List(items) => Some(
+                                        items
+                                            .into_iter()
+                                            .filter_map(|it| match it {
+                                                PyVal::List(pair) if pair.len() == 2 => {
+                                                    Some((py_str_of(&pair[0]), pair[1].clone()))
+                                                }
+                                                _ => None,
+                                            })
+                                            .collect(),
+                                    ),
                                     _ => None,
-                                })
-                                .collect(),
-                        ),
-                        _ => None,
-                    };
-                    continue;
-                }
-                if !py_truthy(&text) {
-                    continue;
-                }
-                if kind == "reasoning" {
-                    let t = py_str_of(&text);
-                    st.raw_reasoning.push(t.clone());
-                    let safe = st.drain_reasoning(&t);
-                    if st.loop_guard.tripped {
-                        st.loop_cut = true;
-                        break;
+                                };
+                                return Ok(!stop);
+                            }
+                            if !py_truthy(&text) {
+                                return Ok(!stop);
+                            }
+                            if kind == "reasoning" {
+                                let t = py_str_of(&text);
+                                st.raw_reasoning.push(t.clone());
+                                let safe = st.drain_reasoning(&t);
+                                if st.loop_guard.tripped {
+                                    st.loop_cut = true;
+                                    stop = true;
+                                    return Ok(false);
+                                }
+                                let out = if safe.is_empty() {
+                                    String::new()
+                                } else {
+                                    strip_provider_decoration(&safe)
+                                };
+                                if !out.is_empty() {
+                                    sink.write(&openai_chunk(&out, true, deps.now()));
+                                    sink.flush();
+                                    st.note_reasoning_visible(deps);
+                                }
+                                return Ok(!stop);
+                            }
+                            let t = py_str_of(&text);
+                            pending.push_str(&t);
+                            if st.loop_guard.scan(&t) {
+                                st.loop_cut = true;
+                                stop = true;
+                                return Ok(false);
+                            }
+                            let (out, n) = collapse_stray_closers(&pending);
+                            if n > 0 {
+                                st.loop_closers += n;
+                                pending = out;
+                            }
+                            let n = py_len(&pending) as i64;
+                            if n > HOLD {
+                                let head = py_slice(&pending, 0, Some(n - HOLD));
+                                pending = py_slice(&pending, n - HOLD, None);
+                                let h2 = strip_provider_decoration(&head);
+                                if !h2.is_empty() {
+                                    st.emitted.push(h2.clone());
+                                    sink.write(&openai_chunk(&h2, false, deps.now()));
+                                    sink.flush();
+                                }
+                            }
+                            Ok(!stop)
+                        }
                     }
-                    let out = if safe.is_empty() {
-                        String::new()
-                    } else {
-                        strip_provider_decoration(&safe)
-                    };
-                    if !out.is_empty() {
-                        sink.write(&openai_chunk(&out, true, deps.now()));
-                        sink.flush();
-                        st.note_reasoning_visible(deps);
-                    }
-                    continue;
-                }
-                let t = py_str_of(&text);
-                pending.push_str(&t);
-                if st.loop_guard.scan(&t) {
-                    st.loop_cut = true;
-                    break;
-                }
-                let (out, n) = collapse_stray_closers(&pending);
-                if n > 0 {
-                    st.loop_closers += n;
-                    pending = out;
-                }
-                let n = py_len(&pending) as i64;
-                if n > HOLD {
-                    let head = py_slice(&pending, 0, Some(n - HOLD));
-                    pending = py_slice(&pending, n - HOLD, None);
-                    let h2 = strip_provider_decoration(&head);
-                    if !h2.is_empty() {
-                        st.emitted.push(h2.clone());
-                        sink.write(&openai_chunk(&h2, false, deps.now()));
-                        sink.flush();
-                    }
-                }
+                };
+                gw.ask_stream_cb(&course, &question, &up, read_timeout, &mut on)?;
             }
             let r_tail2 = st.take_reasoning_tail();
             if !r_tail2.is_empty() {

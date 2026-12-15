@@ -678,6 +678,157 @@ impl TsGateway {
     }
 }
 
+/// 增量流式（真流式）：边读上游边把事件交给调用方；静默时可发心跳（Idle）。
+pub fn ask_stream_cb(
+    gw: &mut TsGateway,
+    course: &str,
+    question: &str,
+    model: &str,
+    read_timeout: i64,
+    on: &mut dyn FnMut(crate::server::StreamSignal) -> Result<bool, UpstreamError>,
+) -> Result<(), UpstreamError> {
+    let ct = take_clean_time(&mut gw.tls);
+    gw.forward_ct(&ct);
+    let target = gw.resolve(course)?;
+    let PyVal::Dict(td) = target else {
+        return Err(UpstreamError::Named(
+            "Error".into(),
+            "resolve 返回的不是 dict".into(),
+        ));
+    };
+    gw.guard_kind(&td, course)?;
+    gw.breaker_guard()?;
+    let file_ids = std::mem::take(&mut gw.file_ids);
+    let body = gw.chat_body(&td, question, model, &py_str(&ct), &file_ids);
+    let timeout = gw.timeout_sec(question);
+
+    let mut ans: Vec<String> = Vec::new();
+    let mut rsn: Vec<String> = Vec::new();
+    let mut tls = std::mem::take(&mut gw.tls);
+    reset_stream_events(&mut tls);
+    let up_result = {
+        let tls_ref = &mut tls;
+        let ans_ref = &mut ans;
+        let rsn_ref = &mut rsn;
+        gw.up
+            .chat_events_stream(&body, timeout, read_timeout, &mut |item| -> Result<
+                bool,
+                UpstreamError,
+            > {
+                match item {
+                    crate::gateway::upstreamclient::StreamItem::Idle => {
+                        on(crate::server::StreamSignal::Idle)
+                    }
+                    crate::gateway::upstreamclient::StreamItem::Event((kind, text)) => {
+                        let keep = match kind.as_str() {
+                            "answer" => {
+                                ans_ref.push(text.clone());
+                                on(crate::server::StreamSignal::Event((
+                                    "answer".into(),
+                                    PyVal::Str(text),
+                                )))?
+                            }
+                            "reasoning" => {
+                                rsn_ref.push(text.clone());
+                                on(crate::server::StreamSignal::Event((
+                                    "reasoning".into(),
+                                    PyVal::Str(text),
+                                )))?
+                            }
+                            "out_complete" => {
+                                if ans_ref.is_empty() && !text.trim().is_empty() {
+                                    ans_ref.push(text.clone());
+                                    on(crate::server::StreamSignal::Event((
+                                        "answer".into(),
+                                        PyVal::Str(text),
+                                    )))?
+                                } else {
+                                    note_stream_event(
+                                        tls_ref,
+                                        &PyVal::Str(kind.clone()),
+                                        &PyVal::Str(text),
+                                    )
+                                    .map_err(catalog_err)?;
+                                    true
+                                }
+                            }
+                            other => {
+                                note_stream_event(
+                                    tls_ref,
+                                    &PyVal::Str(other.to_owned()),
+                                    &PyVal::Str(text),
+                                )
+                                .map_err(catalog_err)?;
+                                true
+                            }
+                        };
+                        Ok(keep)
+                    }
+                }
+            })
+    };
+    match up_result {
+        Ok(()) => breaker_ok(&mut gw.breaker),
+        Err(e) => {
+            gw.tls = tls;
+            gw.note_failure(&e, question);
+            return Err(e);
+        }
+    }
+    let evs = take_stream_events(&mut tls);
+    let mut ex = PyDict::new();
+    ex.set("reasoning", PyVal::Str(rsn.join("")));
+    ex.set("course", PyVal::Str(course.to_owned()));
+    ex.set("model", PyVal::Str(model.to_owned()));
+    ex.set("stream", PyVal::Bool(true));
+    let mut ev_list: Vec<PyVal> = Vec::new();
+    let mut pairs: Vec<(String, String)> = Vec::new();
+    for ev in &evs {
+        if let PyVal::List(pair) = ev
+            && pair.len() == 2
+        {
+            let k = py_str(&pair[0]);
+            let t = py_str(&pair[1]);
+            let mut d0 = PyDict::new();
+            d0.set("kind", PyVal::Str(k.clone()));
+            d0.set("text", PyVal::Str(t.clone()));
+            ev_list.push(PyVal::Dict(d0));
+            pairs.push((k, t));
+        }
+    }
+    ex.set("events", PyVal::List(ev_list.clone()));
+    let joined = ans.join("");
+    gw.trace("answer", &joined, Some(&ex));
+    let has_err = evs.iter().any(|ev| {
+        ev.as_list()
+            .and_then(|p| p.first())
+            .map(|v| py_str(v).to_lowercase().contains("error"))
+            .unwrap_or(false)
+    });
+    if !evs.is_empty() && (joined.trim().is_empty() || has_err) {
+        eprintln!(
+            "[polymas-openai] ⚠ 上游非答复事件：{}",
+            fmt_stream_events(&pairs)
+        );
+    }
+    gw.tls = tls;
+    let sentinel = ev_list
+        .iter()
+        .map(|d| match d {
+            PyVal::Dict(dd) => PyVal::List(vec![
+                dd.get("kind").cloned().unwrap_or(PyVal::None),
+                dd.get("text").cloned().unwrap_or(PyVal::None),
+            ]),
+            _ => PyVal::None,
+        })
+        .collect();
+    let _ = on(crate::server::StreamSignal::Event((
+        "__events__".into(),
+        PyVal::List(sentinel),
+    )))?;
+    Ok(())
+}
+
 // ── 接口实现（handler / chat / stream 消费）────────────────────────────
 
 impl crate::server::ChatGateway for TsGateway {
@@ -759,5 +910,15 @@ impl StreamGateway for TsGateway {
         model: &str,
     ) -> Result<Vec<StreamEvent>, UpstreamError> {
         TsGateway::ask_stream(self, course, question, model)
+    }
+    fn ask_stream_cb(
+        &mut self,
+        course: &str,
+        question: &str,
+        model: &str,
+        read_timeout: i64,
+        on: &mut dyn FnMut(crate::server::StreamSignal) -> Result<bool, UpstreamError>,
+    ) -> Result<(), UpstreamError> {
+        ask_stream_cb(self, course, question, model, read_timeout, on)
     }
 }

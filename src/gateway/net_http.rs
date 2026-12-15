@@ -11,7 +11,9 @@ use std::time::Duration;
 
 use reqwest::blocking::Client;
 
-use super::upstreamclient::{Net, NetResponse, NetStreamResponse, UpstreamError};
+use super::upstreamclient::{
+    Net, NetResponse, NetStreamResponse, StreamReader, StreamStart, UpstreamError,
+};
 use crate::upstream::headers::HeaderList;
 use crate::upstream::http::PostRequest;
 
@@ -48,6 +50,25 @@ impl HttpNet {
             .build()
             .map_err(|e| format!("reqwest client: {e}"))?;
         Ok(Self { client })
+    }
+}
+
+struct HttpReader {
+    resp: reqwest::blocking::Response,
+}
+
+impl StreamReader for HttpReader {
+    fn next_chunk(&mut self) -> Result<Option<Vec<u8>>, UpstreamError> {
+        use std::io::Read;
+        let mut buf = [0u8; 8192];
+        match self.resp.read(&mut buf) {
+            Ok(0) => Ok(None),
+            Ok(n) => Ok(Some(buf[..n].to_vec())),
+            Err(e) if e.kind() == std::io::ErrorKind::TimedOut => {
+                Err(UpstreamError::Timeout(e.to_string()))
+            }
+            Err(e) => Err(UpstreamError::Transport(e.to_string())),
+        }
     }
 }
 
@@ -98,6 +119,35 @@ impl Net for HttpNet {
             status: r.status,
             headers: r.headers,
             chunks: vec![r.body],
+        })
+    }
+
+    fn stream_reader(
+        &mut self,
+        req: &PostRequest,
+        read_timeout: i64,
+    ) -> Result<StreamStart, UpstreamError> {
+        // ⚠️ 流式**不能**用总超时（长回答会被砍）。
+        // ⚠️ reqwest 0.12 的 **blocking** ClientBuilder 没有 read_timeout ⇒ 无法在上游
+        //    静默时主动醒来发 keepalive（Idle 目前只有判据桩会发）。见 docs §9.5.75。
+        let _ = read_timeout;
+        let client = Client::builder()
+            .build()
+            .map_err(|e| UpstreamError::Transport(e.to_string()))?;
+        let mut rb = client.post(&req.url);
+        for (k, v) in &req.headers {
+            rb = rb.header(k.as_str(), v.as_str());
+        }
+        if let Some(body) = &req.body {
+            rb = rb.body(body.clone());
+        }
+        let resp = rb.send().map_err(map_err)?;
+        let status = resp.status().as_u16() as i64;
+        let headers = headers_of(&resp);
+        Ok(StreamStart {
+            status,
+            headers,
+            reader: Box::new(HttpReader { resp }),
         })
     }
 }
