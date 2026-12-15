@@ -47,6 +47,10 @@ fn taught_skeleton_uses_official_types() {
     for t in ["string", "number", "boolean", "object", "array", "null"] {
         assert!(s.contains(t), "缺少类型 {t}：{s}");
     }
+    assert!(
+        s.contains("argument key=\"参数名\" type=\"类型\""),
+        "参数说明必须写「type=类型」而不是一律 string：{s}"
+    );
     assert!(s.contains("`index` 从 1 递增"), "{s}");
 }
 
@@ -81,6 +85,31 @@ fn official_sample_parses_with_correct_types() {
         cs[0].1, r#"{"code": "print(1)", "opts": {"a": 1}, "n": 5}"#,
         "类型没按 type 还原：{}",
         cs[0].1
+    );
+}
+
+/// `type` 与 schema 冲突且值不是 JSON ⇒ 必须拦截（不许派发半坏参数）
+#[test]
+fn typed_value_not_json_is_blocked() {
+    let text = concat!(
+        "<|open|>tools<|sep|>",
+        "<|open|>call tool=\"python\" index=\"1\"<|sep|>",
+        "<|open|>argument key=\"code\" type=\"string\"<|sep|>x<|close|>argument<|sep|>",
+        "<|open|>argument key=\"n\" type=\"number\"<|sep|>不是数字<|close|>argument<|sep|>",
+        "<|close|>call<|sep|>",
+        "<|close|>tools<|sep|>",
+    );
+    let tools = py_loads(tools()).expect("tools");
+    let specs = tool_specs(&tools);
+    let mut diag = Diag::new();
+    let got = extract_native_calls(text, &["python".to_owned()], &specs, &mut diag);
+    assert!(got.calls.is_empty(), "不该派发：{:?}", got.calls);
+    assert!(
+        got.blocked
+            .iter()
+            .any(|b| b.reason == "native_bad_typed_value"),
+        "{:?}",
+        got.blocked
     );
 }
 
