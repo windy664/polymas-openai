@@ -305,7 +305,7 @@ pub fn breaker_error_msg(s: &BreakerState) -> String {
     format!(
         "上游暂时不可用（连续失败 {} 次 / 超时 {} 次，{}s 内不再重试）。\
          这是 polymas 侧的网络/服务问题，不是请求本身的问题；\
-         稍等一会儿再试，或先用 aixueban 那个网关。",
+         请稍后再试。",
         s.up_fails, s.up_timeouts, BREAKER_COOLDOWN as i64
     )
 }

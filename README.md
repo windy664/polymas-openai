@@ -1,6 +1,6 @@
 # polymas-openai（Rust）
 
-智慧树课程 AI 学伴的 OpenAI 兼容网关。**2026-12-15 起仓库只有 Rust**；
+课程 AI 学伴的 OpenAI 兼容网关。**2026-12-15 起仓库只有 Rust**；
 TS 实现完整归档在 `refactor/ts` 分支（含 2026-12 的 degeneration 修复）。
 
 ## 构建 / 运行

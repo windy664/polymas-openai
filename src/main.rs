@@ -12,7 +12,8 @@ use polymas::gateway::gateway::{TsGateway, TsGatewayOptions};
 use polymas::gateway::net_http::HttpNet;
 use polymas::gateway::runtime::TraceIo;
 use polymas::gateway::upstreamclient::{Net, UpstreamClient};
-use polymas::protocol::pyjson::{PyDict, PyNum, PyVal, py_dumps, py_truthy};
+use polymas::log::write::{LogCtx, incoming as log_incoming_write, request as log_request_write};
+use polymas::protocol::pyjson::{PyDict, PyNum, PyVal, py_truthy};
 use polymas::server::chat::{ChatDeps, handle_chat_non_stream};
 use polymas::server::handler::{Deps, Freshness, env_int};
 use polymas::server::handler::{
@@ -34,6 +35,7 @@ use polymas::upstream::refresh::{
     sidecar_fetch_cmd, sidecar_output_cookies, sidecar_trigger_cmd, trigger_output_ok,
 };
 use std::cell::RefCell;
+use std::collections::HashMap;
 
 /// 真实 trace 目录（`POLYMAS_TRACE_DIR` 才会用到）。
 struct RealTraceIo;
@@ -171,12 +173,42 @@ impl ChatDeps for MainDeps {
         ns.to_string()
     }
     fn log_request(&self, fields: &PyDict) {
-        eprintln!(
-            "[polymas-rs] {}",
-            py_dumps(&PyVal::Dict(fields.clone())).unwrap_or_default()
-        );
+        let env: HashMap<String, String> = self
+            .env
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        let now = Self::stamp_now();
+        let stamp = polymas::server::chat::now_stamp(now);
+        let hms = &stamp[11..];
+        let ctx = LogCtx {
+            env: &env,
+            now,
+            hms,
+        };
+        let mut sink = |l: &str| eprintln!("{l}");
+        if let Err(e) = log_request_write(&ctx, Some(fields), Some(&mut sink)) {
+            eprintln!("[polymas-rs] 日志格式化失败：{e}");
+        }
     }
-    fn log_incoming(&self, _req: &PyVal, _agent: i64) {}
+    fn log_incoming(&self, req: &PyVal, agent: i64) {
+        let env: HashMap<String, String> = self
+            .env
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        let now = Self::stamp_now();
+        let stamp = polymas::server::chat::now_stamp(now);
+        let hms = &stamp[11..];
+        let mut ex = PyDict::new();
+        ex.set("agent", PyVal::Num(PyNum::new(agent.to_string())));
+        let ctx = LogCtx {
+            env: &env,
+            now,
+            hms,
+        };
+        log_incoming_write(&ctx, Some(req), Some(&ex));
+    }
     fn speed_record(
         &self,
         model: &str,
