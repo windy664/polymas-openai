@@ -8,7 +8,7 @@ pub mod desc;
 pub mod family;
 pub mod history;
 pub mod instructions;
-pub mod kimixtml;
+pub use crate::models::kimi_xtml as kimixtml;
 pub mod oldproto;
 pub mod retry;
 pub mod schema;

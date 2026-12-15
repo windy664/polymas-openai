@@ -143,9 +143,25 @@ pub fn build_multipart(boundary: &str, fields: &[(String, String)], file: &Uploa
 }
 
 /// 解析上传响应（dict）。
+///
+/// ⚠️ 平台真实响应是**信封**：`{code,msg,success,data:{fileId,…}}`（2026-12-15 抓包确认）；
+/// 也保留扁平形态（`{fileId,…}`）以兼容旧实现/判据。
 pub fn parse_upload_response(v: &PyVal) -> Result<UploadResult, UploadError> {
-    let PyVal::Dict(d) = v else {
+    let PyVal::Dict(top) = v else {
         return Err(UploadError::BadResponse("不是 dict".to_owned()));
+    };
+    if let Some(PyVal::Bool(false)) = top.get("success") {
+        let msg = field_str(top, "msg").unwrap_or_else(|| "未知错误".to_owned());
+        return Err(UploadError::BadResponse(format!("上传被拒：{msg}")));
+    }
+    let flat = top.get("fileId").is_some() || top.get("bizId").is_some();
+    let d = if flat {
+        top
+    } else {
+        match top.get("data") {
+            Some(PyVal::Dict(inner)) => inner,
+            _ => top,
+        }
     };
     let file_id = field_str(d, "fileId");
     let biz_id = field_str(d, "bizId");

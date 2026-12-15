@@ -346,3 +346,21 @@ fn file_ids_land_in_metadata_metadata_file_ids() {
         &vec![PyVal::Str("F1".to_owned()), PyVal::Str("F2".to_owned())]
     );
 }
+
+/// 平台真实响应的信封形态（2026-12-15 抓包：cloudapi 的 data 包一层）
+#[test]
+fn parses_platform_envelope() {
+    let full = parse_upload_response(&load(
+        r#"{"code":200,"success":true,"msg":null,"data":{"fileId":"5jDQQ2czIE","fileName":"image.png","suffix":"png","size":"168","ossUrl":"https://x/y.png"}}"#,
+    ))
+    .unwrap();
+    assert_eq!(full.file_id, "5jDQQ2czIE");
+    assert_eq!(full.file_name.as_deref(), Some("image.png"));
+    assert_eq!(full.oss_url.as_deref(), Some("https://x/y.png"));
+    // 被拒：success=false ⇒ 必须响亮失败（不许静默成空数组）
+    let e = parse_upload_response(&load(
+        r#"{"code":500,"success":false,"msg":"文件太大","data":null}"#,
+    ))
+    .unwrap_err();
+    assert!(e.to_string().contains("文件太大"), "{e}");
+}

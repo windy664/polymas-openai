@@ -915,71 +915,63 @@
   },
   {
    "label": "fm-deepseek-prefix",
-   "file": "src/prompt/family.rs",
-   "old": "if c.contains(\"deepseek\") {",
-   "new": "if c.starts_with(\"deepseek\") {",
+   "file": "src/models/deepseek.rs",
+   "old": "c.contains(\"deepseek\")",
+   "new": "c.starts_with(\"deepseek\")",
    "why": "包含退化成前缀 ⇒ xdeepseekx 这类带前后缀的型号漏判",
    "test": "prompt_family_vectors"
   },
   {
    "label": "fm-kimi-k2",
-   "file": "src/prompt/family.rs",
-   "old": "if c.starts_with(\"kimi-k3\") {",
-   "new": "if c.starts_with(\"kimi-k2\") {",
+   "file": "src/models/kimi.rs",
+   "old": "c.starts_with(\"kimi-k3\")",
+   "new": "c.starts_with(\"kimi-k2\")",
    "why": "kimi 家族认错代际 ⇒ k3 掉回空家族（XTML 教学不触发）",
    "test": "prompt_family_vectors"
   },
   {
    "label": "fm-glm-contains",
-   "file": "src/prompt/family.rs",
-   "old": "if c.starts_with(\"glm-5\") {",
-   "new": "if c.contains(\"glm-5\") {",
+   "file": "src/models/glm.rs",
+   "old": "c.starts_with(\"glm-5\")",
+   "new": "c.contains(\"glm-5\")",
    "why": "前缀退化成包含 ⇒ 带前导空格的型号被误判成 glm",
    "test": "prompt_family_vectors"
   },
   {
    "label": "fm-qwen37",
-   "file": "src/prompt/family.rs",
-   "old": "if c.starts_with(\"qwen3.8\") {",
-   "new": "if c.starts_with(\"qwen3.7\") {",
+   "file": "src/models/qwen.rs",
+   "old": "c.starts_with(\"qwen3.8\")",
+   "new": "c.starts_with(\"qwen3.7\")",
    "why": "qwen 家族认错版本 ⇒ qwen3.8 漏判",
    "test": "prompt_family_vectors"
   },
   {
    "label": "fm-hist-prose",
-   "file": "src/prompt/family.rs",
-   "old": "ProtoFamily::Deepseek => HistCallFmt::Dsml,",
-   "new": "ProtoFamily::Deepseek => HistCallFmt::Prose,",
+   "file": "src/models/deepseek.rs",
+   "old": "HistCallFmt::Dsml",
+   "new": "HistCallFmt::Prose",
    "why": "deepseek 历史退回散文 ⇒「教的」与「示范的」两套打架",
    "test": "prompt_family_vectors"
   },
   {
    "label": "fm-native-deepseek",
    "file": "src/prompt/family.rs",
-   "old": "family == ProtoFamily::Kimi",
-   "new": "family == ProtoFamily::Deepseek",
+   "old": "crate::models::profile(family).native_history()",
+   "new": "true",
    "why": "原生历史登记错家族 ⇒ kimi 不走原生、deepseek 误走",
    "test": "prompt_family_vectors"
   },
   {
-   "label": "fm-empty-some",
-   "file": "src/prompt/family.rs",
-   "old": "        _ => None,\n    }\n}",
-   "new": "        _ => Some(String::new()),\n    }\n}",
-   "why": "没依据的家族也返回空骨架 ⇒ 调用方不再退回 <tool> 骨架",
-   "test": "prompt_family_vectors"
-  },
-  {
    "label": "fm-kimi-teach-ignored",
-   "file": "src/prompt/family.rs",
-   "old": "ProtoFamily::Kimi if kimi_xtml_teach => {",
-   "new": "ProtoFamily::Kimi => {",
+   "file": "src/models/kimi.rs",
+   "old": "if !kimi_xtml_teach {",
+   "new": "if false {",
    "why": "无视教学开关 ⇒ 默认 off 时也把 XTML 发给上游",
    "test": "prompt_family_vectors"
   },
   {
    "label": "fm-dsml-flag-flip",
-   "file": "src/prompt/family.rs",
+   "file": "src/models/deepseek.rs",
    "old": "s.push_str(if is_str { \"true\" } else { \"false\" });",
    "new": "s.push_str(if is_str { \"false\" } else { \"true\" });",
    "why": "DSML 参数的 string 标记反了 ⇒ 字符串参数被当 JSON 字面量",
@@ -987,7 +979,7 @@
   },
   {
    "label": "fm-calls-space",
-   "file": "src/prompt/family.rs",
+   "file": "src/models/deepseek.rs",
    "old": "const D_CALLS_OPEN: &str = concat!(\"<\\u{ff5c}DSML\\u{ff5c}\", \" calls>\\n\");",
    "new": "const D_CALLS_OPEN: &str = concat!(\"<\\u{ff5c}DSML\\u{ff5c}\", \"calls>\\n\");",
    "why": "块名少前导空格（官方是 \" calls\"）⇒ 信封与官方形状不一致",
@@ -995,17 +987,17 @@
   },
   {
    "label": "fm-where-dropped",
-   "file": "src/prompt/family.rs",
-   "old": "let tail = format!(\"· 工具名换成{where_word}清单里的真实工具名。\\n{COMMON_TAIL}\");",
-   "new": "let tail = format!(\"· 工具名换成清单里的真实工具名。\\n{COMMON_TAIL}\");",
+   "file": "src/models/mod.rs",
+   "old": "format!(\"· 工具名换成{where_word}清单里的真实工具名。\\n{COMMON_TAIL}\")",
+   "new": "format!(\"· 工具名换成清单里的真实工具名。\\n{COMMON_TAIL}\")",
    "why": "方向词丢失 ⇒ 模型不知道清单在上面还是下面",
    "test": "prompt_family_vectors"
   },
   {
    "label": "fm-qwen-value",
-   "file": "src/prompt/family.rs",
-   "old": "push_qwen_param(&mut s, \"参数名\", \"值\");",
-   "new": "push_qwen_param(&mut s, \"参数名\", \"值2\");",
+   "file": "src/models/qwen.rs",
+   "old": "push_param(&mut s, \"参数名\", \"值\");",
+   "new": "push_param(&mut s, \"参数名\", \"值2\");",
    "why": "qwen 示例值被改 ⇒ 骨架与官方 chat_template 示范不一致",
    "test": "prompt_family_vectors"
   },
@@ -1723,7 +1715,7 @@
   },
   {
    "label": "kx-open-const",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "pub const XTML_OPEN: &str = \"<|open|>\";",
    "new": "pub const XTML_OPEN: &str = \"<|OPEN|>\";",
    "why": "开标签常量大小写漂移 ⇒ 所有信封形状错",
@@ -1731,7 +1723,7 @@
   },
   {
    "label": "kx-eom",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "pub const XTML_EOM: &str = \"<|end_of_msg|>\";",
    "new": "pub const XTML_EOM: &str = \"<|end_of_message|>\";",
    "why": "消息结束符写错 ⇒ 上游不认消息边界",
@@ -1739,7 +1731,7 @@
   },
   {
    "label": "kx-deep-sort-off",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            keys.sort();",
    "new": "            let _ = &keys;",
    "why": "键不排序 ⇒ deep_sort_dict 失效（仍是插入序）",
@@ -1747,7 +1739,7 @@
   },
   {
    "label": "kx-deep-sort-rec",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "                    out.set(k.clone(), deep_sort_value(v));",
    "new": "                    out.set(k.clone(), v.clone());",
    "why": "只排顶层不递归 ⇒ 嵌套对象还是乱序",
@@ -1755,7 +1747,7 @@
   },
   {
    "label": "kx-json-compact-dumps",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "    py_dumps_compact(v).unwrap_or_default()",
    "new": "    py_dumps(v).unwrap_or_default()",
    "why": "用了默认分隔符（\", \" / \": \"）⇒ 与官方 compact 差字节",
@@ -1763,7 +1755,7 @@
   },
   {
    "label": "kx-tool-declare-nonempty",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "    if arr.is_empty() {\n        return None;\n    }",
    "new": "    if false {\n        return None;\n    }",
    "why": "空 tools 也输出 tool-declare 块 ⇒ 多出一条系统消息",
@@ -1771,7 +1763,7 @@
   },
   {
    "label": "kx-tool-declare-sort",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "json_compact(&deep_sort_value(tools))",
    "new": "json_compact(tools)",
    "why": "工具声明不按键排序 ⇒ 官方 JSONSchema 形状漂移",
@@ -1779,7 +1771,7 @@
   },
   {
    "label": "kx-escape-order",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "    v.replace('&', \"&amp;\").replace('\"', \"&quot;\")",
    "new": "    v.replace('\"', \"&quot;\").replace('&', \"&amp;\")",
    "why": "转义顺序反了 ⇒ &quot; 里的 & 被二次转义",
@@ -1787,7 +1779,7 @@
   },
   {
    "label": "kx-open-tag-escape",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        s.push_str(&escape_attr_value(v));",
    "new": "        s.push_str(v);",
    "why": "属性值不转义 ⇒ 含引号的属性破坏标签",
@@ -1795,7 +1787,7 @@
   },
   {
    "label": "kx-close-sep",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "    format!(\"{XTML_CLOSE}{tag}{XTML_SEP}\")",
    "new": "    format!(\"{XTML_CLOSE}{tag}\")",
    "why": "闭合标签缺 SEP ⇒ 官方格式不认",
@@ -1803,7 +1795,7 @@
   },
   {
    "label": "kx-system-note-type",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "    message_block(&[(\"role\", \"system\")], text)",
    "new": "    message_block(&[(\"role\", \"system\"), (\"type\", \"tool-declare\")], text)",
    "why": "省略提示自造 type 属性 ⇒ 与官方 system 形状不一致",
@@ -1811,7 +1803,7 @@
   },
   {
    "label": "kx-type-none",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        PyVal::None => \"null\",",
    "new": "        PyVal::None => \"object\",",
    "why": "null 参数类型写成 object ⇒ 上游解析类型错",
@@ -1819,7 +1811,7 @@
   },
   {
    "label": "kx-type-dict",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        PyVal::Dict(_) => \"object\",",
    "new": "        PyVal::Dict(_) => \"array\",",
    "why": "object 类型写成 array",
@@ -1827,7 +1819,7 @@
   },
   {
    "label": "kx-value-string",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        PyVal::Str(s) => s.clone(),",
    "new": "        PyVal::Str(s) => format!(\"\\\"{s}\\\"\"),",
    "why": "字符串参数被加了引号 ⇒ 值不再原样",
@@ -1835,7 +1827,7 @@
   },
   {
    "label": "kx-message-eom",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        close_tag(\"message\"),\n        XTML_EOM",
    "new": "        close_tag(\"message\"),\n        \"\"",
    "why": "message 块缺 EOM ⇒ 消息边界丢失",
@@ -1843,7 +1835,7 @@
   },
   {
    "label": "kx2-number-lower-e",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "if matches!(self.cur(), Some('e' | 'E')) {",
    "new": "if matches!(self.cur(), Some('E')) {",
    "why": "只认大写 E ⇒ 1e2 解析失败",
@@ -1851,7 +1843,7 @@
   },
   {
    "label": "kx2-number-dot",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        if self.cur() == Some('.') {\n            self.i += 1;\n            if digits(self, self.i) != Some(true) {\n                return self.fail();\n            }",
    "new": "        if self.cur() == Some('.') {\n            self.i += 1;",
    "why": "小数点后允许没有数字 ⇒ 1. 被当合法数字",
@@ -1859,7 +1851,7 @@
   },
   {
    "label": "kx2-surrogate",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "                                let cp = 0x10000 + ((cu - 0xd800) << 10) + (cu2 - 0xdc00);",
    "new": "                                let cp = cu;",
    "why": "代理对不合并 ⇒ emoji 变替换字符",
@@ -1867,7 +1859,7 @@
   },
   {
    "label": "kx2-raw-literal",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            None => s[v_start..v_end].to_owned(),",
    "new": "            None => String::new(),",
    "why": "非字符串值不再保留原始 JSON 字面量（1e2 / [1, 2] 全变空）",
@@ -1875,7 +1867,7 @@
   },
   {
    "label": "kx2-string-quoted",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            Some(d) => d,",
    "new": "            Some(d) => format!(\"\\\"{d}\\\"\"),",
    "why": "字符串值被重新加引号 ⇒ 解码后的文本没被用",
@@ -1883,7 +1875,7 @@
   },
   {
    "label": "kx2-parse-comma",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        if c == Some('}') {\n            break;\n        }\n        if c == Some(',') {\n            continue;\n        }\n        return Err(ArgParseError);",
    "new": "        if c == Some('}') {\n            break;\n        }\n        if c == Some(',') {\n            break;\n        }\n        return Err(ArgParseError);",
    "why": "遇到逗号就停 ⇒ 第二个参数起全丢",
@@ -1891,7 +1883,7 @@
   },
   {
    "label": "kx2-norm-empty",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        PyVal::Str(s) => {\n            if s.is_empty() {",
    "new": "        PyVal::Str(s) => {\n            if false && s.is_empty() {",
    "why": "空字符串参数不再视为「无参数」⇒ 退成 <json> 块",
@@ -1899,7 +1891,7 @@
   },
   {
    "label": "kx2-norm-jsonblock",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "                    json_block: Some(s.clone()),",
    "new": "                    json_block: None,",
    "why": "解析失败时不再整块保留原文 ⇒ 参数被静默吞掉",
@@ -1907,7 +1899,7 @@
   },
   {
    "label": "kx2-norm-dict-type",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": ".map(|(k, v)| (k.clone(), xtml_type(v).to_owned(), xtml_value(v)))",
    "new": ".map(|(k, v)| (k.clone(), \"string\".to_owned(), xtml_value(v)))",
    "why": "dict 参数类型全写成 string ⇒ 上游按字符串解析数字/布尔",
@@ -1915,7 +1907,7 @@
   },
   {
    "label": "kx2-id-position",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        position += 1; // ⚠️ 官方：每个条目都推进位置（没有 id 的也算）",
    "new": "        position += 2; // ⚠️ 官方：每个条目都推进位置（没有 id 的也算）",
    "why": "位置步长写成 2 ⇒ tool 消息排序位置全错",
@@ -1923,7 +1915,7 @@
   },
   {
    "label": "kx2-id-name-source",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        let name_v = match d.get(\"function\") {\n            Some(PyVal::Dict(f)) => f.get(\"name\"),\n            _ => d.get(\"name\"),\n        };",
    "new": "        let name_v = d.get(\"name\");",
    "why": "不再从 function.name 取名字 ⇒ OpenAI 形状的工具名全丢",
@@ -1931,7 +1923,7 @@
   },
   {
    "label": "kx2-id-dup",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        if idx.contains_key(&key) {\n            continue;\n        }",
    "new": "        if false && idx.contains_key(&key) {\n            continue;\n        }",
    "why": "重复 id 不再取首次 ⇒ 后一个覆盖前一个",
@@ -1939,7 +1931,7 @@
   },
   {
    "label": "kx2-reorder-sort",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        run.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));",
    "new": "        run.sort_by(|a, b| b.0.cmp(&a.0));",
    "why": "排序反了 ⇒ tool 结果顺序与 tool_calls 相反",
@@ -1947,7 +1939,7 @@
   },
   {
    "label": "kx2-reorder-unresolved",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        if unresolved {",
    "new": "        if false && unresolved {",
    "why": "匹配不全也照常重排 ⇒ 官方要求整段原样不动",
@@ -1955,7 +1947,7 @@
   },
   {
    "label": "kx2-tools-jsonblock",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "                s.push_str(&append_text(&j));",
    "new": "                s.push_str(&append_text(&j[..0]));",
    "why": "<json> 块正文被清空 ⇒ 解析失败的参数原文丢了",
@@ -1963,7 +1955,7 @@
   },
   {
    "label": "kx2-tools-index",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            &[(\"tool\", &c.name), (\"index\", &index.to_string())],",
    "new": "            &[(\"tool\", &c.name), (\"index\", \"1\")],",
    "why": "index 恒为 1 ⇒ 多调用时上游分不清哪个结果属于哪个",
@@ -1971,7 +1963,7 @@
   },
   {
    "label": "kx3-lastuser",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        if i as i64 == last_user {\n            continue;\n        }",
    "new": "        if false && i as i64 == last_user {\n            continue;\n        }",
    "why": "quest（最后一条 user）也进历史",
@@ -1979,7 +1971,7 @@
   },
   {
    "label": "kx3-notdict",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        if !matches!(m, PyVal::Dict(_)) {\n            diag.set_str(\"kimi_hist_fallback\", \"message_not_dict\");\n            return Ok(None);\n        }",
    "new": "        if !matches!(m, PyVal::Dict(_)) {\n            diag.set_str(\"kimi_hist_fallback\", \"message_not_dict\");\n        }",
    "why": "非 dict 消息不再当场回落 ⇒ 落成 unknown_role",
@@ -1987,7 +1979,7 @@
   },
   {
    "label": "kx3-sysfilter",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        if (role == \"system\" || role == \"developer\") && !forward_system {",
    "new": "        if (role == \"system\" || role == \"developer\") && forward_system {",
    "why": "system 过滤条件反了 ⇒ 该跳的反而不跳",
@@ -1995,7 +1987,7 @@
   },
   {
    "label": "kx3-decl-diag",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "    if decl.is_some() {\n        diag.set_int(\"kimi_tool_declare\", 1);\n    }",
    "new": "    if false {\n        diag.set_int(\"kimi_tool_declare\", 1);\n    }",
    "why": "工具声明不再留痕",
@@ -2003,7 +1995,7 @@
   },
   {
    "label": "kx3-empty-return",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        return Ok(Some(match decl {\n            Some(d) => vec![d],\n            None => Vec::new(),\n        }));",
    "new": "        return Ok(Some(Vec::new()));",
    "why": "空历史丢了工具声明块",
@@ -2011,7 +2003,7 @@
   },
   {
    "label": "kx3-aligned",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "    diag.set_int(\"kimi_hist_aligned\", norm.aligned);",
    "new": "    diag.set_int(\"kimi_hist_aligned\", norm.msgs.len());",
    "why": "对齐计数写成消息条数",
@@ -2019,7 +2011,7 @@
   },
   {
    "label": "kx3-system-tools",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            if role == \"system\" && m.get(\"tools\").is_some_and(py_truthy) {",
    "new": "            if false && role == \"system\" && m.get(\"tools\").is_some_and(py_truthy) {",
    "why": "system 带 tools 不再回落",
@@ -2027,7 +2019,7 @@
   },
   {
    "label": "kx3-reasoning",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            let reasoning: Option<&PyVal> = if rc.is_some_and(py_truthy) { rc } else { r2 };",
    "new": "            let reasoning: Option<&PyVal> = { r2 };",
    "why": "reasoning_content 不再优先",
@@ -2035,7 +2027,7 @@
   },
   {
    "label": "kx3-think-text",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "                let s = py_str(r);",
    "new": "                let s = String::new();",
    "why": "think 文本被清空",
@@ -2043,7 +2035,7 @@
   },
   {
    "label": "kx3-convert",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "                let cv = convert_content_blocks(&body, allowed, specs);",
    "new": "                let cv = convert_content_blocks(\"\", allowed, specs);",
    "why": "历史正文里的协议块不再转换（正文也丢了）",
@@ -2051,7 +2043,7 @@
   },
   {
    "label": "kx3-broken",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "                if cv.broken {\n                    broken += 1;\n                }",
    "new": "                if false && cv.broken {\n                    broken += 1;\n                }",
    "why": "坏块计数丢失",
@@ -2059,7 +2051,7 @@
   },
   {
    "label": "kx3-tool-explicit",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            let mut tool_name: Option<PyVal> = if m_has(mv, \"tool\") {\n                m_get(mv, \"tool\")\n            } else {\n                m_get(mv, \"name\")\n            };",
    "new": "            let mut tool_name: Option<PyVal> = if m_has(mv, \"name\") {\n                m_get(mv, \"name\")\n            } else {\n                m_get(mv, \"tool\")\n            };",
    "why": "tool 属性不再优先（name 抢占）",
@@ -2067,7 +2059,7 @@
   },
   {
    "label": "kx3-tool-fallback",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "                && tool_index <= tcs.len()",
    "new": "                && tool_index < 1",
    "why": "tool 名字不再从 last_tool_calls 回退",
@@ -2075,7 +2067,7 @@
   },
   {
    "label": "kx3-tool-index",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            let idx_s = tool_index.to_string();",
    "new": "            let idx_s = \"1\".to_owned();",
    "why": "tool 序号恒为 1",
@@ -2083,7 +2075,7 @@
   },
   {
    "label": "kx3-struct",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            let mut calls = match structured_calls(m) {",
    "new": "            let mut calls = match Ok::<Vec<RenderCall>, &'static str>(Vec::new()) {",
    "why": "结构化工具调用全丢",
@@ -2091,7 +2083,7 @@
   },
   {
    "label": "kx3-call-count",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            call_count += calls.len();",
    "new": "            call_count += calls.len() + 1;",
    "why": "调用计数多记一个",
@@ -2099,7 +2091,7 @@
   },
   {
    "label": "kx3-throw-prop",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            s.push_str(&render_tools_block(&calls)?);",
    "new": "            s.push_str(&render_tools_block(&calls).unwrap_or_default());",
    "why": "参数类型错误被吞 ⇒ 该抛不抛",
@@ -2107,7 +2099,7 @@
   },
   {
    "label": "kx3-reset-index",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            tool_index = 0;\n            let mut attrs",
    "new": "            let _ = tool_index;\n            let mut attrs",
    "why": "每个 assistant 不再重置 tool 序号",
@@ -2115,7 +2107,7 @@
   },
   {
    "label": "kx3-eom",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            s.push_str(XTML_EOM);\n            blocks.push(s);",
    "new": "            blocks.push(s);",
    "why": "assistant 块缺 end_of_msg",
@@ -2123,7 +2115,7 @@
   },
   {
    "label": "kx3-name-attr",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "            if let Some(nm) = m.get(\"name\")\n                && py_truthy(nm)\n            {\n                attrs.push((\"name\", py_str(nm)));\n            }\n            let c = match content_text(m) {",
    "new": "            let c = match content_text(m) {",
    "why": "user/system 的 name 属性丢失",
@@ -2131,7 +2123,7 @@
   },
   {
    "label": "kx3-unknown-role",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        diag.set_str(\"kimi_hist_fallback\", &format!(\"unknown_role:{role}\"));",
    "new": "        diag.set_str(\"kimi_hist_fallback\", \"unknown_role\");",
    "why": "未知角色不再带出角色名",
@@ -2139,7 +2131,7 @@
   },
   {
    "label": "kx3-blocks-count",
-   "file": "src/prompt/kimixtml.rs",
+   "file": "src/models/kimi_xtml.rs",
    "old": "        blocks.len() - usize::from(decl.is_some()),",
    "new": "        blocks.len(),",
    "why": "消息块数把工具声明块也算进去",
@@ -6576,6 +6568,22 @@
    "new": "                        \"error\" => {}",
    "why": "error 事件被吞",
    "test": "kg_vectors"
+  },
+  {
+   "label": "up-envelope",
+   "file": "src/upload/mod.rs",
+   "old": "    let flat = top.get(\"fileId\").is_some() || top.get(\"bizId\").is_some();",
+   "new": "    let flat = true;",
+   "why": "不再拆平台信封（data.fileId 读不到）",
+   "test": "upload_vectors"
+  },
+  {
+   "label": "up-reject-silent",
+   "file": "src/upload/mod.rs",
+   "old": "    if let Some(PyVal::Bool(false)) = top.get(\"success\") {",
+   "new": "    if false {",
+   "why": "success=false 被静默忽略",
+   "test": "upload_vectors"
   }
  ]
 }

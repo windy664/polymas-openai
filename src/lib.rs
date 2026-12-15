@@ -12,6 +12,7 @@ pub mod cli;
 pub mod config;
 pub mod gateway;
 pub mod log;
+pub mod models;
 pub mod openai;
 pub mod prompt;
 pub mod protocol;
