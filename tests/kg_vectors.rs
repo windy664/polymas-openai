@@ -1,4 +1,5 @@
 //! 判据：图谱课（mapCourse）纯函数/协议层（离线）。
+use base64::Engine as _;
 use std::cell::RefCell;
 
 use polymas::gateway::upstreamclient::{
@@ -9,13 +10,16 @@ use polymas::protocol::pyjson::{PyVal, py_loads, py_str};
 use polymas::upstream::config::UpstreamConfig;
 use polymas::upstream::http::PostRequest;
 use polymas::upstream::kg::{
-    assistant_body, assistant_conversation, assistant_stream, assistant_uid, kg_model_value,
+    KgRoute, assistant_body, assistant_conversation, assistant_stream, assistant_uid,
+    kg_model_value, kg_payload, kg_route, kg_stream_dify,
 };
+use polymas::upstream::kgcrypto::{SELF_TEST_BLOB_HEX, hex_decode};
 
 struct StubNet {
     get_body: Option<Vec<u8>>,
     chunks: Vec<Vec<u8>>,
     urls: RefCell<Vec<String>>,
+    reqs: RefCell<Vec<PostRequest>>,
 }
 
 impl Net for StubNet {
@@ -38,7 +42,13 @@ impl Net for StubNet {
     fn stream(&mut self, _r: &PostRequest) -> Result<NetStreamResponse, UpstreamError> {
         unreachable!()
     }
-    fn stream_reader(&mut self, _r: &PostRequest, _t: i64) -> Result<StreamStart, UpstreamError> {
+    fn stream_reader(&mut self, r: &PostRequest, _t: i64) -> Result<StreamStart, UpstreamError> {
+        self.reqs.borrow_mut().push(PostRequest {
+            url: r.url.clone(),
+            headers: r.headers.clone(),
+            body: r.body.clone(),
+            timeout: r.timeout,
+        });
         let chunks = std::mem::take(&mut self.chunks);
         struct R(std::vec::IntoIter<Vec<u8>>);
         impl StreamReader for R {
@@ -54,11 +64,16 @@ impl Net for StubNet {
     }
 }
 
+fn test_blob() -> String {
+    base64::engine::general_purpose::STANDARD.encode(hex_decode(SELF_TEST_BLOB_HEX).expect("hex"))
+}
+
 fn net(get_body: Option<&str>, chunks: &[&str]) -> StubNet {
     StubNet {
         get_body: get_body.map(|s| s.as_bytes().to_vec()),
         chunks: chunks.iter().map(|s| s.as_bytes().to_vec()).collect(),
         urls: RefCell::new(Vec::new()),
+        reqs: RefCell::new(Vec::new()),
     }
 }
 
@@ -151,4 +166,85 @@ fn stream_emits_text_until_end() {
     )
     .unwrap();
     assert_eq!(got, "你好");
+}
+
+#[test]
+fn route_defaults_to_dify_and_kg_codes_to_assistant() {
+    assert!(matches!(kg_route("").unwrap(), KgRoute::Dify));
+    match kg_route("kg-kimi").unwrap() {
+        KgRoute::Assistant(v) => assert_eq!(v, "KIMI"),
+        _ => panic!("应走 AI 学伴"),
+    }
+    assert!(kg_route("glm-5.3").is_err());
+}
+
+#[test]
+fn dify_payload_is_kg_qa_deepseek_r1() {
+    let p = kg_payload("M1", "S1", "问", "C9");
+    assert_eq!(py_str(p.get("taskName").unwrap()), "kg-qa-deepseek-R1");
+    assert_eq!(py_str(p.get("conversation_id").unwrap()), "C9");
+    let PyVal::Dict(inputs) = p.get("inputs").unwrap() else {
+        panic!("inputs")
+    };
+    let di = py_str(inputs.get("data_info").unwrap());
+    assert!(di.contains("\"map_uid\": \"M1\""), "{di}");
+    assert!(di.contains("\"top_k\": 5"));
+}
+
+#[test]
+fn dify_stream_parses_events_and_returns_conversation() {
+    let cfg = UpstreamConfig::default();
+    let mut n = net(
+        None,
+        &[
+            "data: {\"event\":\"workflow_started\",\"conversation_id\":\"C1\"}\n\n",
+            "data: {\"event\":\"message\",\"answer\":\"你\"}\n\n",
+            "data: {\"event\":\"message\",\"answer\":\"好\"}\n\n",
+        ],
+    );
+    let mut got = String::new();
+    let conv = kg_stream_dify(
+        &mut n,
+        &cfg,
+        &test_blob(),
+        "M1",
+        "S1",
+        "问",
+        "",
+        &mut |k, t| {
+            assert_eq!(k, "answer");
+            got.push_str(t);
+            Ok(())
+        },
+    )
+    .unwrap();
+    assert_eq!(got, "你好");
+    assert_eq!(conv, "C1");
+    // 请求体：secretStr + date（不是明文 payload）
+    let body = String::from_utf8_lossy(n.reqs.borrow()[0].body.as_ref().unwrap()).into_owned();
+    assert!(body.contains("\"secretStr\": \""));
+    assert!(body.contains("\"date\": "));
+    assert!(!body.contains("kg-qa-deepseek-R1"), "payload 必须整体加密");
+    assert!(n.reqs.borrow()[0].url.contains("/dify/gateway/t/dify/v1"));
+}
+
+#[test]
+fn dify_error_event_is_raised() {
+    let cfg = UpstreamConfig::default();
+    let mut n = net(
+        None,
+        &["data: {\"event\":\"error\",\"message\":\"boom\"}\n\n"],
+    );
+    let e = kg_stream_dify(
+        &mut n,
+        &cfg,
+        &test_blob(),
+        "M",
+        "S",
+        "q",
+        "",
+        &mut |_k, _t| Ok(()),
+    )
+    .unwrap_err();
+    assert!(e.to_string().contains("boom"), "{e}");
 }

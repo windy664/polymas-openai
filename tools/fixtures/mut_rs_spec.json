@@ -6544,6 +6544,38 @@
    "new": "                    if kind == \"END_STOP_DISABLED\" {\n                        return Ok(());\n                    }",
    "why": "END 不再停止读取",
    "test": "kg_vectors"
+  },
+  {
+   "label": "kg-route-default",
+   "file": "src/upstream/kg.rs",
+   "old": "    if m.is_empty() {\n        return Ok(KgRoute::Dify);\n    }",
+   "new": "    if m.is_empty() {\n        return Ok(KgRoute::Assistant(\"DeepSeek\"));\n    }",
+   "why": "空模型不再走查库路",
+   "test": "kg_vectors"
+  },
+  {
+   "label": "kg-dify-taskname",
+   "file": "src/upstream/kg.rs",
+   "old": "    b.set(\"taskName\", PyVal::Str(\"kg-qa-deepseek-R1\".to_owned()));",
+   "new": "    b.set(\"taskName\", PyVal::Str(\"x\".to_owned()));",
+   "why": "Dify 任务名写错",
+   "test": "kg_vectors"
+  },
+  {
+   "label": "kg-dify-message",
+   "file": "src/upstream/kg.rs",
+   "old": "                            if !piece.is_empty() {\n                                on(\"answer\", &piece)?;\n                            }",
+   "new": "                            if !piece.is_empty() {\n                                let _ = &piece;\n                            }",
+   "why": "message 事件不再外发",
+   "test": "kg_vectors"
+  },
+  {
+   "label": "kg-dify-error",
+   "file": "src/upstream/kg.rs",
+   "old": "                        \"error\" => {\n                            return Err(KgError::Kg(format!(\n                                \"图谱课上游报错：{}\",\n                                py_str(ev.get(\"message\").unwrap_or(&PyVal::None))\n                            )));\n                        }",
+   "new": "                        \"error\" => {}",
+   "why": "error 事件被吞",
+   "test": "kg_vectors"
   }
  ]
 }

@@ -668,27 +668,41 @@ impl TsGateway {
         question: &str,
         model: &str,
     ) -> Result<(String, String), UpstreamError> {
-        let (mv, map_uid, sc, name) = self.kg_target(td, question, model)?;
+        let (map_uid, sc, name) = self.kg_target(td, question)?;
         let cfg = self.cfg.clone();
-        let net = self.up.net_mut();
-        let conv = crate::upstream::kg::assistant_conversation(net, &cfg).map_err(kg_err)?;
-        let mut out = String::new();
-        crate::upstream::kg::assistant_stream(
-            net,
-            &cfg,
-            &map_uid,
-            &sc,
-            question,
-            mv,
-            &name,
-            &conv,
-            &mut |t| {
-                out.push_str(t);
-                Ok(())
-            },
-        )
-        .map_err(kg_err)?;
-        Ok((out, String::new()))
+        match crate::upstream::kg::kg_route(model)
+            .map_err(|e| UpstreamError::Named("Error".into(), e))?
+        {
+            crate::upstream::kg::KgRoute::Dify => {
+                let blob = self.kg_blob()?;
+                let net = self.up.net_mut();
+                let ans = crate::upstream::kg::dify_chat(net, &cfg, &blob, &map_uid, &sc, question)
+                    .map_err(kg_err)?;
+                Ok((ans, String::new()))
+            }
+            crate::upstream::kg::KgRoute::Assistant(mv) => {
+                let net = self.up.net_mut();
+                let conv =
+                    crate::upstream::kg::assistant_conversation(net, &cfg).map_err(kg_err)?;
+                let mut out = String::new();
+                crate::upstream::kg::assistant_stream(
+                    net,
+                    &cfg,
+                    &map_uid,
+                    &sc,
+                    question,
+                    mv,
+                    &name,
+                    &conv,
+                    &mut |t| {
+                        out.push_str(t);
+                        Ok(())
+                    },
+                )
+                .map_err(kg_err)?;
+                Ok((out, String::new()))
+            }
+        }
     }
 
     fn kg_stream(
@@ -698,43 +712,69 @@ impl TsGateway {
         model: &str,
         on: &mut dyn FnMut(crate::server::StreamSignal) -> Result<bool, UpstreamError>,
     ) -> Result<(), UpstreamError> {
-        let (mv, map_uid, sc, name) = self.kg_target(td, question, model)?;
+        let (map_uid, sc, name) = self.kg_target(td, question)?;
         let cfg = self.cfg.clone();
-        let net = self.up.net_mut();
-        let conv = crate::upstream::kg::assistant_conversation(net, &cfg).map_err(kg_err)?;
-        crate::upstream::kg::assistant_stream(
-            net,
-            &cfg,
-            &map_uid,
-            &sc,
-            question,
-            mv,
-            &name,
-            &conv,
-            &mut |t| {
-                on(crate::server::StreamSignal::Event((
-                    "answer".into(),
-                    PyVal::Str(t.to_owned()),
-                )))
-                .map_err(|e| crate::upstream::kgcrypto::KgError::Kg(format!("{e:?}")))?;
-                Ok(())
-            },
-        )
-        .map_err(kg_err)
+        let route = crate::upstream::kg::kg_route(model)
+            .map_err(|e| UpstreamError::Named("Error".into(), e))?;
+        match route {
+            crate::upstream::kg::KgRoute::Dify => {
+                let blob = self.kg_blob()?;
+                let net = self.up.net_mut();
+                crate::upstream::kg::kg_stream_dify(
+                    net,
+                    &cfg,
+                    &blob,
+                    &map_uid,
+                    &sc,
+                    question,
+                    "",
+                    &mut |kind, t| {
+                        if kind != "answer" {
+                            return Ok(());
+                        }
+                        on(crate::server::StreamSignal::Event((
+                            "answer".into(),
+                            PyVal::Str(t.to_owned()),
+                        )))
+                        .map_err(|e| crate::upstream::kgcrypto::KgError::Kg(format!("{e:?}")))?;
+                        Ok(())
+                    },
+                )
+                .map_err(kg_err)?;
+            }
+            crate::upstream::kg::KgRoute::Assistant(mv) => {
+                let net = self.up.net_mut();
+                let conv =
+                    crate::upstream::kg::assistant_conversation(net, &cfg).map_err(kg_err)?;
+                crate::upstream::kg::assistant_stream(
+                    net,
+                    &cfg,
+                    &map_uid,
+                    &sc,
+                    question,
+                    mv,
+                    &name,
+                    &conv,
+                    &mut |t| {
+                        on(crate::server::StreamSignal::Event((
+                            "answer".into(),
+                            PyVal::Str(t.to_owned()),
+                        )))
+                        .map_err(|e| crate::upstream::kgcrypto::KgError::Kg(format!("{e:?}")))?;
+                        Ok(())
+                    },
+                )
+                .map_err(kg_err)?;
+            }
+        }
+        Ok(())
     }
 
     fn kg_target(
         &self,
         td: &PyDict,
         question: &str,
-        model: &str,
-    ) -> Result<(&'static str, String, String, String), UpstreamError> {
-        let mv = kg_model_value_for(model).ok_or_else(|| {
-            UpstreamError::Named(
-                "Error".into(),
-                format!("图谱课不支持该模型：{model}（可用 kg-kimi / kg-doubao / kg-tongyi / kg-wenxin / kg-deepseek / kg-damingbai）"),
-            )
-        })?;
+    ) -> Result<(String, String, String), UpstreamError> {
         let map_uid = py_str(td.get("mapUid").unwrap_or(&PyVal::None));
         let sc = py_str(td.get("scMapUid").unwrap_or(&PyVal::None));
         if map_uid.is_empty() || sc.is_empty() {
@@ -747,7 +787,7 @@ impl TsGateway {
         if name.is_empty() {
             name = py_str(td.get("mapName").unwrap_or(&PyVal::None));
         }
-        Ok((mv, map_uid, sc, name))
+        Ok((map_uid, sc, name))
     }
 
     pub fn ask_stream(
@@ -1128,22 +1168,4 @@ impl StreamGateway for TsGateway {
 
 fn kg_err(e: crate::upstream::kgcrypto::KgError) -> UpstreamError {
     UpstreamError::Named("Error".into(), e.to_string())
-}
-
-fn kg_model_value_for(model: &str) -> Option<&'static str> {
-    let m = model.trim();
-    if m.is_empty() {
-        return Some("DeepSeek");
-    }
-    if let Some(v) = crate::upstream::kg::kg_model_value(m) {
-        return Some(v);
-    }
-    match m {
-        "KIMI" | "Kimi" => Some("KIMI"),
-        "豆包" => Some("豆包"),
-        "通义千问" => Some("通义千问"),
-        "文心一言" => Some("文心一言"),
-        "DeepSeek" | "deepseek" => Some("DeepSeek"),
-        _ => None,
-    }
 }

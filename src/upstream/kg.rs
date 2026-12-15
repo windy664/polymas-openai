@@ -25,6 +25,19 @@ pub fn kg_assistant_api() -> String {
         .unwrap_or_else(|_| "https://ai-course-assistant-api.upstream.example.com".to_owned())
 }
 
+pub fn kg_dify() -> String {
+    std::env::var("POLYMAS_KG_DIFY").unwrap_or_else(|_| {
+        "https://kg-dify-proxy.upstream.example.com/dify/gateway/t/dify/v1".to_owned()
+    })
+}
+
+pub fn kg_deepseek_url() -> String {
+    std::env::var("POLYMAS_KG_DEEPSEEK_URL").unwrap_or_else(|_| {
+        "https://kg-dify-proxy.upstream.example.com/dify/gateway/t/deepseek/deepseek-qa-v2"
+            .to_owned()
+    })
+}
+
 pub fn kg_origin() -> String {
     std::env::var("POLYMAS_KG_ORIGIN")
         .unwrap_or_else(|_| "https://upstream-web.upstream.example.com".to_owned())
@@ -327,6 +340,191 @@ pub fn assistant_chat(
         },
     )?;
     Ok((out, conv))
+}
+
+// ── Dify 路（查课程知识库；taskName 固定 kg-qa-deepseek-R1）─────────────
+
+/// 路由：空模型 ⇒ Dify（查库）；`kg-*`/平台 value ⇒ AI 学伴（可切模型）。
+pub enum KgRoute {
+    Dify,
+    Assistant(&'static str),
+}
+
+pub fn kg_route(model: &str) -> Result<KgRoute, String> {
+    let m = model.trim();
+    if m.is_empty() {
+        return Ok(KgRoute::Dify);
+    }
+    // chat 层会把「未指定模型」补成 DEFAULT_MODEL ⇒ 这里同样当「不指定」= 查库
+    if m == crate::upstream::consts::DEFAULT_MODEL {
+        return Ok(KgRoute::Dify);
+    }
+    if let Some(v) = kg_model_value(m) {
+        return Ok(KgRoute::Assistant(v));
+    }
+    // 也接受平台 value 本身
+    match m {
+        "KIMI" | "Kimi" => Ok(KgRoute::Assistant("KIMI")),
+        "豆包" => Ok(KgRoute::Assistant("豆包")),
+        "通义千问" => Ok(KgRoute::Assistant("通义千问")),
+        "文心一言" => Ok(KgRoute::Assistant("文心一言")),
+        "DeepSeek" | "deepseek" => Ok(KgRoute::Assistant("DeepSeek")),
+        _ => Err(format!(
+            "图谱课不支持该模型：{m}（不指定模型 = 查课程知识库；可切模型用 kg-kimi / kg-doubao / kg-tongyi / kg-wenxin / kg-deepseek / kg-damingbai）"
+        )),
+    }
+}
+
+/// `_kg_payload`（Dify workflow）逐字段移植。
+pub fn kg_payload(
+    map_uid: &str,
+    sc_map_uid: &str,
+    question: &str,
+    conversation_id: &str,
+) -> PyDict {
+    let mut rel = PyDict::new();
+    rel.set("map_uid", PyVal::Str(map_uid.to_owned()));
+    rel.set("sc_map_uid", PyVal::Str(sc_map_uid.to_owned()));
+    let mut di = PyDict::new();
+    di.set("history_recores", PyVal::Str(String::new()));
+    di.set("relation_id_list", PyVal::List(vec![PyVal::Dict(rel)]));
+    di.set(
+        "top_k",
+        PyVal::Num(crate::protocol::pyjson::PyNum::new("5")),
+    );
+    di.set(
+        "threshold",
+        PyVal::Num(crate::protocol::pyjson::PyNum::new("0.95")),
+    );
+    let data_info = py_dumps(&PyVal::Dict(di)).unwrap_or_default();
+    let mut inputs = PyDict::new();
+    inputs.set("data_info", PyVal::Str(data_info));
+    inputs.set("chat_id", PyVal::Str(String::new()));
+    let mut b = PyDict::new();
+    b.set("query", PyVal::Str(question.to_owned()));
+    b.set("response_mode", PyVal::Str("streaming".to_owned()));
+    b.set("taskName", PyVal::Str("kg-qa-deepseek-R1".to_owned()));
+    b.set("taskType", PyVal::Str("chat-message".to_owned()));
+    b.set("user_id", PyVal::Str(String::new()));
+    b.set("conversation_id", PyVal::Str(conversation_id.to_owned()));
+    b.set("inputs", PyVal::Dict(inputs));
+    b
+}
+
+/// Dify SSE：`data: {json}`（事件在 json.event 里，没有 `event:` 行）⇒ 自己按行解析。
+#[allow(clippy::too_many_arguments)]
+pub fn kg_stream_dify(
+    net: &mut dyn Net,
+    cfg: &UpstreamConfig,
+    blob_b64: &str,
+    map_uid: &str,
+    sc_map_uid: &str,
+    question: &str,
+    conversation_id: &str,
+    on: &mut dyn FnMut(&str, &str) -> Result<(), KgError>,
+) -> Result<String, KgError> {
+    let payload = kg_payload(map_uid, sc_map_uid, question, conversation_id);
+    let secret = secret_str(&PyVal::Dict(payload), blob_b64)?;
+    let mut body = PyDict::new();
+    body.set("secretStr", PyVal::Str(secret));
+    body.set(
+        "date",
+        PyVal::Num(crate::protocol::pyjson::PyNum::new(now_ms().to_string())),
+    );
+    let text = py_dumps(&PyVal::Dict(body)).unwrap_or_default();
+    let req = PostRequest {
+        url: kg_dify(),
+        headers: kg_headers(cfg, true),
+        body: Some(text.into_bytes()),
+        timeout: cfg.kg_timeout,
+    };
+    let mut start = net
+        .stream_reader(&req, cfg.kg_timeout)
+        .map_err(|e| KgError::Kg(format!("dify: {e:?}")))?;
+    let mut buf: Vec<u8> = Vec::new();
+    let mut conv = conversation_id.to_owned();
+    loop {
+        match start.reader.next_chunk() {
+            Ok(Some(chunk)) => {
+                buf.extend_from_slice(&chunk);
+                while let Some(pos) = buf.iter().position(|b| *b == b'\n') {
+                    let line: Vec<u8> = buf.drain(..=pos).collect();
+                    let line = String::from_utf8_lossy(&line);
+                    let line = crate::protocol::pyjson::py_strip(&line);
+                    if !line.starts_with("data:") {
+                        continue;
+                    }
+                    let tail = crate::protocol::pyjson::py_slice(line, 5, None);
+                    let payload_raw = crate::protocol::pyjson::py_strip(&tail);
+                    if payload_raw == "[DONE]" {
+                        return Ok(conv);
+                    }
+                    let Ok(ev) = py_loads(payload_raw) else {
+                        continue;
+                    };
+                    let PyVal::Dict(ev) = ev else { continue };
+                    let kind = py_str(ev.get("event").unwrap_or(&PyVal::None));
+                    match kind.as_str() {
+                        "message" => {
+                            let mut piece = py_str(ev.get("answer").unwrap_or(&PyVal::None));
+                            if piece.is_empty()
+                                && let Some(PyVal::Dict(data)) = ev.get("data")
+                                && let Some(PyVal::Dict(outputs)) = data.get("outputs")
+                                && let Some(v) = outputs.get("text")
+                            {
+                                piece = py_str(v);
+                            }
+                            if !piece.is_empty() {
+                                on("answer", &piece)?;
+                            }
+                        }
+                        "workflow_started" => {
+                            let c = py_str(ev.get("conversation_id").unwrap_or(&PyVal::None));
+                            if !c.is_empty() {
+                                conv = c;
+                            }
+                        }
+                        "error" => {
+                            return Err(KgError::Kg(format!(
+                                "图谱课上游报错：{}",
+                                py_str(ev.get("message").unwrap_or(&PyVal::None))
+                            )));
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            Ok(None) => break,
+            Err(UpstreamError::Timeout(_)) => continue,
+            Err(e) => return Err(KgError::Kg(format!("dify 读取: {e:?}"))),
+        }
+    }
+    Ok(conv)
+}
+
+pub fn dify_chat(
+    net: &mut dyn Net,
+    cfg: &UpstreamConfig,
+    blob_b64: &str,
+    map_uid: &str,
+    sc_map_uid: &str,
+    question: &str,
+) -> Result<String, KgError> {
+    let mut out = String::new();
+    kg_stream_dify(
+        net,
+        cfg,
+        blob_b64,
+        map_uid,
+        sc_map_uid,
+        question,
+        "",
+        &mut |_kind, t| {
+            out.push_str(t);
+            Ok(())
+        },
+    )?;
+    Ok(out)
 }
 
 pub fn now_ms() -> i64 {
