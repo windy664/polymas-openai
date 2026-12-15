@@ -27,6 +27,22 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # ⭐ 脱敏检查（与 TS 版同一实现）：用仓库 secret CONTENT_PATTERNS 扫**已跟踪文件**，
+      #    防止真实平台名 / 账号 / JWT / 隐私串混进仓库（历史上有过两次真事故）。
+      #    secret 未配置时明确打印 skip（不静默通过）。
+      - name: Content check
+        env:
+          PATTERNS: ${{ secrets.CONTENT_PATTERNS }}
+        run: |
+          if [ -z "$PATTERNS" ]; then
+            echo "no patterns configured, skip（CONTENT_PATTERNS 为空）"
+            exit 0
+          fi
+          if git -c core.quotepath=false grep -InP "$PATTERNS" -- . ; then
+            echo "::error::content check failed (see lines above)"
+            exit 1
+          fi
+          echo OK
       - name: Cache cargo
         uses: actions/cache@v4
         with:
