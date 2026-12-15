@@ -6640,6 +6640,30 @@
    "new": "    true",
    "why": "每个请求都重新预热",
    "test": "gateway_rewarm"
+  },
+  {
+   "label": "kx-num-as-string",
+   "file": "src/models/kimi.rs",
+   "old": "<|open|>argument key=\\\"n\\\" type=\\\"number\\\"<|sep|>5",
+   "new": "<|open|>argument key=\\\"n\\\" type=\\\"string\\\"<|sep|>5",
+   "why": "数字样例教成字符串（客户端类型不符）",
+   "test": "kimi_xtml_official"
+  },
+  {
+   "label": "kx-guide-string",
+   "file": "src/models/kimi.rs",
+   "old": "argument key=\\\"参数名\\\" type=\\\"类型\\\"",
+   "new": "argument key=\\\"参数名\\\" type=\\\"string\\\"",
+   "why": "参数类型说明退回「一律 string」",
+   "test": "kimi_xtml_official"
+  },
+  {
+   "label": "kx-parse-all-string",
+   "file": "src/protocol/native.rs",
+   "old": "                let flag = if ty == \"string\" { \"true\" } else { \"false\" };",
+   "new": "                let flag = \"true\";",
+   "why": "XTML 解析不再看 type（数字变字符串）",
+   "test": "kimi_xtml_official"
   }
  ]
 }
