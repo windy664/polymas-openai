@@ -3620,8 +3620,8 @@
   {
    "label": "uc-auth-class",
    "file": "src/gateway/upstreamclient.rs",
-   "old": "                return Err(UpstreamError::auth_expired(&Self::expired_msg(&d)));\n            }\n            let ok = (self.refresh.as_mut().unwrap())();\n            if ok {\n                let req = self.make_post(path, body);",
-   "new": "                return Err(UpstreamError::Transport(Self::expired_msg(&d)));\n            }\n            let ok = (self.refresh.as_mut().unwrap())();\n            if ok {\n                let req = self.make_post(path, body);",
+   "old": "                return Err(UpstreamError::auth_expired(&Self::expired_msg(&d)));\n            }\n            let ok = (self.refresh.as_mut().unwrap())(&mut self.cfg);\n            if ok {\n                let req = self.make_post(path, body);",
+   "new": "                return Err(UpstreamError::Transport(Self::expired_msg(&d)));\n            }\n            let ok = (self.refresh.as_mut().unwrap())(&mut self.cfg);\n            if ok {\n                let req = self.make_post(path, body);",
    "why": "凭证作废的错误类名写错",
    "test": "gateway_upstreamclient_vectors"
   },
