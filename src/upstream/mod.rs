@@ -10,6 +10,7 @@ pub mod consts;
 pub mod creds;
 pub mod headers;
 pub mod http;
+pub mod kg;
 pub mod kgcrypto;
 pub mod net;
 pub mod pytext;

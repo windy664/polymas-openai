@@ -10,7 +10,7 @@
 //!    锁 / TTL / 后台刷新 / stale-while-revalidate **一律没做**（与 TS 一致）。
 //!
 //! ⚠️ 显式不做（与 TS 一致）：
-//!    · 图谱课 mapCourse（MapCourse 客户端没搬 ⇒ NotImplementedUpstreamError）
+//!    · 图谱课 mapCourse：走 AI 学伴路（kg-* 模型）；Dify 课程知识库路暂未接
 //!    · 凭证过期自动续期（由注入的 refresh 回调负责）
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -181,6 +181,8 @@ pub struct TsGateway {
     warmed: bool,
     /// 本轮图片 ID（§7.5.1）：`ChatGateway::set_file_ids` 写入，`ask/ask_stream` 取走即清
     file_ids: Vec<String>,
+    /// 图谱课 labc(6) 密钥包（服务端固定 ⇒ 可缓存）
+    kg_blob: Option<String>,
 }
 
 impl TsGateway {
@@ -211,6 +213,7 @@ impl TsGateway {
             cat_aliases: PyVal::Dict(PyDict::new()),
             warmed: false,
             file_ids: Vec::new(),
+            kg_blob: None,
         }
     }
 
@@ -246,6 +249,34 @@ impl TsGateway {
                     _ => Vec::new(),
                 };
                 self.models_by_app.insert(app_code, PyVal::List(list));
+            }
+        }
+        // ⭐ 图谱课预热：mapUid 要在 /polymas/courses 里展示 ⇒ 预热时拉一次（失败不致命）
+        let map_cids: Vec<String> = self
+            .course_list
+            .iter()
+            .filter_map(|c| {
+                let PyVal::Dict(d) = c else { return None };
+                if py_str(d.get("courseType").unwrap_or(&PyVal::None)) != "mapCourse" {
+                    return None;
+                }
+                let cid = py_str(d.get("courseId").unwrap_or(&PyVal::None));
+                if cid.is_empty() { None } else { Some(cid) }
+            })
+            .collect();
+        for cid in map_cids {
+            // ⚠️ 默认**不预热**图谱课（判据桩的 Net 没有这套脚本）；生产用 env 打开
+            if self.env.get("POLYMAS_KG_WARMUP").map(String::as_str) != Some("1") {
+                break;
+            }
+            if self.agents.contains_key(&cid) {
+                continue;
+            }
+            match self.kg_map_info(&cid) {
+                Ok(info) => {
+                    self.agents.insert(cid, info);
+                }
+                Err(e) => eprintln!("[polymas-rs] 图谱课 map_info 预热失败（{cid}）：{e:?}"),
             }
         }
         let io = self.io();
@@ -364,9 +395,15 @@ impl TsGateway {
         self.agent_raw.get(cid).cloned().unwrap_or(PyVal::None)
     }
 
-    /// `/polymas/courses`：图谱课客户端未搬 ⇒ 响亮失败。
-    pub fn map_info(&self, _cid: &str) -> Result<PyVal, UpstreamError> {
-        Err(UpstreamError::not_implemented("图谱课 MapCourse 客户端"))
+    /// `/polymas/courses`：读预热缓存；未预热时保持旧行为（NotImplemented）。
+    pub fn map_info(&self, cid: &str) -> Result<PyVal, UpstreamError> {
+        match self.agents.get(cid) {
+            Some(m) => Ok(PyVal::Dict(m.clone())),
+            None => Err(UpstreamError::Named(
+                "NotImplementedError".into(),
+                "TS 侧尚未移植：图谱课 MapCourse 客户端".to_owned(),
+            )),
+        }
     }
 
     /// `/v1/models`：静态别名基线。
@@ -385,6 +422,23 @@ impl TsGateway {
                 "Error".into(),
                 format!("网关尚未预热课程目录（warmup 未完成或失败）⇒ 无法解析课程：{course}"),
             ));
+        }
+        // ⭐ 图谱课（mapCourse）走另一套平台：只有显式开启预热时才走 kg；
+        //    否则保持旧行为（SnapshotIo.map_info 抛 NotImplementedError）⇒ 判据与默认部署不变。
+        if self.env.get("POLYMAS_KG_WARMUP").map(String::as_str) == Some("1") {
+            let cs = PyVal::List(self.course_list.clone());
+            let course_v = PyVal::Str(course.to_owned());
+            if let Ok(m) = crate::gateway::select::resolve_match(&course_v, &cs)
+                && let Some(hit) = &m.hit
+                && hit
+                    .as_dict()
+                    .map(|d| py_str(d.get("courseType").unwrap_or(&PyVal::None)) == "mapCourse")
+                    .unwrap_or(false)
+            {
+                let info = self.kg_map_info(&m.cid)?;
+                self.agents.insert(m.cid.clone(), info.clone());
+                return Ok(PyVal::Dict(info));
+            }
         }
         let io = self.io();
         let course_v = PyVal::Str(course.to_owned());
@@ -477,9 +531,7 @@ impl TsGateway {
             };
             return Err(UpstreamError::Named("Error".into(), msg));
         }
-        if kind == "mapCourse" {
-            return Err(UpstreamError::not_implemented("图谱课（mapCourse）问答"));
-        }
+        // 图谱课：由 kg_ask / kg_stream 处理（不再 NotImplemented）
         Ok(())
     }
 
@@ -527,6 +579,9 @@ impl TsGateway {
             ));
         };
         self.guard_kind(&td, course)?;
+        if py_str(td.get("kind").unwrap_or(&PyVal::None)) == "mapCourse" {
+            return self.kg_ask(&td, question, model);
+        }
         self.breaker_guard()?;
         let clean_str = py_str(&ct);
         let mut last = String::new();
@@ -561,6 +616,140 @@ impl TsGateway {
         Ok((last, String::new()))
     }
 
+    fn kg_blob(&mut self) -> Result<String, UpstreamError> {
+        if let Some(b) = &self.kg_blob {
+            return Ok(b.clone());
+        }
+        let net = self.up.net_mut();
+        let mut get = |url: &str| -> Result<Vec<u8>, String> {
+            match net.get(url, &Vec::new(), 20) {
+                Ok(r) if r.status == 200 => Ok(r.body),
+                Ok(r) => Err(format!("HTTP {}", r.status)),
+                Err(e) => Err(format!("{e:?}")),
+            }
+        };
+        let b = crate::upstream::kgcrypto::fetch_enc_blob(&mut get, 6)
+            .map_err(|e| UpstreamError::Named("Error".into(), e.to_string()))?;
+        self.kg_blob = Some(b.clone());
+        Ok(b)
+    }
+
+    fn kg_map_info(&mut self, cid: &str) -> Result<PyDict, UpstreamError> {
+        if let Some(c) = self.agents.get(cid) {
+            return Ok(c.clone());
+        }
+        let blob = self.kg_blob()?;
+        let cfg = self.cfg.clone();
+        let data =
+            crate::upstream::kg::map_info(self.up.net_mut(), &cfg, &blob, cid).map_err(kg_err)?;
+        let mut info = PyDict::new();
+        info.set("kind", PyVal::Str("mapCourse".to_owned()));
+        info.set("courseId", PyVal::Str(cid.to_owned()));
+        for k in [
+            "courseName",
+            "classId",
+            "mapUid",
+            "scMapUid",
+            "mapName",
+            "mapCredit",
+            "mapClassHour",
+            "mapDesc",
+        ] {
+            if let Some(v) = data.get(k) {
+                info.set(k, v.clone());
+            }
+        }
+        Ok(info)
+    }
+
+    fn kg_ask(
+        &mut self,
+        td: &PyDict,
+        question: &str,
+        model: &str,
+    ) -> Result<(String, String), UpstreamError> {
+        let (mv, map_uid, sc, name) = self.kg_target(td, question, model)?;
+        let cfg = self.cfg.clone();
+        let net = self.up.net_mut();
+        let conv = crate::upstream::kg::assistant_conversation(net, &cfg).map_err(kg_err)?;
+        let mut out = String::new();
+        crate::upstream::kg::assistant_stream(
+            net,
+            &cfg,
+            &map_uid,
+            &sc,
+            question,
+            mv,
+            &name,
+            &conv,
+            &mut |t| {
+                out.push_str(t);
+                Ok(())
+            },
+        )
+        .map_err(kg_err)?;
+        Ok((out, String::new()))
+    }
+
+    fn kg_stream(
+        &mut self,
+        td: &PyDict,
+        question: &str,
+        model: &str,
+        on: &mut dyn FnMut(crate::server::StreamSignal) -> Result<bool, UpstreamError>,
+    ) -> Result<(), UpstreamError> {
+        let (mv, map_uid, sc, name) = self.kg_target(td, question, model)?;
+        let cfg = self.cfg.clone();
+        let net = self.up.net_mut();
+        let conv = crate::upstream::kg::assistant_conversation(net, &cfg).map_err(kg_err)?;
+        crate::upstream::kg::assistant_stream(
+            net,
+            &cfg,
+            &map_uid,
+            &sc,
+            question,
+            mv,
+            &name,
+            &conv,
+            &mut |t| {
+                on(crate::server::StreamSignal::Event((
+                    "answer".into(),
+                    PyVal::Str(t.to_owned()),
+                )))
+                .map_err(|e| crate::upstream::kgcrypto::KgError::Kg(format!("{e:?}")))?;
+                Ok(())
+            },
+        )
+        .map_err(kg_err)
+    }
+
+    fn kg_target(
+        &self,
+        td: &PyDict,
+        question: &str,
+        model: &str,
+    ) -> Result<(&'static str, String, String, String), UpstreamError> {
+        let mv = kg_model_value_for(model).ok_or_else(|| {
+            UpstreamError::Named(
+                "Error".into(),
+                format!("图谱课不支持该模型：{model}（可用 kg-kimi / kg-doubao / kg-tongyi / kg-wenxin / kg-deepseek / kg-damingbai）"),
+            )
+        })?;
+        let map_uid = py_str(td.get("mapUid").unwrap_or(&PyVal::None));
+        let sc = py_str(td.get("scMapUid").unwrap_or(&PyVal::None));
+        if map_uid.is_empty() || sc.is_empty() {
+            return Err(UpstreamError::Named(
+                "Error".into(),
+                format!("图谱课缺少 mapUid（{question}）"),
+            ));
+        }
+        let mut name = py_str(td.get("courseName").unwrap_or(&PyVal::None));
+        if name.is_empty() {
+            name = py_str(td.get("mapName").unwrap_or(&PyVal::None));
+        }
+        Ok((mv, map_uid, sc, name))
+    }
+
     pub fn ask_stream(
         &mut self,
         course: &str,
@@ -577,6 +766,17 @@ impl TsGateway {
             ));
         };
         self.guard_kind(&td, course)?;
+        if py_str(td.get("kind").unwrap_or(&PyVal::None)) == "mapCourse" {
+            let mut evs: Vec<StreamEvent> = Vec::new();
+            self.kg_stream(&td, question, model, &mut |sig| {
+                if let crate::server::StreamSignal::Event(e) = sig {
+                    evs.push(e);
+                }
+                Ok(true)
+            })?;
+            evs.push(("__events__".into(), PyVal::List(Vec::new())));
+            return Ok(evs);
+        }
         self.breaker_guard()?;
         let file_ids = std::mem::take(&mut self.file_ids);
         let body = self.chat_body(&td, question, model, &py_str(&ct), &file_ids);
@@ -697,6 +897,9 @@ pub fn ask_stream_cb(
         ));
     };
     gw.guard_kind(&td, course)?;
+    if py_str(td.get("kind").unwrap_or(&PyVal::None)) == "mapCourse" {
+        return gw.kg_stream(&td, question, model, on);
+    }
     gw.breaker_guard()?;
     let file_ids = std::mem::take(&mut gw.file_ids);
     let body = gw.chat_body(&td, question, model, &py_str(&ct), &file_ids);
@@ -920,5 +1123,27 @@ impl StreamGateway for TsGateway {
         on: &mut dyn FnMut(crate::server::StreamSignal) -> Result<bool, UpstreamError>,
     ) -> Result<(), UpstreamError> {
         ask_stream_cb(self, course, question, model, read_timeout, on)
+    }
+}
+
+fn kg_err(e: crate::upstream::kgcrypto::KgError) -> UpstreamError {
+    UpstreamError::Named("Error".into(), e.to_string())
+}
+
+fn kg_model_value_for(model: &str) -> Option<&'static str> {
+    let m = model.trim();
+    if m.is_empty() {
+        return Some("DeepSeek");
+    }
+    if let Some(v) = crate::upstream::kg::kg_model_value(m) {
+        return Some(v);
+    }
+    match m {
+        "KIMI" | "Kimi" => Some("KIMI"),
+        "豆包" => Some("豆包"),
+        "通义千问" => Some("通义千问"),
+        "文心一言" => Some("文心一言"),
+        "DeepSeek" | "deepseek" => Some("DeepSeek"),
+        _ => None,
     }
 }

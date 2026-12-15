@@ -6520,6 +6520,38 @@
    "new": "                Ok(Some(chunk)) => {\n                    parser.feed(&chunk)?;\n                    for ev in parser.drain() {\n                        on(StreamItem::Event(ev))?;\n                    }\n                }",
    "why": "回调说停却继续读",
    "test": "stream_incremental"
+  },
+  {
+   "label": "kg-map-value",
+   "file": "src/upstream/kg.rs",
+   "old": "        \"kg-kimi\" | \"kimi\" => Some(\"KIMI\"),",
+   "new": "        \"kg-kimi\" | \"kimi\" => Some(\"豆包\"),",
+   "why": "kg-kimi 映射成豆包",
+   "test": "kg_vectors"
+  },
+  {
+   "label": "kg-uid-quote",
+   "file": "src/upstream/kg.rs",
+   "old": "    for cand in [raw.clone(), crate::upstream::pytext::py_unquote(&raw)] {",
+   "new": "    for cand in [raw.clone()] {",
+   "why": "CASLOGC 不再尝试 URL 解码",
+   "test": "kg_vectors"
+  },
+  {
+   "label": "kg-body-conv",
+   "file": "src/upstream/kg.rs",
+   "old": "    b.set(\"conversationId\", PyVal::Str(conversation_id.to_owned()));",
+   "new": "    b.set(\"conversationId\", PyVal::Str(String::new()));",
+   "why": "conversationId 恒空",
+   "test": "kg_vectors"
+  },
+  {
+   "label": "kg-stream-end",
+   "file": "src/upstream/kg.rs",
+   "old": "                    if kind == \"END\" {\n                        return Ok(());\n                    }",
+   "new": "                    if kind == \"END_STOP_DISABLED\" {\n                        return Ok(());\n                    }",
+   "why": "END 不再停止读取",
+   "test": "kg_vectors"
   }
  ]
 }

@@ -38,6 +38,8 @@ pub enum KgError {
     Dump(String),
     /// `has` 接口（labc(6) 拿密钥包）失败
     Has(String),
+    /// 图谱课网络/响应错误（HTTP 状态 / 非 JSON / 缺字段）
+    Kg(String),
 }
 
 impl std::fmt::Display for KgError {
@@ -47,6 +49,7 @@ impl std::fmt::Display for KgError {
             Self::BadKeyLen(n) => write!(f, "AES key 长度非法: {n}"),
             Self::Dump(m) => write!(f, "kgcrypto 序列化失败: {m}"),
             Self::Has(m) => write!(f, "kgcrypto has 接口失败: {m}"),
+            Self::Kg(m) => write!(f, "图谱课上游失败: {m}"),
         }
     }
 }
@@ -223,7 +226,14 @@ pub fn fetch_enc_blob(
 ) -> Result<String, KgError> {
     let payload = format!("{{\"module\":{module}}}");
     let uid = rsa_encrypt_b64(&payload).ok_or_else(|| KgError::Has("RSA 加密失败".into()))?;
-    let url = format!("{}?uid={}", KEY_URL_HAS, uid);
+    // ⚠️ 仓库里的域名是**脱敏占位**；真域名只放在本机 env（600）里，不进仓库。
+    let base = std::env::var("POLYMAS_KG_HAS_URL").unwrap_or_else(|_| KEY_URL_HAS.to_owned());
+    // ⚠️ base64 里有 `+ / =`：裸拼进 query 会把 `+` 解释成空格 ⇒ 必须 percent-encode
+    let url = format!(
+        "{}?uid={}",
+        base,
+        crate::gateway::upstreamclient::encode_uri_component(&uid)
+    );
     let raw = get(&url).map_err(KgError::Has)?;
     let text = String::from_utf8_lossy(&raw).into_owned();
     let obj = py_loads(&text).map_err(|e| KgError::Has(format!("has 返回不是 JSON: {e:?}")))?;

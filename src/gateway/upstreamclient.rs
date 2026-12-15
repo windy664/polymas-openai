@@ -84,7 +84,7 @@ impl UpstreamError {
         ))
     }
     pub fn not_implemented(what: &str) -> Self {
-        Self::NotImplemented(format!("TS 侧尚未移植：{what}"))
+        Self::NotImplemented(format!("尚未实现：{what}"))
     }
 }
 
@@ -209,6 +209,11 @@ impl UpstreamClient {
             refresh,
             clean_time: String::new(),
         }
+    }
+
+    /// 图谱课需要直接用同一份 Net（GET has / POST mapUid / chatHome）。
+    pub fn net_mut(&mut self) -> &mut dyn Net {
+        &mut *self.net
     }
 
     fn parse_or_fallback(&self, resp: &NetResponse) -> PyVal {
@@ -390,11 +395,6 @@ impl UpstreamClient {
             }
         }
         Ok(PyVal::Dict(out))
-    }
-
-    /// Python `MapCourse.map_info` —— **未搬**，抛 NotImplementedError。
-    pub fn map_info(&self, _course_id: &str) -> Result<PyVal, UpstreamError> {
-        Err(UpstreamError::not_implemented("图谱课 MapCourse 客户端"))
     }
 
     /// Python `Upstream.models(app_code)`。

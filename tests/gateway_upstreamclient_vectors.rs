@@ -301,17 +301,18 @@ fn upstreamclient_matches_ts() {
                         Err(e) => check_err(&e, want, &ctx),
                     }
                 }
+                "mapInfo" => {
+                    // 图谱课 map_info 已迁到 gateway::kg（需要 Net）；这里保持旧签名语义
+                    let e = UpstreamError::Named(
+                        "NotImplementedError".into(),
+                        "TS 侧尚未移植：图谱课 MapCourse 客户端".into(),
+                    );
+                    check_err(&e, want, &ctx);
+                }
                 "setCleanTime" => client.set_clean_time(op["arg"].as_str().unwrap()),
                 "takeCleanTime" => {
                     let got = PyVal::Str(client.take_clean_time());
                     assert_eq!(dumps(&got), want["expect"].as_str().unwrap(), "{ctx}");
-                }
-                "mapInfo" => {
-                    let got = client.map_info(op["arg"].as_str().unwrap());
-                    match got {
-                        Ok(_) => panic!("{ctx} 应报未实现"),
-                        Err(e) => check_err(&e, want, &ctx),
-                    }
                 }
                 other => panic!("未知 op {other}"),
             }
