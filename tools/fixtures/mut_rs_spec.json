@@ -3716,8 +3716,8 @@
   {
    "label": "uc-stream-headers",
    "file": "src/gateway/upstreamclient.rs",
-   "old": "            &build_headers(&self.cfg, true),\n            timeout,\n        );",
-   "new": "            &build_headers(&self.cfg, false),\n            timeout,\n        );",
+   "old": "            body,\n            &build_headers(&self.cfg, true),\n            timeout,\n        );\n        let resp = self.net.stream(&req)?;",
+   "new": "            body,\n            &build_headers(&self.cfg, false),\n            timeout,\n        );\n        let resp = self.net.stream(&req)?;",
    "why": "SSE 请求用了普通 accept 头",
    "test": "gateway_upstreamclient_vectors"
   },
@@ -4652,8 +4652,8 @@
   {
    "label": "st-pending-collapse",
    "file": "src/server/stream.rs",
-   "old": "                let (out, n) = collapse_stray_closers(&pending);\n                if n > 0 {\n                    st.loop_closers += n;\n                    pending = out;\n                }",
-   "new": "                let _ = &pending;",
+   "old": "                            let (out, n) = collapse_stray_closers(&pending);\n                            if n > 0 {\n                                st.loop_closers += n;\n                                pending = out;\n                            }",
+   "new": "                            let _ = &pending;",
    "why": "非协议不再就地塌陷",
    "test": "server_stream_vectors"
   },
@@ -4788,8 +4788,8 @@
   {
    "label": "st-loop-cut",
    "file": "src/server/stream.rs",
-   "old": "                if st.loop_guard.scan(&t) {\n                    st.loop_cut = true;\n                    break;\n                }\n                let (out, n) = collapse_stray_closers(&pending);",
-   "new": "                if st.loop_guard.scan(&t) {\n                    st.loop_cut = true;\n                }\n                let (out, n) = collapse_stray_closers(&pending);",
+   "old": "                            if st.loop_guard.scan(&t) {\n                                st.loop_cut = true;\n                                stop = true;\n                                return Ok(false);\n                            }\n                            let (out, n) = collapse_stray_closers(&pending);",
+   "new": "                            if st.loop_guard.scan(&t) {\n                                st.loop_cut = true;\n                            }\n                            let (out, n) = collapse_stray_closers(&pending);",
    "why": "熔断后不再停止读上游（统一流会挂住）",
    "test": "server_stream_vectors"
   },
