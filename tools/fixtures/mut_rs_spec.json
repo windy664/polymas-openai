@@ -4260,9 +4260,9 @@
   {
    "label": "rg-strip-marker",
    "file": "src/reasoning/gate.rs",
-   "old": "pub const REASONING_DRAFT_MARKER: &str = \"\\n…（此处是上游的 JSON 草稿，已隐藏）\\n\";",
-   "new": "pub const REASONING_DRAFT_MARKER: &str = \"…\";",
-   "why": "草稿占位文案变了",
+   "old": "        rest = after[cm.end()..].to_owned();",
+   "new": "        rest = after.to_owned();",
+   "why": "草稿块不再被跳过（泄漏给客户端）",
    "test": "reasoning_gate_vectors"
   },
   {
@@ -4332,17 +4332,17 @@
   {
    "label": "rg-gate-flush-pending",
    "file": "src/reasoning/gate.rs",
-   "old": "            self.pending = false;\n            self.drafts += 1;\n            return REASONING_DRAFT_MARKER.to_owned();",
-   "new": "            self.pending = false;\n            return REASONING_DRAFT_MARKER.to_owned();",
-   "why": "flush 时草稿计数没加",
+   "old": "            self.pending = false;\n            self.drafts += 1;\n            return String::new();",
+   "new": "            self.pending = false;\n            return String::new();",
+   "why": "flush 时不计草稿数",
    "test": "reasoning_gate_vectors"
   },
   {
    "label": "rg-gate-flush-cut",
    "file": "src/reasoning/gate.rs",
-   "old": "        if self.cut {\n            self.buf = String::new();\n            return String::new();\n        }",
-   "new": "        if self.cut {\n            self.buf = String::new();\n            return REASONING_DRAFT_MARKER.to_owned();\n        }",
-   "why": "已切断时 flush 又吐了占位",
+   "old": "        if self.cut {\n            self.buf = String::new();\n            return String::new();",
+   "new": "        if false {\n            self.buf = String::new();\n            return String::new();",
+   "why": "被切断后 flush 仍放行尾巴",
    "test": "reasoning_gate_vectors"
   },
   {
@@ -4372,9 +4372,9 @@
   {
    "label": "rg-gate-drafts",
    "file": "src/reasoning/gate.rs",
-   "old": "            out.push(REASONING_DRAFT_MARKER.to_owned());\n            self.drafts += 1;\n            let cut_at = m.end() + cm.end();",
-   "new": "            out.push(REASONING_DRAFT_MARKER.to_owned());\n            let cut_at = m.end() + cm.end();",
-   "why": "闭合草稿时计数没加",
+   "old": "            out.push(self.buf[..m.start()].to_owned());\n            self.drafts += 1;",
+   "new": "            out.push(self.buf[..m.start()].to_owned());",
+   "why": "流式草稿计数不累加",
    "test": "reasoning_gate_vectors"
   },
   {

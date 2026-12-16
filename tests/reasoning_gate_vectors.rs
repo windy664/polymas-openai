@@ -164,3 +164,22 @@ fn tool_calls_match_ts() {
         assert_eq!(got, want, "{:?}", c["calls"]);
     }
 }
+
+/// 2026-12-16 用户要求：**网关内部账目不进客户端思考流** —— 草稿被挖掉后
+/// 不许留下「此处是上游的 JSON 草稿，已隐藏」这类说明，一个字都不许有。
+#[test]
+fn draft_gap_never_mentions_gateway() {
+    let (out, n) = strip_reasoning_drafts("a<tool>x</tool>b");
+    assert_eq!(n, 1);
+    assert_eq!(out, "ab");
+    assert!(!out.contains("草稿"), "{out}");
+
+    let mut g = ReasoningGate::new(None);
+    let mut all = String::new();
+    for c in ["a<tool na", "me=\"read\">x</tool>b"] {
+        all.push_str(&g.feed(c));
+    }
+    all.push_str(&g.flush());
+    assert_eq!(all, "ab");
+    assert!(!all.contains("草稿"), "流式也不许出现：{all}");
+}

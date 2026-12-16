@@ -13,7 +13,6 @@ use crate::protocol::pyjson::py_slice;
 use crate::protocol::pyjson::{PyDict, PyVal, py_rstrip};
 use crate::protocol::pystr::{py_int_strict, py_len};
 
-pub const REASONING_DRAFT_MARKER: &str = "\n…（此处是上游的 JSON 草稿，已隐藏）\n";
 /// ⭐ 2026-12-07 用户要求：缺省**不再截断**上游思考（0 = 不封顶）。
 pub const DEFAULT_MAX_REASONING_CHARS: i64 = 0;
 
@@ -60,13 +59,11 @@ pub fn strip_reasoning_drafts(text: &str) -> (String, usize) {
         let Some(cm) = close_re().find(after) else {
             // ⚠️ 标签没闭合/被截断 ⇒ 保守：从起点切到文末
             parts.push(rest[..m.start()].to_owned());
-            parts.push(REASONING_DRAFT_MARKER.to_owned());
             rest = String::new();
             n += 1;
             break;
         };
         parts.push(rest[..m.start()].to_owned());
-        parts.push(REASONING_DRAFT_MARKER.to_owned());
         rest = after[cm.end()..].to_owned();
         n += 1;
     }
@@ -153,7 +150,6 @@ impl ReasoningGate {
                 return out.join("");
             };
             out.push(self.buf[..m.start()].to_owned());
-            out.push(REASONING_DRAFT_MARKER.to_owned());
             self.drafts += 1;
             let cut_at = m.end() + cm.end();
             self.buf = self.buf[cut_at..].to_owned();
@@ -191,7 +187,7 @@ impl ReasoningGate {
             self.buf = String::new();
             self.pending = false;
             self.drafts += 1;
-            return REASONING_DRAFT_MARKER.to_owned();
+            return String::new();
         }
         let out = std::mem::take(&mut self.buf);
         self.sent += py_len(&out) as i64;
