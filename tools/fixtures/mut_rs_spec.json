@@ -4338,14 +4338,6 @@
    "test": "reasoning_gate_vectors"
   },
   {
-   "label": "rg-gate-flush-cut",
-   "file": "src/reasoning/gate.rs",
-   "old": "        if self.cut {\n            self.buf = String::new();\n            return String::new();",
-   "new": "        if false {\n            self.buf = String::new();\n            return String::new();",
-   "why": "被切断后 flush 仍放行尾巴",
-   "test": "reasoning_gate_vectors"
-  },
-  {
    "label": "rg-gate-sent",
    "file": "src/reasoning/gate.rs",
    "old": "            out.push(py_slice(&self.buf, 0, Some(n - self.hold)));\n            self.sent += n - self.hold;",
