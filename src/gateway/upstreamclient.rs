@@ -418,13 +418,28 @@ impl UpstreamClient {
         body: &PyDict,
         timeout: i64,
     ) -> Result<Vec<SseEvent>, UpstreamError> {
-        let req = build_stream_request(
-            &format!("{CLOUD_API}{CHAT_PATH}"),
-            body,
-            &build_headers(&self.cfg, true),
-            timeout,
-        );
-        let resp = self.net.stream(&req)?;
+        let url = format!("{CLOUD_API}{CHAT_PATH}");
+        let mut req = build_stream_request(&url, body, &build_headers(&self.cfg, true), timeout);
+        let mut resp = self.net.stream(&req)?;
+        // ⭐ 2026-12-16 事故：聊天流以前**不看状态码** ⇒ 401 被当成「空答复」，
+        //    客户端只看到 502「上游未返回任何内容」而不会触发续期。
+        if resp.status == 401 || resp.status == 403 {
+            if let Some(r) = self.refresh.as_mut()
+                && r(&mut self.cfg)
+            {
+                req = build_stream_request(&url, body, &build_headers(&self.cfg, true), timeout);
+                resp = self.net.stream(&req)?;
+            }
+            if resp.status == 401 || resp.status == 403 {
+                return Err(UpstreamError::auth_expired("流式请求被拒，续期未成功"));
+            }
+        }
+        if resp.status != 200 {
+            return Err(UpstreamError::Named(
+                "Error".into(),
+                format!("上游 HTTP {}（流式无内容）", resp.status),
+            ));
+        }
         let mut parser = SseParser::new();
         let mut out: Vec<SseEvent> = Vec::new();
         for chunk in &resp.chunks {
@@ -446,13 +461,27 @@ impl UpstreamClient {
         read_timeout: i64,
         on: &mut dyn FnMut(StreamItem) -> Result<bool, UpstreamError>,
     ) -> Result<(), UpstreamError> {
-        let req = build_stream_request(
-            &format!("{CLOUD_API}{CHAT_PATH}"),
-            body,
-            &build_headers(&self.cfg, true),
-            timeout,
-        );
+        let url = format!("{CLOUD_API}{CHAT_PATH}");
+        let mut req = build_stream_request(&url, body, &build_headers(&self.cfg, true), timeout);
         let mut start = self.net.stream_reader(&req, read_timeout)?;
+        // ⭐ 同上：401 要先续期再重试，否则只会得到「空答复」
+        if start.status == 401 || start.status == 403 {
+            if let Some(r) = self.refresh.as_mut()
+                && r(&mut self.cfg)
+            {
+                req = build_stream_request(&url, body, &build_headers(&self.cfg, true), timeout);
+                start = self.net.stream_reader(&req, read_timeout)?;
+            }
+            if start.status == 401 || start.status == 403 {
+                return Err(UpstreamError::auth_expired("流式请求被拒，续期未成功"));
+            }
+        }
+        if start.status != 200 {
+            return Err(UpstreamError::Named(
+                "Error".into(),
+                format!("上游 HTTP {}（流式无内容）", start.status),
+            ));
+        }
         let mut parser = SseParser::new();
         loop {
             match start.reader.next_chunk() {

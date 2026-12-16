@@ -6672,6 +6672,30 @@
    "new": "    warmed && courses_empty",
    "why": "可用性判断反了",
    "test": "gateway_rewarm"
+  },
+  {
+   "label": "hs-scrub-off",
+   "file": "src/prompt/history.rs",
+   "old": "    s.replace(LEGACY_DRAFT_MARKER, \"\")",
+   "new": "    s.to_owned()",
+   "why": "旧标记不再从历史里清掉（模型会复述）",
+   "test": "history_scrub"
+  },
+  {
+   "label": "usa-401-retry",
+   "file": "src/gateway/upstreamclient.rs",
+   "old": "        let mut start = self.net.stream_reader(&req, read_timeout)?;\n        // ⭐ 同上：401 要先续期再重试，否则只会得到「空答复」\n        if start.status == 401 || start.status == 403 {",
+   "new": "        let mut start = self.net.stream_reader(&req, read_timeout)?;\n        if false {",
+   "why": "流式 401 不再续期重试",
+   "test": "upstream_stream_auth"
+  },
+  {
+   "label": "usa-status-500",
+   "file": "src/gateway/upstreamclient.rs",
+   "old": "        if start.status != 200 {\n            return Err(UpstreamError::Named(\n                \"Error\".into(),\n                format!(\"上游 HTTP {}（流式无内容）\", start.status),\n            ));\n        }",
+   "new": "        if false {\n            return Err(UpstreamError::Named(\n                \"Error\".into(),\n                format!(\"上游 HTTP {}（流式无内容）\", start.status),\n            ));\n        }",
+   "why": "非 200 被当成空答复（错误里没有状态码）",
+   "test": "upstream_stream_auth"
   }
  ]
 }

@@ -30,13 +30,21 @@ impl From<ConfigError> for HistError {
     }
 }
 
+/// 旧版网关塞进思考流的缺口标记（2026-12-16 起不再生成）。
+/// ⚠️ 旧会话的历史里可能还留着 ⇒ **入站时清掉**，否则模型会原样复述给下游。
+pub const LEGACY_DRAFT_MARKER: &str = "\n…（此处是上游的 JSON 草稿，已隐藏）\n";
+
+fn scrub_legacy(s: &str) -> String {
+    s.replace(LEGACY_DRAFT_MARKER, "")
+}
+
 /// `_text_of`：content 是字符串或多模态数组。
 pub fn text_of(msg: &PyVal) -> Result<String, HistError> {
     let PyVal::Dict(d) = msg else {
         return Err(HistError::TextOfNotDict);
     };
     match d.get("content") {
-        Some(PyVal::Str(s)) => Ok(py_strip(s).to_owned()),
+        Some(PyVal::Str(s)) => Ok(scrub_legacy(py_strip(s))),
         Some(PyVal::List(items)) => {
             let mut parts: Vec<&str> = Vec::new();
             for it in items {
@@ -46,7 +54,7 @@ pub fn text_of(msg: &PyVal) -> Result<String, HistError> {
                     parts.push(t);
                 }
             }
-            Ok(py_strip(&parts.join("\n")).to_owned())
+            Ok(scrub_legacy(py_strip(&parts.join("\n"))))
         }
         _ => Ok(String::new()),
     }
