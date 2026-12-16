@@ -654,9 +654,27 @@ fn main() {
             if let Err(e) = gw.warmup() {
                 eprintln!("[polymas-rs] worker {wid} 预热失败：{e}");
             }
+            // ⭐ 2026-12-16 事故：启动时凭证过期 ⇒ warmup 失败 ⇒ warmed=false 后**永不重试**。
+            //    ⇒ 请求入口在「目录不可用」时补一次预热（30s 节流，避免上游故障时打爆）。
+            let mut last_warm: Option<std::time::Instant> = None;
             for sock in l.incoming() {
                 match sock {
                     Ok(mut s) => {
+                        if !gw.is_ready() {
+                            let now = std::time::Instant::now();
+                            let due = last_warm.is_none_or(|t| {
+                                now.duration_since(t) >= std::time::Duration::from_secs(30)
+                            });
+                            if due {
+                                last_warm = Some(now);
+                                match gw.warmup() {
+                                    Ok(()) => eprintln!("[polymas-rs] worker {wid} 补预热成功"),
+                                    Err(e) => {
+                                        eprintln!("[polymas-rs] worker {wid} 补预热失败：{e}")
+                                    }
+                                }
+                            }
+                        }
                         if let Err(e) = serve_once(&mut s, &mut gw, &deps) {
                             // 客户端在响应交付后正常关闭（curl/浏览器常见）⇒ 不算失败
                             if !matches!(

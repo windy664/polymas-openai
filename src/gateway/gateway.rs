@@ -395,6 +395,11 @@ impl TsGateway {
         self.agent_raw.get(cid).cloned().unwrap_or(PyVal::None)
     }
 
+    /// 目录是否可用（warmup 成功且拿到非空课程列表）。
+    pub fn is_ready(&self) -> bool {
+        catalog_ready(self.warmed, self.course_list.is_empty())
+    }
+
     /// `/polymas/courses`：读预热缓存；未预热时保持旧行为（NotImplemented）。
     pub fn map_info(&self, cid: &str) -> Result<PyVal, UpstreamError> {
         match self.agents.get(cid) {
@@ -1182,4 +1187,9 @@ fn kg_err(e: crate::upstream::kgcrypto::KgError) -> UpstreamError {
 ///    「还没热身过」保持旧行为（TS 对拍判据钉着它），正常运行时零额外请求。
 pub fn needs_rewarm(warmed: bool, courses_empty: bool) -> bool {
     warmed && courses_empty
+}
+
+/// 目录是否可用（请求入口用它决定要不要补一次预热）。
+pub fn catalog_ready(warmed: bool, courses_empty: bool) -> bool {
+    warmed && !courses_empty
 }

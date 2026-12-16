@@ -6664,6 +6664,22 @@
    "new": "                let flag = \"true\";",
    "why": "XTML 解析不再看 type（数字变字符串）",
    "test": "kimi_xtml_official"
+  },
+  {
+   "label": "cr-always",
+   "file": "src/gateway/gateway.rs",
+   "old": "    warmed && !courses_empty",
+   "new": "    true",
+   "why": "目录不可用也当可用（永不补预热）",
+   "test": "gateway_rewarm"
+  },
+  {
+   "label": "cr-inverted",
+   "file": "src/gateway/gateway.rs",
+   "old": "    warmed && !courses_empty",
+   "new": "    warmed && courses_empty",
+   "why": "可用性判断反了",
+   "test": "gateway_rewarm"
   }
  ]
 }
