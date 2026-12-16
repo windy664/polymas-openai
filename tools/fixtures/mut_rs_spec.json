@@ -2148,8 +2148,8 @@
   {
    "label": "hist-text-join",
    "file": "src/prompt/history.rs",
-   "old": "            Ok(py_strip(&parts.join(\"\\n\")).to_owned())",
-   "new": "            Ok(py_strip(&parts.concat()).to_owned())",
+   "old": "            Ok(scrub_legacy(py_strip(&parts.join(\"\\n\"))))",
+   "new": "            Ok(scrub_legacy(py_strip(&parts.concat())))",
    "why": "多模态文本段拼接丢了分隔符",
    "test": "prompt_history_vectors"
   },
@@ -2164,8 +2164,8 @@
   {
    "label": "hist-text-nostrip",
    "file": "src/prompt/history.rs",
-   "old": "        Some(PyVal::Str(s)) => Ok(py_strip(s).to_owned()),",
-   "new": "        Some(PyVal::Str(s)) => Ok(s.clone()),",
+   "old": "        Some(PyVal::Str(s)) => Ok(scrub_legacy(py_strip(s))),",
+   "new": "        Some(PyVal::Str(s)) => Ok(scrub_legacy(s)),",
    "why": "正文不再 strip",
    "test": "prompt_history_vectors"
   },
@@ -3708,8 +3708,8 @@
   {
    "label": "uc-stream-headers",
    "file": "src/gateway/upstreamclient.rs",
-   "old": "            body,\n            &build_headers(&self.cfg, true),\n            timeout,\n        );\n        let resp = self.net.stream(&req)?;",
-   "new": "            body,\n            &build_headers(&self.cfg, false),\n            timeout,\n        );\n        let resp = self.net.stream(&req)?;",
+   "old": "        let mut req = build_stream_request(&url, body, &build_headers(&self.cfg, true), timeout);\n        let mut resp = self.net.stream(&req)?;",
+   "new": "        let mut req = build_stream_request(&url, body, &build_headers(&self.cfg, false), timeout);\n        let mut resp = self.net.stream(&req)?;",
    "why": "SSE 请求用了普通 accept 头",
    "test": "gateway_upstreamclient_vectors"
   },
