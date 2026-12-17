@@ -85,10 +85,11 @@ def _k(n) -> str:
 
 
 #: trace 四类记录的图标与配色（一眼分得清谁是谁）
-KIND_ICON = {"incoming": "⇥", "question": "?", "reasoning": "∴", "answer": "✓"}
-KIND_COLOR = {"incoming": "36", "question": "33", "reasoning": "35", "answer": "32"}
+KIND_ICON = {"incoming": "⇥", "question": "?", "reasoning": "∴", "answer": "✓", "upstream_raw": "▣"}
+KIND_COLOR = {"incoming": "36", "question": "33", "reasoning": "35", "answer": "32", "upstream_raw": "31"}
 #: trace 记录的**中文标签**（kind 的别名 ⇒ 一眼看出谁是谁）
-KIND_LABEL = {"incoming": "入站", "question": "网关提问", "reasoning": "思考", "answer": "答复"}
+KIND_LABEL = {"incoming": "入站", "question": "网关提问", "reasoning": "思考",
+             "answer": "答复", "upstream_raw": "上游原始响应（空答复留痕）"}
 
 DEFAULT_LOG = os.path.expanduser("~/.local/share/polymas-openai/requests.jsonl")
 
@@ -298,6 +299,16 @@ def fmt_trace_line(r: dict, full: bool = False) -> str:
     out.append("%s %s  %s %s  %s 字" % (
         _c("━━", kcol), _c(t, "90"), icon, _c(label, kcol),
         r.get("len", len(text))))
+    if kind == "upstream_raw":
+        # 空答复留痕：形状一行 + 上游原文（换行转义，免得一行行刷屏）
+        out.append("│ 形状: status=%s bytes=%s events=%s content-type=%s%s" % (
+            r.get("status"), r.get("bytes"), r.get("events"),
+            r.get("content_type") or "(空)",
+            " ［头部可能被截断］" if r.get("head_truncated") else ""))
+        body = text if full else text[:400]
+        body = body.replace("\r", "\\r").replace("\n", "\\n")
+        out.append("│ 原文: " + body)
+        return "\n".join(out)
     body = text if full else _clip(text)
     out.extend("│ " + ln for ln in body.splitlines())
     return "\n".join(out)

@@ -11,6 +11,7 @@
 //!    · Rust 的传输是**同步**的，`chat_events` 先收完整流再返回事件（服务器层的增量输出
 //!      由 stream 适配器负责）；SSE 解析仍走 `sse.rs` 同一份。
 
+use crate::gateway::updiag;
 use crate::protocol::pyjson::{PyDict, PyNum, PyVal, py_loads, py_str, py_truthy};
 use crate::upstream::config::UpstreamConfig;
 use crate::upstream::consts::{CHAT_PATH, CLOUD_API};
@@ -425,6 +426,8 @@ impl UpstreamClient {
         let url = format!("{CLOUD_API}{CHAT_PATH}");
         let mut req = build_stream_request(&url, body, &build_headers(&self.cfg, true), timeout);
         let mut resp = self.net.stream(&req)?;
+        // ⭐ 2026-12-17：留痕（状态码 / content-type / 字节 / 事件数 / 前 512B）
+        updiag::begin(resp.status, &resp.headers);
         // ⭐ 2026-12-16 事故：聊天流以前**不看状态码** ⇒ 401 被当成「空答复」，
         //    客户端只看到 502「上游未返回任何内容」而不会触发续期。
         if resp.status == 401 || resp.status == 403 {
@@ -437,6 +440,7 @@ impl UpstreamClient {
             if resp.status == 401 || resp.status == 403 {
                 return Err(UpstreamError::auth_expired("流式请求被拒，续期未成功"));
             }
+            updiag::begin(resp.status, &resp.headers);
         }
         if resp.status != 200 {
             return Err(UpstreamError::HttpStatus(
@@ -447,11 +451,20 @@ impl UpstreamClient {
         let mut parser = SseParser::new();
         let mut out: Vec<SseEvent> = Vec::new();
         for chunk in &resp.chunks {
+            updiag::push(chunk);
             parser.feed(chunk)?;
-            out.extend(parser.drain());
+            let evs = parser.drain();
+            for _ in &evs {
+                updiag::event();
+            }
+            out.extend(evs);
         }
         parser.flush()?;
-        out.extend(parser.drain());
+        let evs = parser.drain();
+        for _ in &evs {
+            updiag::event();
+        }
+        out.extend(evs);
         Ok(out)
     }
 
@@ -468,6 +481,8 @@ impl UpstreamClient {
         let url = format!("{CLOUD_API}{CHAT_PATH}");
         let mut req = build_stream_request(&url, body, &build_headers(&self.cfg, true), timeout);
         let mut start = self.net.stream_reader(&req, read_timeout)?;
+        // ⭐ 2026-12-17：留痕（同 chat_events；空答复时调用方写进 trace）
+        updiag::begin(start.status, &start.headers);
         // ⭐ 同上：401 要先续期再重试，否则只会得到「空答复」
         if start.status == 401 || start.status == 403 {
             if let Some(r) = self.refresh.as_mut()
@@ -479,6 +494,7 @@ impl UpstreamClient {
             if start.status == 401 || start.status == 403 {
                 return Err(UpstreamError::auth_expired("流式请求被拒，续期未成功"));
             }
+            updiag::begin(start.status, &start.headers);
         }
         if start.status != 200 {
             return Err(UpstreamError::HttpStatus(
@@ -490,8 +506,10 @@ impl UpstreamClient {
         loop {
             match start.reader.next_chunk() {
                 Ok(Some(chunk)) => {
+                    updiag::push(&chunk);
                     parser.feed(&chunk)?;
                     for ev in parser.drain() {
+                        updiag::event();
                         if !on(StreamItem::Event(ev))? {
                             return Ok(());
                         }
@@ -508,6 +526,7 @@ impl UpstreamClient {
         }
         parser.flush()?;
         for ev in parser.drain() {
+            updiag::event();
             if !on(StreamItem::Event(ev))? {
                 return Ok(());
             }

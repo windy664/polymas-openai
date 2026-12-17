@@ -1016,7 +1016,20 @@ pub fn handle_chat_non_stream(
     let blank_log_err = if !broken_shape.is_empty() {
         format!("truncated_tool_call: 上游工具调用不完整，已拒绝执行（{broken_shape}）")
     } else {
-        "empty_answer: 上游未返回任何内容".to_owned()
+        // ⭐ 2026-12-17：空答复留痕（只进 trace / 日志；客户端只拿固定 msg）
+        let d = crate::gateway::updiag::snapshot();
+        if d.active {
+            let mut ex = PyDict::new();
+            ex.set("status", PyVal::Num(PyNum::new(d.status.to_string())));
+            ex.set("bytes", PyVal::Num(PyNum::new(d.bytes.to_string())));
+            ex.set("events", PyVal::Num(PyNum::new(d.events.to_string())));
+            ex.set("content_type", PyVal::Str(d.content_type.clone()));
+            ex.set("head_truncated", PyVal::Bool(d.head_truncated));
+            gw.trace("upstream_raw", &d.head_text(), Some(&ex));
+            format!("empty_answer: 上游未返回任何内容（{}）", d.shape())
+        } else {
+            "empty_answer: 上游未返回任何内容".to_owned()
+        }
     };
     let blank_msg = if !broken_shape.is_empty() {
         "上游工具调用不完整，已拒绝执行"

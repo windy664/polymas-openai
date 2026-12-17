@@ -9,4 +9,5 @@ pub mod net_http;
 pub mod presets;
 pub mod runtime;
 pub mod select;
+pub mod updiag;
 pub mod upstreamclient;

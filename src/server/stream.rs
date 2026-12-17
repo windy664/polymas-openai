@@ -609,6 +609,22 @@ pub fn handle_chat_stream(
         ex.set("model", PyVal::Str(st.p.up.clone()));
         gw.trace("reasoning", &st.raw_reasoning.join(""), Some(&ex));
     }
+    // ⭐ 2026-12-17：空答复留痕 —— 上游到底回了什么（只进 trace，绝不进客户端）。
+    //   生产 125 条「200 但零事件」无法区分「空流 / 限流 / 审核 / 非 SSE JSON」。
+    if st.up_err.starts_with("empty_answer") {
+        let d = crate::gateway::updiag::snapshot();
+        if d.active {
+            let mut ex = PyDict::new();
+            ex.set("status", PyVal::Num(PyNum::new(d.status.to_string())));
+            ex.set("bytes", PyVal::Num(PyNum::new(d.bytes.to_string())));
+            ex.set("events", PyVal::Num(PyNum::new(d.events.to_string())));
+            ex.set("content_type", PyVal::Str(d.content_type.clone()));
+            ex.set("head_truncated", PyVal::Bool(d.head_truncated));
+            gw.trace("upstream_raw", &d.head_text(), Some(&ex));
+            // 机读字段集不变：形状拼在 error 值里（客户端只拿 code/msg）
+            st.up_err = format!("{}（{}）", st.up_err, d.shape());
+        }
+    }
     if !st.up_err.is_empty() {
         let code = if st.up_err.starts_with("empty_answer") {
             if st.s_diag.get("proto_broken").is_some_and(py_truthy) {

@@ -6768,6 +6768,22 @@
    "new": "    idle_reset || ct_mode == \"always\"",
    "why": "新会话首轮不再清上游",
    "test": "clean_time_fingerprint"
+  },
+  {
+   "label": "updiag-no-begin",
+   "file": "src/gateway/upstreamclient.rs",
+   "old": "        updiag::begin(start.status, &start.headers);\n        // ⭐ 同上：401 要先续期再重试，否则只会得到「空答复」",
+   "new": "        // ⭐ 同上：401 要先续期再重试，否则只会得到「空答复」",
+   "why": "流式路径不记上游形状 ⇒ 空答复无从诊断",
+   "test": "upstream_raw_diag"
+  },
+  {
+   "label": "updiag-head-zero",
+   "file": "src/gateway/updiag.rs",
+   "old": "const HEAD_MAX: usize = 512;",
+   "new": "const HEAD_MAX: usize = 0;",
+   "why": "不留原文（只剩字节数，看不出上游回的是什么）",
+   "test": "upstream_raw_diag"
   }
  ]
 }
