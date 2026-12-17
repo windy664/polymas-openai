@@ -16,7 +16,11 @@ pub trait FreshIo {
     fn uptime(&self) -> f64;
     /// 运行时源码根目录（绝对路径）
     fn src_dir(&self) -> String;
-    /// 递归列出目录下的 `.ts` 文件（相对 `src_dir()`，POSIX 分隔）
+    /// 递归列出目录下的源码文件（`.rs` / `.ts`；相对 `src_dir()`，POSIX 分隔）。
+    ///
+    /// ⚠️ 2026-12-18：仓库存活代码已是 Rust（`src/**/*.rs`），原来只认 `.ts`
+    ///    ⇒ `source_newest` 恒为空 ⇒ `/health` **永远报 fresh** ⇒ 自愈定时器
+    ///    从 Rust 迁移后**再也没重启过**（生产跑了 2 小时的旧二进制都没被发现）。
     fn list_ts(&self, dir: &str) -> Vec<String>;
     /// 该文件的 mtime（epoch 秒）；拿不到 ⇒ None（跳过，不算 stale）
     fn mtime(&self, rel: &str) -> Option<f64>;
@@ -193,6 +197,11 @@ impl FreshIo for RealFreshIo {
     }
 }
 
+/// 运行时源码后缀（Rust 是现役；`ts` 保留兼容旧分支的副本）。
+fn is_source_file(p: &Path) -> bool {
+    p.extension().is_some_and(|x| x == "rs" || x == "ts")
+}
+
 fn walk(root: &Path, dir: &Path, out: &mut Vec<String>) {
     let Ok(ents) = std::fs::read_dir(dir) else {
         return;
@@ -206,7 +215,7 @@ fn walk(root: &Path, dir: &Path, out: &mut Vec<String>) {
         let Ok(ft) = e.file_type() else { continue };
         if ft.is_dir() {
             walk(root, &p, out);
-        } else if ft.is_file() && p.extension().is_some_and(|x| x == "ts") {
+        } else if ft.is_file() && is_source_file(&p) {
             let rel = p.strip_prefix(root).unwrap_or(&p);
             out.push(rel.to_string_lossy().replace('\\', "/"));
         }

@@ -6784,6 +6784,14 @@
    "new": "const HEAD_MAX: usize = 0;",
    "why": "不留原文（只剩字节数，看不出上游回的是什么）",
    "test": "upstream_raw_diag"
+  },
+  {
+   "label": "fresh-ts-only",
+   "file": "src/runtime/fresh.rs",
+   "old": "    p.extension().is_some_and(|x| x == \"rs\" || x == \"ts\")",
+   "new": "    p.extension().is_some_and(|x| x == \"ts\")",
+   "why": "只认 .ts ⇒ Rust 仓库里 /health 永远报 fresh（自愈失效）",
+   "test": "fresh_real_io"
   }
  ]
 }
