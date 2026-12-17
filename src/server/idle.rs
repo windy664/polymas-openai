@@ -91,6 +91,24 @@ pub struct IdleDecision {
     pub first_seen: bool,
 }
 
+/// 记录一次会话指纹；返回「这是本进程第一次见到它」。
+///
+/// ⭐ 2026-12-17：`POLYMAS_CLEAN_TIME=fingerprint` 用它决定**新会话的首轮**要不要清上游。
+///    与「空闲 15 分钟」无关（那个已停用）：新会话 = 指纹第一次出现。
+pub fn mark_seen(store: &mut IdleStore, key: &str, now_sec: f64) -> bool {
+    let first = !store.last_seen.contains_key(key);
+    store.last_seen.insert(key.to_owned(), now_sec);
+    if store.last_seen.len() > PRUNE_AT {
+        store.last_seen.retain(|_, v| {
+            !matches!(
+                (now_sec - *v).partial_cmp(&PRUNE_OLDER_THAN_SEC),
+                Some(std::cmp::Ordering::Greater)
+            )
+        });
+    }
+    first
+}
+
 /// 判定并**总是**更新该指纹的 `last_seen`。
 ///
 /// ⚠️ `minutes <= 0` 时**连表都不碰**（TS 同一行早退）：关掉开关后再打开，

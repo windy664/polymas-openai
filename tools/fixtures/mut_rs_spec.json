@@ -6760,6 +6760,14 @@
    "new": "pub const SCOPE_RULE: &str = \"\";",
    "why": "追加规则变成空串",
    "test": "system_prompt_scope"
+  },
+  {
+   "label": "sess-fp-off",
+   "file": "src/server/handler.rs",
+   "old": "    idle_reset || ct_mode == \"always\" || (ct_mode == \"fingerprint\" && fp_new)",
+   "new": "    idle_reset || ct_mode == \"always\"",
+   "why": "新会话首轮不再清上游",
+   "test": "clean_time_fingerprint"
   }
  ]
 }

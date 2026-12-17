@@ -354,7 +354,15 @@ pub fn prepare_chat(
     let idle_gap_sec = idle_dec.gap_sec;
 
     let ct_mode = clean_time_mode(&env_map);
-    let clean_time = if idle_reset || ct_mode == "always" || (ct_mode == "agent" && agent_mode) {
+    // ⭐ fingerprint 模式：同一会话的首轮清一次上游（不依赖时间；15 分钟空闲已停用）
+    let fp_new = if ct_mode == "fingerprint" {
+        let mut store = deps.idle_store().borrow_mut();
+        crate::server::idle::mark_seen(&mut store, &idle_key, deps.now())
+    } else {
+        false
+    };
+    let new_session = crate::server::handler::session_reset(idle_reset, &ct_mode, fp_new);
+    let clean_time = if new_session || (ct_mode == "agent" && agent_mode) {
         deps.now_stamp(deps.now())
     } else {
         String::new()
@@ -541,7 +549,7 @@ pub fn prepare_chat(
             kimi_native_history: arm_is_on(arm),
             allowed: allowed.clone(),
             specs: specs.clone(),
-            no_history: idle_reset,
+            no_history: new_session,
         };
         question = build_agent_question(
             &env,

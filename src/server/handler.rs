@@ -237,9 +237,16 @@ pub fn clean_time_mode(env: &BTreeMap<String, String>) -> String {
         .trim()
         .to_lowercase();
     match s.as_str() {
-        "off" | "agent" | "always" => s,
+        "off" | "agent" | "always" | "fingerprint" => s,
         _ => "off".to_owned(),
     }
+}
+
+/// 这一轮是否按「新会话」处理（清上游 + 不渲染对话记录）。
+///
+/// 三个来源取或：空闲判定（已停用，保留兼容）/ `always` / `fingerprint` 的首轮。
+pub fn session_reset(idle_reset: bool, ct_mode: &str, fp_new: bool) -> bool {
+    idle_reset || ct_mode == "always" || (ct_mode == "fingerprint" && fp_new)
 }
 
 fn query_of(path: &str, key: &str) -> String {

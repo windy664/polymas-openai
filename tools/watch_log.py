@@ -105,14 +105,53 @@ def bucket(n: int) -> str:
     return "XL "
 
 
-def fmt_line(r: dict) -> str:
-    """⇒ 请求摘要（人读一行）：谁问的 / 用了哪个模型 / 多大上下文 / 慢在哪 / 成没成。
+import unicodedata
 
-    ⭐⭐ 2026-12-04 美化：原来一行的列是「时间 状态 上游 规模 总耗时 status ok
-       think/gap」⇒ 模型名一长就错位、且 think+gap 加不出总耗时（缺首字）。
-       ⇒ 现在按段分隔（│）+颜色，并把三个时间都摆出来：
-       首字（prefill）/ 思考 / 总耗时 ⇒ 一眼知道慢在哪。
-    """
+
+def _dw(s: str) -> int:
+    """终端显示宽度（中文/全角算 2）。"""
+    w = 0
+    for ch in s:
+        if unicodedata.combining(ch):
+            continue
+        w += 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+    return w
+
+
+def _pad(s: str, width: int, right: bool = False) -> str:
+    s = _trunc(s, width)
+    gap = max(0, width - _dw(s))
+    return (" " * gap + s) if right else (s + " " * gap)
+
+
+def _trunc(s: str, width: int) -> str:
+    if _dw(s) <= width:
+        return s
+    out, w = "", 0
+    for ch in s:
+        cw = 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+        if w + cw > width - 1:
+            break
+        out += ch
+        w += cw
+    return out + "…"
+
+
+#: 表头（列宽与 fmt_line 逐列一致）
+def _header() -> str:
+    widths = [10, 7, 6, 6, 7, 5, 5, 6, 52]
+    labels = ["时间 ✓", "耗时", "首字", "思考", "上下文", "in", "out", "思考字", "模型 → 上游"]
+    cells = []
+    for i, (w, label) in enumerate(zip(widths, labels)):
+        cells.append(_c(_pad(label, w, right=(1 <= i <= 7)), "90"))
+    return " │ ".join(cells)
+
+
+HEADER = _header()
+
+
+def fmt_line(r: dict) -> str:
+    """⇒ 请求摘要（对齐的一行 + 失败时追加一行原因）。"""
     ts = float(r.get("ts") or 0)
     t = time.strftime("%H:%M:%S", time.localtime(ts)) if ts else "??:??:??"
     model = str(r.get("model") or "-")
@@ -123,21 +162,27 @@ def fmt_line(r: dict) -> str:
 
     def sec(key):
         v = r.get(key)
-        return ("%.1f" % ((v or 0) / 1000.0)) if v is not None else "-"
+        return ("%5.1f" % ((v or 0) / 1000.0)) if v is not None else "    -"
 
-    # 慢 ⇒ 红/黄；快 ⇒ 绿
     tcol = "31" if ms >= 60000 else ("33" if ms >= 30000 else "32")
     mark = _c("✓", "32") if ok else _c("✗", "31")
-    pair = (_c(model, "90") if model == up
-            else _c(model, "90") + "→" + _c(up, "36"))
 
-    segs = [
-        _c(t, "90") + " " + mark + " " + pair,
+    # 模型段：同一模型只写一次；否则 客户端模型(dim) → 上游(cyan)
+    if model == up:
+        pair = _c(model, "90")
+    else:
+        pair = _c(model, "90") + _c(" → ", "90") + _c(up, "36")
+
+    cells = [
+        _c(t, "90") + " " + mark,
         _c("%6.1fs" % (ms / 1000.0), tcol),
-        _c("首字%ss 思考%ss" % (sec("first_r_ms"), sec("think_ms")), "33"),
-        _c("%s字" % _scale(pc), "90"),
-        _c("in%s out%s" % (_k(r.get("tokens_in")), _k(r.get("tokens_out"))), "90"),
-        _c("思考字%s" % _scale(r.get("reasoning_chars")), "35"),
+        _c(sec("first_r_ms"), "33") + " ",
+        _c(sec("think_ms"), "35") + " ",
+        _c(_pad(_scale(pc) + "字", 7, right=True), "90"),
+        _c(_pad(_k(r.get("tokens_in")), 5, right=True), "90"),
+        _c(_pad(_k(r.get("tokens_out")), 5, right=True), "32" if int(r.get("tokens_out") or 0) else "90"),
+        _c(_pad(_scale(r.get("reasoning_chars")), 6, right=True), "35"),
+        _pad(pair, 52),
     ]
 
     marks = []
@@ -152,8 +197,7 @@ def fmt_line(r: dict) -> str:
         names = ",".join(str(x) for x in (r.get("tool_names") or []))
         marks.append(_c("⚠协议[%s%s]" % (shape, ("/" + names) if names else ""), "31"))
     if r.get("truncated"):
-        marks.append(_c("✂调用截断", "33"))
-        marks.append(_c("✂调用截断", "33"))
+        marks.append(_c("✂截断", "33"))
     _cap = reasoning_cap()
     _rc = int(r.get("reasoning_chars") or 0)
     if _cap and _rc > _cap:
@@ -161,12 +205,15 @@ def fmt_line(r: dict) -> str:
     if r.get("loose_json"):
         marks.append(_c("~宽松JSON", "33"))
 
-    line = " │ ".join(segs)
+    line = " │ ".join(cells)
     if marks:
-        line += " │ " + " ".join(marks)
+        line += "  " + " ".join(marks)
     if not ok:
-        line += " │ " + _c("FAIL %s" % str(r.get("error") or r.get("status") or "")[:80], "31")
+        line += "\n" + _c(
+            "      └─ FAIL %s" % str(r.get("error") or r.get("status") or "")[:150], "31"
+        )
     return line
+
 IN_LOG = os.path.expanduser("~/.local/share/polymas-openai/requests_in.jsonl")
 
 
@@ -532,8 +579,14 @@ def main() -> int:
 
     print("# %s   （Ctrl-C 退出）" % log_path, flush=True)
     if not args.in_only:
-        print("# 列：时间 │ 状态 │ 客户端→上游 │ 总耗时 │ 首字+思考 │ 上下文规模 │ 输入→输出token │ 思考字数 │ 标记", flush=True)
-        print("# 标记：⚙N=工具调用数 ⓘ游标=带上游会话游标 ⇄接管=泳道换过模型 ⚠协议=协议故障 ✂调用截断=上游JSON被截断 🧠封顶=思考超网关转发上限 ~宽松JSON=走了兜底解析", flush=True)
+        print(HEADER, flush=True)
+        print(
+            _c(
+                "# ⚙工具 ⓘ游标 ⇄接管 ⚠协议 ✂截断 🧠封顶 ~宽松JSON ｜ ✓成功 ✗失败 ｜ 耗时 绿<30s 黄<60s 红≥60s",
+                "90",
+            ),
+            flush=True,
+        )
 
     if args.last:
         for r in list(rows())[-args.last:]:
