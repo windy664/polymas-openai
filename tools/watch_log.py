@@ -139,7 +139,7 @@ def _trunc(s: str, width: int) -> str:
 
 #: 表头（列宽与 fmt_line 逐列一致）
 def _header() -> str:
-    widths = [10, 7, 6, 6, 7, 5, 5, 6, 52]
+    widths = [10, 7, 6, 6, 8, 5, 5, 6, 52]
     labels = ["时间 ✓", "耗时", "首字", "思考", "上下文", "in", "out", "思考字", "模型 → 上游"]
     cells = []
     for i, (w, label) in enumerate(zip(widths, labels)):
@@ -178,7 +178,7 @@ def fmt_line(r: dict) -> str:
         _c("%6.1fs" % (ms / 1000.0), tcol),
         _c(sec("first_r_ms"), "33") + " ",
         _c(sec("think_ms"), "35") + " ",
-        _c(_pad(_scale(pc) + "字", 7, right=True), "90"),
+        _c(_pad(_scale(pc) + "字", 8, right=True), "90"),
         _c(_pad(_k(r.get("tokens_in")), 5, right=True), "90"),
         _c(_pad(_k(r.get("tokens_out")), 5, right=True), "32" if int(r.get("tokens_out") or 0) else "90"),
         _c(_pad(_scale(r.get("reasoning_chars")), 6, right=True), "35"),
