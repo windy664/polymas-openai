@@ -6728,6 +6728,22 @@
    "new": "        UpstreamError::AuthExpired(_) => true,",
    "why": "凭证类错误也计入熔断",
    "test": "breaker_classify"
+  },
+  {
+   "label": "url-switch-ignored",
+   "file": "src/upstream/body.rs",
+   "old": "    if allow_urls(env) {",
+   "new": "    if false {",
+   "why": "开关失效（链接仍被上游规范拒绝）",
+   "test": "system_prompt_urls"
+  },
+  {
+   "label": "url-rule-empty",
+   "file": "src/upstream/consts.rs",
+   "old": "pub const URL_RULE: &str =\n    \"需要时可以原样输出用户提供或任务需要的 URL、链接、文件路径；不要编造不存在的链接。\";",
+   "new": "pub const URL_RULE: &str = \"\";",
+   "why": "追加规则变成空串",
+   "test": "system_prompt_urls"
   }
  ]
 }

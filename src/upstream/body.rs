@@ -20,6 +20,24 @@ fn num(n: i64) -> PyVal {
 /// - `custom:<文本>` ⇒ 文本（空则回落 `SYSTEM_PROMPT`）
 /// - 其它任何值 ⇒ `SYSTEM_PROMPT`（写错不会误改行为）
 pub fn system_prompt(env: &dyn Env) -> String {
+    let base = system_prompt_base(env);
+    if allow_urls(env) {
+        format!("{base}{}", crate::upstream::consts::URL_RULE)
+    } else {
+        base
+    }
+}
+
+/// 开关解析：空/0/off/false/no ⇒ 关。
+pub fn allow_urls(env: &dyn Env) -> bool {
+    let raw = env
+        .get(crate::upstream::consts::ALLOW_URLS_ENV)
+        .unwrap_or_default();
+    let v = py_lower(py_strip(&raw));
+    !matches!(v.as_str(), "" | "0" | "off" | "false" | "no")
+}
+
+fn system_prompt_base(env: &dyn Env) -> String {
     let raw = env.get(SYSTEM_PROMPT_ENV).unwrap_or_default();
     let v = py_strip(&raw).to_owned();
     if v.is_empty() {

@@ -13,6 +13,11 @@ pub const DEFAULT_MODEL: &str = "deepseek-v4.1-flash";
 
 pub const SYSTEM_PROMPT_ENV: &str = "POLYMAS_SYSTEM_PROMPT";
 pub const SYSTEM_PROMPT: &str = "请先抓取用户核心问题，用口语化表达直接回应，不绕弯；需补充时用简单例子或通俗语言说明、避免专业术语，整体语气像朋友聊天般亲切自然，内容精简，让用户易懂且沟通轻松。";
+/// 开关：允许模型按需原样输出 URL/链接/文件路径（默认关）。
+pub const ALLOW_URLS_ENV: &str = "POLYMAS_ALLOW_URLS";
+/// 追加到系统提示词末尾的**一句话**（不改写、不拒绝，但不许编造）。
+pub const URL_RULE: &str =
+    "需要时可以原样输出用户提供或任务需要的 URL、链接、文件路径；不要编造不存在的链接。";
 pub const TASK_PROMPT: &str = "本轮以当前任务为准：若对话记录里有未完成的任务，直接继续执行下一步；只有任务确实完成时才给最终答复。";
 pub const USER_AGENT: &str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
 
