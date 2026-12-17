@@ -5100,9 +5100,9 @@
   {
    "label": "fr-real-ext",
    "file": "src/runtime/fresh.rs",
-   "old": "        } else if ft.is_file() && p.extension().is_some_and(|x| x == \"ts\") {",
-   "new": "        } else if ft.is_file() && p.extension().is_some_and(|x| x == \"tsx\") {",
-   "why": "真实 IO 只认 .tsx",
+   "old": "    p.extension().is_some_and(|x| x == \"rs\" || x == \"ts\")",
+   "new": "    p.extension().is_some_and(|x| x == \"tsx\")",
+   "why": "真实 IO 只认 .tsx（运行时源码全被漏掉）",
    "test": "runtime_fresh_vectors"
   },
   {
