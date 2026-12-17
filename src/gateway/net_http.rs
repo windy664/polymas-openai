@@ -33,6 +33,18 @@ fn map_err(e: reqwest::Error) -> UpstreamError {
     }
 }
 
+/// 流式请求**等响应头**的上限（秒）。
+///
+/// ⚠️ reqwest blocking 的默认超时是 **30 秒**（源码 `Timeout(Some(30s))`）。
+/// 2026-12-16 事故：`stream_reader` 新建 client 时没设 `.timeout()` ⇒ 上游首字
+/// 超过 30s 的请求一律被砍成 `ms=30002`，客户端只看到 `upstream error`。
+///
+/// 取值：跟随请求超时（长 prompt 是 600s），但**封顶 180s** —— 再长就会
+/// 把单 worker 卡死（客户端也早就放弃了）。
+pub fn stream_first_byte_timeout(req_timeout: i64) -> i64 {
+    req_timeout.clamp(1, 180)
+}
+
 fn headers_of(resp: &reqwest::blocking::Response) -> HeaderList {
     let mut out: HeaderList = Vec::new();
     for (k, v) in resp.headers().iter() {
@@ -131,7 +143,9 @@ impl Net for HttpNet {
         // ⚠️ reqwest 0.12 的 **blocking** ClientBuilder 没有 read_timeout ⇒ 无法在上游
         //    静默时主动醒来发 keepalive（Idle 目前只有判据桩会发）。见 docs §9.5.75。
         let _ = read_timeout;
+        // ⭐ 必须显式设：否则是 reqwest blocking 的默认 30s（见 stream_first_byte_timeout）
         let client = Client::builder()
+            .timeout(dur(stream_first_byte_timeout(req.timeout)))
             .build()
             .map_err(|e| UpstreamError::Transport(e.to_string()))?;
         let mut rb = client.post(&req.url);

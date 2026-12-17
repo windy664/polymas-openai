@@ -6696,6 +6696,22 @@
    "new": "        if false {\n            return Err(UpstreamError::Named(\n                \"Error\".into(),\n                format!(\"上游 HTTP {}（流式无内容）\", start.status),\n            ));\n        }",
    "why": "非 200 被当成空答复（错误里没有状态码）",
    "test": "upstream_stream_auth"
+  },
+  {
+   "label": "sfb-cap-30",
+   "file": "src/gateway/net_http.rs",
+   "old": "    req_timeout.clamp(1, 180)",
+   "new": "    req_timeout.clamp(1, 30)",
+   "why": "首字节上限退回 reqwest 默认 30s",
+   "test": "stream_first_byte_timeout"
+  },
+  {
+   "label": "sfb-no-cap",
+   "file": "src/gateway/net_http.rs",
+   "old": "    req_timeout.clamp(1, 180)",
+   "new": "    req_timeout",
+   "why": "不封顶（长 prompt 会卡 600s）",
+   "test": "stream_first_byte_timeout"
   }
  ]
 }
