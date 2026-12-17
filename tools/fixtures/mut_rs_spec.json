@@ -6700,18 +6700,18 @@
   {
    "label": "sfb-cap-30",
    "file": "src/gateway/net_http.rs",
-   "old": "    req_timeout.clamp(1, 180)",
-   "new": "    req_timeout.clamp(1, 30)",
-   "why": "首字节上限退回 reqwest 默认 30s",
-   "test": "stream_first_byte_timeout"
+   "old": "    STREAM_TOTAL_TIMEOUT_SECS\n}",
+   "new": "    30\n}",
+   "why": "总时长上限退回 reqwest 默认 30s",
+   "test": "stream_total_timeout"
   },
   {
-   "label": "sfb-no-cap",
+   "label": "sfb-cap-600",
    "file": "src/gateway/net_http.rs",
-   "old": "    req_timeout.clamp(1, 180)",
-   "new": "    req_timeout",
-   "why": "不封顶（长 prompt 会卡 600s）",
-   "test": "stream_first_byte_timeout"
+   "old": "    STREAM_TOTAL_TIMEOUT_SECS\n}",
+   "new": "    600\n}",
+   "why": "总时长上限只给 600s（实测 1332s 的长思考会被砍）",
+   "test": "stream_total_timeout"
   },
   {
    "label": "br-4xx-on",

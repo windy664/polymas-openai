@@ -33,16 +33,25 @@ fn map_err(e: reqwest::Error) -> UpstreamError {
     }
 }
 
-/// 流式请求**等响应头**的上限（秒）。
+/// 流式请求的**总时长**上限（秒）。
 ///
-/// ⚠️ reqwest blocking 的默认超时是 **30 秒**（源码 `Timeout(Some(30s))`）。
-/// 2026-12-16 事故：`stream_reader` 新建 client 时没设 `.timeout()` ⇒ 上游首字
-/// 超过 30s 的请求一律被砍成 `ms=30002`，客户端只看到 `upstream error`。
+/// ⚠️ `reqwest::blocking` 的 `.timeout()` 是**整个请求**（含读完 body）的上限，
+/// **不是**「等响应头」。两起事故都是用它时算错了口径：
+/// - 2026-12-16：没显式设 ⇒ 用 reqwest 默认 30s ⇒ 首字 >30s 的请求全被砍；
+/// - 2026-12-17：设成 `clamp(1,180)` ⇒ 把「首字 140~150s、总时长 >180s」的
+///   长请求全砍掉（实测 `ms=180008`，而前一天同类请求成功跑过 1332s）。
 ///
-/// 取值：跟随请求超时（长 prompt 是 600s），但**封顶 180s** —— 再长就会
-/// 把单 worker 卡死（客户端也早就放弃了）。
-pub fn stream_first_byte_timeout(req_timeout: i64) -> i64 {
-    req_timeout.clamp(1, 180)
+/// 现在固定 30 分钟：
+/// - 生产实测**最长成功 1332s**（glm-5.3，22 分钟）⇒ 上限必须显著高于它；
+/// - 「别让用户干等」由客户端自己的空闲看门狗（opencode/pi 15 分钟）和
+///   网关心跳负责，不靠这里；
+/// - 这里只做**兜底**：上游僵死时不要把唯一 worker 线程永久占住。
+pub const STREAM_TOTAL_TIMEOUT_SECS: i64 = 1800;
+
+/// 流式请求总时长上限。忽略 `POLYMAS_TIMEOUT`：后者口径是「socket 读超时」，
+/// 与「整轮时长」不是一回事（reqwest blocking 也没有 read_timeout）。
+pub fn stream_total_timeout() -> i64 {
+    STREAM_TOTAL_TIMEOUT_SECS
 }
 
 fn headers_of(resp: &reqwest::blocking::Response) -> HeaderList {
@@ -139,13 +148,13 @@ impl Net for HttpNet {
         req: &PostRequest,
         read_timeout: i64,
     ) -> Result<StreamStart, UpstreamError> {
-        // ⚠️ 流式**不能**用总超时（长回答会被砍）。
+        // ⚠️ 流式**不能用「等首字节」的超时**：要覆盖整轮（含上游检索静默 + 长回答）。
         // ⚠️ reqwest 0.12 的 **blocking** ClientBuilder 没有 read_timeout ⇒ 无法在上游
         //    静默时主动醒来发 keepalive（Idle 目前只有判据桩会发）。见 docs §9.5.75。
         let _ = read_timeout;
-        // ⭐ 必须显式设：否则是 reqwest blocking 的默认 30s（见 stream_first_byte_timeout）
+        // ⭐ 必须显式设：否则是 reqwest blocking 的默认 30s（见 `stream_total_timeout`）
         let client = Client::builder()
-            .timeout(dur(stream_first_byte_timeout(req.timeout)))
+            .timeout(dur(stream_total_timeout()))
             .build()
             .map_err(|e| UpstreamError::Transport(e.to_string()))?;
         let mut rb = client.post(&req.url);
