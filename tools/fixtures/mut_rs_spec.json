@@ -6692,8 +6692,8 @@
   {
    "label": "usa-status-500",
    "file": "src/gateway/upstreamclient.rs",
-   "old": "        if start.status != 200 {\n            return Err(UpstreamError::Named(\n                \"Error\".into(),\n                format!(\"上游 HTTP {}（流式无内容）\", start.status),\n            ));\n        }",
-   "new": "        if false {\n            return Err(UpstreamError::Named(\n                \"Error\".into(),\n                format!(\"上游 HTTP {}（流式无内容）\", start.status),\n            ));\n        }",
+   "old": "        if start.status != 200 {\n            return Err(UpstreamError::HttpStatus(\n                start.status,\n                format!(\"上游 HTTP {}（流式无内容）\", start.status),\n            ));\n        }",
+   "new": "        if false {\n            return Err(UpstreamError::HttpStatus(\n                start.status,\n                format!(\"上游 HTTP {}（流式无内容）\", start.status),\n            ));\n        }",
    "why": "非 200 被当成空答复（错误里没有状态码）",
    "test": "upstream_stream_auth"
   },
