@@ -6712,6 +6712,22 @@
    "new": "    req_timeout",
    "why": "不封顶（长 prompt 会卡 600s）",
    "test": "stream_first_byte_timeout"
+  },
+  {
+   "label": "br-4xx-on",
+   "file": "src/gateway/gateway.rs",
+   "old": "        UpstreamError::HttpStatus(code, _) => !(400..500).contains(code),",
+   "new": "        UpstreamError::HttpStatus(code, _) => { let _ = code; true }",
+   "why": "4xx 也计入熔断（坏请求放大成全站停摆）",
+   "test": "breaker_classify"
+  },
+  {
+   "label": "br-auth-on",
+   "file": "src/gateway/gateway.rs",
+   "old": "        UpstreamError::AuthExpired(_) => false,",
+   "new": "        UpstreamError::AuthExpired(_) => true,",
+   "why": "凭证类错误也计入熔断",
+   "test": "breaker_classify"
   }
  ]
 }

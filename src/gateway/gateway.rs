@@ -557,6 +557,11 @@ impl TsGateway {
     }
 
     fn note_failure(&mut self, e: &UpstreamError, question: &str) {
+        // ⭐ 2026-12-17：4xx 是请求/路由问题，不是「上游不可用」⇒ 不许开熔断
+        //    （生产：kimi-code 连撞 3 次上游 404 ⇒ 熔断 60s ⇒ 所有请求被拒）
+        if !counts_toward_breaker(e) {
+            return;
+        }
         let is_to = matches!(e, UpstreamError::Timeout(_));
         breaker_fail(
             &mut self.breaker,
@@ -1192,4 +1197,16 @@ pub fn needs_rewarm(warmed: bool, courses_empty: bool) -> bool {
 /// 目录是否可用（请求入口用它决定要不要补一次预热）。
 pub fn catalog_ready(warmed: bool, courses_empty: bool) -> bool {
     warmed && !courses_empty
+}
+
+/// 该错误是否应该计入熔断（只算「上游不可用」这一类）。
+///
+/// 4xx = 请求形状/路由/权限问题 ⇒ 重试同样的请求也大概率一样，**熔断没意义**，
+/// 而且会把「一个坏请求」放大成「全站 60 秒不可用」（2026-12-17 生产实证）。
+pub fn counts_toward_breaker(e: &UpstreamError) -> bool {
+    match e {
+        UpstreamError::HttpStatus(code, _) => !(400..500).contains(code),
+        UpstreamError::AuthExpired(_) => false,
+        _ => true,
+    }
 }

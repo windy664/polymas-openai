@@ -40,6 +40,8 @@ pub enum UpstreamError {
     Transport(String),
     /// 通用「带 Python 异常类名」的错误（网关层装配错误 / catalog 抛出的错）
     Named(String, String),
+    /// 上游返回了非 200 的 HTTP 状态（4xx 属请求/路由问题，**不该**触发熔断）
+    HttpStatus(i64, String),
 }
 
 impl UpstreamError {
@@ -50,6 +52,7 @@ impl UpstreamError {
             Self::NotImplemented(_) => "NotImplementedError",
             Self::Attribute(_) => "AttributeError",
             Self::Transport(_) => "Error",
+            Self::HttpStatus(_, _) => "Error",
             Self::Named(name, _) => name,
         }
     }
@@ -61,6 +64,7 @@ impl UpstreamError {
             | Self::NotImplemented(m)
             | Self::Attribute(m)
             | Self::Transport(m) => m,
+            Self::HttpStatus(_, m) => m,
             Self::Named(_, m) => m,
         }
     }
@@ -435,8 +439,8 @@ impl UpstreamClient {
             }
         }
         if resp.status != 200 {
-            return Err(UpstreamError::Named(
-                "Error".into(),
+            return Err(UpstreamError::HttpStatus(
+                resp.status,
                 format!("上游 HTTP {}（流式无内容）", resp.status),
             ));
         }
@@ -477,8 +481,8 @@ impl UpstreamClient {
             }
         }
         if start.status != 200 {
-            return Err(UpstreamError::Named(
-                "Error".into(),
+            return Err(UpstreamError::HttpStatus(
+                start.status,
                 format!("上游 HTTP {}（流式无内容）", start.status),
             ));
         }
