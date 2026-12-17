@@ -91,13 +91,7 @@ pub struct IdleDecision {
     pub first_seen: bool,
 }
 
-/// 记录一次会话指纹；返回「这是本进程第一次见到它」。
-///
-/// ⭐ 2026-12-17：`POLYMAS_CLEAN_TIME=fingerprint` 用它决定**新会话的首轮**要不要清上游。
-///    与「空闲 15 分钟」无关（那个已停用）：新会话 = 指纹第一次出现。
-pub fn mark_seen(store: &mut IdleStore, key: &str, now_sec: f64) -> bool {
-    let first = !store.last_seen.contains_key(key);
-    store.last_seen.insert(key.to_owned(), now_sec);
+fn prune_if_needed(store: &mut IdleStore, now_sec: f64) {
     if store.last_seen.len() > PRUNE_AT {
         store.last_seen.retain(|_, v| {
             !matches!(
@@ -106,6 +100,16 @@ pub fn mark_seen(store: &mut IdleStore, key: &str, now_sec: f64) -> bool {
             )
         });
     }
+}
+
+/// 记录一次会话指纹；返回「这是本进程第一次见到它」。
+///
+/// ⭐ 2026-12-17：`POLYMAS_CLEAN_TIME=fingerprint` 用它决定**新会话的首轮**要不要清上游。
+///    与「空闲 15 分钟」无关（那个已停用）：新会话 = 指纹第一次出现。
+pub fn mark_seen(store: &mut IdleStore, key: &str, now_sec: f64) -> bool {
+    let first = !store.last_seen.contains_key(key);
+    store.last_seen.insert(key.to_owned(), now_sec);
+    prune_if_needed(store, now_sec);
     first
 }
 
@@ -130,18 +134,7 @@ pub fn decide_idle_reset(
     let prev = store.last_seen.get(key).copied();
     store.last_seen.insert(key.to_owned(), now_sec);
 
-    if store.last_seen.len() > PRUNE_AT {
-        // ⚠️ 不能写成 `!(now_sec - *v > PRUNE_OLDER_THAN_SEC)`（clippy 拦 neg_cmp_op_on_partial_ord），
-        //    也不能简化成 `now_sec - *v <= PRUNE_OLDER_THAN_SEC`：差值若为 NaN，
-        //    TS 的 `age > LIMIT` 为 false ⇒ 不删；而 `NaN <= LIMIT` 也为 false ⇒ 会删。
-        //    用 partial_cmp 明确表达「只有确定大于才删」。
-        store.last_seen.retain(|_, v| {
-            !matches!(
-                (now_sec - *v).partial_cmp(&PRUNE_OLDER_THAN_SEC),
-                Some(std::cmp::Ordering::Greater)
-            )
-        });
-    }
+    prune_if_needed(store, now_sec);
 
     let Some(prev) = prev else {
         return IdleDecision {
