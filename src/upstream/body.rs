@@ -20,19 +20,28 @@ fn num(n: i64) -> PyVal {
 /// - `custom:<文本>` ⇒ 文本（空则回落 `SYSTEM_PROMPT`）
 /// - 其它任何值 ⇒ `SYSTEM_PROMPT`（写错不会误改行为）
 pub fn system_prompt(env: &dyn Env) -> String {
-    let base = system_prompt_base(env);
+    let mut out = system_prompt_base(env);
     if allow_urls(env) {
-        format!("{base}{}", crate::upstream::consts::URL_RULE)
-    } else {
-        base
+        out.push_str(crate::upstream::consts::URL_RULE);
     }
+    if relax_scope(env) {
+        out.push_str(crate::upstream::consts::SCOPE_RULE);
+    }
+    out
 }
 
 /// 开关解析：空/0/off/false/no ⇒ 关。
 pub fn allow_urls(env: &dyn Env) -> bool {
-    let raw = env
-        .get(crate::upstream::consts::ALLOW_URLS_ENV)
-        .unwrap_or_default();
+    switch_on(env, crate::upstream::consts::ALLOW_URLS_ENV)
+}
+
+/// 同上：`POLYMAS_RELAX_SCOPE`（默认关）。
+pub fn relax_scope(env: &dyn Env) -> bool {
+    switch_on(env, crate::upstream::consts::RELAX_SCOPE_ENV)
+}
+
+fn switch_on(env: &dyn Env, key: &str) -> bool {
+    let raw = env.get(key).unwrap_or_default();
     let v = py_lower(py_strip(&raw));
     !matches!(v.as_str(), "" | "0" | "off" | "false" | "no")
 }

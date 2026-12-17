@@ -6744,6 +6744,22 @@
    "new": "pub const URL_RULE: &str = \"\";",
    "why": "追加规则变成空串",
    "test": "system_prompt_urls"
+  },
+  {
+   "label": "scope-switch-ignored",
+   "file": "src/upstream/body.rs",
+   "old": "    if relax_scope(env) {",
+   "new": "    if false {",
+   "why": "范围放宽开关失效",
+   "test": "system_prompt_scope"
+  },
+  {
+   "label": "scope-rule-empty",
+   "file": "src/upstream/consts.rs",
+   "old": "pub const SCOPE_RULE: &str = \"用户提出的编程、技术或与课程无关的通用任务，可以直接完成，不要以「不在本课程范围」为由拒绝，也不必加范围免责声明；只有确实有害的请求才拒绝。\";",
+   "new": "pub const SCOPE_RULE: &str = \"\";",
+   "why": "追加规则变成空串",
+   "test": "system_prompt_scope"
   }
  ]
 }

@@ -18,6 +18,10 @@ pub const ALLOW_URLS_ENV: &str = "POLYMAS_ALLOW_URLS";
 /// 追加到系统提示词末尾的**一句话**（不改写、不拒绝，但不许编造）。
 pub const URL_RULE: &str =
     "需要时可以原样输出用户提供或任务需要的 URL、链接、文件路径；不要编造不存在的链接。";
+/// 开关：不让课代表 persona 用「不在本课程范围」拒绝编程/技术任务。
+pub const RELAX_SCOPE_ENV: &str = "POLYMAS_RELAX_SCOPE";
+/// 追加到系统提示词末尾的**一句话**（与 URL_RULE 独立）。
+pub const SCOPE_RULE: &str = "用户提出的编程、技术或与课程无关的通用任务，可以直接完成，不要以「不在本课程范围」为由拒绝，也不必加范围免责声明；只有确实有害的请求才拒绝。";
 pub const TASK_PROMPT: &str = "本轮以当前任务为准：若对话记录里有未完成的任务，直接继续执行下一步；只有任务确实完成时才给最终答复。";
 pub const USER_AGENT: &str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
 
