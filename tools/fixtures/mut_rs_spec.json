@@ -3716,8 +3716,8 @@
   {
    "label": "uc-chat-feed",
    "file": "src/gateway/upstreamclient.rs",
-   "old": "        for chunk in &resp.chunks {\n            parser.feed(chunk)?;\n            out.extend(parser.drain());\n        }",
-   "new": "        for _chunk in &resp.chunks {\n            out.extend(parser.drain());\n        }",
+   "old": "        for chunk in &resp.chunks {\n            updiag::push(chunk);\n            parser.feed(chunk)?;\n            let evs = parser.drain();\n            for _ in &evs {\n                updiag::event();\n            }\n            out.extend(evs);\n        }",
+   "new": "        for chunk in &resp.chunks {\n            updiag::push(chunk);\n            let evs = parser.drain();\n            for _ in &evs {\n                updiag::event();\n            }\n            out.extend(evs);\n        }",
    "why": "SSE 分块没喂给解析器",
    "test": "gateway_upstreamclient_vectors"
   },
@@ -6484,16 +6484,16 @@
   {
    "label": "inc-buffer",
    "file": "src/gateway/upstreamclient.rs",
-   "old": "                Ok(Some(chunk)) => {\n                    parser.feed(&chunk)?;\n                    for ev in parser.drain() {\n                        if !on(StreamItem::Event(ev))? {\n                            return Ok(());\n                        }\n                    }\n                }",
-   "new": "                Ok(Some(chunk)) => {\n                    parser.feed(&chunk)?;\n                }",
+   "old": "                Ok(Some(chunk)) => {\n                    updiag::push(&chunk);\n                    parser.feed(&chunk)?;\n                    for ev in parser.drain() {\n                        updiag::event();\n                        if !on(StreamItem::Event(ev))? {\n                            return Ok(());\n                        }\n                    }\n                }",
+   "new": "                Ok(Some(chunk)) => {\n                    updiag::push(&chunk);\n                    parser.feed(&chunk)?;\n                }",
    "why": "又变成整段收完才回调（不增量）",
    "test": "stream_incremental"
   },
   {
    "label": "inc-ignore-stop",
    "file": "src/gateway/upstreamclient.rs",
-   "old": "                Ok(Some(chunk)) => {\n                    parser.feed(&chunk)?;\n                    for ev in parser.drain() {\n                        if !on(StreamItem::Event(ev))? {\n                            return Ok(());\n                        }\n                    }\n                }",
-   "new": "                Ok(Some(chunk)) => {\n                    parser.feed(&chunk)?;\n                    for ev in parser.drain() {\n                        on(StreamItem::Event(ev))?;\n                    }\n                }",
+   "old": "                Ok(Some(chunk)) => {\n                    updiag::push(&chunk);\n                    parser.feed(&chunk)?;\n                    for ev in parser.drain() {\n                        updiag::event();\n                        if !on(StreamItem::Event(ev))? {\n                            return Ok(());\n                        }\n                    }\n                }",
+   "new": "                Ok(Some(chunk)) => {\n                    updiag::push(&chunk);\n                    parser.feed(&chunk)?;\n                    for ev in parser.drain() {\n                        updiag::event();\n                        on(StreamItem::Event(ev))?;\n                    }\n                }",
    "why": "回调说停却继续读",
    "test": "stream_incremental"
   },
@@ -6684,8 +6684,8 @@
   {
    "label": "usa-401-retry",
    "file": "src/gateway/upstreamclient.rs",
-   "old": "        let mut start = self.net.stream_reader(&req, read_timeout)?;\n        // ⭐ 同上：401 要先续期再重试，否则只会得到「空答复」\n        if start.status == 401 || start.status == 403 {",
-   "new": "        let mut start = self.net.stream_reader(&req, read_timeout)?;\n        if false {",
+   "old": "        let mut start = self.net.stream_reader(&req, read_timeout)?;\n        // ⭐ 2026-12-17：留痕（同 chat_events；空答复时调用方写进 trace）\n        updiag::begin(start.status, &start.headers);\n        // ⭐ 同上：401 要先续期再重试，否则只会得到「空答复」\n        if start.status == 401 || start.status == 403 {",
+   "new": "        let mut start = self.net.stream_reader(&req, read_timeout)?;\n        // ⭐ 2026-12-17：留痕（同 chat_events；空答复时调用方写进 trace）\n        updiag::begin(start.status, &start.headers);\n        // ⭐ 同上：401 要先续期再重试，否则只会得到「空答复」\n        if false {",
    "why": "流式 401 不再续期重试",
    "test": "upstream_stream_auth"
   },

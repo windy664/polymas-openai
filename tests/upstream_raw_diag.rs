@@ -70,3 +70,135 @@ fn no_upstream_call_means_inactive() {
     .join()
     .unwrap();
 }
+
+// ── 接线判据：调用方真的把「响应头 / 字节 / 事件」记进来了 ──────────────────
+//   （只测 updiag 模块本身不够：变异「流式路径不调 begin」必须能红）
+
+mod wiring {
+    use polymas::gateway::upstreamclient::{
+        Net, NetResponse, NetStreamResponse, StreamReader, StreamStart, UpstreamClient,
+        UpstreamError,
+    };
+    use polymas::protocol::pyjson::{PyDict, PyVal};
+    use polymas::upstream::config::UpstreamConfig;
+    use polymas::upstream::http::PostRequest;
+
+    struct ChunkNet {
+        chunks: Vec<Vec<u8>>,
+    }
+
+    fn headers() -> Vec<(String, String)> {
+        vec![("Content-Type".to_owned(), "text/event-stream".to_owned())]
+    }
+
+    impl Net for ChunkNet {
+        fn post(&mut self, _r: &PostRequest) -> Result<NetResponse, UpstreamError> {
+            unreachable!()
+        }
+        fn get(
+            &mut self,
+            _u: &str,
+            _h: &Vec<(String, String)>,
+            _t: i64,
+        ) -> Result<NetResponse, UpstreamError> {
+            unreachable!()
+        }
+        fn stream(&mut self, _r: &PostRequest) -> Result<NetStreamResponse, UpstreamError> {
+            Ok(NetStreamResponse {
+                status: 200,
+                headers: headers(),
+                chunks: self.chunks.clone(),
+            })
+        }
+        fn stream_reader(
+            &mut self,
+            _r: &PostRequest,
+            _t: i64,
+        ) -> Result<StreamStart, UpstreamError> {
+            struct R(Vec<Vec<u8>>);
+            impl StreamReader for R {
+                fn next_chunk(&mut self) -> Result<Option<Vec<u8>>, UpstreamError> {
+                    if self.0.is_empty() {
+                        Ok(None)
+                    } else {
+                        Ok(Some(self.0.remove(0)))
+                    }
+                }
+            }
+            Ok(StreamStart {
+                status: 200,
+                headers: headers(),
+                reader: Box::new(R(self.chunks.clone())),
+            })
+        }
+    }
+
+    fn body() -> PyDict {
+        let mut b = PyDict::new();
+        b.set("question", PyVal::Str("hi".to_owned()));
+        b
+    }
+
+    fn frame() -> Vec<u8> {
+        b"event:ANSWER\ndata:{\"text\":\"hi\"}\n\n".to_vec()
+    }
+
+    #[test]
+    fn stream_path_records_shape() {
+        let mut c = UpstreamClient::new(
+            UpstreamConfig::default(),
+            Box::new(ChunkNet {
+                chunks: vec![frame()],
+            }),
+            None,
+        );
+        let mut got = 0;
+        c.chat_events_stream(&body(), 10, 10, &mut |_item| {
+            got += 1;
+            Ok(true)
+        })
+        .unwrap();
+        assert_eq!(got, 1, "桩必须吐出一条事件");
+        let d = polymas::gateway::updiag::snapshot();
+        assert!(d.active, "流式路径没调 updiag::begin ⇒ 空答复无法诊断");
+        assert_eq!(d.status, 200);
+        assert_eq!(d.content_type, "text/event-stream");
+        assert!(d.bytes >= frame().len());
+        assert_eq!(d.events, 1);
+    }
+
+    #[test]
+    fn once_path_records_shape() {
+        let mut c = UpstreamClient::new(
+            UpstreamConfig::default(),
+            Box::new(ChunkNet {
+                chunks: vec![frame()],
+            }),
+            None,
+        );
+        let evs = c.chat_events(&body(), 10).unwrap();
+        assert_eq!(evs.len(), 1);
+        let d = polymas::gateway::updiag::snapshot();
+        assert!(d.active, "一次性路径没调 updiag::begin");
+        assert_eq!(d.status, 200);
+        assert!(d.bytes >= frame().len());
+        assert_eq!(d.events, 1);
+    }
+
+    #[test]
+    fn empty_stream_is_visible_as_zero_bytes() {
+        // 生产里最想区分的一类：200 + 0 字节 + 0 事件
+        let mut c = UpstreamClient::new(
+            UpstreamConfig::default(),
+            Box::new(ChunkNet { chunks: vec![] }),
+            None,
+        );
+        c.chat_events_stream(&body(), 10, 10, &mut |_i| Ok(true))
+            .unwrap();
+        let d = polymas::gateway::updiag::snapshot();
+        assert!(d.active);
+        assert_eq!(d.bytes, 0);
+        assert_eq!(d.events, 0);
+        assert!(d.shape().contains("0 字节 / 0 事件"));
+    }
+}
