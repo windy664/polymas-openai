@@ -6832,6 +6832,14 @@
    "new": "    if old > today {",
    "why": "同一天的文件也被归档（每写一次就换文件）",
    "test": "log_archive"
+  },
+  {
+   "label": "tail-off-by-one",
+   "file": "src/logview.rs",
+   "old": "        lines.split_off(lines.len() - n)",
+   "new": "        lines.split_off(lines.len() - n + 1)",
+   "why": "--last N 少给一条（尾部读取差一）",
+   "test": "logview_tail"
   }
  ]
 }

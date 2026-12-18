@@ -737,8 +737,43 @@ pub fn run(args: &[String]) -> i32 {
         on: color_on(o.color),
     };
     let path = file_for(&o);
-    // ⭐ 一个 Tail 从头读到尾：历史 + 跟随用**同一个**偏移，避免「读历史」与
-    //   「从 EOF 开始」之间的竞态漏行/重行。
+    if let Some(dir) = &o.trace {
+        println!(
+            "# {}   （Ctrl-C 退出）",
+            dir.join("upstream.jsonl").display()
+        );
+    } else {
+        println!("{}", header(&p));
+        println!("{}", legend(&p));
+    }
+    let _ = std::io::stdout().flush();
+
+    // ⭐ 2026-12-18（用户实测「--trace 像是没反应」）：
+    //   trace 文件 160MB+，旧实现**先整份读进内存再打印** ⇒ 几秒无输出。
+    //   现在按模式分流：
+    //   · 跟随且没给 --last ⇒ **一行历史都不读**，直接从 EOF 开始（= tail -f）；
+    //   · 给了 --last ⇒ 从文件**尾部倒着**只读够 N 行；
+    //   · --once 且没给 --last ⇒ 从头**流式**打印（边读边出，不攒内存）。
+    if o.last > 0 {
+        for line in read_last_lines(&path, o.last) {
+            show(&o, &p, &line);
+        }
+    } else if o.once {
+        match stream_file(&path, |line| {
+            show(&o, &p, line);
+            let _ = std::io::stdout().flush();
+        }) {
+            Ok(()) => {}
+            Err(e) => {
+                eprintln!("{e}");
+                return 1;
+            }
+        }
+        return 0;
+    }
+    if o.once {
+        return 0;
+    }
     let mut tail = match Tail::open(&path) {
         Ok(t) => t,
         Err(e) => {
@@ -746,23 +781,6 @@ pub fn run(args: &[String]) -> i32 {
             return 1;
         }
     };
-    let lines = tail.poll();
-    if o.trace.is_none() {
-        println!("{}", header(&p));
-        println!("{}", legend(&p));
-    }
-    let start = if o.last > 0 && lines.len() > o.last {
-        lines.len() - o.last
-    } else {
-        0
-    };
-    for line in &lines[start..] {
-        show(&o, &p, line);
-    }
-    if o.once {
-        return 0;
-    }
-    let _ = std::io::stdout().flush();
     loop {
         for line in tail.poll() {
             show(&o, &p, &line);
@@ -770,6 +788,66 @@ pub fn run(args: &[String]) -> i32 {
         let _ = std::io::stdout().flush();
         std::thread::sleep(std::time::Duration::from_millis(300));
     }
+}
+
+/// 从文件尾部**倒着**读最后 `n` 行（大文件也不整份读；最多回退 64MB）。
+pub fn read_last_lines(path: &Path, n: usize) -> Vec<String> {
+    use std::io::Read as _;
+    if n == 0 {
+        return Vec::new();
+    }
+    let Ok(mut f) = std::fs::File::open(path) else {
+        return Vec::new();
+    };
+    let Ok(size) = f.metadata().map(|m| m.len()) else {
+        return Vec::new();
+    };
+    let mut buf: Vec<u8> = Vec::new();
+    let mut pos = size;
+    let mut newlines = 0usize;
+    while pos > 0 && newlines <= n && buf.len() < 64 * 1024 * 1024 {
+        let step = (256 * 1024).min(pos);
+        pos -= step;
+        if f.seek(SeekFrom::Start(pos)).is_err() {
+            break;
+        }
+        let mut chunk = vec![0u8; step as usize];
+        if f.read_exact(&mut chunk).is_err() {
+            break;
+        }
+        newlines += chunk.iter().filter(|b| **b == b'\n').count();
+        chunk.extend_from_slice(&buf);
+        buf = chunk;
+    }
+    let text = String::from_utf8_lossy(&buf).into_owned();
+    let mut lines: Vec<String> = text
+        .split('\n')
+        .map(str::trim_end)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
+        .collect();
+    // 读到的是文件中间 ⇒ 第一行可能是半行，丢掉
+    if pos > 0 && !lines.is_empty() {
+        lines.remove(0);
+    }
+    if lines.len() > n {
+        lines.split_off(lines.len() - n)
+    } else {
+        lines
+    }
+}
+
+/// 从头流式读（逐行回调），不把整个文件攒进内存。
+pub fn stream_file<F: FnMut(&str)>(path: &Path, mut f: F) -> Result<(), String> {
+    use std::io::{BufRead as _, BufReader};
+    let file = std::fs::File::open(path).map_err(|e| format!("打不开 {}：{e}", path.display()))?;
+    for line in BufReader::new(file).lines() {
+        let line = line.map_err(|e| e.to_string())?;
+        if !line.trim().is_empty() {
+            f(&line);
+        }
+    }
+    Ok(())
 }
 
 /// 判据用：只渲染、不读文件。
