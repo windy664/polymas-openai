@@ -14,6 +14,14 @@
 //! ⚠️ 只读 JSONL，不碰网关状态（与 `watch_log.py` 完全同源、可互换）。
 
 use std::io::Write;
+
+/// 输出一行；**忽略 EPIPE**（`polymas log | head` 关管道时不许 panic）。
+fn emit(s: &str) {
+    let mut out = std::io::stdout().lock();
+    let _ = out.write_all(s.as_bytes());
+    let _ = out.write_all(b"\n");
+    let _ = out.flush();
+}
 use std::path::PathBuf;
 
 use crate::protocol::pyjson::{PyVal, py_loads};
@@ -56,7 +64,7 @@ fn show(o: &Opts, p: &Painter, line: &str) {
         render_line(&v, p)
     };
     if !out.is_empty() {
-        println!("{out}");
+        emit(&out);
     }
 }
 
@@ -72,12 +80,20 @@ pub fn run(args: &[String]) -> i32 {
     let o = match parse(args) {
         Ok(o) => o,
         Err(e) if e.is_empty() => {
-            print!("{USAGE}");
+            {
+                let mut o = std::io::stdout().lock();
+                let _ = o.write_all(USAGE.as_bytes());
+                let _ = o.flush();
+            }
             return 0;
         }
         Err(e) => {
             eprintln!("{e}");
-            print!("{USAGE}");
+            {
+                let mut o = std::io::stdout().lock();
+                let _ = o.write_all(USAGE.as_bytes());
+                let _ = o.flush();
+            }
             return 2;
         }
     };
@@ -86,13 +102,13 @@ pub fn run(args: &[String]) -> i32 {
     };
     let path = file_for(&o);
     if let Some(dir) = &o.trace {
-        println!(
+        emit(&format!(
             "# {}   （Ctrl-C 退出）",
             dir.join("upstream.jsonl").display()
-        );
+        ));
     } else {
-        println!("{}", header(&p));
-        println!("{}", legend(&p));
+        emit(&header(&p));
+        emit(&legend(&p));
     }
     let _ = std::io::stdout().flush();
 
