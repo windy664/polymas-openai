@@ -5,7 +5,10 @@
 
 use std::collections::BTreeMap;
 
-use polymas::cli::{
+#[path = "support/cli/mod.rs"]
+mod cli;
+
+use cli::{
     CLI_DEFAULT_ALLOWED, batch, catalog_cases, chat_cases, deep_copy, dump_ascii, env_facts,
     frames_cases, http_cases, log_cases, parse_file, prompt_batch, py_dict_to_str_map, quote_ascii,
     read_text, reasoning_cases, run_one, runtime_cases, select_cases, speed_cases, stream_cases,

@@ -5355,7 +5355,7 @@
   },
   {
    "label": "cli-read-crlf",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "    raw.replace(\"\\r\\n\", \"\\n\").replace('\\r', \"\\n\")",
    "new": "    raw.replace('\\r', \"\\n\")",
    "why": "CRLF 变成两个换行",
@@ -5363,7 +5363,7 @@
   },
   {
    "label": "cli-read-cr",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "    raw.replace(\"\\r\\n\", \"\\n\").replace('\\r', \"\\n\")",
    "new": "    raw.replace(\"\\r\\n\", \"\\n\")",
    "why": "孤立 CR 不转 LF",
@@ -5371,7 +5371,7 @@
   },
   {
    "label": "cli-quote-nl",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "            0x0a => out.push_str(\"\\\\n\"),",
    "new": "            0x0a => out.push_str(\"\\\\r\"),",
    "why": "换行转义成 \\\\r",
@@ -5379,7 +5379,7 @@
   },
   {
    "label": "cli-quote-bmp",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "            _ => out.push_str(&format!(\"\\\\u{u:04x}\")),",
    "new": "            _ => out.push_str(&format!(\"\\\\u{u:04X}\")),",
    "why": "\\\\u 十六进制改成大写",
@@ -5387,7 +5387,7 @@
   },
   {
    "label": "cli-quote-del",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "            0x20..=0x7e => out.push(char::from_u32(u as u32).unwrap()),",
    "new": "            0x20..=0x7f => out.push(char::from_u32(u as u32).unwrap()),",
    "why": "DEL 原样输出",
@@ -5395,7 +5395,7 @@
   },
   {
    "label": "cli-quote-backslash",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "            0x5c => out.push_str(\"\\\\\\\\\"),",
    "new": "            0x5c => out.push_str(\"/\"),",
    "why": "反斜杠不转义",
@@ -5403,7 +5403,7 @@
   },
   {
    "label": "cli-dump-dict-sep",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "            format!(\"{{{}}}\", parts.join(\", \"))",
    "new": "            format!(\"{{{}}}\", parts.join(\",\"))",
    "why": "dict 分隔符少了空格",
@@ -5411,7 +5411,7 @@
   },
   {
    "label": "cli-dump-list-sep",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "            format!(\"[{}]\", parts.join(\", \"))",
    "new": "            format!(\"[{}]\", parts.join(\",\"))",
    "why": "list 分隔符少了空格",
@@ -5419,7 +5419,7 @@
   },
   {
    "label": "cli-dump-key",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "                .map(|(k, v)| format!(\"{}: {}\", quote_ascii(k), dump_ascii(v)))",
    "new": "                .map(|(k, v)| format!(\"{}: {}\", k, dump_ascii(v)))",
    "why": "键没加引号",
@@ -5427,7 +5427,7 @@
   },
   {
    "label": "cli-rand-strip",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "    let trimmed = digits.trim_start_matches('0');",
    "new": "    let trimmed = digits.as_str();",
    "why": "前导零没去掉",
@@ -5435,7 +5435,7 @@
   },
   {
    "label": "cli-rand-take",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "    s.chars().take(10).collect()",
    "new": "    s.chars().take(11).collect()",
    "why": "取 11 位",
@@ -5443,7 +5443,7 @@
   },
   {
    "label": "cli-batch-allowed",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/batch.rs",
    "old": "        Some(PyVal::List(l)) => l.iter().map(py_str).collect(),\n        _ => Vec::new(),\n    };\n    let mut out = PyDict::new();",
    "new": "        Some(PyVal::List(_l)) => Vec::new(),\n        _ => Vec::new(),\n    };\n    let mut out = PyDict::new();",
    "why": "白名单读成空",
@@ -5451,7 +5451,7 @@
   },
   {
    "label": "cli-batch-readtext",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/batch.rs",
    "old": "            out.set(id, PyVal::Dict(run_one(&read_text(text), &allowed)));",
    "new": "            out.set(id, PyVal::Dict(run_one(text, &allowed)));",
    "why": "batch 不做换行归一",
@@ -5459,7 +5459,7 @@
   },
   {
    "label": "cli-dict-order",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "    let mut m = IndexMap::new();\n    for (k, v) in d.iter() {",
    "new": "    let mut m = IndexMap::new();\n    let mut vv: Vec<(&String, &PyVal)> = d.iter().collect();\n    vv.sort_by(|a, b| a.0.cmp(b.0));\n    for (k, v) in vv {",
    "why": "facts 键序变成字典序",
@@ -5467,7 +5467,7 @@
   },
   {
    "label": "cli-envfacts-extra",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/batch.rs",
    "old": "            let extra = match d.get(\"extra\") {\n                Some(PyVal::Str(s)) => s.clone(),\n                _ => String::new(),\n            };",
    "new": "            let extra = match d.get(\"extra\") {\n                Some(PyVal::Str(_s)) => String::new(),\n                _ => String::new(),\n            };",
    "why": "extra 被丢掉",
@@ -5475,7 +5475,7 @@
   },
   {
    "label": "cli-upstream-question",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/batch.rs",
    "old": "                Some(v) => py_str(v),\n                None => String::new(),",
    "new": "                Some(_v) => String::new(),\n                None => String::new(),",
    "why": "非字符串 want 落成空串",
@@ -5483,7 +5483,7 @@
   },
   {
    "label": "cli-upstream-timeout",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "        timeout.filter(|t| *t != 0).unwrap_or(cfg.timeout),",
    "new": "        timeout.filter(|t| *t != 0).unwrap_or(0),",
    "why": "流式超时没走 cfg",
@@ -5491,7 +5491,7 @@
   },
   {
    "label": "cli-post-method",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "    d.set(\"post_method\", PyVal::Str(\"POST\".to_owned()));",
    "new": "    d.set(\"post_method\", PyVal::Str(\"GET\".to_owned()));",
    "why": "post_method 写错",
@@ -5499,7 +5499,7 @@
   },
   {
    "label": "cli-batch-missing",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/batch.rs",
    "old": "                // TS 是 readText(join(base, file)) ⇒ 缺文件会抛；这里同样报错，不静默跳过\n                return Err(CliError::Io(format!(\"缺少文件 {file}\")));\n            };\n            out.set(id, PyVal::Dict(run_one(&read_text(text), &allowed)));",
    "new": "                continue;\n            };\n            out.set(id, PyVal::Dict(run_one(&read_text(text), &allowed)));",
    "why": "缺文件静默跳过",
@@ -5507,7 +5507,7 @@
   },
   {
    "label": "cli-upstream-missing",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/batch.rs",
    "old": "                // TS 是 readText(join(base, file)) ⇒ 缺文件会抛；这里同样报错，不静默跳过\n                return Err(CliError::Io(format!(\"缺少文件 {file}\")));\n            };\n            let parsed_rec =",
    "new": "                continue;\n            };\n            let parsed_rec =",
    "why": "缺语料静默跳过",
@@ -5515,7 +5515,7 @@
   },
   {
    "label": "tk-parts",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/tokens.rs",
    "old": "                        Some(PyVal::List(l)) => l.iter().map(|v| opt_str(Some(v))).collect(),",
    "new": "                        Some(PyVal::List(l)) => l.iter().map(|_| Some(String::new())).collect(),",
    "why": "parts 全当空串",
@@ -5523,7 +5523,7 @@
   },
   {
    "label": "tk-usage-order",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/tokens.rs",
    "old": "                    let dumped = py_dumps(&PyVal::Dict(usage_for(p.as_deref(), comp.as_deref())))",
    "new": "                    let dumped = py_dumps(&PyVal::Dict(usage_for(comp.as_deref(), p.as_deref())))",
    "why": "prompt/completion 传反",
@@ -5531,7 +5531,7 @@
   },
   {
    "label": "tk-id",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/tokens.rs",
    "old": "            let id = py_str(d.get(\"id\").unwrap_or(&PyVal::None));\n            let kind = opt_str(d.get(\"kind\")).unwrap_or_default();",
    "new": "            let id = \"x\".to_owned();\n            let kind = opt_str(d.get(\"kind\")).unwrap_or_default();",
    "why": "用例 id 全成 x",
@@ -5539,7 +5539,7 @@
   },
   {
    "label": "tk-kind-msg",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/tokens.rs",
    "old": "                    rec.set(\"error\", PyVal::Str(format!(\"Error: 未知用例 kind: {kind}\")));",
    "new": "                    rec.set(\"error\", PyVal::Str(format!(\"Error: 未知 kind: {kind}\")));",
    "why": "未知 kind 的错误文案变了",
@@ -5547,7 +5547,7 @@
   },
   {
    "label": "fr-chunk-reasoning",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/frames.rs",
    "old": "            let reasoning = matches!(d.get(\"reasoning\"), Some(PyVal::Bool(true)));",
    "new": "            let reasoning = false;",
    "why": "reasoning 标记被忽略",
@@ -5555,7 +5555,7 @@
   },
   {
    "label": "fr-tool-index",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/frames.rs",
    "old": "            let index = d.get(\"index\").and_then(num_f64).unwrap_or(0.0) as i64;",
    "new": "            let index = d.get(\"index\").and_then(num_f64).unwrap_or(0.0) as i64 + 1;",
    "why": "tool_call 的 index 多 1",
@@ -5563,7 +5563,7 @@
   },
   {
    "label": "fr-tool-args",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/frames.rs",
    "old": "            let args = get_str(d, \"arguments\").unwrap_or_default();",
    "new": "            let args = String::new();",
    "why": "arguments 被丢掉",
@@ -5571,7 +5571,7 @@
   },
   {
    "label": "fr-stream-chunk",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/frames.rs",
    "old": "            let found = chunk_by_code_points(&answer, STREAM_CHUNK_CHARS);",
    "new": "            let found = chunk_by_code_points(&answer, STREAM_CHUNK_CHARS + 1);",
    "why": "切块宽度 40→41",
@@ -5579,7 +5579,7 @@
   },
   {
    "label": "fr-stream-empty",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/frames.rs",
    "old": "                vec![answer.clone()]",
    "new": "                Vec::new()",
    "why": "空答案的补位被删",
@@ -5587,7 +5587,7 @@
   },
   {
    "label": "fr-gen-lines",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/prelude.rs",
    "old": "            Ok(format!(\"{line}{nl}\").repeat(count))",
    "new": "            Ok(format!(\"{line}\").repeat(count))",
    "why": "lines 生成器丢掉换行",
@@ -5595,7 +5595,7 @@
   },
   {
    "label": "fr-hb-on",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/frames.rs",
    "old": "    let hb_on = !matches!(d.get(\"on_heartbeat\"), Some(PyVal::Bool(false)));",
    "new": "    let hb_on = true;",
    "why": "on_heartbeat=false 被忽略",
@@ -5603,7 +5603,7 @@
   },
   {
    "label": "fr-hb-poll",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/frames.rs",
    "old": "    let poll = d.get(\"poll\").and_then(num_f64).unwrap_or(0.5);",
    "new": "    let poll = 0.0;",
    "why": "poll 被清零 ⇒ 时钟不推进",
@@ -5611,7 +5611,7 @@
   },
   {
    "label": "fr-hb-empties",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/frames.rs",
    "old": "                s.1 = Some(*empties.get(s.0).unwrap_or(&0));",
    "new": "                s.1 = Some(0);",
    "why": "empties_before 被忽略 ⇒ 没有静默期",
@@ -5619,7 +5619,7 @@
   },
   {
    "label": "fr-hb-direct-raise",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/frames.rs",
    "old": "            idx.set(i + 1);\n            if Some(i) == raise_at {\n                return Err(Box::new(CaseError::new(\"ValueError\", &raise_msg)));\n            }",
    "new": "            idx.set(i + 1);\n            if false {\n                return Err(Box::new(CaseError::new(\"ValueError\", &raise_msg)));\n            }",
    "why": "直通分支不再抛异常",
@@ -5627,7 +5627,7 @@
   },
   {
    "label": "fr-error-format",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/frames.rs",
    "old": "                    r.set(\"error\", PyVal::Str(format!(\"{name}: {msg}\")));",
    "new": "                    r.set(\"error\", PyVal::Str(format!(\"{name}:{msg}\")));",
    "why": "用例错误的冒号后少了空格",
@@ -5635,15 +5635,15 @@
   },
   {
    "label": "ht-method-get",
-   "file": "src/cli.rs",
-   "old": "                if req.method == \"GET\" {",
-   "new": "                if req.method == \"GET \" {",
+   "file": "tests/support/cli/http.rs",
+   "old": "            > = if req.method == \"GET\" {",
+   "new": "            > = if req.method == \"GET \" {",
    "why": "GET 不再分派到 handle_get",
    "test": "cli_vectors"
   },
   {
    "label": "ht-api-key",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/http.rs",
    "old": "            let api_key = get_str(d, \"api_key\").unwrap_or_else(|| fx_api_key.clone());",
    "new": "            let api_key = String::new();",
    "why": "client 指定的 api_key 被忽略（鉴权恒失败）",
@@ -5651,7 +5651,7 @@
   },
   {
    "label": "ht-throw-env",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/http.rs",
    "old": "                throw_env: if throw_env {\n                    Some(fx_env_msg.clone())\n                } else {\n                    None\n                },",
    "new": "                throw_env: None,",
    "why": "envReport 的异常不再抛",
@@ -5659,7 +5659,7 @@
   },
   {
    "label": "ht-fresh",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/http.rs",
    "old": "            Some(PyVal::Bool(b)) => Some(*b),",
    "new": "            Some(PyVal::Bool(_b)) => Some(false),",
    "why": "freshness.fresh 被写成 false",
@@ -5667,7 +5667,7 @@
   },
   {
    "label": "ht-hex-body",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/http.rs",
    "old": "                Some(h) => hex_to_bytes(&h),",
    "new": "                Some(_h) => Vec::new(),",
    "why": "body_hex 被忽略",
@@ -5675,7 +5675,7 @@
   },
   {
    "label": "ht-log-fields",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/http.rs",
    "old": "                        match log_fields {\n                            Some(d) => PyVal::Dict(d),\n                            None => PyVal::None,\n                        },",
    "new": "                        PyVal::None,",
    "why": "早退的 log_fields 被丢掉",
@@ -5683,7 +5683,7 @@
   },
   {
    "label": "ht-status",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/http.rs",
    "old": "                        Some(r) => PyVal::Num(PyNum::new(r.status.to_string())),",
    "new": "                        Some(_r) => PyVal::None,",
    "why": "响应状态码不再输出",
@@ -5691,7 +5691,7 @@
   },
   {
    "label": "ht-headers",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/http.rs",
    "old": "                        resp.as_ref()\n                            .map(|r| headers_py(&r.headers))\n                            .unwrap_or_else(|| PyVal::List(Vec::new())),",
    "new": "                        PyVal::List(Vec::new()),",
    "why": "响应头被丢掉",
@@ -5699,7 +5699,7 @@
   },
   {
    "label": "ht-raised",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/http.rs",
    "old": "                Err(_) => {\n                    // Python 侧异常冒出去 ⇒ 连接被重置（runHttpCase 记 raised）\n                    rec.set(\"raised\", PyVal::Bool(true));",
    "new": "                Err(_) => {\n                    // Python 侧异常冒出去 ⇒ 连接被重置（runHttpCase 记 raised）\n                    rec.set(\"raised\", PyVal::Bool(false));",
    "why": "异常被记成没抛",
@@ -5707,7 +5707,7 @@
   },
   {
    "label": "ht-env-lower",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/http.rs",
    "old": "            out.insert(k.clone(), py_str(val));",
    "new": "            out.insert(k.to_lowercase(), py_str(val));",
    "why": "env 键被小写化",
@@ -5723,7 +5723,7 @@
   },
   {
    "label": "rs-strip-n",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/reasoning.rs",
    "old": "                    r.set(\"n\", PyVal::Num(PyNum::new(n.to_string())));",
    "new": "                    r.set(\"n\", PyVal::Num(PyNum::new(\"0\")));",
    "why": "草稿计数恒 0",
@@ -5731,7 +5731,7 @@
   },
   {
    "label": "rs-sanitize-cap",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/reasoning.rs",
    "old": "                    let o =\n                        sanitize_reasoning(&text, cap, if want { Some(&mut info) } else { None });",
    "new": "                    let o =\n                        sanitize_reasoning(&text, None, if want { Some(&mut info) } else { None });",
    "why": "sanitize 的 cap 被丢掉",
@@ -5739,7 +5739,7 @@
   },
   {
    "label": "rs-sanitize-info",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/reasoning.rs",
    "old": "                    r.set(\"info\", if want { PyVal::Dict(info) } else { PyVal::None });",
    "new": "                    r.set(\"info\", PyVal::None);",
    "why": "want_info 的 info 被丢掉",
@@ -5747,7 +5747,7 @@
   },
   {
    "label": "rs-gate-total",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/reasoning.rs",
    "old": "                    let (cut, shown, total) = g.cut_info(cap_of(d.get(\"total\")));",
    "new": "                    let (cut, shown, total) = g.cut_info(None);",
    "why": "cut_info 的 total 被忽略",
@@ -5755,7 +5755,7 @@
   },
   {
    "label": "rs-gate-shown",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/reasoning.rs",
    "old": "                    ci.set(\"shown\", PyVal::Num(PyNum::new(shown.to_string())));",
    "new": "                    ci.set(\"shown\", PyVal::Num(PyNum::new((shown + 1).to_string())));",
    "why": "shown 多 1",
@@ -5763,7 +5763,7 @@
   },
   {
    "label": "rs-gate-outs",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/reasoning.rs",
    "old": "                    r.set(\"outs\", str_list(outs));",
    "new": "                    r.set(\"outs\", str_list(Vec::new()));",
    "why": "feed 的输出被丢掉",
@@ -5771,7 +5771,7 @@
   },
   {
    "label": "rs-gate-drafts",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/reasoning.rs",
    "old": "                    r.set(\"drafts\", PyVal::Num(PyNum::new(g.drafts.to_string())));",
    "new": "                    r.set(\"drafts\", PyVal::Num(PyNum::new(\"0\")));",
    "why": "gate 的 drafts 恒 0",
@@ -5779,7 +5779,7 @@
   },
   {
    "label": "rs-tool-stamp",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/reasoning.rs",
    "old": "                    let stamp = get_str(d, \"stamp\").unwrap_or_default();",
    "new": "                    let stamp = String::new();",
    "why": "tool_calls 的 stamp 被忽略",
@@ -5787,7 +5787,7 @@
   },
   {
    "label": "rs-kind-abort",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/reasoning.rs",
    "old": "                _ => return Err(CliError::Build(format!(\"Error: 未知用例 kind: {kind}\"))),",
    "new": "                _ => {\n                    let mut r = PyDict::new();\n                    r.set(\"error\", PyVal::Str(format!(\"Error: 未知用例 kind: {kind}\")));\n                    r\n                }",
    "why": "未知 kind 改回「每条记 error」而不是整批中止",
@@ -5795,7 +5795,7 @@
   },
   {
    "label": "pb-quest",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "            let (_, quest) = pick_quest(env, &messages, \"\");",
    "new": "            let (_, quest) = pick_quest(env, &messages, \"\");\n            let quest = String::new();",
    "why": "当前任务丢失",
@@ -5803,7 +5803,7 @@
   },
   {
    "label": "pb-compact",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "            let compact = matches!(rec.get(\"compact_lite\"), Some(PyVal::Bool(true)));",
    "new": "            let compact = false;",
    "why": "compact_lite 被忽略",
@@ -5811,7 +5811,7 @@
   },
   {
    "label": "pb-forward",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "            let forward_system = matches!(rec.get(\"forward_system\"), Some(PyVal::Bool(true)));",
    "new": "            let forward_system = false;",
    "why": "forward_system 被忽略",
@@ -5819,7 +5819,7 @@
   },
   {
    "label": "pb-tools",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "            let tools = rec.get(\"tools\").cloned().unwrap_or(PyVal::None);",
    "new": "            let tools = PyVal::None;",
    "why": "工具清单被丢掉",
@@ -5827,7 +5827,7 @@
   },
   {
    "label": "pb-missing-file",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "            let Some(text) = files.get(file) else {\n                // TS 是 readText(join(base, file)) ⇒ 缺文件会抛；这里同样报错\n                return Err(CliError::Io(format!(\"缺少文件 {file}\")));\n            };\n            let parsed_rec =\n                py_loads(&read_text(text)).map_err(|e| CliError::Build(format!(\"{e:?}\")))?;\n            let PyVal::Dict(rec) = parsed_rec else {\n                return Err(CliError::Build(\"语料不是 dict\".to_owned()));\n            };",
    "new": "            let Some(text) = files.get(file) else {\n                continue;\n            };\n            let parsed_rec =\n                py_loads(&read_text(text)).map_err(|e| CliError::Build(format!(\"{e:?}\")))?;\n            let PyVal::Dict(rec) = parsed_rec else {\n                return Err(CliError::Build(\"语料不是 dict\".to_owned()));\n            };",
    "why": "缺文件静默跳过",
@@ -5835,7 +5835,7 @@
   },
   {
    "label": "uc-sse-error",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "            if let Some(e) = error {\n                r.set(\"error\", PyVal::Str(e));\n                return Ok(r);\n            }",
    "new": "            if let Some(_e) = error {\n                return Ok(r);\n            }",
    "why": "SSE 解析错误被吞",
@@ -5843,7 +5843,7 @@
   },
   {
    "label": "uc-chat-events",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "                r.set(\"events\", str_list(o.events));",
    "new": "                r.set(\"events\", str_list(Vec::new()));",
    "why": "chat_once 的 events 被丢掉",
@@ -5851,7 +5851,7 @@
   },
   {
    "label": "uc-decode-bytes",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "            let bytes = hex_to_bytes(&get_str(d, \"bytes_hex\").unwrap_or_default());",
    "new": "            let bytes = Vec::new();",
    "why": "decode 的字节被丢掉",
@@ -5859,7 +5859,7 @@
   },
   {
    "label": "uc-splitlines",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "                str_list(py_splitlines(&get_str(d, \"text\").unwrap_or_default())),",
    "new": "                str_list(\n                    get_str(d, \"text\")\n                        .unwrap_or_default()\n                        .split('\\n')\n                        .map(str::to_owned)\n                        .collect(),\n                ),",
    "why": "splitlines 只按 \\n 切（\\r 残留）",
@@ -5867,7 +5867,7 @@
   },
   {
    "label": "uc-unquote",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "                PyVal::Str(py_unquote(&get_str(d, \"text\").unwrap_or_default())),",
    "new": "                PyVal::Str(get_str(d, \"text\").unwrap_or_default()),",
    "why": "unquote 不再解码",
@@ -5875,15 +5875,15 @@
   },
   {
    "label": "uc-sysprompt",
-   "file": "src/cli.rs",
-   "old": "                PyVal::Str(crate::upstream::body::system_prompt(env)),",
+   "file": "tests/support/cli/upstream.rs",
+   "old": "                PyVal::Str(polymas::upstream::body::system_prompt(env)),",
    "new": "                PyVal::Str(String::new()),",
    "why": "系统提示词变成空",
    "test": "cli_vectors"
   },
   {
    "label": "uc-timeout",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "                        .map(|n| PyVal::Num(PyNum::new(cfg.timeout_for(Some(*n)).to_string())))",
    "new": "                        .map(|_n| PyVal::Num(PyNum::new(cfg.timeout.to_string())))",
    "why": "timeout_for 的边界失效",
@@ -5891,7 +5891,7 @@
   },
   {
    "label": "uc-cookie-file",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "            let path = format!(\"{tmp}/{name}\");",
    "new": "            let path = name.clone();",
    "why": "cookie 文件路径丢了 tmp 前缀",
@@ -5899,7 +5899,7 @@
   },
   {
    "label": "uc-cookie-value",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "                PyVal::Str(cookie_value(\n                    &get_str(d, \"cookie\").unwrap_or_default(),\n                    &get_str(d, \"name\").unwrap_or_default(),\n                )),",
    "new": "                PyVal::Str(String::new()),",
    "why": "cookie_value 恒空",
@@ -5907,7 +5907,7 @@
   },
   {
    "label": "uc-uinfo-nondict",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "                Err(CredsError::NonDictPayload) => {\n                    r.set(\"error\", PyVal::Str(\"non_dict_payload\".to_owned()))\n                }",
    "new": "                Err(CredsError::NonDictPayload) => {\n                    r.set(\"value\", PyVal::Str(String::new()))\n                }",
    "why": "非 dict 载荷不再报错",
@@ -5915,7 +5915,7 @@
   },
   {
    "label": "uc-auth",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "                Ok(v) => r.set(\"expired\", PyVal::Bool(is_auth_expired(&v))),",
    "new": "                Ok(_v) => r.set(\"expired\", PyVal::Bool(false)),",
    "why": "过期判定恒 false",
@@ -5923,7 +5923,7 @@
   },
   {
    "label": "uc-jos",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "            let d2 = json_or_sse(raw.as_deref());",
    "new": "            let d2 = json_or_sse(None);",
    "why": "json_or_sse 的输入被丢掉",
@@ -5931,7 +5931,7 @@
   },
   {
    "label": "uc-post-refresh",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "                Some(&mut refresh),",
    "new": "                None,",
    "why": "续期回调不再传（不重试）",
@@ -5939,7 +5939,7 @@
   },
   {
    "label": "uc-creds-args",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "                    r.set(\"sidecar_args\", str_list(args.borrow().clone()));",
    "new": "                    r.set(\"sidecar_args\", str_list(Vec::new()));",
    "why": "sidecar 参数没记录",
@@ -5947,7 +5947,7 @@
   },
   {
    "label": "uc-creds-kind",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/upstream.rs",
    "old": "                    r.set(\"error_kind\", PyVal::Str(\"credentials_missing\".to_owned()));",
    "new": "                    r.set(\"error_kind\", PyVal::Str(String::new()));",
    "why": "credentials_missing 标签写错",
@@ -5971,7 +5971,7 @@
   },
   {
    "label": "ch-now-first",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/chat.rs",
    "old": "            .get(i.min(self.seq.len().saturating_sub(1)))",
    "new": "            .get(0)",
    "why": "时钟恒取第一项",
@@ -5979,7 +5979,7 @@
   },
   {
    "label": "ch-speed-toolok",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/chat.rs",
    "old": "                Some(b) => PyVal::Bool(b),",
    "new": "                Some(_b) => PyVal::Bool(true),",
    "why": "tool_ok 恒 true",
@@ -5987,7 +5987,7 @@
   },
   {
    "label": "ch-log-entry",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/chat.rs",
    "old": "            .map(|(k, v)| PyVal::List(vec![PyVal::Str(k.clone()), v.clone()]))",
    "new": "            .map(|(k, _v)| PyVal::List(vec![PyVal::Str(k.clone())]))",
    "why": "请求日志的键值对丢了值",
@@ -5995,7 +5995,7 @@
   },
   {
    "label": "ch-early-log",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/chat.rs",
    "old": "                    let (lf, inc, sp, tr, gwc, ec) = cap_snapshot(&cap);\n                    if is_early {",
    "new": "                    let (lf, inc, sp, tr, gwc, ec) = cap_snapshot(&cap);\n                    if false {",
    "why": "早退的 pe.logFields 被丢掉",
@@ -6003,7 +6003,7 @@
   },
   {
    "label": "ch-ask-record",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/chat.rs",
    "old": "            PyVal::Str(question.to_owned()),\n            PyVal::Str(model.to_owned()),\n        ]));\n        must(&self.spec, \"ask\")",
    "new": "            PyVal::Str(question.to_owned()),\n            PyVal::Str(String::new()),\n        ]));\n        must(&self.spec, \"ask\")",
    "why": "ask 记录的 model 恒空",
@@ -6011,7 +6011,7 @@
   },
   {
    "label": "ch-clean-record",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/chat.rs",
    "old": "        self.cap.clean.borrow_mut().push(PyVal::Str(ct.to_owned()));",
    "new": "        let _ = ct;",
    "why": "setCleanTime 不再记录",
@@ -6019,7 +6019,7 @@
   },
   {
    "label": "ch-must-raise",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/chat.rs",
    "old": "        Some(PyVal::Dict(d)) if d.get(\"raise\").is_some() => Err(py_str(d.get(\"raise\").unwrap())),",
    "new": "        Some(PyVal::Dict(d)) if false => Err(py_str(d.get(\"raise\").unwrap())),",
    "why": "脚本化 raise 被忽略",
@@ -6027,7 +6027,7 @@
   },
   {
    "label": "ch-is-auto",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/chat.rs",
    "old": "        must(&self.spec, \"is_auto\")\n            .map(|v| py_truthy(&v))\n            .unwrap_or(false)",
    "new": "        must(&self.spec, \"is_auto\")\n            .map(|_v| false)\n            .unwrap_or(false)",
    "why": "is_auto 恒 false",
@@ -6035,7 +6035,7 @@
   },
   {
    "label": "ch-split-pair",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/chat.rs",
    "old": "        must(&self.spec, \"split_model\")\n            .map(|v| as_pair(&v))",
    "new": "        must(&self.spec, \"split_model\")\n            .map(|v| { let (a, b) = as_pair(&v); (b, a) })",
    "why": "split_model 的两段传反",
@@ -6043,7 +6043,7 @@
   },
   {
    "label": "st-sink-write",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/stream.rs",
    "old": "        self.chunks.extend_from_slice(chunk);",
    "new": "        let _ = chunk;",
    "why": "sink 写不进字节",
@@ -6051,7 +6051,7 @@
   },
   {
    "label": "st-sink-flush",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/stream.rs",
    "old": "        self.flushes += 1;",
    "new": "        self.flushes += 0;",
    "why": "flush 不计数",
@@ -6059,7 +6059,7 @@
   },
   {
    "label": "st-sink-close",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/stream.rs",
    "old": "        self.closed = true;",
    "new": "        self.closed = false;",
    "why": "close 不置位",
@@ -6067,7 +6067,7 @@
   },
   {
    "label": "st-sink-head",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/stream.rs",
    "old": "        self.head_status = Some(status);",
    "new": "        self.head_status = None;",
    "why": "响应头状态丢失",
@@ -6075,7 +6075,7 @@
   },
   {
    "label": "st-ask-record",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/chat.rs",
    "old": "            PyVal::Str(model.to_owned()),\n        ]));\n        if let Some((py, msg)) = &self.ask_stream_err {",
    "new": "            PyVal::Str(String::new()),\n        ]));\n        if let Some((py, msg)) = &self.ask_stream_err {",
    "why": "ask_stream 记录的 model 恒空",
@@ -6083,7 +6083,7 @@
   },
   {
    "label": "st-gwc-ask-stream",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/stream.rs",
    "old": "        d.set(\"ask_stream\", PyVal::List(cap.ask_stream.borrow().clone()));",
    "new": "        d.set(\"ask_stream\", PyVal::List(Vec::new()));",
    "why": "gw_calls.ask_stream 被丢掉",
@@ -6091,7 +6091,7 @@
   },
   {
    "label": "st-early-log",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/stream.rs",
    "old": "                    let (lf, inc, sp, tr, gwc, ec, hb) = cap_snapshot_stream(&cap, &deps.hb_calls);\n                    if is_early {",
    "new": "                    let (lf, inc, sp, tr, gwc, ec, hb) = cap_snapshot_stream(&cap, &deps.hb_calls);\n                    if false {",
    "why": "流式早退的 pe.logFields 被丢掉",
@@ -6099,7 +6099,7 @@
   },
   {
    "label": "st-head-status",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/stream.rs",
    "old": "                        match sink.head_status {\n                            Some(s) => PyVal::Num(PyNum::new(s.to_string())),\n                            None => PyVal::None,\n                        },",
    "new": "                        PyVal::None,",
    "why": "Ok(None) 分支的状态码丢失",
@@ -6107,7 +6107,7 @@
   },
   {
    "label": "sl-cat-alias",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/select.rs",
    "old": "                    cr.get(\"aliases\")\n                        .cloned()\n                        .unwrap_or(PyVal::Dict(PyDict::new())),",
    "new": "                    PyVal::Dict(PyDict::new()),",
    "why": "catalog 的 aliases 被丢掉",
@@ -6115,7 +6115,7 @@
   },
   {
    "label": "sl-agent-count",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/select.rs",
    "old": "        self.agent_calls.set(self.agent_calls.get() + 1);",
    "new": "        self.agent_calls.set(self.agent_calls.get());",
    "why": "agent_of_course 不计数",
@@ -6123,7 +6123,7 @@
   },
   {
    "label": "sl-err-py",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/select.rs",
    "old": "fn catalog_err_of(e: &CatalogPyError) -> PyVal {\n    err_rec(&e.py_name, &e.message)\n}",
    "new": "fn catalog_err_of(e: &CatalogPyError) -> PyVal {\n    err_rec(\"Error\", &e.message)\n}",
    "why": "错误类型名被改成 Error",
@@ -6131,7 +6131,7 @@
   },
   {
    "label": "sl-now",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/select.rs",
    "old": "            let now = world.get(\"now\").and_then(num_f64).unwrap_or(0.0);",
    "new": "            let now = 0.0;",
    "why": "catalog 的 at 恒 0",
@@ -6139,7 +6139,7 @@
   },
   {
    "label": "sl-match-codes",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/select.rs",
    "old": "                                match_model_code(&a0, codes.as_ref())",
    "new": "                                match_model_code(&a0, None)",
    "why": "match_model_code 不再看 codes",
@@ -6147,7 +6147,7 @@
   },
   {
    "label": "sl-catalog-codes",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/select.rs",
    "old": "                                PyVal::Dict(catalog_assemble(&courses, sorted.as_deref(), now))",
    "new": "                                PyVal::Dict(catalog_assemble(&courses, None, now))",
    "why": "catalog 的 codes 被丢掉",
@@ -6155,7 +6155,7 @@
   },
   {
    "label": "sl-out-sort",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/select.rs",
    "old": "                                let mut sorted = r.out.clone();\n                                sorted.sort();",
    "new": "                                let mut sorted = r.out.clone();",
    "why": "upstream_model_codes 的 out 不再排序",
@@ -6163,7 +6163,7 @@
   },
   {
    "label": "sl-per-order",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/select.rs",
    "old": "                                for (k, arr) in r.per.iter() {",
    "new": "                                let mut ps = r.per.clone();\n                                ps.sort_by(|a, b| a.0.cmp(&b.0));\n                                for (k, arr) in ps.iter() {",
    "why": "per 被按键排序",
@@ -6171,7 +6171,7 @@
   },
   {
    "label": "sp-seq-first",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/speed.rs",
    "old": "    seq[idx.min(seq.len() - 1)]",
    "new": "    let _ = idx;\n    seq[0]",
    "why": "时钟/随机序列恒取第一项",
@@ -6179,7 +6179,7 @@
   },
   {
    "label": "sp-randint-mod",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/speed.rs",
    "old": "        lo + (((raw % m) + m) % m)",
    "new": "        raw",
    "why": "randint 不再折叠到 [lo,hi]",
@@ -6187,7 +6187,7 @@
   },
   {
    "label": "sp-randint-record",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/speed.rs",
    "old": "            PyVal::Num(PyNum::new(hi.to_string())),",
    "new": "            PyVal::Num(PyNum::new(lo.to_string())),",
    "why": "randint_calls 的第二个参数记成 lo",
@@ -6195,7 +6195,7 @@
   },
   {
    "label": "sp-random-count",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/speed.rs",
    "old": "        self.random_calls.set(self.random_calls.get() + 1);",
    "new": "        self.random_calls.set(self.random_calls.get());",
    "why": "random() 不计数",
@@ -6203,7 +6203,7 @@
   },
   {
    "label": "sp-home",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/speed.rs",
    "old": "            env.insert(\"HOME\".to_owned(), dir.clone());",
    "new": "            let _ = &dir;",
    "why": "default_path 不再指向用例目录",
@@ -6211,7 +6211,7 @@
   },
   {
    "label": "sp-min-samples",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/speed.rs",
    "old": "        num(\"min_samples\", 3.0) as i64,",
    "new": "        0,",
    "why": "构造函数 min_samples 恒 0",
@@ -6219,7 +6219,7 @@
   },
   {
    "label": "sp-file-text",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/speed.rs",
    "old": "                    PyVal::Str(fs.read(&path).unwrap_or_default())",
    "new": "                    PyVal::Str(String::new())",
    "why": "file_text 恒空",
@@ -6235,7 +6235,7 @@
   },
   {
    "label": "lg-dir",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/log.rs",
    "old": "        .map(|(k, v)| (k, v.replace(\"__DIR__\", dir)))",
    "new": "        .map(|(k, v)| (k, v))",
    "why": "__DIR__ 占位不展开",
@@ -6243,7 +6243,7 @@
   },
   {
    "label": "lg-cap",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/log.rs",
    "old": "            set_reasoning_cap_provider(Box::new(move || n));",
    "new": "            let _ = n;",
    "why": "human 的 cap provider 不生效",
@@ -6251,7 +6251,7 @@
   },
   {
    "label": "lg-hms",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/log.rs",
    "old": "            let hms = py_strftime_hms(now, 0);",
    "new": "            let hms = py_strftime_hms(now, 3600);",
    "why": "hms 时区偏 1 小时",
@@ -6259,7 +6259,7 @@
   },
   {
    "label": "lg-default-path",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/log.rs",
    "old": "                        r.set(\"path\", PyVal::Str(log_default_path(&env)));",
    "new": "                        r.set(\"path\", PyVal::Str(String::new()));",
    "why": "default_path 恒空",
@@ -6267,7 +6267,7 @@
   },
   {
    "label": "lg-content",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/log.rs",
    "old": "                        r.set(\"value\", PyVal::Bool(content_enabled(&env)));",
    "new": "                        r.set(\"value\", PyVal::Bool(true));",
    "why": "content_enabled 恒 true",
@@ -6275,7 +6275,7 @@
   },
   {
    "label": "lg-rotate-keep",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/log.rs",
    "old": "                        rotate(&format!(\"{dir}/{target}\"), max_bytes as u64, keep as u32);",
    "new": "                        rotate(&format!(\"{dir}/{target}\"), max_bytes as u64, 1);",
    "why": "rotate 的 keep 恒 1",
@@ -6283,7 +6283,7 @@
   },
   {
    "label": "lg-event-sink",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/log.rs",
    "old": "                            let mut sink = |l: &str| lines.push(l.to_owned());",
    "new": "                            let mut sink = |_l: &str| {};",
    "why": "event/request 的 stdout 行不再收集",
@@ -6291,7 +6291,7 @@
   },
   {
    "label": "lg-incoming-extra",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/log.rs",
    "old": "                        incoming(&ctx, Some(&body), extra.as_ref());",
    "new": "                        incoming(&ctx, Some(&body), None);",
    "why": "incoming 的 extra 被丢掉",
@@ -6299,7 +6299,7 @@
   },
   {
    "label": "lg-file-hex",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/log.rs",
    "old": "                                read_hex_if_exists(&p)",
    "new": "                                PyVal::None",
    "why": "event 的 file_hex 恒 null",
@@ -6307,7 +6307,7 @@
   },
   {
    "label": "lg-summarize-env",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/log.rs",
    "old": "                        let dumped = summarize_body(&body, &env);",
    "new": "                        let dumped = summarize_body(&body, &LogEnv::new());",
    "why": "summarize 的环境被清空",
@@ -6315,15 +6315,15 @@
   },
   {
    "label": "rt-fail-at-int",
-   "file": "src/cli.rs",
-   "old": "                                    PyVal::Num(PyNum::new(crate::protocol::pyjson::py_float_repr(\n                                        br.up_fail_at,\n                                    ))),",
+   "file": "tests/support/cli/runtime.rs",
+   "old": "                                    PyVal::Num(PyNum::new(\n                                        polymas::protocol::pyjson::py_float_repr(br.up_fail_at),\n                                    )),",
    "new": "                                    num_out(br.up_fail_at),",
    "why": "fail_at 用整数形状（0 而不是 0.0）",
    "test": "cli_vectors"
   },
   {
    "label": "rt-cfg-ret",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/runtime.rs",
    "old": "        if self.mode == \"ret\" {\n            return self.value.clone();\n        }",
    "new": "        if self.mode == \"ret\" {\n            return PyVal::Num(PyNum::new(\"0\"));\n        }",
    "why": "mode=ret 时 cfg_timeout_for 的值被换成 0",
@@ -6331,7 +6331,7 @@
   },
   {
    "label": "rt-long-ctx",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/runtime.rs",
    "old": "                            \"long_ctx\" => PyVal::Bool(long_ctx(&cfg, &get(0))),",
    "new": "                            \"long_ctx\" => PyVal::Bool(false),",
    "why": "long_ctx 恒 false",
@@ -6339,7 +6339,7 @@
   },
   {
    "label": "rt-forward-notcallable",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/runtime.rs",
    "old": "                                if setter == \"ok\" {",
    "new": "                                if setter != \"missing\" {",
    "why": "notcallable/raises 也当成可调用",
@@ -6347,7 +6347,7 @@
   },
   {
    "label": "rt-take-clean",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/runtime.rs",
    "old": "                            \"take_clean_time\" => take_clean_time(&mut box_),",
    "new": "                            \"take_clean_time\" => PyVal::Str(String::new()),",
    "why": "take_clean_time 恒空",
@@ -6355,7 +6355,7 @@
   },
   {
    "label": "rt-trace-off",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/runtime.rs",
    "old": "                                    trace_dir: PyVal::Str(if tr_dir.is_empty() {\n                                        String::new()\n                                    } else {\n                                        tr_root.clone()\n                                    }),",
    "new": "                                    trace_dir: PyVal::Str(tr_root.clone()),",
    "why": "trace 目录为空时仍写盘",
@@ -6363,7 +6363,7 @@
   },
   {
    "label": "rt-trace-extra",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/runtime.rs",
    "old": "                                    extra: if args.len() > 3 {\n                                        args[3].clone()\n                                    } else {\n                                        PyVal::None\n                                    },",
    "new": "                                    extra: PyVal::None,",
    "why": "trace 的 extra 被丢掉",
@@ -6371,7 +6371,7 @@
   },
   {
    "label": "rt-list-dir",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/runtime.rs",
    "old": "        if md.is_dir() {\n            out.set(n, PyVal::Str(\"!DIR\".to_owned()));\n            continue;\n        }",
    "new": "        if md.is_dir() {\n            continue;\n        }",
    "why": "目录不再列成 !DIR",
@@ -6395,7 +6395,7 @@
   },
   {
    "label": "ct-pinyin-ascii",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/catalog.rs",
    "old": "                                        s.to_ascii_uppercase()",
    "new": "                                        s.clone()",
    "why": "ASCII 首字母不再大写",
@@ -6403,7 +6403,7 @@
   },
   {
    "label": "ct-bool-nan",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/catalog.rs",
    "old": "                                PyVal::Bool(n != 0.0)",
    "new": "                                PyVal::Bool(n != 0.0 && !n.is_nan())",
    "why": "NaN 又变 falsy",
@@ -6419,7 +6419,7 @@
   },
   {
    "label": "ct-vfs-mtime",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/catalog.rs",
    "old": "            Some((m, _)) => Ok(*m),",
    "new": "            Some((_m, _)) => Ok(0.0),",
    "why": "VFS 的 mtime 恒 0",
@@ -6427,7 +6427,7 @@
   },
   {
    "label": "ct-out-escape",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/catalog.rs",
    "old": "            res.set(\n                \"tier_swallowed\",\n                PyVal::Num(PyNum::new(cache.swallowed.to_string())),\n            );\n            out.set(id, PyVal::Dict(res));\n        }\n    }\n    Ok(dump_ascii(&PyVal::Dict(out)))\n}\n",
    "new": "            res.set(\n                \"tier_swallowed\",\n                PyVal::Num(PyNum::new(cache.swallowed.to_string())),\n            );\n            out.set(id, PyVal::Dict(res));\n        }\n    }\n    Ok(py_dumps(&PyVal::Dict(out)).unwrap_or_default())\n}\n",
    "why": "catalog 输出不用 ensure_ascii",
@@ -6435,7 +6435,7 @@
   },
   {
    "label": "ct-tier-env",
-   "file": "src/cli.rs",
+   "file": "tests/support/cli/catalog.rs",
    "old": "                            \"tier_file_path\" => PyVal::Str(tier_file_path(&menv)),",
    "new": "                            \"tier_file_path\" => PyVal::Str(String::new()),",
    "why": "tier_file_path 恒空",
