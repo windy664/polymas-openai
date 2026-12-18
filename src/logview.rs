@@ -37,6 +37,10 @@ struct Opts {
     errors: bool,
     color: ColorMode,
     full: bool,
+    /// `--level`：all / error / warn / slow / tools，可逗号组合（空 = all）。
+    levels: Vec<String>,
+    /// `--slow-ms`：`--level slow` 的阈值（默认 30s，与耗时配色一致）。
+    slow_ms: i64,
 }
 
 fn home() -> PathBuf {
@@ -61,7 +65,9 @@ pub const USAGE: &str = "\
   --once                不跟随，打印完就退出
   --follow              跟随（默认）
   --last N              先打印最后 N 条
-  --errors              只看失败的
+  --errors              只看失败的（= --level warn）
+  --level LIST          all|error|warn|slow|tools|ok，可逗号组合（如 warn,tools）
+  --slow-ms N           --level slow 的阈值（默认 30000）
   --trace [DIR]         看上游全文（默认 ~/.local/share/polymas-openai/trace）
   --full                trace 模式打印全文（默认头 400 + 尾 220 字）
   --color auto|always|never
@@ -77,6 +83,8 @@ fn parse(args: &[String]) -> Result<Opts, String> {
         errors: false,
         color: ColorMode::Auto,
         full: false,
+        levels: Vec::new(),
+        slow_ms: 30_000,
     };
     let mut i = 0;
     while i < args.len() {
@@ -95,6 +103,34 @@ fn parse(args: &[String]) -> Result<Opts, String> {
                     .ok_or("--last 需要一个数字")?;
             }
             "--errors" => o.errors = true,
+            "--level" => {
+                i += 1;
+                let v = args
+                    .get(i)
+                    .ok_or("--level 需要 all|error|warn|slow|tools")?;
+                o.levels = v
+                    .split(',')
+                    .map(|x| x.trim().to_lowercase())
+                    .filter(|x| !x.is_empty())
+                    .collect();
+                for lv in &o.levels {
+                    if !matches!(
+                        lv.as_str(),
+                        "all" | "error" | "warn" | "slow" | "tools" | "ok"
+                    ) {
+                        return Err(format!(
+                            "--level 不认：{lv}（all|error|warn|slow|tools|ok）"
+                        ));
+                    }
+                }
+            }
+            "--slow-ms" => {
+                i += 1;
+                o.slow_ms = args
+                    .get(i)
+                    .and_then(|s| s.parse().ok())
+                    .ok_or("--slow-ms 需要一个数字（毫秒）")?;
+            }
             "--trace" => {
                 // 可选目录：下一个参数不以 - 开头就当成目录
                 if let Some(next) = args.get(i + 1).filter(|s| !s.starts_with('-')) {
@@ -366,11 +402,13 @@ fn render_line(v: &PyVal, p: &Painter) -> String {
     } else {
         "32"
     };
-    let mark = if ok {
-        p.c("✓", "32")
-    } else {
-        p.c("✗", "31")
+    let sev = severity(v);
+    let mark = match sev {
+        Sev::Ok => p.c("✓", "32"),
+        Sev::Warn => p.c("⚠", "33"),
+        Sev::Error => p.c("✗", "31"),
     };
+    let _ = ok;
 
     let pair = if model == up {
         p.c(&model, "90")
@@ -461,7 +499,12 @@ fn render_line(v: &PyVal, p: &Painter) -> String {
         };
         let err: String = err.chars().take(150).collect();
         line.push('\n');
-        line.push_str(&p.c(&format!("      └─ FAIL {err}"), "31"));
+        let (tag, col) = if sev == Sev::Warn {
+            ("WARN", "33")
+        } else {
+            ("FAIL", "31")
+        };
+        line.push_str(&p.c(&format!("      └─ {tag} {err}"), col));
     }
     line
 }
@@ -598,11 +641,58 @@ impl Tail {
     }
 }
 
-fn wants(o: &Opts, v: &PyVal) -> bool {
-    if o.errors && o.trace.is_none() {
-        return i_of(v, "ok") == 0;
+/// 一行请求的严重级（决定图标与颜色）。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Sev {
+    Ok,
+    /// 网关/客户端**可解释**的非致命结果：客户端取消、熔断快速失败、
+    /// 已拦截的半截工具调用（网关主动保护）。
+    Warn,
+    /// 真失败：上游空答复 / 超时 / 协议坏了没救回来。
+    Error,
+}
+
+/// 判定严重级（`client_gone` 不是网关故障 ⇒ Warn）。
+pub fn severity(v: &PyVal) -> Sev {
+    if i_of(v, "ok") != 0 {
+        return Sev::Ok;
     }
-    true
+    let e = s_of(v, "error").to_lowercase();
+    let status = i_of(v, "status");
+    if e.starts_with("client_gone") || status == 429 {
+        return Sev::Warn;
+    }
+    if e.contains("上游暂时不可用") || e.starts_with("truncated_tool_call") {
+        return Sev::Warn;
+    }
+    Sev::Error
+}
+
+/// `--level` 过滤（`levels` 为空 = all）。
+pub fn level_match(v: &PyVal, levels: &[String], slow_ms: i64) -> bool {
+    if levels.is_empty() || levels.iter().any(|x| x == "all") {
+        return true;
+    }
+    let sev = severity(v);
+    let ms = i_of(v, "ms");
+    levels.iter().any(|lv| match lv.as_str() {
+        "error" => sev == Sev::Error,
+        "warn" => matches!(sev, Sev::Warn | Sev::Error),
+        "ok" => sev == Sev::Ok,
+        "slow" => ms >= slow_ms,
+        "tools" => i_of(v, "tool_calls") > 0,
+        _ => true,
+    })
+}
+
+fn wants(o: &Opts, v: &PyVal) -> bool {
+    if o.trace.is_some() {
+        return true;
+    }
+    if o.errors && i_of(v, "ok") != 0 {
+        return false;
+    }
+    level_match(v, &o.levels, o.slow_ms)
 }
 
 fn show(o: &Opts, p: &Painter, line: &str) {
@@ -624,7 +714,7 @@ fn show(o: &Opts, p: &Painter, line: &str) {
 
 fn legend(p: &Painter) -> String {
     p.c(
-        "# ⚙工具 ⓘ游标 ⇄接管 ⚠协议 ✂截断 ~宽松JSON ｜ ✓成功 ✗失败 ｜ 耗时 绿<30s 黄<60s 红≥60s",
+        "# ⚙工具 ⓘ游标 ⇄接管 ⚠协议 ✂截断 ~宽松JSON ｜ ✓成功 ⚠可解释 ✗真失败 ｜ 耗时 绿<30s 黄<60s 红≥60s ｜ --level error|warn|slow|tools",
         "90",
     )
 }

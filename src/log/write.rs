@@ -12,7 +12,7 @@ use crate::log::cap::reasoning_cap;
 use crate::log::format::{PyError, py_float_num, py_round_to};
 use crate::log::human::human;
 use crate::log::paths::{Env, default_path, expanduser, full_enabled, incoming_path};
-use crate::log::rotate::rotate_default;
+use crate::log::rotate::{archive_if_old_now, rotate_default};
 use crate::log::summarize::summarize_body;
 use crate::openai::pydump::py_dumps;
 use crate::protocol::pyjson::{PyDict, PyVal};
@@ -37,6 +37,8 @@ pub fn append(path: &str, rec: &PyDict) {
     {
         let _ = std::fs::create_dir_all(parent);
     }
+    // ⭐ 2026-12-18：按天归档（不是今天的文件 ⇒ 改名 + 后台 gzip），再按大小轮转。
+    archive_if_old_now(path);
     rotate_default(path);
 
     use std::io::Write;

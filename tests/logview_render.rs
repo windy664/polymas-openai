@@ -119,3 +119,81 @@ fn zero_byte_empty_stream_is_legible() {
     assert!(out.contains("bytes=0"), "{out}");
     assert!(out.contains("content-type=(空)"), "{out}");
 }
+
+// ── 严重级 / --level ─────────────────────────────────────────────────────
+
+use polymas::logview::{Sev, level_match, severity};
+
+fn sev_of(json: &str) -> Sev {
+    severity(&line(json))
+}
+
+#[test]
+fn client_cancel_is_warn_not_error() {
+    let v =
+        line(r#"{"ts":1.0,"ok":0,"status":499,"error":"client_gone: BrokenPipeError","ms":1000}"#);
+    assert_eq!(severity(&v), Sev::Warn, "客户端取消不该算网关错误");
+    let out = render_line_plain(&v);
+    assert!(out.contains('⚠'), "{out}");
+    assert!(out.contains("└─ WARN"), "{out}");
+}
+
+#[test]
+fn real_failure_is_error() {
+    let v = line(
+        r#"{"ts":1.0,"ok":0,"status":502,"error":"TimeoutError: error sending request","ms":180000}"#,
+    );
+    assert_eq!(severity(&v), Sev::Error);
+    let out = render_line_plain(&v);
+    assert!(out.contains('✗'), "{out}");
+    assert!(out.contains("└─ FAIL"), "{out}");
+}
+
+#[test]
+fn truncated_tool_call_is_warn() {
+    // 网关主动拦下「半截命令」不是故障，是保护
+    assert_eq!(
+        sev_of(r#"{"ts":1.0,"ok":0,"status":502,"error":"truncated_tool_call: …","ms":500}"#),
+        Sev::Warn
+    );
+    assert_eq!(
+        sev_of(r#"{"ts":1.0,"ok":0,"status":502,"error":"empty_answer: …","ms":500}"#),
+        Sev::Error
+    );
+}
+
+#[test]
+fn level_filter_selects_the_right_rows() {
+    let fast_ok = line(r#"{"ts":1.0,"ok":1,"status":200,"ms":1200,"tool_calls":0}"#);
+    let slow_ok = line(r#"{"ts":1.0,"ok":1,"status":200,"ms":90000,"tool_calls":0}"#);
+    let tools = line(r#"{"ts":1.0,"ok":1,"status":200,"ms":500,"tool_calls":2}"#);
+    let warn = line(r#"{"ts":1.0,"ok":0,"status":499,"error":"client_gone: x","ms":10}"#);
+    let err = line(r#"{"ts":1.0,"ok":0,"status":502,"error":"empty_answer: x","ms":10}"#);
+
+    let lv = |s: &str| vec![s.to_owned()];
+    assert!(level_match(&fast_ok, &lv("all"), 30000));
+    assert!(level_match(&fast_ok, &[], 30000), "空 = all");
+
+    assert!(!level_match(&fast_ok, &lv("error"), 30000));
+    assert!(level_match(&err, &lv("error"), 30000));
+    assert!(
+        !level_match(&warn, &lv("error"), 30000),
+        "warn 不该混进 error"
+    );
+
+    assert!(level_match(&warn, &lv("warn"), 30000));
+    assert!(level_match(&err, &lv("warn"), 30000), "warn 档要包含 error");
+
+    assert!(level_match(&slow_ok, &lv("slow"), 30000));
+    assert!(!level_match(&fast_ok, &lv("slow"), 30000), "慢阈值失效");
+    assert!(level_match(&fast_ok, &lv("slow"), 1000), "--slow-ms 没生效");
+
+    assert!(level_match(&tools, &lv("tools"), 30000));
+    assert!(!level_match(&fast_ok, &lv("tools"), 30000));
+
+    // 组合：warn,tools
+    let combo = vec!["warn".to_owned(), "tools".to_owned()];
+    assert!(level_match(&warn, &combo, 30000));
+    assert!(level_match(&tools, &combo, 30000));
+    assert!(!level_match(&fast_ok, &combo, 30000));
+}

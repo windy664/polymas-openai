@@ -27,6 +27,8 @@ num-bigint = "0.4"
 num-traits = "0.2"
 # 验证码 PNG 解码。
 png = "0.17"
+# 日志按天 gzip 归档（⚠️ 本来就在依赖树里：png 的传递依赖，不新增构建成本）
+flate2 = "1"
 # 保序字典：Python dict 的键序参与 pyDumps 与日志对拍（§6.5）
 indexmap = "2"
 # 标签信封的规则是 20+ 条**按生产实证**长出来的正则（TS 侧就是 RegExp）⇒

@@ -714,6 +714,7 @@ dependencies = [
  "base64 0.22.1",
  "cbc",
  "cipher",
+ "flate2",
  "indexmap",
  "libc",
  "num-bigint",

@@ -41,6 +41,9 @@ use std::collections::HashMap;
 struct RealTraceIo;
 
 impl TraceIo for RealTraceIo {
+    fn archive_if_old(&self, path: &str, now: f64) {
+        polymas::log::rotate::archive_if_old(path, now, polymas::log::rotate::ARCHIVE_KEEP);
+    }
     fn makedirs(&self, d: &str) -> Result<(), String> {
         std::fs::create_dir_all(d).map_err(|e| e.to_string())
     }

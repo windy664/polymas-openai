@@ -442,6 +442,8 @@ pub trait TraceIo {
     fn getsize(&self, path: &str) -> Result<i64, String>;
     fn replace(&self, src: &str, dst: &str) -> Result<(), String>;
     fn append_utf8(&self, path: &str, text: &str) -> Result<(), String>;
+    /// 按天归档（不是今天 ⇒ 改名 + 后台 gzip）。默认 no-op：判据桩不关心。
+    fn archive_if_old(&self, _path: &str, _now: f64) {}
 }
 
 #[derive(Debug, Clone)]
@@ -485,6 +487,8 @@ pub fn trace_write(io: &dyn TraceIo, o: &TraceOpts) {
         let line =
             crate::protocol::pyjson::py_dumps(&PyVal::Dict(rec)).map_err(|e| e.to_string())? + "\n";
         let path = py_join_dir(&dir, "upstream.jsonl");
+        // ⭐ 2026-12-18：按天归档（先改名再按大小轮转；压缩在后台线程）
+        io.archive_if_old(&path, o.now);
         if let Ok(true) = io.exists(&path)
             && let Ok(size) = io.getsize(&path)
             && size as f64 > o.max_bytes
