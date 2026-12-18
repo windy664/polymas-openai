@@ -602,6 +602,21 @@ pub fn handle_chat_stream(
         }
     }
 
+    finish_and_log(gw, &mut st, deps, sink);
+    sink.close_connection();
+    Ok(None)
+}
+
+/// 收尾帧 + 请求日志（从 `handle_chat_stream` 抽出，2026-12-18）。
+///
+/// ⚠️ 顺序敏感：错误帧/正常帧 → usage → [DONE] → 请求日志。
+///    `close_connection()` 留在调用方（它属于传输，不属于「收尾」）。
+fn finish_and_log(
+    gw: &mut dyn StreamGateway,
+    st: &mut StreamState,
+    deps: &dyn StreamDeps,
+    sink: &mut dyn StreamSink,
+) {
     // ── 收尾帧 ──
     if !st.raw_reasoning.is_empty() {
         let mut ex = PyDict::new();
@@ -856,9 +871,6 @@ pub fn handle_chat_stream(
         },
     );
     deps.log_request(&f);
-
-    sink.close_connection();
-    Ok(None)
 }
 
 fn calls_of(val: &PyVal) -> Vec<crate::protocol::tags::Call> {

@@ -9,6 +9,7 @@ pub mod index;
 pub mod native;
 pub mod pyjson;
 pub mod pystr;
+pub mod pyval_ext;
 pub mod repair;
 pub mod tags;
 pub mod usable;

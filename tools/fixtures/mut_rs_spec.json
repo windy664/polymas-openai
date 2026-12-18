@@ -6795,7 +6795,7 @@
   },
   {
    "label": "logview-ansi-width",
-   "file": "src/logview.rs",
+   "file": "src/logview/paint.rs",
    "old": "        if c == '\\x1b' {\n            // CSI：ESC [ ... 终止字节（SGR 里是 'm'）",
    "new": "        if false && c == '\\x1b' {\n            // CSI：ESC [ ... 终止字节（SGR 里是 'm'）",
    "why": "把 ANSI 转义码算进显示宽度 ⇒ 上色行全部错位",
@@ -6803,7 +6803,7 @@
   },
   {
    "label": "logview-ok-inverted",
-   "file": "src/logview.rs",
+   "file": "src/logview/render.rs",
    "old": "        Sev::Ok => p.c(\"✓\", \"32\"),\n        Sev::Warn => p.c(\"⚠\", \"33\"),\n        Sev::Error => p.c(\"✗\", \"31\"),",
    "new": "        Sev::Ok => p.c(\"✗\", \"31\"),\n        Sev::Warn => p.c(\"⚠\", \"33\"),\n        Sev::Error => p.c(\"✓\", \"32\"),",
    "why": "成功/失败图标反了（✓ 与 ✗ 对调）",
@@ -6811,7 +6811,7 @@
   },
   {
    "label": "logview-sev-client-gone",
-   "file": "src/logview.rs",
+   "file": "src/logview/render.rs",
    "old": "    if e.starts_with(\"client_gone\") || status == 429 {",
    "new": "    if status == 429 {",
    "why": "客户端取消被当成网关错误（红色 ✗）",
@@ -6819,7 +6819,7 @@
   },
   {
    "label": "level-slow-off",
-   "file": "src/logview.rs",
+   "file": "src/logview/render.rs",
    "old": "        \"slow\" => ms >= slow_ms,",
    "new": "        \"slow\" => { let _ = ms; let _ = slow_ms; true },",
    "why": "--level slow 阈值失效（所有行都算慢）",
@@ -6835,11 +6835,27 @@
   },
   {
    "label": "tail-off-by-one",
-   "file": "src/logview.rs",
+   "file": "src/logview/tail.rs",
    "old": "        lines.split_off(lines.len() - n)",
    "new": "        lines.split_off(lines.len() - n + 1)",
    "why": "--last N 少给一条（尾部读取差一）",
    "test": "logview_tail"
+  },
+  {
+   "label": "pve-i64-float",
+   "file": "src/protocol/pyval_ext.rs",
+   "old": "        Some(PyVal::Num(n)) => n.raw.parse::<f64>().map(|f| f as i64).unwrap_or(0),",
+   "new": "        Some(PyVal::Num(n)) => n.raw.parse::<i64>().unwrap_or(0),",
+   "why": "浮点数直接按 i64 解析失败 ⇒ 一律 0（1.9 变 0）",
+   "test": "pyval_ext"
+  },
+  {
+   "label": "pve-bool-str-zero",
+   "file": "src/protocol/pyval_ext.rs",
+   "old": "        Some(PyVal::Str(s)) => !s.is_empty() && s != \"0\",",
+   "new": "        Some(PyVal::Str(s)) => !s.is_empty(),",
+   "why": "字符串 \"0\" 被当成真（日志开关误判）",
+   "test": "pyval_ext"
   }
  ]
 }
