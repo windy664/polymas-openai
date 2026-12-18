@@ -294,81 +294,12 @@ pub fn prepare_chat(
     let raw_tools = body.get("tools").cloned().unwrap_or(PyVal::None);
     let agent_mode = matches!(&raw_tools, PyVal::List(v) if !v.is_empty());
 
-    // ⭐ §7.5.1：入站图片先上传换 ID，再随本轮请求带给上游（默认桩返回 None ⇒ 报错不静默）
-    let images = crate::upload::extract_inline_images(&PyVal::List(raw_msgs.clone()));
-    if images.is_empty() {
-        gw.set_file_ids(Vec::new());
-    } else {
-        let mut ids: Vec<String> = Vec::new();
-        for (i, payload) in images.iter().enumerate() {
-            match deps.upload_inline_image(payload) {
-                Ok(Some(id)) => ids.push(id),
-                // ⚠️ 与 TS 现状一致：没有上传能力（默认桩）时**忽略**图片，不改变原有行为
-                Ok(None) => {}
-                Err(e) => {
-                    return Err(UpstreamError::Named(
-                        "RuntimeError".into(),
-                        format!("第 {} 张图片上传失败：{e}", i + 1),
-                    ));
-                }
-            }
-        }
-        gw.set_file_ids(ids);
-    }
+    upload_inline_images(gw, deps, &raw_msgs)?;
 
-    // ⭐ 空闲清历史
-    let mut first_user = String::new();
-    for m in &msgs {
-        if role_of(m)? != "user" {
-            continue;
-        }
-        let t = text_of(m).unwrap_or_default();
-        if !t.is_empty() {
-            first_user = t;
-            break;
-        }
-    }
     let env = MapEnv::new(deps);
     let env_map = deps.env();
-    let idle_key = {
-        // ⚠️ TS 是 `body.has("model") ? pyStr(...) : "polymas"` ⇒ **显式 null ⇒ "None"**
-        let model_s = match body.get("model") {
-            Some(v) => py_str(v),
-            None => "polymas".to_owned(),
-        };
-        match gw.split_model(&model_s) {
-            Ok((c0, m0)) => session_key_of(Some(&c0), Some(&m0), Some(&first_user)),
-            Err(_) => session_key_of(Some(""), Some(""), Some(&first_user)),
-        }
-    };
-    let idle_env: std::collections::HashMap<String, String> = env_map
-        .iter()
-        .map(|(k, v)| (k.clone(), v.clone()))
-        .collect();
-    let idle_minutes = idle_reset_minutes_of(&idle_env);
-    let idle_dec: IdleDecision = {
-        let mut store = deps.idle_store().borrow_mut();
-        decide_idle_reset(&mut store, &idle_key, deps.now(), idle_minutes)
-    };
-    let idle_reset = idle_dec.reset;
-    let idle_gap_sec = idle_dec.gap_sec;
-
-    let ct_mode = clean_time_mode(&env_map);
-    // ⭐ fingerprint 模式：同一会话的首轮清一次上游（不依赖时间；15 分钟空闲已停用）
-    let fp_new = if ct_mode == "fingerprint" {
-        let mut store = deps.idle_store().borrow_mut();
-        crate::server::idle::mark_seen(&mut store, &idle_key, deps.now())
-    } else {
-        false
-    };
-    let new_session = crate::server::handler::session_reset(idle_reset, &ct_mode, fp_new);
-    let clean_time = if new_session || (ct_mode == "agent" && agent_mode) {
-        deps.now_stamp(deps.now())
-    } else {
-        String::new()
-    };
-    gw.set_clean_time(&clean_time);
-    deps.log_incoming(&PyVal::Dict(body.clone()), if agent_mode { 1 } else { 0 });
+    let (idle_reset, idle_gap_sec, new_session, clean_time) =
+        plan_session(gw, body, deps, &msgs, &env_map, agent_mode)?;
 
     // ⭐ 入站留证（整块 try：任何一条消息不是 dict ⇒ 整块跳过）
     let _ = (|| -> Result<(), UpstreamError> {
@@ -743,6 +674,100 @@ pub fn prepare_chat(
 // ── 非流式正文 ─────────────────────────────────────────────────────────
 
 /// 非流式正文（stream=false）。
+/// 入站图片上传换 ID（从 `prepare_chat` 抽出，2026-12-18）。
+fn upload_inline_images(
+    gw: &mut dyn ChatGateway,
+    deps: &dyn ChatDeps,
+    raw_msgs: &[PyVal],
+) -> Result<(), UpstreamError> {
+    // ⭐ §7.5.1：入站图片先上传换 ID，再随本轮请求带给上游（默认桩返回 None ⇒ 报错不静默）
+    let images = crate::upload::extract_inline_images(&PyVal::List(raw_msgs.to_vec()));
+    if images.is_empty() {
+        gw.set_file_ids(Vec::new());
+    } else {
+        let mut ids: Vec<String> = Vec::new();
+        for (i, payload) in images.iter().enumerate() {
+            match deps.upload_inline_image(payload) {
+                Ok(Some(id)) => ids.push(id),
+                // ⚠️ 与 TS 现状一致：没有上传能力（默认桩）时**忽略**图片，不改变原有行为
+                Ok(None) => {}
+                Err(e) => {
+                    return Err(UpstreamError::Named(
+                        "RuntimeError".into(),
+                        format!("第 {} 张图片上传失败：{e}", i + 1),
+                    ));
+                }
+            }
+        }
+        gw.set_file_ids(ids);
+    }
+    Ok(())
+}
+
+/// 会话边界（空闲/指纹）→ `(idle_reset, idle_gap_sec)`；顺带设置 cleanTime 与入站日志。
+#[allow(clippy::too_many_arguments)]
+fn plan_session(
+    gw: &mut dyn ChatGateway,
+    body: &PyDict,
+    deps: &dyn ChatDeps,
+    msgs: &[PyVal],
+    env_map: &std::collections::BTreeMap<String, String>,
+    agent_mode: bool,
+) -> Result<(bool, Option<f64>, bool, String), UpstreamError> {
+    // ⭐ 空闲清历史
+    let mut first_user = String::new();
+    for m in msgs {
+        if role_of(m)? != "user" {
+            continue;
+        }
+        let t = text_of(m).unwrap_or_default();
+        if !t.is_empty() {
+            first_user = t;
+            break;
+        }
+    }
+    let idle_key = {
+        // ⚠️ TS 是 `body.has("model") ? pyStr(...) : "polymas"` ⇒ **显式 null ⇒ "None"**
+        let model_s = match body.get("model") {
+            Some(v) => py_str(v),
+            None => "polymas".to_owned(),
+        };
+        match gw.split_model(&model_s) {
+            Ok((c0, m0)) => session_key_of(Some(&c0), Some(&m0), Some(&first_user)),
+            Err(_) => session_key_of(Some(""), Some(""), Some(&first_user)),
+        }
+    };
+    let idle_env: std::collections::HashMap<String, String> = env_map
+        .iter()
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    let idle_minutes = idle_reset_minutes_of(&idle_env);
+    let idle_dec: IdleDecision = {
+        let mut store = deps.idle_store().borrow_mut();
+        decide_idle_reset(&mut store, &idle_key, deps.now(), idle_minutes)
+    };
+    let idle_reset = idle_dec.reset;
+    let idle_gap_sec = idle_dec.gap_sec;
+
+    let ct_mode = clean_time_mode(env_map);
+    // ⭐ fingerprint 模式：同一会话的首轮清一次上游（不依赖时间；15 分钟空闲已停用）
+    let fp_new = if ct_mode == "fingerprint" {
+        let mut store = deps.idle_store().borrow_mut();
+        crate::server::idle::mark_seen(&mut store, &idle_key, deps.now())
+    } else {
+        false
+    };
+    let new_session = crate::server::handler::session_reset(idle_reset, &ct_mode, fp_new);
+    let clean_time = if new_session || (ct_mode == "agent" && agent_mode) {
+        deps.now_stamp(deps.now())
+    } else {
+        String::new()
+    };
+    gw.set_clean_time(&clean_time);
+    deps.log_incoming(&PyVal::Dict(body.clone()), if agent_mode { 1 } else { 0 });
+    Ok((idle_reset, idle_gap_sec, new_session, clean_time))
+}
+
 pub fn handle_chat_non_stream(
     gw: &mut dyn ChatGateway,
     body: &PyDict,
@@ -1041,6 +1066,87 @@ pub fn handle_chat_non_stream(
         _ => 0,
     };
 
+    log_non_stream(
+        deps,
+        NonStreamLog {
+            p: &p,
+            diag: &diag,
+            t0,
+            retried,
+            retry_arm: &retry_arm,
+            retry_reason: &retry_reason,
+            retry_first_ms,
+            retry_ok,
+            loop_closers,
+            reasoning: &reasoning,
+            comp: &comp,
+            tcs_len,
+            blank,
+            blank_log_err: &blank_log_err,
+            usage: &usage,
+            finish: &finish,
+        },
+    );
+
+    if blank {
+        return Ok(json_response(
+            502,
+            &err_obj(blank_msg, Some("upstream_error")),
+        ));
+    }
+
+    let mut choice = PyDict::new();
+    choice.set("index", py_int(0));
+    choice.set("message", PyVal::Dict(msg));
+    choice.set("finish_reason", PyVal::Str(finish));
+    let mut out = PyDict::new();
+    out.set("id", PyVal::Str("chatcmpl-polymas".to_owned()));
+    out.set("object", PyVal::Str("chat.completion".to_owned()));
+    out.set("created", py_int(deps.now().trunc() as i64));
+    out.set("model", PyVal::Str(p.model.clone()));
+    out.set("choices", PyVal::List(vec![PyVal::Dict(choice)]));
+    out.set("usage", PyVal::Dict(usage));
+    Ok(json_response(200, &PyVal::Dict(out)))
+}
+
+/// 非流式请求日志的入参（从 `handle_chat_non_stream` 抽出，2026-12-18）。
+struct NonStreamLog<'a> {
+    p: &'a ChatPrep,
+    diag: &'a JsonDiag,
+    t0: f64,
+    retried: i64,
+    retry_arm: &'a str,
+    retry_reason: &'a Option<String>,
+    retry_first_ms: Option<i64>,
+    retry_ok: Option<i64>,
+    loop_closers: usize,
+    reasoning: &'a str,
+    comp: &'a str,
+    tcs_len: i64,
+    blank: bool,
+    blank_log_err: &'a str,
+    usage: &'a PyDict,
+    finish: &'a str,
+}
+
+/// 请求日志（机读字段集是契约：一个不多一个不少）。
+fn log_non_stream(deps: &dyn ChatDeps, l: NonStreamLog<'_>) {
+    let p = l.p;
+    let diag = l.diag;
+    let t0 = l.t0;
+    let retried = l.retried;
+    let retry_arm = l.retry_arm;
+    let retry_reason = l.retry_reason;
+    let retry_first_ms = l.retry_first_ms;
+    let retry_ok = l.retry_ok;
+    let loop_closers = l.loop_closers;
+    let reasoning = l.reasoning;
+    let comp = l.comp;
+    let tcs_len = l.tcs_len;
+    let blank = l.blank;
+    let blank_log_err = l.blank_log_err;
+    let usage = l.usage;
+    let finish = l.finish;
     let mut f = PyDict::new();
     f.set("model", PyVal::Str(p.model.clone()));
     f.set("course", PyVal::Str(p.course.clone()));
@@ -1103,14 +1209,14 @@ pub fn handle_chat_non_stream(
     f.set(
         "error",
         if blank {
-            PyVal::Str(blank_log_err)
+            PyVal::Str(blank_log_err.to_owned())
         } else {
             PyVal::None
         },
     );
     f.set("prompt_chars", py_int(py_len(&p.question) as i64));
-    f.set("answer_chars", py_int(py_len(&comp) as i64));
-    f.set("reasoning_chars", py_int(py_len(&reasoning) as i64));
+    f.set("answer_chars", py_int(py_len(comp) as i64));
+    f.set("reasoning_chars", py_int(py_len(reasoning) as i64));
     f.set(
         "tokens_in",
         usage.get("prompt_tokens").cloned().unwrap_or(PyVal::None),
@@ -1122,7 +1228,7 @@ pub fn handle_chat_non_stream(
             .cloned()
             .unwrap_or(PyVal::None),
     );
-    f.set("finish", PyVal::Str(finish.clone()));
+    f.set("finish", PyVal::Str(finish.to_owned()));
     f.set(
         "kind",
         if p.compact_lite {
@@ -1194,11 +1300,11 @@ pub fn handle_chat_non_stream(
         f.set(k, diag.get(k).cloned().unwrap_or(PyVal::None));
     }
     f.set("retry", py_int(retried));
-    f.set("retry_arm", PyVal::Str(retry_arm));
+    f.set("retry_arm", PyVal::Str(retry_arm.to_owned()));
     f.set(
         "retry_reason",
         match retry_reason {
-            Some(s) => PyVal::Str(s),
+            Some(s) => PyVal::Str(s.clone()),
             None => PyVal::None,
         },
     );
@@ -1217,26 +1323,6 @@ pub fn handle_chat_non_stream(
         },
     );
     deps.log_request(&f);
-
-    if blank {
-        return Ok(json_response(
-            502,
-            &err_obj(blank_msg, Some("upstream_error")),
-        ));
-    }
-
-    let mut choice = PyDict::new();
-    choice.set("index", py_int(0));
-    choice.set("message", PyVal::Dict(msg));
-    choice.set("finish_reason", PyVal::Str(finish));
-    let mut out = PyDict::new();
-    out.set("id", PyVal::Str("chatcmpl-polymas".to_owned()));
-    out.set("object", PyVal::Str("chat.completion".to_owned()));
-    out.set("created", py_int(deps.now().trunc() as i64));
-    out.set("model", PyVal::Str(p.model.clone()));
-    out.set("choices", PyVal::List(vec![PyVal::Dict(choice)]));
-    out.set("usage", PyVal::Dict(usage));
-    Ok(json_response(200, &PyVal::Dict(out)))
 }
 
 // 保留：handlers 需要判断空答复保护开关（stream 用；这里也导出给调用方）。
