@@ -6792,6 +6792,22 @@
    "new": "    p.extension().is_some_and(|x| x == \"ts\")",
    "why": "只认 .ts ⇒ Rust 仓库里 /health 永远报 fresh（自愈失效）",
    "test": "fresh_real_io"
+  },
+  {
+   "label": "logview-ansi-width",
+   "file": "src/logview.rs",
+   "old": "        if c == '\\x1b' {\n            // CSI：ESC [ ... 终止字节（SGR 里是 'm'）",
+   "new": "        if false && c == '\\x1b' {\n            // CSI：ESC [ ... 终止字节（SGR 里是 'm'）",
+   "why": "把 ANSI 转义码算进显示宽度 ⇒ 上色行全部错位",
+   "test": "logview_render"
+  },
+  {
+   "label": "logview-ok-inverted",
+   "file": "src/logview.rs",
+   "old": "    let mark = if ok { p.c(\"✓\", \"32\") } else { p.c(\"✗\", \"31\") };",
+   "new": "    let mark = if ok { p.c(\"✗\", \"31\") } else { p.c(\"✓\", \"32\") };",
+   "why": "成功/失败图标反了",
+   "test": "logview_render"
   }
  ]
 }

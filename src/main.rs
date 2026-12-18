@@ -557,6 +557,27 @@ fn serve_once(
 }
 
 fn main() {
+    // ⭐ 2026-12-18：网关自带 CLI。无参数 = 起服务（systemd 就是这样用）；
+    //   `polymas log` = 日志查看器（Rust 版，不再依赖 tools/watch_log.py）。
+    let argv: Vec<String> = std::env::args().collect();
+    if let Some(cmd) = argv.get(1).map(String::as_str) {
+        match cmd {
+            "log" => std::process::exit(polymas::logview::run(&argv[2..])),
+            "-h" | "--help" | "help" => {
+                print!("{}", polymas::logview::USAGE);
+                return;
+            }
+            "-V" | "--version" => {
+                println!("polymas {}", env!("CARGO_PKG_VERSION"));
+                return;
+            }
+            other => {
+                eprintln!("未知命令：{other}");
+                print!("{}", polymas::logview::USAGE);
+                std::process::exit(2);
+            }
+        }
+    }
     let env = env_map_from_process();
     if let Err(e) = validate_env(&env) {
         eprintln!("[polymas-rs] ⛔ {e}");
