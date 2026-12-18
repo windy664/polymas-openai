@@ -6804,9 +6804,9 @@
   {
    "label": "logview-ok-inverted",
    "file": "src/logview.rs",
-   "old": "    let mark = if ok { p.c(\"✓\", \"32\") } else { p.c(\"✗\", \"31\") };",
-   "new": "    let mark = if ok { p.c(\"✗\", \"31\") } else { p.c(\"✓\", \"32\") };",
-   "why": "成功/失败图标反了",
+   "old": "        Sev::Ok => p.c(\"✓\", \"32\"),\n        Sev::Warn => p.c(\"⚠\", \"33\"),\n        Sev::Error => p.c(\"✗\", \"31\"),",
+   "new": "        Sev::Ok => p.c(\"✗\", \"31\"),\n        Sev::Warn => p.c(\"⚠\", \"33\"),\n        Sev::Error => p.c(\"✓\", \"32\"),",
+   "why": "成功/失败图标反了（✓ 与 ✗ 对调）",
    "test": "logview_render"
   },
   {
