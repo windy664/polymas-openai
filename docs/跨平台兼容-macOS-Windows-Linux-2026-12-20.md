@@ -40,7 +40,7 @@
 
 | # | 症状 | 根因 | 修法 |
 |---|---|---|---|
-| 1 | 三平台全红：`tier_path_home_empty` 得到 `/home/runner/...` | 我把「HOME 显式为空串」也当成「HOME 缺失」 | HOME **存在就原样用**（含空串），只有缺失才找 `USERPROFILE` |
+| 1 | 三平台全红：`tier_path_home_empty` 得到 `<HOME>/...`（进程家目录） | 我把「HOME 显式为空串」也当成「HOME 缺失」 | HOME **存在就原样用**（含空串），只有缺失才找 `USERPROFILE` |
 | 2 | Windows 红：`tr_rotate_dir` 只剩 `{"upstream.jsonl":"!DIR"}` | 目录 `len()`：POSIX ≈4096、Windows = 0 ⇒ 判据走进「不轮转」分支 | 测试桩 `RtFsIo::getsize` 把目录归一成 POSIX 口径（生产只写普通文件） |
 | 3 | 三个变异分片各 1 个「崩溃(锚点不唯一)」 | 变异锚点还写着重构前的 `libc` / `pad2` / `match env.get("HOME")` | 锚点跟到 `crate::sys::*` 与新分支；确认仍唯一命中、仍能被判据判红 |
 | 4 | Windows 红：`0050/no_repair` 正文 1105 ≠ 1104 | Windows runner 默认 `core.autocrlf=true` ⇒ checkout 把语料 LF 变 CRLF | 加 `.gitattributes`：`* text=auto eol=lf`（本地把该文件转 CRLF 已复现同一报错） |

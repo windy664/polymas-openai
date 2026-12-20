@@ -412,23 +412,23 @@ mod tests {
         let home = |k: &str| -> Option<String> {
             match k {
                 "HOME" => None,
-                "USERPROFILE" => Some("/users/torin".to_owned()),
+                "USERPROFILE" => Some("/users/u".to_owned()),
                 _ => None,
             }
         };
         assert_eq!(
             home_dir_from(&home).as_deref(),
-            Some("/users/torin"),
+            Some("/users/u"),
             "Windows 只有 USERPROFILE 时必须能取到"
         );
         let both = |k: &str| -> Option<String> {
             match k {
-                "HOME" => Some("/home/torin".to_owned()),
-                "USERPROFILE" => Some("/users/torin".to_owned()),
+                "HOME" => Some("/home/u".to_owned()),
+                "USERPROFILE" => Some("/users/u".to_owned()),
                 _ => None,
             }
         };
-        assert_eq!(home_dir_from(&both).as_deref(), Some("/home/torin"));
+        assert_eq!(home_dir_from(&both).as_deref(), Some("/home/u"));
     }
 
     #[test]
