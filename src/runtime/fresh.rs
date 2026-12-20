@@ -42,33 +42,12 @@ pub struct Freshness {
     pub fresh: Option<bool>,
 }
 
-fn pad2(n: i64) -> String {
-    if n < 10 {
-        format!("0{n}")
-    } else {
-        n.to_string()
-    }
-}
-
 /// 给定 UTC 偏移秒数格式化（判据固定偏移 ⇒ 不依赖宿主机时区）。
 pub fn iso_local_with_offset(ts: f64, offset_secs: i64) -> String {
     if ts == 0.0 {
         return String::new();
     }
-    let secs = (ts + offset_secs as f64) as libc::time_t;
-    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
-    unsafe {
-        libc::gmtime_r(&secs, &mut tm);
-    }
-    format!(
-        "{:04}-{}-{} {}:{}:{}",
-        tm.tm_year + 1900,
-        pad2((tm.tm_mon + 1) as i64),
-        pad2(tm.tm_mday as i64),
-        pad2(tm.tm_hour as i64),
-        pad2(tm.tm_min as i64),
-        pad2(tm.tm_sec as i64)
-    )
+    crate::sys::stamp_with_offset(ts, offset_secs)
 }
 
 /// 判据用：给定偏移（None ⇒ 本机时区）。
@@ -84,12 +63,7 @@ pub fn iso_local(ts: f64) -> String {
     if ts == 0.0 {
         return String::new();
     }
-    let secs = ts as libc::time_t;
-    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
-    unsafe {
-        libc::localtime_r(&secs, &mut tm);
-    }
-    iso_local_with_offset(ts, tm.tm_gmtoff)
+    crate::sys::stamp_local(ts)
 }
 
 /// 进程启动的墙上时间（epoch 秒）；拿不到 ⇒ 0.0。
@@ -172,9 +146,8 @@ impl FreshIo for RealFreshIo {
             .unwrap_or(0.0)
     }
     fn uptime(&self) -> f64 {
-        // 进程启动时刻反推的替代：读 /proc/self/stat 的 starttime 并用 uptime 换算
-        // （Linux；其它平台退回 0 ⇒ fresh=None）
-        proc_uptime().unwrap_or(0.0)
+        // Linux 读 /proc（精确）；macOS / Windows 用入口处记下的启动时刻。
+        crate::sys::process_uptime_secs().unwrap_or(0.0)
     }
     fn src_dir(&self) -> String {
         self.src_dir.clone()
@@ -220,17 +193,4 @@ fn walk(root: &Path, dir: &Path, out: &mut Vec<String>) {
             out.push(rel.to_string_lossy().replace('\\', "/"));
         }
     }
-}
-
-/// 进程已运行秒数（Linux `/proc/uptime` 与 `/proc/self/stat` 的 starttime）。
-fn proc_uptime() -> Option<f64> {
-    let uptime = std::fs::read_to_string("/proc/uptime").ok()?;
-    let up: f64 = uptime.split_whitespace().next()?.parse().ok()?;
-    let stat = std::fs::read_to_string("/proc/self/stat").ok()?;
-    // 字段 22（1-based）在 `)` 之后第 20 个空格分隔项
-    let after = stat.rsplit_once(')')?.1;
-    let parts: Vec<&str> = after.split_whitespace().collect();
-    let starttime: f64 = parts.get(19)?.parse().ok()?;
-    let hz = 100.0; // sysconf(_SC_CLK_TCK) 在 Linux 上恒为 100
-    Some(up - starttime / hz)
 }

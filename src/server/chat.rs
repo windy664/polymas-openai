@@ -97,39 +97,12 @@ impl Env for MapEnv {
 
 /// Python `time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())`（本机时区）。
 pub fn now_stamp(now: f64) -> String {
-    let secs = now as libc::time_t;
-    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
-    unsafe {
-        libc::localtime_r(&secs, &mut tm);
-    }
-    format!(
-        "{:04}-{:02}-{:02} {:02}:{:02}:{:02}",
-        tm.tm_year + 1900,
-        tm.tm_mon + 1,
-        tm.tm_mday,
-        tm.tm_hour,
-        tm.tm_min,
-        tm.tm_sec
-    )
+    crate::sys::stamp_local(now)
 }
 
 /// 纯函数版本（给定 UTC 偏移秒数）⇒ 判据可用固定偏移对拍（不依赖宿主机 TZ）。
 pub fn stamp_with_offset(now: f64, offset_secs: i64) -> String {
-    let shifted = now + offset_secs as f64;
-    let secs = shifted as libc::time_t;
-    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
-    unsafe {
-        libc::gmtime_r(&secs, &mut tm);
-    }
-    format!(
-        "{:04}-{:02}-{:02} {:02}:{:02}:{:02}",
-        tm.tm_year + 1900,
-        tm.tm_mon + 1,
-        tm.tm_mday,
-        tm.tm_hour,
-        tm.tm_min,
-        tm.tm_sec
-    )
+    crate::sys::stamp_with_offset(now, offset_secs)
 }
 
 /// Python `str(e)`（只取 message）。

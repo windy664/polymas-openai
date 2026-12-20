@@ -77,6 +77,8 @@ fn legend(p: &Painter) -> String {
 
 /// CLI 入口：⇒ 退出码。
 pub fn run(args: &[String]) -> i32 {
+    // Windows：打开 UTF-8 代码页 + ANSI 转义（重定向时是无操作）。
+    crate::sys::init_console();
     let o = match parse(args) {
         Ok(o) => o,
         Err(e) if e.is_empty() => {

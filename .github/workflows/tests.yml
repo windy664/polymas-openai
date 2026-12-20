@@ -58,6 +58,34 @@ jobs:
       - name: Unit + parity + e2e
         run: cargo test --all-targets
 
+  # ⭐ 跨平台（2026-12-20 用户要求「整个 Rust 程序兼容 macOS / Windows / Linux」）。
+  # 平台差异只允许出现在 `src/sys/mod.rs`（时间 / 终端 / HOME / 改名 / 文件权限），
+  # 这里在 macOS 与 Windows 上**真编 + 真跑判据**；Linux 由上面的 rust 作业覆盖。
+  cross_platform:
+    name: Cross platform (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Unit + parity + e2e
+        run: cargo test --all-targets
+
   mutation_rust:
     name: Mutation rust ${{ matrix.shard }}/8
     if: github.event_name != 'pull_request'

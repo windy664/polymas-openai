@@ -952,10 +952,9 @@ pub fn tier_file_path(env: &dyn crate::config::Env) -> String {
     if !t.is_empty() {
         return t.to_owned();
     }
-    let h = match env.get("HOME") {
-        Some(v) => v,
-        None => std::env::var("HOME").unwrap_or_default(),
-    };
+    let h = crate::sys::home_dir_from(&|k| env.get(k))
+        .or_else(|| std::env::var("HOME").ok().filter(|s| !s.is_empty()))
+        .unwrap_or_default();
     format!("{h}/.config/polymas-openai/model_tiers.json")
 }
 

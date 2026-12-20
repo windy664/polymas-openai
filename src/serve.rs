@@ -57,7 +57,7 @@ impl TraceIo for RealTraceIo {
             .map_err(|e| e.to_string())
     }
     fn replace(&self, a: &str, b: &str) -> Result<(), String> {
-        std::fs::rename(a, b).map_err(|e| e.to_string())
+        crate::sys::replace_file(a, b).map_err(|e| e.to_string())
     }
     fn append_utf8(&self, p: &str, t: &str) -> Result<(), String> {
         use std::io::Write;
@@ -361,11 +361,7 @@ pub(crate) fn write_text_600(path: &str, text: &str) {
     if std::fs::write(path, text.as_bytes()).is_err() {
         return;
     }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt as _;
-        let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
-    }
+    crate::sys::restrict_file(path);
 }
 
 pub(crate) fn fmt_num(x: f64) -> String {
@@ -568,6 +564,9 @@ pub(crate) fn serve_once(
 /// 返回值为进程退出码；`argv[0]` 不参与解析，无子命令 = 起服务。
 /// ⚠️ 行为与拆分前 `main.rs` 逐字节一致：argv / env / 退出码 / 日志都不变。
 pub fn main(argv: Vec<String>) -> i32 {
+    // 平台初始化：记录进程启动时刻（fresh 判据）＋ Windows 控制台 UTF-8/ANSI。
+    crate::sys::mark_process_start();
+    crate::sys::init_console();
     // 网关自带 CLI：`polymas log` = 日志查看器；无参数 = 起服务（systemd 就是这样用）。
     if let Some(cmd) = argv.get(1).map(String::as_str) {
         match cmd {

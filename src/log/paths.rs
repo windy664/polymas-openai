@@ -27,14 +27,14 @@ pub fn env_from_process() -> Env {
 
 /// Python `os.path.expanduser("~/x")`。
 ///
-/// ⚠️ HOME 没设时 Python 会退到 pwd 数据库；这里**原样返回**（与 TS 版一致）。
+/// ⚠️ HOME / USERPROFILE 都没设时**原样返回**（与 TS 版一致）。
 pub fn expanduser(p: &str, env: &Env) -> String {
     if !p.starts_with('~') {
         return p.to_owned();
     }
-    match env.get("HOME") {
-        Some(home) if !home.is_empty() => format!("{home}{}", &p[1..]),
-        _ => p.to_owned(),
+    match crate::sys::home_dir_from(&|k| env.get(k).cloned()) {
+        Some(home) => format!("{home}{}", &p[1..]),
+        None => p.to_owned(),
     }
 }
 

@@ -235,11 +235,7 @@ pub fn write_cookie_file(path: &str, m: &PyDict) {
     if std::fs::write(path, json.as_bytes()).is_err() {
         return;
     }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt as _;
-        let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
-    }
+    crate::sys::restrict_file(path);
 }
 
 /// sidecar 拉取回调（Python `fetch_sidecar_cookies`，**会 ssh**）

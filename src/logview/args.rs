@@ -26,7 +26,7 @@ pub(crate) struct Opts {
 }
 
 pub(crate) fn home() -> PathBuf {
-    std::env::var_os("HOME")
+    crate::sys::home_dir()
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("."))
 }
@@ -146,7 +146,6 @@ pub(crate) fn color_on(mode: ColorMode) -> bool {
     match mode {
         ColorMode::Always => true,
         ColorMode::Never => false,
-        // SAFETY: isatty 只读 fd 状态。
-        ColorMode::Auto => unsafe { libc::isatty(1) == 1 },
+        ColorMode::Auto => crate::sys::stdout_is_terminal(),
     }
 }

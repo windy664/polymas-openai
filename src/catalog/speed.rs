@@ -82,7 +82,7 @@ impl SpeedFs for RealSpeedFs {
         std::fs::write(path, text).map_err(|e| e.to_string())
     }
     fn rename(&self, from: &str, to: &str) -> Result<(), String> {
-        std::fs::rename(from, to).map_err(|e| e.to_string())
+        crate::sys::replace_file(from, to).map_err(|e| e.to_string())
     }
 }
 
@@ -315,10 +315,9 @@ pub fn default_path(env: &BTreeMap<String, String>) -> String {
     if !s.is_empty() {
         return s.to_owned();
     }
-    let home = env
-        .get("HOME")
-        .cloned()
-        .unwrap_or_else(|| std::env::var("HOME").unwrap_or_default());
+    let home = crate::sys::home_dir_from(&|k| env.get(k).cloned())
+        .or_else(|| std::env::var("HOME").ok().filter(|s| !s.is_empty()))
+        .unwrap_or_default();
     format!("{home}/.local/share/polymas-openai/speed.json")
 }
 

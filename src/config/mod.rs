@@ -774,15 +774,13 @@ pub fn py_float(s: &str) -> Result<f64, ConfigError> {
 }
 
 /// `POLYMAS_COOKIE_FILE` 的缺省：`$HOME/.local/share/polymas-openai/cookies.json`
-/// （TS 用 `process.env.HOME || os.homedir()`；Rust 侧没有 passwd 查询，
-///  HOME 缺失时退回 `$USER` 的 `/home/<user>`，再不行才用空串前缀 —— 三种情况都要能看出来）。
+/// （跨平台：HOME → USERPROFILE → HOMEDRIVE+HOMEPATH；再退回 `$USER` 的 `/home/<user>`，
+///  再不行才用空串前缀 —— 每种情况都要能看出来）。
 pub fn cookie_file(env: &dyn Env) -> String {
     if let Some(v) = env.get("POLYMAS_COOKIE_FILE") {
         return v;
     }
-    let home = env
-        .get("HOME")
-        .filter(|h| !h.is_empty())
+    let home = crate::sys::home_dir_from(&|k| env.get(k))
         .or_else(|| {
             env.get("USER")
                 .filter(|u| !u.is_empty())

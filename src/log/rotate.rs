@@ -19,10 +19,10 @@ pub fn rotate(path: &str, max_bytes: u64, keep: u32) {
         let src = format!("{path}.{i}");
         let dst = format!("{path}.{}", i + 1);
         if std::path::Path::new(&src).exists() {
-            let _ = std::fs::rename(&src, &dst);
+            let _ = crate::sys::replace_file(&src, &dst);
         }
     }
-    let _ = std::fs::rename(path, format!("{path}.1"));
+    let _ = crate::sys::replace_file(path, &format!("{path}.1"));
 }
 
 /// 生产用的缺省参数（8 MiB / 保留 3 份）
@@ -35,16 +35,7 @@ pub const ARCHIVE_KEEP: usize = 14;
 
 /// 本地日期 `YYYY-MM-DD`（与 journal / `now_stamp` 同口径）。
 fn local_date(ts: f64) -> String {
-    let secs = ts as libc::time_t;
-    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
-    // SAFETY: localtime_r 写入我们自己栈上的 tm。
-    unsafe { libc::localtime_r(&secs, &mut tm) };
-    format!(
-        "{:04}-{:02}-{:02}",
-        tm.tm_year as i64 + 1900,
-        tm.tm_mon + 1,
-        tm.tm_mday
-    )
+    crate::sys::date_local(ts)
 }
 
 fn mtime_secs(path: &str) -> Option<f64> {
@@ -74,7 +65,7 @@ pub fn rename_if_old(path: &str, now: f64) -> Option<String> {
         dst = format!("{path}.{old}-{n}");
         n += 1;
     }
-    std::fs::rename(path, &dst).ok()?;
+    crate::sys::replace_file(path, &dst).ok()?;
     Some(dst)
 }
 
