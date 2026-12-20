@@ -41,9 +41,14 @@ impl TraceIo for RtFsIo {
         Ok(std::path::Path::new(p).exists())
     }
     fn getsize(&self, p: &str) -> Result<i64, String> {
-        std::fs::metadata(p)
-            .map(|m| m.len() as i64)
-            .map_err(|e| e.to_string())
+        let m = std::fs::metadata(p).map_err(|e| e.to_string())?;
+        // ⚠️ 目录的 `len()` 在 POSIX 上约 4096、在 Windows 上是 0
+        // ⇒ 判据里的 `tr_rotate_dir`（trace 路径本身是个目录）会在 Windows 走另一条分支。
+        // 这里把目录归一成 POSIX 口径，让三平台跑同一条逻辑（生产只写普通文件，不受影响）。
+        if m.is_dir() {
+            return Ok(4096);
+        }
+        Ok(m.len() as i64)
     }
     fn replace(&self, a: &str, b: &str) -> Result<(), String> {
         std::fs::rename(a, b).map_err(|e| e.to_string())

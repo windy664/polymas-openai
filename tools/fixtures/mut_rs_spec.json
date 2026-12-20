@@ -308,7 +308,7 @@
   {
    "label": "expanduser-no-home",
    "file": "src/log/paths.rs",
-   "old": "    match env.get(\"HOME\") {\n        Some(home) if !home.is_empty() => format!(\"{home}{}\", &p[1..]),\n        _ => p.to_owned(),\n    }",
+   "old": "    match crate::sys::home_dir_from(&|k| env.get(k).cloned()) {\n        Some(home) => format!(\"{home}{}\", &p[1..]),\n        None => p.to_owned(),\n    }",
    "new": "    p.to_owned()",
    "why": "~/x 要展开到 $HOME",
    "test": "log_vectors"
@@ -5012,16 +5012,16 @@
   {
    "label": "fr-iso-zero",
    "file": "src/runtime/fresh.rs",
-   "old": "    if ts == 0.0 {\n        return String::new();\n    }\n    let secs = (ts + offset_secs as f64) as libc::time_t;",
-   "new": "    let secs = (ts + offset_secs as f64) as libc::time_t;",
+   "old": "    if ts == 0.0 {\n        return String::new();\n    }\n    crate::sys::stamp_with_offset(ts, offset_secs)",
+   "new": "    crate::sys::stamp_with_offset(ts, offset_secs)",
    "why": "ts=0 也格式化（应空串）",
    "test": "runtime_fresh_vectors"
   },
   {
    "label": "fr-iso-pad",
-   "file": "src/runtime/fresh.rs",
-   "old": "    if n < 10 {\n        format!(\"0{n}\")\n    } else {\n        n.to_string()\n    }",
-   "new": "    n.to_string()",
+   "file": "src/sys/mod.rs",
+   "old": "\"{:04}-{:02}-{:02} {:02}:{:02}:{:02}\"",
+   "new": "\"{:04}-{}-{} {}:{}:{}\"",
    "why": "ISO 不再补零",
    "test": "runtime_fresh_vectors"
   },
