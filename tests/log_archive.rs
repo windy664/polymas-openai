@@ -1,17 +1,23 @@
 //! 判据：日志按天 gzip 归档（2026-12-18）。
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use polymas::log::rotate::{compress_archive, prune_archives, rename_if_old};
 
+static SEQ: AtomicU64 = AtomicU64::new(0);
+
 fn tmpdir() -> PathBuf {
+    // ⚠️ 只用 pid+nanos 会撞：并行测试可能拿到同一纳秒（粗时钟），
+    // 谁先 remove_dir_all 谁就把对方的目录删了（CI 实红过一次）。
     let d = std::env::temp_dir().join(format!(
-        "polymas-archive-{}-{}",
+        "polymas-archive-{}-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_nanos())
-            .unwrap_or(0)
+            .unwrap_or(0),
+        SEQ.fetch_add(1, Ordering::Relaxed)
     ));
     std::fs::create_dir_all(&d).unwrap();
     d

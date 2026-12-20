@@ -168,7 +168,14 @@ fn fresh_matches_ts() {
 
 #[test]
 fn real_io_lists_ts_files() {
-    let dir = std::env::temp_dir().join("polymas-fresh-real-test");
+    let dir = std::env::temp_dir().join(format!(
+        "polymas-fresh-real-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    ));
     let dir = dir.to_str().unwrap();
     let _ = std::fs::remove_dir_all(dir);
     std::fs::create_dir_all(format!("{dir}/sub")).unwrap();

@@ -1,16 +1,20 @@
 //! 判据：`polymas log` 的尾部读取 / 流式读取（大 trace 文件不能整份进内存）。
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use polymas::logview::{read_last_lines, stream_file};
 
+static SEQ: AtomicU64 = AtomicU64::new(0);
+
 fn tmp(name: &str, content: &[u8]) -> PathBuf {
     let d = std::env::temp_dir().join(format!(
-        "polymas-tail-{}-{}",
+        "polymas-tail-{}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos())
-            .unwrap_or(0)
+            .unwrap_or(0),
+        SEQ.fetch_add(1, Ordering::Relaxed)
     ));
     std::fs::create_dir_all(&d).unwrap();
     let p = d.join(name);

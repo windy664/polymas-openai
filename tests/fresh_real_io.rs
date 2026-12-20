@@ -4,14 +4,17 @@
 //! ⇒ `/health` 永远报 `code_fresh=true` ⇒ 自愈定时器在迁移后再没重启过。
 use polymas::runtime::fresh::{FreshIo, RealFreshIo};
 
+static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 fn tmpdir() -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "polymas-fresh-{}-{}",
+        "polymas-fresh-{}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos())
-            .unwrap_or(0)
+            .unwrap_or(0),
+        SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     ));
     std::fs::create_dir_all(dir.join("server")).unwrap();
     dir

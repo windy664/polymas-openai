@@ -77,7 +77,8 @@ fn snapshot(root: &Path) -> BTreeMap<String, String> {
                     .strip_prefix(root)
                     .expect("路径一定在 root 下")
                     .to_string_lossy()
-                    .into_owned();
+                    // Windows 的 `to_string_lossy` 带反斜杠 ⇒ 期望表里是 `/`（逐字节对拍）
+                    .replace('\\', "/");
                 out.insert(rel, to_hex(&std::fs::read(&p).expect("读文件失败")));
             }
         }
