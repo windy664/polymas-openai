@@ -4,30 +4,34 @@
 
 use std::collections::BTreeMap;
 
-use polymas::app::HttpRequest;
-use polymas::gateway::gateway::TsGateway;
-use polymas::gateway::net_http::HttpNet;
-use polymas::gateway::runtime::TraceIo;
-use polymas::gateway::upstreamclient::Net;
-use polymas::log::write::{LogCtx, incoming as log_incoming_write, request as log_request_write};
-use polymas::protocol::pyjson::{PyDict, PyNum, PyVal, py_truthy};
-use polymas::server::chat::{ChatDeps, handle_chat_non_stream};
-use polymas::server::handler::{Deps, Freshness, env_int};
-use polymas::server::handler::{
+use crate::app::{HttpRequest, resolve_endpoint, validate_env};
+use crate::config::ProcessEnv;
+use crate::gateway::gateway::{TsGateway, TsGatewayOptions};
+use crate::gateway::net_http::HttpNet;
+use crate::gateway::runtime::TraceIo;
+use crate::gateway::upstreamclient::Net;
+use crate::gateway::upstreamclient::UpstreamClient;
+use crate::log::write::{LogCtx, incoming as log_incoming_write, request as log_request_write};
+use crate::protocol::pyjson::{PyDict, PyNum, PyVal, py_truthy};
+use crate::server::chat::{ChatDeps, handle_chat_non_stream};
+use crate::server::handler::{Deps, Freshness, env_int};
+use crate::server::handler::{
     Request as HRequest, Response as HResponse, err_obj, handle_get, handle_post_early,
     json_response,
 };
-use polymas::server::idle::IdleStore;
-use polymas::server::stream::StreamDeps;
-use polymas::server::stream::{StreamSink, handle_chat_stream};
-use polymas::upload::{
+use crate::server::idle::IdleStore;
+use crate::server::stream::StreamDeps;
+use crate::server::stream::{StreamSink, handle_chat_stream};
+use crate::upload::{
     MultipartRequest, MultipartResponse, UploadClient, UploadError, UploadFile, UploadTransport,
     multipart_content_type,
 };
-use polymas::upstream::config::UpstreamConfig;
-use polymas::upstream::consts::CLOUD_API;
+use crate::upstream::config::UpstreamConfig;
+use crate::upstream::consts::CLOUD_API;
+use crate::upstream::creds::{LoadOptions, load_credentials};
+use crate::upstream::refresh::{CookieWriter, RefreshDeps, refresh_flow};
 
-use polymas::upstream::refresh::{
+use crate::upstream::refresh::{
     credentials_valid_body, credentials_valid_request, sidecar_fetch_cmd, sidecar_output_cookies,
     sidecar_trigger_cmd, trigger_output_ok,
 };
@@ -39,7 +43,7 @@ pub(crate) struct RealTraceIo;
 
 impl TraceIo for RealTraceIo {
     fn archive_if_old(&self, path: &str, now: f64) {
-        polymas::log::rotate::archive_if_old(path, now, polymas::log::rotate::ARCHIVE_KEEP);
+        crate::log::rotate::archive_if_old(path, now, crate::log::rotate::ARCHIVE_KEEP);
     }
     fn makedirs(&self, d: &str) -> Result<(), String> {
         std::fs::create_dir_all(d).map_err(|e| e.to_string())
@@ -103,7 +107,7 @@ pub(crate) struct MainDeps {
     env: BTreeMap<String, String>,
     cfg: UpstreamConfig,
     idle: RefCell<IdleStore>,
-    fresh_io: polymas::runtime::fresh::RealFreshIo,
+    fresh_io: crate::runtime::fresh::RealFreshIo,
     port: i64,
     cred_source: String,
 }
@@ -119,7 +123,7 @@ impl MainDeps {
             env,
             cfg,
             idle: RefCell::new(IdleStore::new()),
-            fresh_io: polymas::runtime::fresh::RealFreshIo::new(concat!(
+            fresh_io: crate::runtime::fresh::RealFreshIo::new(concat!(
                 env!("CARGO_MANIFEST_DIR"),
                 "/src"
             )),
@@ -137,7 +141,7 @@ impl MainDeps {
 
 impl Deps for MainDeps {
     fn freshness(&self) -> Freshness {
-        let f = polymas::runtime::fresh::freshness(&self.fresh_io);
+        let f = crate::runtime::fresh::freshness(&self.fresh_io);
         Freshness {
             fresh: f.fresh,
             started_at_iso: f.started_at_iso,
@@ -179,7 +183,7 @@ impl ChatDeps for MainDeps {
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect();
         let now = Self::stamp_now();
-        let stamp = polymas::server::chat::now_stamp(now);
+        let stamp = crate::server::chat::now_stamp(now);
         let hms = &stamp[11..];
         let ctx = LogCtx {
             env: &env,
@@ -198,7 +202,7 @@ impl ChatDeps for MainDeps {
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect();
         let now = Self::stamp_now();
-        let stamp = polymas::server::chat::now_stamp(now);
+        let stamp = crate::server::chat::now_stamp(now);
         let hms = &stamp[11..];
         let mut ex = PyDict::new();
         ex.set("agent", PyVal::Num(PyNum::new(agent.to_string())));
@@ -217,9 +221,9 @@ impl ChatDeps for MainDeps {
         tool_ok: Option<bool>,
         prompt_chars: Option<i64>,
     ) {
-        let mut reg = polymas::catalog::speed::SpeedRegistry::new(
+        let mut reg = crate::catalog::speed::SpeedRegistry::new(
             &SpeedIoImpl(&self.env),
-            &polymas::catalog::speed::RealSpeedFs,
+            &crate::catalog::speed::RealSpeedFs,
             None,
             3,
             0.15,
@@ -229,9 +233,9 @@ impl ChatDeps for MainDeps {
         let io = SpeedIoImpl(&self.env);
         let _ = reg.record(
             &io,
-            &polymas::catalog::speed::RealSpeedFs,
+            &crate::catalog::speed::RealSpeedFs,
             &PyVal::Str(model.to_owned()),
-            &PyVal::Num(PyNum::new(crate::fmt_num(secs))),
+            &PyVal::Num(PyNum::new(self::fmt_num(secs))),
             &PyVal::Bool(ok),
             &tool_ok.map_or(PyVal::None, PyVal::Bool),
             &PyVal::Num(PyNum::new(prompt_chars.unwrap_or(0).to_string())),
@@ -300,7 +304,7 @@ impl ChatDeps for MainDeps {
 
 pub(crate) struct SpeedIoImpl<'a>(&'a BTreeMap<String, String>);
 
-impl polymas::catalog::speed::SpeedIo for SpeedIoImpl<'_> {
+impl crate::catalog::speed::SpeedIo for SpeedIoImpl<'_> {
     fn now(&self) -> f64 {
         MainDeps::stamp_now()
     }
@@ -556,5 +560,186 @@ pub(crate) fn serve_once(
                 }
             }
         }
+    }
+}
+
+/// 网关入口：独立二进制 `polymas` 与宿主薄壳（Ru41 的 `ru41-gateway`）共用。
+///
+/// 返回值为进程退出码；`argv[0]` 不参与解析，无子命令 = 起服务。
+/// ⚠️ 行为与拆分前 `main.rs` 逐字节一致：argv / env / 退出码 / 日志都不变。
+pub fn main(argv: Vec<String>) -> i32 {
+    // 网关自带 CLI：`polymas log` = 日志查看器；无参数 = 起服务（systemd 就是这样用）。
+    if let Some(cmd) = argv.get(1).map(String::as_str) {
+        match cmd {
+            "log" => return crate::logview::run(&argv[2..]),
+            "-h" | "--help" | "help" => {
+                print!("{}", crate::logview::USAGE);
+                return 0;
+            }
+            "-V" | "--version" => {
+                println!("polymas {}", env!("CARGO_PKG_VERSION"));
+                return 0;
+            }
+            other => {
+                eprintln!("未知命令：{other}");
+                print!("{}", crate::logview::USAGE);
+                return 2;
+            }
+        }
+    }
+    let env = env_map_from_process();
+    if let Err(e) = validate_env(&env) {
+        eprintln!("[polymas-rs] ⛔ {e}");
+        return 1;
+    }
+    let (host, port) = match resolve_endpoint(&env, None, None) {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("[polymas-rs] ⛔ {e}");
+            return 1;
+        }
+    };
+    if env.get("POLYMAS_RUST_HTTP").map(String::as_str) != Some("1") {
+        println!(
+            "polymas {}（装配已就绪；HTTP 壳需 POLYMAS_RUST_HTTP=1，端口 {host}:{port}）",
+            env!("CARGO_PKG_VERSION")
+        );
+        return 0;
+    }
+    let mut cfg = match UpstreamConfig::from_env(&ProcessEnv) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("[polymas-rs] ⛔ config: {e}");
+            return 1;
+        }
+    };
+    {
+        let mut fetch = |ssh: &str, ctr: &str| sidecar_fetch(ssh, ctr);
+        let mut write = |path: &str, m: &PyDict| crate::upstream::creds::write_cookie_file(path, m);
+        let opts = LoadOptions {
+            fetch_sidecar: Some(&mut fetch),
+            write_cookie_file: Some(&mut write),
+            fetch_school_id: None,
+        };
+        match load_credentials(&mut cfg, opts) {
+            Ok((msg, src)) => eprintln!("[polymas-rs] 凭证：{msg}（{src}）"),
+            Err(e) => eprintln!("[polymas-rs] ⚠️ 凭证装载失败：{e}"),
+        }
+    }
+    let listener = match std::net::TcpListener::bind((host.as_str(), port as u16)) {
+        Ok(l) => l,
+        Err(e) => {
+            eprintln!("[polymas-rs] ⛔ listen {host}:{port}: {e}");
+            return 1;
+        }
+    };
+    let listener = std::sync::Arc::new(listener);
+    // 并发：每个 worker 自己建一份 TsGateway（含独立契约缓存）⇒ 不需要把
+    // Box<dyn Net>/TraceIo 变成 Send；默认 1 ⇒ 行为与之前完全一致。
+    let workers = env
+        .get("POLYMAS_RUST_WORKERS")
+        .and_then(|s| s.trim().parse::<usize>().ok())
+        .unwrap_or(1)
+        .clamp(1, 16);
+    eprintln!("[polymas-rs] 已起： http://{host}:{port}（workers={workers}）");
+    let mut handles = Vec::new();
+    for wid in 0..workers {
+        let l = listener.clone();
+        let cfg = cfg.clone();
+        let env_w = env.clone();
+        handles.push(std::thread::spawn(move || {
+            let net = match HttpNet::new() {
+                Ok(n) => n,
+                Err(e) => {
+                    eprintln!("[polymas-rs] worker {wid} ⛔ {e}");
+                    return;
+                }
+            };
+            let mut opts = TsGatewayOptions::new(env_w.clone());
+            opts.trace_io = Box::new(RealTraceIo);
+            let deps = MainDeps::new(env_w, cfg.clone(), port, "env");
+            let refresh: crate::gateway::upstreamclient::RefreshFn =
+                Box::new(|c: &mut UpstreamConfig| -> bool {
+                    let mut fetch = |ssh: &str, ctr: &str| sidecar_fetch(ssh, ctr);
+                    let mut trig = |ssh: &str, ctr: &str| sidecar_trigger(ssh, ctr);
+                    let mut valid = |c2: &UpstreamConfig| credentials_valid(c2);
+                    let mut write = |p: &str, t: &str| write_text_600(p, t);
+                    let w: Option<CookieWriter<'_>> = Some(&mut write);
+                    refresh_flow(
+                        c,
+                        RefreshDeps {
+                            fetch_sidecar: &mut fetch,
+                            trigger_refresh: &mut trig,
+                            valid: &mut valid,
+                            write_cookie_file: w,
+                        },
+                    )
+                });
+            let mut gw = TsGateway::new(
+                cfg.clone(),
+                UpstreamClient::new(cfg, Box::new(net), Some(refresh)),
+                opts,
+            );
+            if let Err(e) = gw.warmup() {
+                eprintln!("[polymas-rs] worker {wid} 预热失败：{e}");
+            }
+            // 2026-12-16 事故：启动时凭证过期 ⇒ warmup 失败 ⇒ warmed=false 后永不重试。
+            // ⇒ 请求入口在「目录不可用」时补一次预热（30s 节流，避免上游故障时打爆）。
+            let mut last_warm: Option<std::time::Instant> = None;
+            for sock in l.incoming() {
+                match sock {
+                    Ok(mut s) => {
+                        if !gw.is_ready() {
+                            let now = std::time::Instant::now();
+                            let due = last_warm.is_none_or(|t| {
+                                now.duration_since(t) >= std::time::Duration::from_secs(30)
+                            });
+                            if due {
+                                last_warm = Some(now);
+                                match gw.warmup() {
+                                    Ok(()) => eprintln!("[polymas-rs] worker {wid} 补预热成功"),
+                                    Err(e) => {
+                                        eprintln!("[polymas-rs] worker {wid} 补预热失败：{e}")
+                                    }
+                                }
+                            }
+                        }
+                        if let Err(e) = serve_once(&mut s, &mut gw, &deps) {
+                            // 客户端在响应交付后正常关闭（curl/浏览器常见）⇒ 不算失败
+                            if !matches!(
+                                e.kind(),
+                                std::io::ErrorKind::BrokenPipe
+                                    | std::io::ErrorKind::ConnectionReset
+                            ) {
+                                eprintln!("[polymas-rs] worker {wid} 连接处理失败：{e}");
+                            }
+                        }
+                    }
+                    Err(e) => eprintln!("[polymas-rs] worker {wid} accept 失败：{e}"),
+                }
+            }
+        }));
+    }
+    for h in handles {
+        let _ = h.join();
+    }
+    0
+}
+
+#[cfg(test)]
+mod embed_entry {
+    /// 薄壳入口必须保留独立二进制的子命令行为（版本查询不上网、不装配）。
+    #[test]
+    fn version_subcommand_returns_zero() {
+        assert_eq!(super::main(vec!["polymas".into(), "--version".into()]), 0);
+    }
+
+    /// 未知子命令仍然是 2，与拆分前一致。
+    #[test]
+    fn unknown_subcommand_returns_two() {
+        assert_eq!(
+            super::main(vec!["polymas".into(), "definitely-not-a-command".into()]),
+            2
+        );
     }
 }
