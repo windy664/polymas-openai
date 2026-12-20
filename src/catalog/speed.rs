@@ -315,9 +315,13 @@ pub fn default_path(env: &BTreeMap<String, String>) -> String {
     if !s.is_empty() {
         return s.to_owned();
     }
-    let home = crate::sys::home_dir_from(&|k| env.get(k).cloned())
-        .or_else(|| std::env::var("HOME").ok().filter(|s| !s.is_empty()))
-        .unwrap_or_default();
+    // ⚠️ HOME 存在时**原样用**（含空串），只有缺失才走平台默认（同上：与 TS 一致）。
+    let home = match env.get("HOME") {
+        Some(v) => v.clone(),
+        None => crate::sys::home_dir_from(&|k| env.get(k).cloned())
+            .or_else(crate::sys::home_dir)
+            .unwrap_or_default(),
+    };
     format!("{home}/.local/share/polymas-openai/speed.json")
 }
 

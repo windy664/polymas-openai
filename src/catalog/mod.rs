@@ -952,9 +952,14 @@ pub fn tier_file_path(env: &dyn crate::config::Env) -> String {
     if !t.is_empty() {
         return t.to_owned();
     }
-    let h = crate::sys::home_dir_from(&|k| env.get(k))
-        .or_else(|| std::env::var("HOME").ok().filter(|s| !s.is_empty()))
-        .unwrap_or_default();
+    // ⚠️ HOME 存在时**原样用**（含空串）：与 TS 版一致（空串 ⇒ 路径以 `/` 开头），
+    //    这也是判据 `tier_path_home_empty` 钉住的行为。只有 HOME 缺失才去找平台默认。
+    let h = match env.get("HOME") {
+        Some(v) => v,
+        None => crate::sys::home_dir_from(&|k| env.get(k))
+            .or_else(crate::sys::home_dir)
+            .unwrap_or_default(),
+    };
     format!("{h}/.config/polymas-openai/model_tiers.json")
 }
 
