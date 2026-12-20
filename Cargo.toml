@@ -7,9 +7,10 @@
 name = "polymas"
 version = "0.1.0"
 edition = "2024"
-# 与 rs/rust-toolchain.toml 的 1.100.1 对齐：toolchain 决定「本机/CI 一样」，
-# rust-version 决定「低于这个版本别试着编」——两者缺一都会让新语法悄悄漏进来。
-rust-version = "1.100"
+# toolchain（rust-toolchain.toml 1.100.1）决定「本机/CI 一样」；
+# rust-version 是**最低可编**版本：Ru41 的 CI 与 Dockerfile 还钉在 1.98/1.99，
+# 作为库被依赖时不能把宿主顶上去。已在 rust:1.98-trixie / 1.99-trixie 容器实测通过。
+rust-version = "1.98"
 publish = false
 
 [lib]
