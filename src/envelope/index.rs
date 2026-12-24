@@ -14,9 +14,9 @@ use std::sync::OnceLock;
 
 use super::bareargs::recover_bare_calls;
 use super::native::extract_native_calls;
-use super::pyjson::{PyNum, PyVal, py_rstrip, py_strip};
 use super::repair::repair_answer;
 use super::tags::{Call, Diag, ToolSpecs, extract_tag_calls, strip_all_tag_blocks, strip_spans};
+use crate::protocol::pyjson::{PyNum, PyVal, py_rstrip, py_strip};
 
 // ── diag（可观测出口：混合类型的键值表）──────────────────────────────────
 
@@ -248,7 +248,7 @@ pub fn parse_agent_reply(
         diag.set_int("proto_normalized", fixed.normalized);
     }
     if fixed.fixed_tags > 0 || fixed.closed_args > 0 || fixed.closed_blocks > 0 {
-        let mut obj = super::pyjson::PyDict::new();
+        let mut obj = crate::protocol::pyjson::PyDict::new();
         obj.set("tags", PyVal::Num(PyNum::from_i64(fixed.fixed_tags as i64)));
         obj.set(
             "args",

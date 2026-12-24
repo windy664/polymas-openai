@@ -4,7 +4,7 @@
 //! `src/protocol/degeneration.ts` 产出（只调 TS 实现，不读 `rs/` 任何代码）。
 //! 生表：`node tools/gen_protocol_degeneration_vectors.mjs --write`；校验：`--check`。
 
-use polymas::protocol::degeneration::{
+use polymas::envelope::degeneration::{
     LOOP_TRIP_CLOSERS, NativeLoopGuard, STRAY_CLOSER_MIN_RUN, collapse_stray_closers,
     count_stray_closers,
 };

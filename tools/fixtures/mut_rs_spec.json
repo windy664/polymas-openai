@@ -1459,7 +1459,7 @@
   },
   {
    "label": "dg-min-run",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "pub const STRAY_CLOSER_MIN_RUN: usize = 3;",
    "new": "pub const STRAY_CLOSER_MIN_RUN: usize = 2;",
    "why": "连片阈值 3→2 ⇒ 两个孤立收口也被删（误伤正文）",
@@ -1467,7 +1467,7 @@
   },
   {
    "label": "dg-trip",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "pub const LOOP_TRIP_CLOSERS: usize = 512;",
    "new": "pub const LOOP_TRIP_CLOSERS: usize = 500;",
    "why": "熔断阈值写错 ⇒ 常量契约漂移",
@@ -1475,7 +1475,7 @@
   },
   {
    "label": "dg-junk-zero",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "const JUNK: &str = r\"[^<>\\s\\u{feff}]{0,4}\";",
    "new": "const JUNK: &str = r\"[^<>\\s\\u{feff}]{0,0}\";",
    "why": "夹垃圾字变体不再识别 ⇒ </爪DSML> 漏网",
@@ -1483,7 +1483,7 @@
   },
   {
    "label": "dg-closer-no-tail",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "const CLOSER_SRC: &str = r\"<[/][ \\t]*%J%DSML%J%[ \\t]*>\";",
    "new": "const CLOSER_SRC: &str = r\"<[/][ \\t]*%J%DSML[ \\t]*>\";",
    "why": "闭合标签右侧的竖线/垃圾字不再允许 ⇒ 常量里的闭合全失配",
@@ -1491,7 +1491,7 @@
   },
   {
    "label": "dg-open-soup-off",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "let open_soup = size >= STRAY_CLOSER_MIN_RUN && opens == size && bare > 0;",
    "new": "let open_soup = size >= STRAY_CLOSER_MIN_RUN && opens == size && bare > 0 && false;",
    "why": "成片空开标签不再识别 ⇒ 那一坨进正文",
@@ -1499,7 +1499,7 @@
   },
   {
    "label": "dg-frag-off",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "if (size >= STRAY_CLOSER_MIN_RUN && frags > 0) || open_soup {",
    "new": "if open_soup {",
    "why": "含残片的标签汤不再整组删 ⇒ 残片留在正文",
@@ -1507,7 +1507,7 @@
   },
   {
    "label": "dg-depth-ge",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "if k == 1 && depth > 0 {",
    "new": "if k == 1 && depth >= 0 {",
    "why": "孤儿收口判定放宽 ⇒ 真孤儿被当成嵌套收口",
@@ -1515,7 +1515,7 @@
   },
   {
    "label": "dg-gap-unicode",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "s.chars().all(|c| matches!(c, ' ' | '\\t' | '\\r' | '\\n'))",
    "new": "s.chars().all(char::is_whitespace)",
    "why": "分隔符从 [ \\t\\r\\n] 放宽到 Unicode 空白 ⇒ nbsp 隔开的标签被并组",
@@ -1523,7 +1523,7 @@
   },
   {
    "label": "dg-ws-back-off",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "                    if is_ws_char(c) {\n                        s = idx;\n                    }",
    "new": "                    if false && is_ws_char(c) {\n                        s = idx;\n                    }",
    "why": "删除时不再连带前面的空白 ⇒ 残留空格/换行",
@@ -1531,7 +1531,7 @@
   },
   {
    "label": "dg-n-one",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "n += count_stray_tokens(&text[s..e]);",
    "new": "n += 1;",
    "why": "删掉的记号数恒记 1 ⇒ 日志少报吞掉量",
@@ -1539,7 +1539,7 @@
   },
   {
    "label": "dg-guard-early",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "        if self.tripped {\n            return true;\n        }",
    "new": "        if false {\n            return true;\n        }",
    "why": "熔断后仍继续计数 ⇒ seen 超过阈值后还在涨",
@@ -1547,7 +1547,7 @@
   },
   {
    "label": "dg-guard-zero",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "limit: if limit > 0 { limit } else { LOOP_TRIP_CLOSERS },",
    "new": "limit: if limit > 0 { limit } else { 1 },",
    "why": "limit=0 不再回落默认 512 ⇒ 首个 chunk 立刻熔断",
@@ -1555,7 +1555,7 @@
   },
   {
    "label": "dg-frag-kind-open",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "            } else {\n                2\n            };",
    "new": "            } else {\n                0\n            };",
    "why": "残片被当成开标签 ⇒ 纯残片组不进 frag 判定",
@@ -1563,7 +1563,7 @@
   },
   {
    "label": "dg-close-kind-open",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "let kind = if s.starts_with(\"</\") {\n                1\n            } else if s.starts_with('<') {",
    "new": "let kind = if s.starts_with(\"</\") {\n                0\n            } else if s.starts_with('<') {",
    "why": "闭合标签被当成开标签 ⇒ 深度只增不减，孤儿识别全错",
@@ -1571,7 +1571,7 @@
   },
   {
    "label": "dg-open-src-broken",
-   "file": "src/protocol/degeneration.rs",
+   "file": "src/envelope/degeneration.rs",
    "old": "const OPEN_SRC: &str = r\"<[ \\t]*%J%DSML[^<>]*>\";",
    "new": "const OPEN_SRC: &str = r\"<[ \\t]*%J%DSML[^<>]*X>\";",
    "why": "空开标签正则失效 ⇒ 只有空开标签的标签汤漏网",
@@ -1579,7 +1579,7 @@
   },
   {
    "label": "op-inner-fence",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "    if inner_fence_re().is_match(body) {\n        return false;\n    }\n    let s = py_strip(body);\n    if s.is_empty() {\n        return false;\n    }",
    "new": "    if false && inner_fence_re().is_match(body) {\n        return false;\n    }\n    let s = py_strip(body);\n    if s.is_empty() {\n        return false;\n    }",
    "why": "不再否掉内层围栏 ⇒ tool_json 后面的普通 json 围栏被一起吃掉",
@@ -1587,7 +1587,7 @@
   },
   {
    "label": "op-body-has",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "Ok(PyVal::Dict(d)) => d.has(\"action\") || d.has(\"tool\"),",
    "new": "Ok(PyVal::Dict(d)) => d.has(\"action\"),",
    "why": "只有 tool 字段的旧协议块不再认 ⇒ 漏吞",
@@ -1595,7 +1595,7 @@
   },
   {
    "label": "op-trunc",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "Err(_) => s.contains(ACTION_DQ) || s.contains(ACTION_SQ),",
    "new": "Err(_) => false,",
    "why": "截断的旧协议块（含 action）不再认 ⇒ 残片留在历史里",
@@ -1603,7 +1603,7 @@
   },
   {
    "label": "op-dict-empty",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "matches!(py_loads(s), Ok(PyVal::Dict(_)))",
    "new": "matches!(py_loads(s), Ok(_))",
    "why": "tool:<名字> 的 body 是数组也当成 dict ⇒ 误吞",
@@ -1611,7 +1611,7 @@
   },
   {
    "label": "op-delete-flip",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "        if del(body) {",
    "new": "        if !del(body) {",
    "why": "删除判定取反 ⇒ 该吞的留下、普通 JSON 被吞",
@@ -1619,7 +1619,7 @@
   },
   {
    "label": "op-xml-hit",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "    if xml_hits > 0 {",
    "new": "    if xml_hits > 1 {",
    "why": "单个 function 标签不处理 ⇒ 旧外壳残留",
@@ -1627,7 +1627,7 @@
   },
   {
    "label": "op-xml-tags",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "        out = xml_tool_call_tag_re().replace_all(&out, \"\").into_owned();",
    "new": "        let _ = xml_tool_call_tag_re();",
    "why": "空壳 <tool_call> 标签不清 ⇒ 残余标签进历史",
@@ -1635,7 +1635,7 @@
   },
   {
    "label": "op-unclosed-action",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "        if rest.contains(ACTION_DQ) || rest.contains(ACTION_SQ) {",
    "new": "        if rest.contains(ACTION_DQ) {",
    "why": "单引号 action 的未闭合块漏吞",
@@ -1643,7 +1643,7 @@
   },
   {
    "label": "op-unclosed-trunc",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "            out.truncate(m.start());",
    "new": "            out.truncate(m.end());",
    "why": "未闭合块只截掉开围栏、留下 info string 行",
@@ -1651,7 +1651,7 @@
   },
   {
    "label": "op-with-content",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "        if k == \"content\" {\n            d.set(k.clone(), content.clone());",
    "new": "        if false && k == \"content\" {\n            d.set(k.clone(), content.clone());",
    "why": "清洗后的 content 没写回 ⇒ 消息仍是原文",
@@ -1659,7 +1659,7 @@
   },
   {
    "label": "op-assistant-str",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "            if is_assistant {\n                let (o, nv) = strip_native_envelopes(&out);",
    "new": "            if false && is_assistant {\n                let (o, nv) = strip_native_envelopes(&out);",
    "why": "assistant 字符串不再剥原生信封 ⇒ 合法信封残片回流",
@@ -1667,7 +1667,7 @@
   },
   {
    "label": "op-nonassist-collapse",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "                let (o, cg) = collapse_stray_closers(&out);",
    "new": "                let (o, cg) = (out.clone(), 0);",
    "why": "非 assistant 入站不再塌陷退化连片 ⇒ 毒饵回流",
@@ -1675,7 +1675,7 @@
   },
   {
    "label": "op-native-count",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "                if nv > 0 {\n                    native = nv;\n                    out = o;\n                }",
    "new": "                if nv > 0 {\n                    native = 0;\n                    out = o;\n                }",
    "why": "原生剥除计数不记 ⇒ 日志看不到吞掉量",
@@ -1683,7 +1683,7 @@
   },
   {
    "label": "op-role",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "let is_assistant = matches!(d.get(\"role\"), Some(PyVal::Str(r)) if r == \"assistant\");",
    "new": "let is_assistant = matches!(d.get(\"role\"), Some(PyVal::Str(r)) if r == \"user\");",
    "why": "角色判反 ⇒ assistant 走非 assistant 分支、user 反被剥信封",
@@ -1691,7 +1691,7 @@
   },
   {
    "label": "op-not-hit",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "    if n == 0 && native == 0 {",
    "new": "    if n == 0 {",
    "why": "只有 native 命中也返回原消息 ⇒ 退化连片没写回",
@@ -1699,7 +1699,7 @@
   },
   {
    "label": "op-total-native",
-   "file": "src/prompt/oldproto.rs",
+   "file": "src/envelope/oldproto.rs",
    "old": "        native_total += native;",
    "new": "        native_total += n;",
    "why": "汇总 native 时错加 oldproto 块数",
@@ -1707,7 +1707,7 @@
   },
   {
    "label": "op-native-no-collapse",
-   "file": "src/protocol/native.rs",
+   "file": "src/envelope/native.rs",
    "old": "    let (cg_out, cg_n) = super::degeneration::collapse_stray_closers(text);",
    "new": "    let (cg_out, cg_n) = (text.to_owned(), 0usize);",
    "why": "native strip 不再先塌陷成片闭合标签 ⇒ 入站毒饵放行",
@@ -6579,7 +6579,7 @@
   },
   {
    "label": "nr-glued-close",
-   "file": "src/protocol/repair.rs",
+   "file": "src/envelope/repair.rs",
    "old": "        let glued =\n            matches!(prev, Some(c) if !c.is_whitespace() && c != '<' && c != '/' && c != '>');",
    "new": "        let glued = false;",
    "why": "黏在值后面的残缺收尾不再补 `</`（值里混进标签碎片）",
@@ -6587,7 +6587,7 @@
   },
   {
    "label": "nr-param-attr-name",
-   "file": "src/protocol/native.rs",
+   "file": "src/envelope/native.rs",
    "old": "    let n = attr_of(attrs, \"name\");\n    if !n.is_empty() {\n        return n;\n    }",
    "new": "    let n = attr_of(attrs, \"name\");\n    if true {\n        return n;\n    }",
    "why": "不认 `=\"名字\"` 形态的参数名",
@@ -6595,7 +6595,7 @@
   },
   {
    "label": "nr-close-as-open",
-   "file": "src/protocol/native.rs",
+   "file": "src/envelope/native.rs",
    "old": "            } else if !k.is_empty() {",
    "new": "            } else if false {",
    "why": "把开标签写成闭合形状时不认（整块丢弃）",
@@ -6603,7 +6603,7 @@
   },
   {
    "label": "nr-malformed-open",
-   "file": "src/protocol/native.rs",
+   "file": "src/envelope/native.rs",
    "old": "            && attrs.trim_start().starts_with('\"')",
    "new": "            && false",
    "why": "吞掉 `parameter name=` 的畸形开标签不再兜底",
@@ -6611,7 +6611,7 @@
   },
   {
    "label": "nr-typed-block",
-   "file": "src/protocol/native.rs",
+   "file": "src/envelope/native.rs",
    "old": "            if matches!(\n                t.as_str(),\n                \"integer\" | \"number\" | \"boolean\" | \"object\" | \"array\"\n            ) {",
    "new": "            if false {",
    "why": "非 JSON 的类型化参数不再拦截（半坏参数被派发）",
@@ -6651,7 +6651,7 @@
   },
   {
    "label": "kx-parse-all-string",
-   "file": "src/protocol/native.rs",
+   "file": "src/envelope/native.rs",
    "old": "                let flag = if ty == \"string\" { \"true\" } else { \"false\" };",
    "new": "                let flag = \"true\";",
    "why": "XTML 解析不再看 type（数字变字符串）",

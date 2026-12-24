@@ -7,15 +7,15 @@
 //! ⚠️ 值输入存 **JSON 文本**，Rust 侧用 `py_loads` 还原（IndexMap 保序），
 //! 因为 `jsonCompact` 的输出键序是契约。
 
+use polymas::envelope::index::JsonDiag;
+use polymas::envelope::tags::tool_specs;
 use polymas::prompt::kimixtml::{
     RenderCall, XTML_CLOSE, XTML_EOM, XTML_OPEN, XTML_SEP, close_tag, deep_sort_value,
     escape_attr_value, json_compact, kimi_system_note, message_block, normalize_tool_arguments,
     normalize_tool_result_messages, open_tag, parse_arguments_object, render_kimi_native_history,
     render_tool_declare, render_tools_block, tool_call_id_index, xtml_type, xtml_value,
 };
-use polymas::protocol::index::JsonDiag;
 use polymas::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads};
-use polymas::protocol::tags::tool_specs;
 use serde_json::Value;
 
 const TABLE: &str = "tools/fixtures/prompt_kimixtml_vectors.json";

@@ -26,6 +26,8 @@ pub use polymas::catalog::{
     tier_file_path,
 };
 pub use polymas::config::Env;
+pub use polymas::envelope::index::JsonDiag;
+pub use polymas::envelope::index::{ParseOutcome, parse_agent_reply_safe};
 pub use polymas::gateway::runtime::{
     BreakerState, ConfigLike, GatewayCfg, Tls, TlsBox, TraceIo, TraceOpts, breaker_error_msg,
     breaker_fail, breaker_ok, breaker_open, cfg_timeout_for, forward_clean_time,
@@ -60,8 +62,6 @@ pub use polymas::prompt::build::{AgentBuildOpts, build_agent_question, build_pla
 pub use polymas::prompt::family::ProtoFamily;
 pub use polymas::prompt::history::format_env_facts;
 pub use polymas::prompt::history::pick_quest;
-pub use polymas::protocol::index::JsonDiag;
-pub use polymas::protocol::index::{ParseOutcome, parse_agent_reply_safe};
 pub use polymas::protocol::pyjson::{
     PyDict, PyNum, PyVal, py_dumps, py_len, py_loads, py_num_repr, py_truthy,
 };

@@ -9,6 +9,7 @@ pub mod app;
 pub mod cas;
 pub mod catalog;
 pub mod config;
+pub mod envelope;
 pub mod gateway;
 pub mod log;
 pub mod logview;

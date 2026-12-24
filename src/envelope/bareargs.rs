@@ -14,8 +14,8 @@
 use regex::Regex;
 use std::sync::OnceLock;
 
-use super::pyjson::{PyDict, PyVal, py_dumps};
 use super::tags::{Call, CpIndex, Diag, ToolSpecs, coerce, trim_tag_value};
+use crate::protocol::pyjson::{PyDict, PyVal, py_dumps};
 
 macro_rules! re {
     ($cell:ident, $pat:expr) => {{

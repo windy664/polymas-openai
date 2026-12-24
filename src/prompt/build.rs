@@ -4,14 +4,14 @@
 //! ⚠️ quest（最后一条 user）**不**进对话记录 ⇒ 不会重复出现。
 
 use crate::config::{ConfigError, Env};
+use crate::envelope::index::JsonDiag;
+use crate::envelope::tags::ToolSpecs;
 use crate::prompt::family::{HistCallFmt, ProtoFamily, has_native_history, hist_call_format};
 use crate::prompt::history::{HistError, clip_history, pick_quest, render_history_parts, text_of};
 use crate::prompt::instructions::tool_instructions;
 use crate::prompt::kimixtml::{XtmlArgTypeError, kimi_system_note, render_kimi_native_history};
 use crate::prompt::switches::{max_context_chars, tool_block_at_head, tool_result_chars};
-use crate::protocol::index::JsonDiag;
 use crate::protocol::pyjson::{PyVal, py_len, py_slice, py_str, py_truthy};
-use crate::protocol::tags::ToolSpecs;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum BuildError {

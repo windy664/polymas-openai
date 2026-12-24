@@ -5,11 +5,11 @@
 //! 生表：`node tools/gen_prompt_build_vectors.mjs --write`；校验：`--check`。
 
 use polymas::config::MapEnv;
+use polymas::envelope::index::JsonDiag;
+use polymas::envelope::tags::tool_specs;
 use polymas::prompt::build::{AgentBuildOpts, build_agent_question, build_plain_question};
 use polymas::prompt::family::ProtoFamily;
-use polymas::protocol::index::JsonDiag;
 use polymas::protocol::pyjson::{PyDict, PyVal, py_loads};
-use polymas::protocol::tags::tool_specs;
 use serde_json::Value;
 
 const TABLE: &str = "tools/fixtures/prompt_build_vectors.json";

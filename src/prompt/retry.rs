@@ -9,10 +9,10 @@
 //! ⚠️ 限 1 次（原生调用被写断时 2 次，见 [`max_retries_for`]）。
 //! ⛔ 重发 = 把**逐字相同的请求**再发一次，一个字节都不许加。
 
-use crate::protocol::index::JsonDiag;
+use crate::envelope::index::JsonDiag;
+use crate::envelope::tags::{Call, ToolSpecs};
+use crate::envelope::usable::unusable_calls;
 use crate::protocol::pyjson::{PyVal, py_dumps_compact, py_truthy};
-use crate::protocol::tags::{Call, ToolSpecs};
-use crate::protocol::usable::unusable_calls;
 
 /// 重发触发原因：机器可读的 `reason` 进请求日志，`detail` **只进日志**。
 #[derive(Debug, Clone, PartialEq, Eq)]

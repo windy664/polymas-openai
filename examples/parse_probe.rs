@@ -2,10 +2,10 @@
 //!
 //! 用法：`cargo run --release --example parse_probe -- <answer.txt> <tool1,tool2,...>`
 //! 目的：客户端报「Failed to parse arguments」时，先确认坏在解析层还是上游原文。
-use polymas::protocol::index::JsonDiag;
-use polymas::protocol::index::{ParseOutcome, parse_agent_reply_safe};
+use polymas::envelope::index::JsonDiag;
+use polymas::envelope::index::{ParseOutcome, parse_agent_reply_safe};
+use polymas::envelope::tags::tool_specs;
 use polymas::protocol::pyjson::py_loads;
-use polymas::protocol::tags::tool_specs;
 
 fn main() {
     let path = std::env::args().nth(1).expect("answer.txt");

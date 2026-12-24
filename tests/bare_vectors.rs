@@ -1,9 +1,9 @@
 //! 判据：Rust 的 bareargs / usable 必须与 **TS 实现**逐条一致。
 
-use polymas::protocol::bareargs::recover_bare_calls;
+use polymas::envelope::bareargs::recover_bare_calls;
+use polymas::envelope::tags::{Call, Diag, ToolSpecs, tool_specs};
+use polymas::envelope::usable::unusable_calls;
 use polymas::protocol::pyjson::py_loads;
-use polymas::protocol::tags::{Call, Diag, ToolSpecs, tool_specs};
-use polymas::protocol::usable::unusable_calls;
 use serde_json::Value;
 use std::collections::BTreeMap;
 

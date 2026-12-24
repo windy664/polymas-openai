@@ -6,7 +6,7 @@
 //!
 //! 本文件是**第一刀**：模板常量 + 基础装配函数（不含参数解析 / 工具结果重排 / 整段历史渲染）。
 
-use crate::protocol::index::JsonDiag;
+use crate::envelope::index::JsonDiag;
 use crate::protocol::pyjson::{PyDict, PyVal, py_dumps, py_dumps_compact};
 use crate::protocol::pystr::{py_str, py_truthy};
 
@@ -785,7 +785,7 @@ fn content_text(m: &PyDict) -> Result<String, &'static str> {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ConvertResult {
     pub text: String,
-    pub calls: Vec<crate::protocol::tags::Call>,
+    pub calls: Vec<crate::envelope::tags::Call>,
     /// 认出了协议块但派发不了 ⇒ **原样保留**（用户要求：不吞并）
     pub broken: bool,
 }
@@ -795,10 +795,10 @@ pub struct ConvertResult {
 pub fn convert_content_blocks(
     text: &str,
     allowed: &[String],
-    specs: &crate::protocol::tags::ToolSpecs,
+    specs: &crate::envelope::tags::ToolSpecs,
 ) -> ConvertResult {
-    use crate::protocol::native::extract_native_calls;
-    use crate::protocol::tags::{Diag, extract_tag_calls, strip_spans};
+    use crate::envelope::native::extract_native_calls;
+    use crate::envelope::tags::{Diag, extract_tag_calls, strip_spans};
     let mut d = Diag::new();
     let r = extract_tag_calls(text, allowed, specs, &mut d);
     if !r.calls.is_empty() && r.blocked.is_empty() && !r.truncated {
@@ -926,7 +926,7 @@ pub fn render_kimi_native_history(
     last_user: i64,
     forward_system: bool,
     allowed: &[String],
-    specs: &crate::protocol::tags::ToolSpecs,
+    specs: &crate::envelope::tags::ToolSpecs,
     diag: &mut JsonDiag,
     tools: Option<&PyVal>,
 ) -> Result<Option<Vec<String>>, XtmlArgTypeError> {

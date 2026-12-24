@@ -16,8 +16,8 @@
 use regex::Regex;
 use std::sync::OnceLock;
 
-use super::pyjson::{PyDict, PyVal, py_dumps, py_loads, py_strip};
 use super::tags::{Blocked, Call, CpIndex, Diag, ToolSpecs, coerce, trim_tag_value};
+use crate::protocol::pyjson::{PyDict, PyVal, py_dumps, py_loads, py_strip};
 
 // ── 内部结构 ────────────────────────────────────────────────────────────
 

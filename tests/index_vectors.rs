@@ -1,10 +1,10 @@
 //! 判据：Rust 的协议总入口必须与 **TS 实现**逐条一致（含 corpus 全量 × 两个 repair 臂）。
 
-use polymas::protocol::index::{
+use polymas::envelope::index::{
     JsonDiag, ParseOutcome, parse_agent_reply_safe, strip_provider_decoration, trace_tag_of,
 };
+use polymas::envelope::tags::{ToolSpecs, tool_specs};
 use polymas::protocol::pyjson::{PyVal, py_loads};
-use polymas::protocol::tags::{ToolSpecs, tool_specs};
 use serde_json::Value;
 use std::collections::BTreeMap;
 

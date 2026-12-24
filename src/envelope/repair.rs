@@ -17,8 +17,8 @@ use regex::Regex;
 use std::collections::HashSet;
 use std::sync::OnceLock;
 
-use super::pyjson::{PyVal, py_loads, py_strip};
 use super::tags::CpIndex;
+use crate::protocol::pyjson::{PyVal, py_loads, py_strip};
 
 const FULLWIDTH_BAR: char = '｜';
 

@@ -11,6 +11,8 @@
 //! ④ think_ms / gap_ms / first_r_ms 用 Python 真值判定（0.0 也算 falsy）。
 //! ⑤ 非协议路径的 HOLD = 64 与切分全是**码点**。
 
+use crate::envelope::degeneration::{NativeLoopGuard, collapse_stray_closers};
+use crate::envelope::index::{JsonDiag, parse_agent_reply_safe, strip_provider_decoration};
 use crate::gateway::upstreamclient::UpstreamError;
 use crate::openai::frames::{
     openai_chunk, openai_error_frame, openai_finish, openai_tool_call_chunk, openai_usage_chunk,
@@ -19,8 +21,6 @@ use crate::openai::pydump::encode_utf8_strict;
 use crate::openai::tokens::estimate_tokens;
 use crate::prompt::retry::{max_retries_for, retry_allowed, retry_ok_for, retry_trigger_of};
 use crate::prompt::switches::{broken_retry_arm, retry_max_first_ms};
-use crate::protocol::degeneration::{NativeLoopGuard, collapse_stray_closers};
-use crate::protocol::index::{JsonDiag, parse_agent_reply_safe, strip_provider_decoration};
 use crate::protocol::pyjson::{
     PyDict, PyNum, PyVal, py_dumps, py_len, py_slice, py_strip, py_truthy,
 };
@@ -347,7 +347,7 @@ pub fn handle_chat_stream(
                     matches!(st.p.proto_repair.as_str(), "on" | "a"),
                 );
                 match outcome {
-                    crate::protocol::index::ParseOutcome::Calls(calls) => {
+                    crate::envelope::index::ParseOutcome::Calls(calls) => {
                         akind = "calls".to_owned();
                         aval = PyVal::List(
                             calls
@@ -356,7 +356,7 @@ pub fn handle_chat_stream(
                                 .collect(),
                         );
                     }
-                    crate::protocol::index::ParseOutcome::Text(t) => {
+                    crate::envelope::index::ParseOutcome::Text(t) => {
                         akind = "text".to_owned();
                         aval = PyVal::Str(t);
                     }
@@ -873,12 +873,12 @@ fn finish_and_log(
     deps.log_request(&f);
 }
 
-fn calls_of(val: &PyVal) -> Vec<crate::protocol::tags::Call> {
+fn calls_of(val: &PyVal) -> Vec<crate::envelope::tags::Call> {
     val.as_list()
         .map(|l| {
             l.iter()
                 .filter_map(|c| match c {
-                    PyVal::List(pair) if pair.len() == 2 => Some(crate::protocol::tags::Call {
+                    PyVal::List(pair) if pair.len() == 2 => Some(crate::envelope::tags::Call {
                         name: py_str_of(&pair[0]),
                         args: py_str_of(&pair[1]),
                     }),

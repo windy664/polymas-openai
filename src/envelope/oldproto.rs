@@ -17,8 +17,8 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::protocol::degeneration::collapse_stray_closers;
-use crate::protocol::native::strip_native_envelopes;
+use crate::envelope::degeneration::collapse_stray_closers;
+use crate::envelope::native::strip_native_envelopes;
 use crate::protocol::pyjson::{PyDict, PyVal, py_loads, py_strip};
 
 const ACTION_DQ: &str = "\"action\"";

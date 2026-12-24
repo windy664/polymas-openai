@@ -3,9 +3,9 @@
 //! 期望表由 `tools/gen_native_vectors.mjs` 产出：26 条合成 + 199 条 corpus + 23 条生产片段。
 //! spans 已换算成**码点**下标（Rust 口径）。
 
-use polymas::protocol::native::{extract_native_calls, strip_native_envelopes};
+use polymas::envelope::native::{extract_native_calls, strip_native_envelopes};
+use polymas::envelope::tags::{Diag, tool_specs};
 use polymas::protocol::pyjson::py_loads;
-use polymas::protocol::tags::{Diag, tool_specs};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -26,7 +26,7 @@ fn strings(v: &Value) -> Vec<String> {
         .collect()
 }
 
-fn specs_of(tools: &Value) -> polymas::protocol::tags::ToolSpecs {
+fn specs_of(tools: &Value) -> polymas::envelope::tags::ToolSpecs {
     let json = serde_json::to_string(tools).expect("tools 序列化");
     let val = py_loads(&json).expect("tools 应是合法 JSON");
     tool_specs(&val)
@@ -100,7 +100,7 @@ fn check_one(
     id: &str,
     text: &str,
     allowed: &[String],
-    specs: &polymas::protocol::tags::ToolSpecs,
+    specs: &polymas::envelope::tags::ToolSpecs,
     c: &Value,
     compare_diag: bool,
 ) {
@@ -203,7 +203,7 @@ fn corpus_matches_ts() {
         let text = texts
             .get(id)
             .unwrap_or_else(|| panic!("corpus 里没有 {id}"));
-        let specs = polymas::protocol::tags::ToolSpecs::new();
+        let specs = polymas::envelope::tags::ToolSpecs::new();
         check_one(id, text, &allowed, &specs, it, false);
 
         let (out, n) = strip_native_envelopes(text);

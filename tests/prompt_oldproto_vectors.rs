@@ -6,7 +6,7 @@
 //!
 //! ⚠️ 消息输入存 **JSON 文本**（dict 键序参与 `pyDumps` 输出），Rust 侧用 `py_loads` 还原。
 
-use polymas::prompt::oldproto::{strip_old_protocol, strip_old_protocol_messages};
+use polymas::envelope::oldproto::{strip_old_protocol, strip_old_protocol_messages};
 use polymas::protocol::pyjson::{PyVal, py_dumps, py_loads};
 use serde_json::Value;
 

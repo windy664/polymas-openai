@@ -3,11 +3,11 @@
 //! 期望表由 `tools/gen_tag_vectors.mjs` 产出（44 条合成 + corpus 199 条），
 //! 表里的 spans 已换算成**码点**下标（Rust 侧口径）。
 
-use polymas::protocol::pyjson::py_loads;
-use polymas::protocol::tags::{
+use polymas::envelope::tags::{
     Diag, TagParse, extract_tag_calls, strip_all_tag_blocks, strip_dangling_tags, strip_spans,
     tool_specs,
 };
+use polymas::protocol::pyjson::py_loads;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -20,7 +20,7 @@ fn table() -> Value {
     serde_json::from_str(&raw).expect("期望表不是合法 JSON")
 }
 
-fn specs_of(tools: &Value) -> polymas::protocol::tags::ToolSpecs {
+fn specs_of(tools: &Value) -> polymas::envelope::tags::ToolSpecs {
     let json = serde_json::to_string(tools).expect("tools 序列化");
     let val = py_loads(&json).expect("tools 应是合法 JSON");
     tool_specs(&val)

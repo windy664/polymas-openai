@@ -10,9 +10,9 @@
 //!
 //! ⚠️ 这些是 Rust 独有的加固（TS 侧没有），所以不放 `native_vectors.json`（那张表是对拍 TS 的）。
 
-use polymas::protocol::native::extract_native_calls;
+use polymas::envelope::native::extract_native_calls;
+use polymas::envelope::tags::{Diag, tool_specs};
 use polymas::protocol::pyjson::py_loads;
-use polymas::protocol::tags::{Diag, tool_specs};
 
 /// `｜DSML｜` = U+FF5C（官方 DSML 分隔符）
 fn tag(name: &str) -> String {
@@ -42,7 +42,7 @@ fn tools_json() -> &'static str {
     ]"#
 }
 
-fn specs() -> polymas::protocol::tags::ToolSpecs {
+fn specs() -> polymas::envelope::tags::ToolSpecs {
     tool_specs(&py_loads(tools_json()).expect("tools"))
 }
 
@@ -54,7 +54,7 @@ type Pairs = Vec<(String, String)>;
 
 fn calls(text: &str) -> (Pairs, Pairs) {
     // 生产链路：先 repair（含「黏在值后面的残缺收尾」修复），再解析
-    let repaired = polymas::protocol::repair::repair_answer(text, true);
+    let repaired = polymas::envelope::repair::repair_answer(text, true);
     let mut diag = Diag::new();
     let got = extract_native_calls(&repaired.text, &allowed(), &specs(), &mut diag);
     (

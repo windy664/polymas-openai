@@ -21,7 +21,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use super::pyjson::{PyDict, PyNum, PyVal, py_dumps, py_loads, py_strip};
+use crate::protocol::pyjson::{PyDict, PyNum, PyVal, py_dumps, py_loads, py_strip};
 
 // ── 返回类型 ────────────────────────────────────────────────────────────
 

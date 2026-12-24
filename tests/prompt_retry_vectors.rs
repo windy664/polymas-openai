@@ -4,12 +4,12 @@
 //! 产出（只调 TS 实现，不读 `rs/` 任何代码）⇒ 期望与被测对象不同源。
 //! 生表：`node tools/gen_prompt_retry_vectors.mjs --write`；校验：`--check`。
 
+use polymas::envelope::index::JsonDiag;
+use polymas::envelope::tags::{Call, ToolSpec, ToolSpecs};
 use polymas::prompt::retry::{
     RetryTrigger, max_retries_for, retry_allowed, retry_ok_for, retry_trigger_of,
 };
-use polymas::protocol::index::JsonDiag;
 use polymas::protocol::pyjson::{PyNum, PyVal};
-use polymas::protocol::tags::{Call, ToolSpec, ToolSpecs};
 use serde_json::Value;
 
 const TABLE: &str = "tools/fixtures/prompt_retry_vectors.json";

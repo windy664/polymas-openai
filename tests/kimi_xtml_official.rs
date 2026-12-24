@@ -11,11 +11,11 @@
 //! ⚠️ 我们曾把数字样例教成 `type="string"`（即 `5` 被当字符串）—— 客户端会因类型不符
 //! 报 `Failed to parse arguments`。这两条判据就是钉死「教法」和「解析」都不许回退。
 
+use polymas::envelope::native::extract_native_calls;
+use polymas::envelope::tags::{Diag, tool_specs};
 use polymas::models::ModelProfile;
 use polymas::models::kimi::Kimi;
-use polymas::protocol::native::extract_native_calls;
 use polymas::protocol::pyjson::{PyVal, py_loads};
-use polymas::protocol::tags::{Diag, tool_specs};
 
 fn tools() -> &'static str {
     r#"[
