@@ -7,3 +7,7 @@ pub mod frames;
 pub mod heartbeat;
 pub mod pydump;
 pub mod tokens;
+
+/// OpenAI 兼容层的缺省模型 id：`/v1/models` 的第一条与 chat 不带 `model`
+/// 时都用它。宿主（Ru41）自动注册 Pi 供应方时也引用这个常量，不复制字符串。
+pub const DEFAULT_MODEL_ID: &str = "polymas";

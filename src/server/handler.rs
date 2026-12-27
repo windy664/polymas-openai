@@ -346,7 +346,7 @@ pub fn handle_get(gw: &mut dyn HandlerGateway, req: &Request, deps: &dyn Deps) -
         }
         let mut data: Vec<PyVal> = Vec::new();
         let mut first = PyDict::new();
-        first.set("id", PyVal::Str("polymas".to_owned()));
+        first.set("id", PyVal::Str(crate::openai::DEFAULT_MODEL_ID.to_owned()));
         first.set("object", PyVal::Str("model".to_owned()));
         first.set("owned_by", PyVal::Str("polymas".to_owned()));
         first.set("kind", PyVal::Str("default".to_owned()));

@@ -439,7 +439,7 @@ pub fn prepare_chat(
         // ⚠️ TS 是 `body.has("model") ? pyStr(...) : "polymas"` ⇒ **显式 null ⇒ "None"**
         let model_s = match body.get("model") {
             Some(v) => py_str(v),
-            None => "polymas".to_owned(),
+            None => crate::openai::DEFAULT_MODEL_ID.to_owned(),
         };
         if let Ok((_, m0)) = gw.split_model(&model_s) {
             fam_model = m0;
@@ -502,7 +502,7 @@ pub fn prepare_chat(
     // ⚠️ TS 是 `body.has("model") ? pyStr(...) : "polymas"` ⇒ **显式 null ⇒ "None"**
     let model = match body.get("model") {
         Some(v) => py_str(v),
-        None => "polymas".to_owned(),
+        None => crate::openai::DEFAULT_MODEL_ID.to_owned(),
     };
     let (mut course, mut up_model) = gw
         .split_model(&model)
@@ -703,7 +703,7 @@ fn plan_session(
         // ⚠️ TS 是 `body.has("model") ? pyStr(...) : "polymas"` ⇒ **显式 null ⇒ "None"**
         let model_s = match body.get("model") {
             Some(v) => py_str(v),
-            None => "polymas".to_owned(),
+            None => crate::openai::DEFAULT_MODEL_ID.to_owned(),
         };
         match gw.split_model(&model_s) {
             Ok((c0, m0)) => session_key_of(Some(&c0), Some(&m0), Some(&first_user)),

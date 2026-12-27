@@ -5,7 +5,6 @@
 use std::collections::BTreeMap;
 
 use crate::app::{HttpRequest, resolve_endpoint, validate_env};
-use crate::config::ProcessEnv;
 use crate::gateway::gateway::{TsGateway, TsGatewayOptions};
 use crate::gateway::net_http::HttpNet;
 use crate::gateway::runtime::TraceIo;
@@ -559,59 +558,58 @@ pub(crate) fn serve_once(
     }
 }
 
-/// 网关入口：独立二进制 `polymas` 与宿主薄壳（Ru41 的 `ru41-gateway`）共用。
+/// 嵌入式网关句柄：宿主（如 Ru41）在自身进程内起网关后用它停服/取地址。
 ///
-/// 返回值为进程退出码；`argv[0]` 不参与解析，无子命令 = 起服务。
-/// ⚠️ 行为与拆分前 `main.rs` 逐字节一致：argv / env / 退出码 / 日志都不变。
-pub fn main(argv: Vec<String>) -> i32 {
-    // 平台初始化：记录进程启动时刻（fresh 判据）＋ Windows 控制台 UTF-8/ANSI。
-    crate::sys::mark_process_start();
-    crate::sys::init_console();
-    // 网关自带 CLI：`polymas log` = 日志查看器；无参数 = 起服务（systemd 就是这样用）。
-    if let Some(cmd) = argv.get(1).map(String::as_str) {
-        match cmd {
-            "log" => return crate::logview::run(&argv[2..]),
-            "-h" | "--help" | "help" => {
-                print!("{}", crate::logview::USAGE);
-                return 0;
-            }
-            "-V" | "--version" => {
-                println!("polymas {}", env!("CARGO_PKG_VERSION"));
-                return 0;
-            }
-            other => {
-                eprintln!("未知命令：{other}");
-                print!("{}", crate::logview::USAGE);
-                return 2;
-            }
+/// 线程是普通 `std::thread`，不依赖宿主的 tokio runtime；`Drop` 只置停止标志，
+/// 不 join（避免在飞的长请求阻塞宿主退出）。需要确定停服时显式调 [`Self::join`]。
+pub struct ServerHandle {
+    base_url: String,
+    shutdown: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    threads: Vec<std::thread::JoinHandle<()>>,
+}
+
+impl ServerHandle {
+    /// 形如 `http://127.0.0.1:18402`（不含 `/v1`）。
+    pub fn base_url(&self) -> &str {
+        &self.base_url
+    }
+
+    pub fn shutdown(&self) {
+        self.shutdown
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// 等待所有 worker 退出；不置停止标志（独立二进制常驻用）。
+    pub fn wait(mut self) {
+        for h in self.threads.drain(..) {
+            let _ = h.join();
         }
     }
-    let env = env_map_from_process();
-    if let Err(e) = validate_env(&env) {
-        eprintln!("[polymas-rs] ⛔ {e}");
-        return 1;
+
+    /// 停服并等待所有 worker 退出（嵌入宿主关停用）。
+    pub fn join(self) {
+        self.shutdown();
+        self.wait();
     }
-    let (host, port) = match resolve_endpoint(&env, None, None) {
-        Ok(v) => v,
-        Err(e) => {
-            eprintln!("[polymas-rs] ⛔ {e}");
-            return 1;
-        }
-    };
+}
+
+impl Drop for ServerHandle {
+    fn drop(&mut self) {
+        self.shutdown();
+    }
+}
+
+/// 用显式环境表起一个网关（不读进程环境，便于宿主注入）。
+///
+/// 绑定是同步完成的：返回 `Ok` 时端口已在监听。凭证装载失败只告警不阻断
+/// （与独立二进制一致），请求期会走补预热。
+pub fn start(env: BTreeMap<String, String>) -> Result<ServerHandle, String> {
+    validate_env(&env)?;
+    let (host, port) = resolve_endpoint(&env, None, None)?;
     if env.get("POLYMAS_RUST_HTTP").map(String::as_str) != Some("1") {
-        println!(
-            "polymas {}（装配已就绪；HTTP 壳需 POLYMAS_RUST_HTTP=1，端口 {host}:{port}）",
-            env!("CARGO_PKG_VERSION")
-        );
-        return 0;
+        return Err("HTTP 壳需 POLYMAS_RUST_HTTP=1".to_owned());
     }
-    let mut cfg = match UpstreamConfig::from_env(&ProcessEnv) {
-        Ok(c) => c,
-        Err(e) => {
-            eprintln!("[polymas-rs] ⛔ config: {e}");
-            return 1;
-        }
-    };
+    let mut cfg = UpstreamConfig::from_env(&EnvMap(&env)).map_err(|e| format!("config: {e}"))?;
     {
         let mut fetch = |ssh: &str, ctr: &str| sidecar_fetch(ssh, ctr);
         let mut write = |path: &str, m: &PyDict| crate::upstream::creds::write_cookie_file(path, m);
@@ -625,14 +623,14 @@ pub fn main(argv: Vec<String>) -> i32 {
             Err(e) => eprintln!("[polymas-rs] ⚠️ 凭证装载失败：{e}"),
         }
     }
-    let listener = match std::net::TcpListener::bind((host.as_str(), port as u16)) {
-        Ok(l) => l,
-        Err(e) => {
-            eprintln!("[polymas-rs] ⛔ listen {host}:{port}: {e}");
-            return 1;
-        }
-    };
+    let listener = std::net::TcpListener::bind((host.as_str(), port as u16))
+        .map_err(|e| format!("listen {host}:{port}: {e}"))?;
+    // 嵌入模式要能停服：accept 用非阻塞 + 短轮询检查停止标志。
+    listener
+        .set_nonblocking(true)
+        .map_err(|e| format!("listen nonblocking: {e}"))?;
     let listener = std::sync::Arc::new(listener);
+    let shutdown = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     // 并发：每个 worker 自己建一份 TsGateway（含独立契约缓存）⇒ 不需要把
     // Box<dyn Net>/TraceIo 变成 Send；默认 1 ⇒ 行为与之前完全一致。
     let workers = env
@@ -646,6 +644,7 @@ pub fn main(argv: Vec<String>) -> i32 {
         let l = listener.clone();
         let cfg = cfg.clone();
         let env_w = env.clone();
+        let stop = shutdown.clone();
         handles.push(std::thread::spawn(move || {
             let net = match HttpNet::new() {
                 Ok(n) => n,
@@ -685,9 +684,10 @@ pub fn main(argv: Vec<String>) -> i32 {
             // 2026-12-16 事故：启动时凭证过期 ⇒ warmup 失败 ⇒ warmed=false 后永不重试。
             // ⇒ 请求入口在「目录不可用」时补一次预热（30s 节流，避免上游故障时打爆）。
             let mut last_warm: Option<std::time::Instant> = None;
-            for sock in l.incoming() {
-                match sock {
-                    Ok(mut s) => {
+            while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                match l.accept() {
+                    Ok((mut s, _)) => {
+                        let _ = s.set_nonblocking(false);
                         if !gw.is_ready() {
                             let now = std::time::Instant::now();
                             let due = last_warm.is_none_or(|t| {
@@ -714,15 +714,86 @@ pub fn main(argv: Vec<String>) -> i32 {
                             }
                         }
                     }
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                        std::thread::sleep(std::time::Duration::from_millis(20));
+                    }
                     Err(e) => eprintln!("[polymas-rs] worker {wid} accept 失败：{e}"),
                 }
             }
         }));
     }
-    for h in handles {
-        let _ = h.join();
+    Ok(ServerHandle {
+        base_url: format!("http://{host}:{port}"),
+        shutdown,
+        threads: handles,
+    })
+}
+
+/// 显式环境表 → `UpstreamConfig` 读取用的 `Env` 实现。
+struct EnvMap<'a>(&'a BTreeMap<String, String>);
+
+impl crate::config::Env for EnvMap<'_> {
+    fn get(&self, name: &str) -> Option<String> {
+        self.0.get(name).cloned()
     }
-    0
+}
+
+/// 网关入口：独立二进制 `polymas` 与宿主薄壳（Ru41 的 `ru41-gateway`）共用。
+///
+/// 返回值为进程退出码；`argv[0]` 不参与解析，无子命令 = 起服务。
+/// ⚠️ 行为与拆分前 `main.rs` 逐字节一致：argv / env / 退出码 / 日志都不变。
+pub fn main(argv: Vec<String>) -> i32 {
+    // 平台初始化：记录进程启动时刻（fresh 判据）＋ Windows 控制台 UTF-8/ANSI。
+    crate::sys::mark_process_start();
+    crate::sys::init_console();
+    // 网关自带 CLI：`polymas log` = 日志查看器；无参数 = 起服务（systemd 就是这样用）。
+    if let Some(cmd) = argv.get(1).map(String::as_str) {
+        match cmd {
+            "log" => return crate::logview::run(&argv[2..]),
+            "-h" | "--help" | "help" => {
+                print!("{}", crate::logview::USAGE);
+                return 0;
+            }
+            "-V" | "--version" => {
+                println!("polymas {}", env!("CARGO_PKG_VERSION"));
+                return 0;
+            }
+            other => {
+                eprintln!("未知命令：{other}");
+                print!("{}", crate::logview::USAGE);
+                return 2;
+            }
+        }
+    }
+    let env = env_map_from_process();
+    if env.get("POLYMAS_RUST_HTTP").map(String::as_str) != Some("1") {
+        if let Err(e) = validate_env(&env) {
+            eprintln!("[polymas-rs] ⛔ {e}");
+            return 1;
+        }
+        let (host, port) = match resolve_endpoint(&env, None, None) {
+            Ok(v) => v,
+            Err(e) => {
+                eprintln!("[polymas-rs] ⛔ {e}");
+                return 1;
+            }
+        };
+        println!(
+            "polymas {}（装配已就绪；HTTP 壳需 POLYMAS_RUST_HTTP=1，端口 {host}:{port}）",
+            env!("CARGO_PKG_VERSION")
+        );
+        return 0;
+    }
+    match start(env) {
+        Ok(handle) => {
+            handle.wait();
+            0
+        }
+        Err(e) => {
+            eprintln!("[polymas-rs] ⛔ {e}");
+            1
+        }
+    }
 }
 
 #[cfg(test)]
